@@ -124,7 +124,7 @@ async function fetchBody(body,tlist=null) {
     const result=await fetchChunk(chunk);
     rows.push(...result.rows);
     apiVersion??=result.apiVersion;
-    if(i+batchSize<tlist.length) await sleep(250);
+    if(i+batchSize<tlist.length) await sleep(1200);
   }
   return {rows,apiVersion};
 }
