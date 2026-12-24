@@ -17,6 +17,7 @@ const DAY_SECONDS = 86400;
 const JD_UNIX_EPOCH = 2440587.5;
 const JD_1972_01_01 = 2441317.5;
 const JD_J2000 = 2451545.0;
+const horner = (t, coefficients) => coefficients.reduce((value, coefficient) => value*t+coefficient, 0);
 
 const LEAP_SECONDS = Object.freeze([
   ["1972-01-01",10],["1972-07-01",11],["1973-01-01",12],
@@ -48,11 +49,11 @@ export function deltaTSeconds(jdUTC) {
   let t;
   if (y<1860) {
     t=y-1800;
-    return (((((((0.000000000875*t-0.0000001699)*t+0.0000121272)*t+0.0041116)*t+0.0068612)*t-0.332447)*t+13.72);
+    return horner(t,[0.000000000875,-0.0000001699,0.0000121272,0.0041116,0.0068612,-0.332447,13.72]);
   }
   if (y<1900) {
     t=y-1860;
-    return (((((t/233174-0.0004473624)*t+0.01680668)*t-0.251754)*t+0.5737)*t+7.62);
+    return horner(t,[1/233174,-0.0004473624,0.01680668,-0.251754,0.5737,7.62]);
   }
   if (y<1920) {
     t=y-1900;
