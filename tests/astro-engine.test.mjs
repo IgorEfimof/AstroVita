@@ -441,6 +441,26 @@ test("Placidus cusps are exactly opposite in house pairs and reject unvalidated 
   assert.throws(()=>calculatePlacidusHouses({ramcDeg:100,latitudeDeg:66,obliquityDeg:23.4}),RangeError);
 });
 
+test("Placidus cusp solver remains defined through the Ivanovo latitude across the full sidereal cycle", () => {
+  for(const latitudeDeg of [56.99658,-56.99658,0]) {
+    for(let ramcDeg=0;ramcDeg<360;ramcDeg+=10) {
+      const result=calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg:23.439291});
+      assert.equal(result.houses.length,12);
+      assert.ok(result.houses.every(Number.isFinite));
+      for(let i=0;i<6;i++) {
+        const opposite=((result.houses[i+6]-result.houses[i]+180)%360+360)%360-180;
+        assert.ok(Math.abs(Math.abs(opposite)-180)<1e-8);
+      }
+    }
+  }
+});
+
+test("Placidus cusp solver detects a cusp exactly on a scan sample", () => {
+  const result=calculatePlacidusHouses({ramcDeg:30,latitudeDeg:56.99658,obliquityDeg:23.439291});
+  assert.ok(Math.abs(placidusPointFactor(0,30,56.99658,23.439291)+1/3)<1e-9);
+  assert.ok(result.houses.every(Number.isFinite));
+});
+
 test("Greenwich mean sidereal time reproduces the J2000 reference", () => {
   assert.ok(Math.abs(greenwichMeanSiderealTimeDeg(2451545.0)-280.46061837)<1e-8);
 });
