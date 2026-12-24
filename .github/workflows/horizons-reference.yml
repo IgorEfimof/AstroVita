@@ -32,6 +32,8 @@ jobs:
         run: node scripts/horizons-earth-center-check.mjs
       - name: Compare lunar vector with Horizons
         run: node scripts/horizons-lunar-check.mjs
+      - name: Check lunar rate script syntax
+        run: node --check scripts/horizons-lunar-rate-check.mjs
       - name: Compare lunar longitude rate with Horizons
         run: node scripts/horizons-lunar-rate-check.mjs
       - name: Compare geometric Sun vector with Horizons
