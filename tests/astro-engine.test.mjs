@@ -489,6 +489,8 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/AstroPlacidus\.calculatePlacidusHouses/);
   assert.match(html,/greenwichMeanSiderealTimeDeg\(sun\.jdUT1\)/);
   assert.doesNotMatch(html,/const H0=Math\.acos/);
+  assert.doesNotMatch(html,/function moonLon\(/);
+  assert.doesNotMatch(html,/const ELEM=/);
   assert.match(html,/chartBodyAtUTC\(k,jd\)/);
   assert.match(html,/chartBodyAtUTC\("SUN",jd\)/);
   assert.match(html,/k:"NORTH_NODE",n:"☊ Северный узел"/);
