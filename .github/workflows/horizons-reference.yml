@@ -7,6 +7,8 @@ on:
     paths:
       - "astro-engine/jpl-kepler.js"
       - "scripts/horizons-earth-center-check.mjs"
+      - "scripts/horizons-lunar-check.mjs"
+      - "astro-engine/frames-iau2006.js"
       - "astro-engine/geocentric.js"
       - "astro-engine/lunar-vector.js"
       - ".github/workflows/horizons-reference.yml"
@@ -25,3 +27,5 @@ jobs:
           node-version: 22
       - name: Compare EMB and Earth-centered vectors with Horizons
         run: node scripts/horizons-earth-center-check.mjs
+      - name: Compare lunar vector with Horizons
+        run: node scripts/horizons-lunar-check.mjs
