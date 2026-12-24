@@ -124,13 +124,17 @@ async function main() {
     const modelIcrf = toEquatorialFromJplEcliptic(modelJ2000);
     const referenceJ2000 = toJplEclipticFromEquatorial(reference.rows[i]);
     const referenceDate = transformJplJ2000ToMeanEclipticDate(referenceJ2000,jdTT);
-    const lonErrorArcsec = ((((modelDate.lon - referenceDate.lon + 540) % 360) - 180) * 3600);
+    const horizonsLonDeg = (Math.atan2(referenceDate.y,referenceDate.x)*R2D+360)%360;
+    const lonErrorArcsec = ((((modelDate.lon - horizonsLonDeg + 540) % 360) - 180) * 3600);
     const latErrorArcsec = (modelDate.lat - Math.atan2(referenceDate.z,Math.hypot(referenceDate.x,referenceDate.y))*R2D) * 3600;
+    if (!Number.isFinite(lonErrorArcsec) || !Number.isFinite(latErrorArcsec)) {
+      throw new Error("Non-finite lunar longitude/latitude comparison");
+    }
     const referenceDistanceKm = Math.hypot(referenceDate.x,referenceDate.y,referenceDate.z)*AU_KM;
     const result = {
       jdTDB,jdTT,
       modelLonDeg:modelDate.lon,
-      horizonsLonDeg:(Math.atan2(referenceDate.y,referenceDate.x)*R2D+360)%360,
+      horizonsLonDeg,
       longitudeErrorArcsec:lonErrorArcsec,
       latitudeErrorArcsec:latErrorArcsec,
       modelDistanceKm:modelDate.distanceKm,
