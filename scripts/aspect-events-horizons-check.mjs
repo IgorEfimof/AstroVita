@@ -20,6 +20,7 @@ const R2D = 180 / Math.PI;
 const WINDOW_DAYS = 0.04;
 const FINE_STEP_DAYS = 0.0025;
 const BATCH_SIZE = 80;
+const MAX_MODEL_HORIZONS_DIFFERENCE_SECONDS = 120;
 const PAIRS = [
   { a: "SUN", b: "MOON", startJD: 2461041.5, endJD: 2461071.5, stepDays: 0.5 },
   { a: "MARS", b: "JUP", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 }
@@ -250,8 +251,9 @@ async function main() {
     events: results
   };
   console.log(JSON.stringify(summary, null, 2));
-  if (!Number.isFinite(maxDifference) || maxInterpolation > 0.5) {
-    throw new Error("Aspect/Horizons comparison failed quality limits");
+  if (!Number.isFinite(maxDifference) || maxDifference > MAX_MODEL_HORIZONS_DIFFERENCE_SECONDS || maxInterpolation > 0.5) {
+    throw new Error("Aspect/Horizons comparison failed: max event difference must be <= " +
+      MAX_MODEL_HORIZONS_DIFFERENCE_SECONDS + " seconds and interpolation sensitivity <= 0.5 seconds");
   }
 }
 
