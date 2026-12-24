@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const read=relative=>readFile(path.join(root,relative),"utf8");
 const stripModuleSyntax=source=>source
-  .replace(/^import\\s+[\\s\\S]*?\\s+from\\s+["'][^"']+["'];\\s*/gm,"")
-  .replace(/^export\\s*\\{[^}]+\\};\\s*$/gm,"")
-  .replace(/\\bexport\\s+(?=(?:const|function|class)\\b)/g,"");
+  .replace(/^import\s+[\s\S]*?\s+from\s+["'][^"']+["'];\s*/gm,"")
+  .replace(/^export\s*\{[^}]+\};\s*$/gm,"")
+  .replace(/\bexport\s+(?=(?:const|function|class)\b)/g,"");
 
 const files={
   timeScales:await read("astro-engine/time-scales.js"),
@@ -67,5 +67,5 @@ return {chartBodyAtUTC,chartPositionsAtUTC,DEFAULT_CHART_BODY_KEYS:DEFAULT_KEYS}
 global.AstroChartAdapter=Object.freeze(Chart);
 })(window);
 `;
-await writeFile(path.join(root,"astro-engine/chart-adapter-browser.js"),output+"\\n");
+await writeFile(path.join(root,"astro-engine/chart-adapter-browser.js"),output+"\n");
 console.log("Generated astro-engine/chart-adapter-browser.js");
