@@ -36,9 +36,9 @@ const VSOP87A_DYNAMICAL_ECLIPTIC_TO_FK5_EQUATORIAL_J2000=Object.freeze([
 // IAU SOFA FK5-to-Hipparcos orientation vector, radians.
 // Hipparcos is the practical realization of ICRS for this frame rotation.
 const FK5_TO_ICRS_ORIENTATION_ARCSEC=Object.freeze([
-  -19.9e-3/1000,
-  -9.1e-3/1000,
-  22.9e-3/1000
+  -19.9e-3,
+  -9.1e-3,
+  22.9e-3
 ]);
 
 function multiplyMatrices(a,b) {
