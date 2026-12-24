@@ -397,3 +397,58 @@ test("every city in the HTML directory has an explicit IANA mapping", async () =
     assert.ok(Object.hasOwn(CITY_TIME_ZONES,city),city+" must have an explicit time zone");
   }
 });
+
+
+import {
+  deltaTSeconds, taiMinusUtcSeconds, tdbMinusTTSeconds,
+  astronomicalTimesFromUTC
+} from "../astro-engine/time-scales.js";
+
+const jdFromISO = iso => Date.parse(iso)/86400000+2440587.5;
+
+test("time-scale conversion uses the historical TAI-UTC steps", () => {
+  assert.equal(taiMinusUtcSeconds(jdFromISO("1972-01-01T00:00:00Z")),10);
+  assert.equal(taiMinusUtcSeconds(jdFromISO("2016-12-31T23:59:59Z")),36);
+  assert.equal(taiMinusUtcSeconds(jdFromISO("2017-01-01T00:00:00Z")),37);
+  assert.equal(taiMinusUtcSeconds(jdFromISO("1960-01-01T00:00:00Z")),null);
+});
+
+test("Delta-T polynomial returns documented epoch-scale values", () => {
+  const d1900=deltaTSeconds(jdFromISO("1900-01-15T00:00:00Z"));
+  const d2000=deltaTSeconds(jdFromISO("2000-01-15T00:00:00Z"));
+  const d2050=deltaTSeconds(jdFromISO("2050-01-15T00:00:00Z"));
+  assert.ok(d1900>-3.5 && d1900<-2);
+  assert.ok(d2000>63 && d2000<65);
+  assert.ok(d2050>92 && d2050<95);
+  assert.throws(()=>deltaTSeconds(jdFromISO("1799-12-31T00:00:00Z")),RangeError);
+});
+
+test("UTC to TT uses Delta-T before 1972 and TAI-UTC after 1972", () => {
+  const historic=astronomicalTimesFromUTC(jdFromISO("1900-01-15T12:00:00Z"));
+  const modern=astronomicalTimesFromUTC(jdFromISO("2000-01-01T12:00:00Z"));
+  const recent=astronomicalTimesFromUTC(jdFromISO("2020-01-01T00:00:00Z"));
+  assert.equal(historic.ttMethod,"NASA Espenak-Meeus Delta-T estimate");
+  assert.ok(Math.abs((historic.jdTT-historic.jdUTC)*86400-historic.deltaTSeconds)<1e-5);
+  assert.equal(modern.taiMinusUTCSeconds,32);
+  assert.ok(Math.abs((modern.jdTT-modern.jdUTC)*86400-64.184)<1e-5);
+  assert.equal(recent.taiMinusUTCSeconds,37);
+  assert.ok(Math.abs((recent.jdTT-recent.jdUTC)*86400-69.184)<1e-5);
+});
+
+test("UTC time-scale result supplies UT1, TT and TDB without conflating them", () => {
+  const utc=jdFromISO("2000-01-01T12:00:00Z");
+  const scales=astronomicalTimesFromUTC(utc);
+  assert.equal(scales.jdUTC,utc);
+  assert.equal(scales.jdUT1,utc);
+  assert.ok(scales.jdTT>scales.jdUTC);
+  assert.ok(Math.abs((scales.jdTDB-scales.jdTT)*86400)<0.002);
+  assert.ok(Math.abs((scales.jdTDB-scales.jdTT)*86400-scales.tdbMinusTTSeconds)<1e-5);
+  assert.match(scales.tdbMethod,/not full SOFA/);
+});
+
+test("time-scale conversion rejects invalid and unsupported epochs", () => {
+  assert.throws(()=>astronomicalTimesFromUTC(NaN),TypeError);
+  assert.throws(()=>astronomicalTimesFromUTC(jdFromISO("1799-12-31T00:00:00Z")),RangeError);
+  assert.throws(()=>astronomicalTimesFromUTC(jdFromISO("2051-01-01T00:00:00Z")),RangeError);
+  assert.throws(()=>tdbMinusTTSeconds(Infinity),TypeError);
+});
