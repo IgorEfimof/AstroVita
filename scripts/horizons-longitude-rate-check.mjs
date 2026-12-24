@@ -136,10 +136,14 @@ function summarize(body,modelRows,referenceRows) {
   const mismatch=modelRates.reduce((n,v,i)=>n+(Math.sign(v)!==Math.sign(referenceRates[i])?1:0),0);
   const modelStations=stations(modelRows,modelRates);
   const referenceStations=stations(referenceRows,referenceRates);
-  const stationPairs=modelStations.map((s,i)=>{
-    const candidates=referenceStations.filter(r=>r.direction===s.direction);
+  const usedReferenceStations=new Set();
+  const stationPairs=modelStations.map(s=>{
+    const candidates=referenceStations
+      .map((r,index)=>({...r,index}))
+      .filter(r=>r.direction===s.direction&&!usedReferenceStations.has(r.index));
     if(!candidates.length) return {modelJD:s.jd,referenceJD:null,differenceDays:null,direction:s.direction};
     const ref=candidates.reduce((best,r)=>Math.abs(r.jd-s.jd)<Math.abs(best.jd-s.jd)?r:best,candidates[0]);
+    usedReferenceStations.add(ref.index);
     return {modelJD:s.jd,referenceJD:ref.jd,differenceDays:s.jd-ref.jd,direction:s.direction};
   });
   return {
