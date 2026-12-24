@@ -517,7 +517,7 @@ test("offline chart adapter browser bundle matches the source module", async () 
   const window={};
   vm.runInNewContext(source,{window});
   assert.equal(typeof window.AstroChartAdapter.chartBodyAtUTC,"function");
-  assert.deepEqual(window.AstroChartAdapter.DEFAULT_CHART_BODY_KEYS,[...DEFAULT_CHART_BODY_KEYS]);
+  assert.equal(Array.from(window.AstroChartAdapter.DEFAULT_CHART_BODY_KEYS).join("|"),DEFAULT_CHART_BODY_KEYS.join("|"));
   const jdUTC=2451545.0;
   const sourceState=chartBodyAtUTC("MERC",jdUTC);
   const bundledState=window.AstroChartAdapter.chartBodyAtUTC("MERC",jdUTC);
