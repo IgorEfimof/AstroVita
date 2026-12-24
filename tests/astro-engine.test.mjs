@@ -519,7 +519,7 @@ test("zodiac formatter carries rounded minutes across sign and 360-degree bounda
     SIGNS:["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"],
     norm:value=>((value%360)+360)%360
   });
-  assert.deepEqual(values,["♉ 00°00′","♈ 00°00′","♉ 00°00′","♈ 00°00′"]);
+  assert.deepEqual(Array.from(values),["♉ 00°00′","♈ 00°00′","♉ 00°00′","♈ 00°00′"]);
 });
 
 test("every city in the HTML directory has an explicit IANA mapping", async () => {
