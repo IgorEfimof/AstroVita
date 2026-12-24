@@ -72,3 +72,51 @@ export function jplGeocentricSunVector(jdTDB,jdTT) {
     caveat:"Geometric Sun vector; apparent corrections are not applied."
   };
 }
+
+/**
+ * Numerical velocity of the Earth-centered vector in the same fixed J2000
+ * mean-ecliptic frame. The symmetric difference is wrap-safe because it
+ * differentiates XYZ, not longitude. jdTT must correspond to jdTDB.
+ */
+export function jplEarthCenteredVelocity(key,jdTDB,jdTT,halfStepDays=0.01) {
+  if (!Number.isFinite(halfStepDays) || halfStepDays <= 0 || halfStepDays > 0.5) {
+    throw new RangeError("halfStepDays must be in (0, 0.5]");
+  }
+  const startJD=2378496.5, endJD=2469807.5;
+  let beforeTDB=jdTDB-halfStepDays, afterTDB=jdTDB+halfStepDays;
+  let beforeTT=jdTT-halfStepDays, afterTT=jdTT+halfStepDays;
+  if (beforeTDB < startJD) {
+    beforeTDB=jdTDB; beforeTT=jdTT;
+    afterTDB=jdTDB+halfStepDays; afterTT=jdTT+halfStepDays;
+  } else if (afterTDB > endJD) {
+    afterTDB=jdTDB; afterTT=jdTT;
+    beforeTDB=jdTDB-halfStepDays; beforeTT=jdTT-halfStepDays;
+  }
+  const before=jplEarthCenteredVector(key,beforeTDB,beforeTT);
+  const after=jplEarthCenteredVector(key,afterTDB,afterTT);
+  const dt=afterTDB-beforeTDB;
+  return {
+    x:(after.x-before.x)/dt,
+    y:(after.y-before.y)/dt,
+    z:(after.z-before.z)/dt,
+    unit:"AU/day",
+    method:"central finite difference of fixed-frame XYZ",
+    halfStepDays:dt/2
+  };
+}
+
+/** Position, velocity, angular longitude rate and retrograde state. */
+export function jplEarthCenteredState(key,jdTDB,jdTT,halfStepDays=0.01) {
+  const position=jplEarthCenteredVector(key,jdTDB,jdTT);
+  const velocity=jplEarthCenteredVelocity(key,jdTDB,jdTT,halfStepDays);
+  const xy2=position.x*position.x+position.y*position.y;
+  if (!(xy2 > 0)) throw new RangeError("Geocentric XY radius must be non-zero");
+  const angularRate=(position.x*velocity.y-position.y*velocity.x)/xy2*180/Math.PI;
+  return {
+    ...position,
+    vx:velocity.x,vy:velocity.y,vz:velocity.z,
+    angularRateDegPerDay:angularRate,
+    retrograde:angularRate<0,
+    velocityUnit:"AU/day"
+  };
+}
