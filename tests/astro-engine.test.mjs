@@ -839,6 +839,18 @@ test("offline VSOP87A browser bundle matches the source chart adapter", async ()
   assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
 });
 
+test("aspect legend uses distinct line patterns matching the five supported aspects", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /class="legend-conj"/);
+  assert.match(html, /class="legend-sextile"/);
+  assert.match(html, /class="legend-square"/);
+  assert.match(html, /class="legend-trine"/);
+  assert.match(html, /class="legend-opposition"/);
+  assert.match(html, /\.legend-sextile\{border-top:3px dashed var\(--aspect-good\)\}/);
+  assert.match(html, /\.legend-trine\{border-top:3px solid var\(--aspect-good\)\}/);
+  assert.match(html, /\.legend-opposition\{border-top:3px dotted var\(--aspect-bad\)\}/);
+});
+
 test("planet position table separates sign, degree, glyph and house for compact screens", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /class="planet-table"/);
