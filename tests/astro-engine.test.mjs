@@ -496,6 +496,19 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/k:"NORTH_NODE",n:"☊ Северный узел"/);
   assert.match(html,/k:"SOUTH_NODE",n:"☋ Южный узел"/);
   assert.match(html,/pos\.push\(\{\.\.\.node,lon:p\.lon,spd:p\.spd,rx:p\.rx\}\)/);
+  assert.match(html,/const angle=L=>Math\.PI\+\(ch\.ASC-norm\(L\)\)\*D2R/);
+  assert.match(html,/for\(let d=0;d<360;d\+\+\)/);
+  assert.match(html,/d%30===0\?23:d%10===0\?17:d%5===0\?12:6/);
+  assert.match(html,/const sorted=\[\.\.\.ch\.pos\]\.sort/);
+  assert.match(html,/laneItems=\[\[\],\[\],\[\]\]/);
+  assert.match(html,/fmt\(p\.lon\)\+\(p\.rx\?' ℞':''\)/);
+  assert.match(html,/deg===60\?\[5,4\]:deg===90\?\[8,4\]:deg===180\?\[2,3,2,3\]:\[\]/);
+  for(const legendText of ['☌ Соединение','⚹ Секстиль','□ Квадратура','△ Тригон','☍ Оппозиция']) {
+    assert.ok(html.includes(legendText),'aspect legend must include '+legendText);
+  }
+  assert.match(html,/--aspect-conj:/);
+  assert.match(html,/--aspect-good:/);
+  assert.match(html,/--aspect-bad:/);
 });
 
 test("every city in the HTML directory has an explicit IANA mapping", async () => {
