@@ -86,3 +86,32 @@ test("rejects invalid intervals, callbacks and unsupported aspects", () => {
   assert.throws(() => findExactAspectEvents({ positionA: fixed(0), positionB: fixed(0), startJD: 0, endJD: 1, aspectDeg: 45 }), RangeError);
   assert.throws(() => findExactAspectEvents({ positionA: () => ({ lon: NaN, spd: 0 }), positionB: fixed(0), startJD: 0, endJD: 1 }), TypeError);
 });
+
+
+test("reports a tangential aspect touch at a station inside a coarse interval once", () => {
+  const events = findExactAspectEvents({
+    positionA: fixed(0),
+    positionB: jd => ({
+      lon: 60 + (jd - 5) ** 2,
+      spd: 2 * (jd - 5)
+    }),
+    startJD: 4.5, endJD: 5.5, stepDays: 1, aspectDeg: 60
+  });
+  assert.equal(events.length, 1);
+  assert.ok(Math.abs(events[0].jd - 5) < 1e-8);
+  assert.equal(events[0].direction, "stationary");
+});
+
+test("reports a tangential aspect touch when the station is already a grid sample", () => {
+  const events = findExactAspectEvents({
+    positionA: fixed(0),
+    positionB: jd => ({
+      lon: 60 + (jd - 5) ** 2,
+      spd: 2 * (jd - 5)
+    }),
+    startJD: 4, endJD: 6, stepDays: 1, aspectDeg: 60
+  });
+  assert.equal(events.length, 1);
+  assert.ok(Math.abs(events[0].jd - 5) < 1e-8);
+  assert.equal(events[0].direction, "stationary");
+});
