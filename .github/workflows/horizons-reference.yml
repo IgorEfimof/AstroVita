@@ -9,6 +9,10 @@ on:
       - "scripts/horizons-reference-check.mjs"
       - ".github/workflows/horizons-reference.yml"
 
+concurrency:
+  group: horizons-reference-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   horizons-reference:
     runs-on: ubuntu-latest
