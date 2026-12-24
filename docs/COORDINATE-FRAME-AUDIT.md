@@ -62,7 +62,7 @@ SOFA описывает `iauEcm06` как матрицу ICRS → средняя
 JPL Horizons поддерживает векторные эфемериды с:
 - `EPHEM_TYPE=VECTORS`;
 - `CENTER=@399` — центр Земли;
-- `REF_PLANE=ECLIPTIC` либо `FRAME`;
+- Horizons допускает `REF_PLANE=ECLIPTIC` и `FRAME`; для прямой сверки JPL Table 1 с ICRF используйте именно `REF_PLANE=FRAME`, поскольку стандартная эклиптика Horizons имеет другую фиксированную наклонность;
 - `TIME_TYPE=TDB`;
 - `TLIST_TYPE=JD`;
 - `VEC_CORR=NONE` — геометрические векторы;
