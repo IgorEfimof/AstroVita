@@ -67,5 +67,5 @@ return {chartBodyAtUTC,chartPositionsAtUTC,DEFAULT_CHART_BODY_KEYS:DEFAULT_KEYS}
 global.AstroChartAdapter=Object.freeze(Chart);
 })(window);
 `;
-await writeFile(path.join(root,"astro-engine/chart-adapter-browser.js"),output+"\n");
+await writeFile(path.join(root,"astro-engine/chart-adapter-browser.js"),output);
 console.log("Generated astro-engine/chart-adapter-browser.js");
