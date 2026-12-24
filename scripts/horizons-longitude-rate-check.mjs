@@ -86,33 +86,47 @@ function parseHorizons(payload,body,expectedRows=null) {
   return {rows,apiVersion:payload.signature?.version};
 }
 async function fetchBody(body,tlist=null) {
-  const params=new URLSearchParams({
-    format:"json",
-    COMMAND:"'"+body.id+"'",
-    OBJ_DATA:"'NO'",
-    MAKE_EPHEM:"'YES'",
-    EPHEM_TYPE:"'VECTORS'",
-    CENTER:"'@399'",
-    ...(tlist?{
-      TLIST:tlist.map(jd=>"'"+jd.toFixed(8)+"'").join(" "),
-      TLIST_TYPE:"'JD'"
-    }:{
-      START_TIME:"'"+START+"'",
-      STOP_TIME:"'"+STOP+"'",
-      STEP_SIZE:"'1 d'"
-    }),
-    TIME_TYPE:"'TDB'",
-    REF_PLANE:"'FRAME'",
-    REF_SYSTEM:"'ICRF'",
-    VEC_CORR:"'NONE'",
-    OUT_UNITS:"'AU-D'",
-    VEC_TABLE:"'1'",
-    CSV_FORMAT:"'YES'",
-    VEC_LABELS:"'NO'"
-  });
-  const response=await fetch(API+"?"+params.toString(),{headers:{accept:"application/json"}});
-  if(!response.ok) throw new Error("Horizons HTTP "+response.status+" for "+body.name);
-  return parseHorizons(await response.json(),body,tlist?tlist.length:null);
+  async function fetchChunk(chunk) {
+    const params=new URLSearchParams({
+      format:"json",
+      COMMAND:"'"+body.id+"'",
+      OBJ_DATA:"'NO'",
+      MAKE_EPHEM:"'YES'",
+      EPHEM_TYPE:"'VECTORS'",
+      CENTER:"'@399'",
+      ...(chunk?{
+        TLIST:chunk.map(jd=>"'"+jd.toFixed(8)+"'").join(" "),
+        TLIST_TYPE:"'JD'"
+      }:{
+        START_TIME:"'"+START+"'",
+        STOP_TIME:"'"+STOP+"'",
+        STEP_SIZE:"'1 d'"
+      }),
+      TIME_TYPE:"'TDB'",
+      REF_PLANE:"'FRAME'",
+      REF_SYSTEM:"'ICRF'",
+      VEC_CORR:"'NONE'",
+      OUT_UNITS:"'AU-D'",
+      VEC_TABLE:"'1'",
+      CSV_FORMAT:"'YES'",
+      VEC_LABELS:"'NO'"
+    });
+    const response=await fetch(API+"?"+params.toString(),{headers:{accept:"application/json"}});
+    if(!response.ok) throw new Error("Horizons HTTP "+response.status+" for "+body.name);
+    return parseHorizons(await response.json(),body,chunk?chunk.length:null);
+  }
+  if(!tlist) return fetchChunk(null);
+  const rows=[];
+  let apiVersion=null;
+  const batchSize=60;
+  for(let i=0;i<tlist.length;i+=batchSize) {
+    const chunk=tlist.slice(i,i+batchSize);
+    const result=await fetchChunk(chunk);
+    rows.push(...result.rows);
+    apiVersion??=result.apiVersion;
+    if(i+batchSize<tlist.length) await sleep(250);
+  }
+  return {rows,apiVersion};
 }
 function longitudeRates(rows) {
   return rows.map((row,i)=>{
