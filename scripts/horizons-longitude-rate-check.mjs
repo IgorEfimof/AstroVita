@@ -133,7 +133,14 @@ function summarize(body,modelRows,referenceRows) {
   const referenceRates=longitudeRates(referenceRows);
   const errors=modelRates.map((v,i)=>Math.abs(v-referenceRates[i])).slice(1,-1);
   const sorted=[...errors].sort((a,b)=>a-b);
-  const mismatch=modelRates.reduce((n,v,i)=>n+(Math.sign(v)!==Math.sign(referenceRates[i])?1:0),0);
+  const signDisagreements=modelRates.map((v,i)=>({
+    jd:modelRows[i].jd,
+    modelRateDegPerDay:v,
+    horizonsRateDegPerDay:referenceRates[i],
+    nearStation:Math.max(Math.abs(v),Math.abs(referenceRates[i]))<0.001
+  })).filter(item=>Math.sign(item.modelRateDegPerDay)!==Math.sign(item.horizonsRateDegPerDay));
+  const mismatch=signDisagreements.length;
+  const nonNearStationMismatch=signDisagreements.filter(item=>!item.nearStation).length;
   const modelStations=stations(modelRows,modelRates);
   const referenceStations=stations(referenceRows,referenceRates);
   const usedReferenceStations=new Set();
@@ -154,6 +161,8 @@ function summarize(body,modelRows,referenceRows) {
     p95AbsoluteRateErrorDegPerDay:sorted[Math.floor(sorted.length*0.95)],
     maxAbsoluteRateErrorDegPerDay:Math.max(...errors),
     retrogradeSignDisagreements:mismatch,
+    nonNearStationSignDisagreements:nonNearStationMismatch,
+    signDisagreements,
     modelStationCount:modelStations.length,
     horizonsStationCount:referenceStations.length,
     stationComparisons:stationPairs
@@ -183,6 +192,7 @@ async function main() {
     if(bi<BODIES.length-1) await sleep(1200);
   }
   const allMismatches=summaries.reduce((n,s)=>n+s.retrogradeSignDisagreements,0);
+  const nonNearStationMismatches=summaries.reduce((n,s)=>n+s.nonNearStationSignDisagreements,0);
   console.log(JSON.stringify({
     kind:"HORIZONS_LONGITUDE_RATE_SUMMARY",
     apiVersion,
@@ -193,6 +203,7 @@ async function main() {
     interval:{start:START,stop:STOP,stepDays:STEP_DAYS},
     rateMethod:"central finite difference of ecliptic longitude on the same daily grid",
     totalRetrogradeSignDisagreements:allMismatches,
+    nonNearStationSignDisagreements:nonNearStationMismatches,
     bodies:summaries
   },null,2));
 }
