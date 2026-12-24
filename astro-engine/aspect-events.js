@@ -55,6 +55,27 @@ function targetsBetween(low, high, aspectDeg) {
   return [...new Set(targets)].sort((a, b) => a - b);
 }
 
+function refineStation(options, left, right) {
+  let lo = left.jd, hi = right.jd;
+  let flo = left.speed, fhi = right.speed;
+  if (Math.abs(flo) < 1e-13) return lo;
+  if (Math.abs(fhi) < 1e-13) return hi;
+  if (flo * fhi > 0) return null;
+  for (let i = 0; i < options.maxIterations && hi - lo > options.timeToleranceDays; i++) {
+    const mid = (lo + hi) / 2;
+    const fm = relativeAt(options, mid).relativeSpeedDegPerDay;
+    if (Math.abs(fm) < 1e-12) return mid;
+    if (flo * fm <= 0) {
+      hi = mid;
+      fhi = fm;
+    } else {
+      lo = mid;
+      flo = fm;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
 function refineCrossing(options, t0, t1, u0, u1, target) {
   const phaseAt = jd => {
     const fraction = (jd - t0) / (t1 - t0);
@@ -101,6 +122,23 @@ export function findExactAspectEvents(input) {
     const state = relativeAt(options, jd);
     samples.push({ jd, raw: state.raw, speed: state.relativeSpeedDegPerDay });
   }
+
+  // Insert relative-motion stations before unwrapping. This catches a pair
+  // of aspect crossings hidden inside one coarse interval around a reversal.
+  const stations = [];
+  for (let i = 0; i < samples.length - 1; i++) {
+    const left = samples[i], right = samples[i + 1];
+    if (left.speed * right.speed < 0) {
+      const jd = refineStation(options, left, right);
+      if (jd !== null && jd > left.jd + options.timeToleranceDays &&
+          jd < right.jd - options.timeToleranceDays) {
+        const state = relativeAt(options, jd);
+        stations.push({ jd, raw: state.raw, speed: state.relativeSpeedDegPerDay });
+      }
+    }
+  }
+  samples.push(...stations);
+  samples.sort((a, b) => a.jd - b.jd);
 
   let unwrapped = samples[0].raw;
   samples[0].phase = unwrapped;
