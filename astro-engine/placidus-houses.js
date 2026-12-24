@@ -51,6 +51,11 @@ function findAboveHorizonCusp(target,ramcDeg,latitudeDeg,obliquityDeg) {
     const valid=state && state.altitude>=0 && Math.abs(state.paf)<=1.0000001;
     if(valid) {
       const error=state.paf-target;
+      const addRoot=root=>{
+        const normalized=wrap(root);
+        if(!roots.some(value=>Math.abs(signed(value-normalized))<1e-7)) roots.push(normalized);
+      };
+      if(Math.abs(error)<1e-10) addRoot(raw);
       if(previous && previous.error*error<0) {
         let low=previous.raw,high=raw;
         let lowError=previous.error;
@@ -64,8 +69,7 @@ function findAboveHorizonCusp(target,ramcDeg,latitudeDeg,obliquityDeg) {
           if(lowError*midError<=0) high=mid;
           else {low=mid;lowError=midError;}
         }
-        const root=wrap((low+high)/2);
-        if(!roots.some(value=>Math.abs(signed(value-root))<1e-7)) roots.push(root);
+        addRoot((low+high)/2);
       }
       previous={raw,error};
     } else {
