@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { createVSOP87AChartAdapter } from "../astro-engine/chart-adapter-vsop87.js";
+import { calculatePlacidusHouses, greenwichMeanSiderealTimeDeg, placidusPointFactor } from "../astro-engine/placidus-houses.js";
 import {
   vsop87AGeocentricVector,
   vsop87AGeocentricSunVector
@@ -400,6 +401,49 @@ test("AstroVita standalone HTML loads the offline time-zone bundle and removes f
   for(const script of inline) new vm.Script(script);
 });
 
+
+
+test("Placidus cusps reproduce the Astrodienst RAMC 70 latitude 60 reference table", () => {
+  const result=calculatePlacidusHouses({ramcDeg:70,latitudeDeg:60,obliquityDeg:23+26/60+20/3600});
+  const expected=[
+    167.5652778,187.2594444,214.4119444,251.5339189,
+    292.5815341,324.0681676,347.5652778,7.2595224,
+    34.4119993,71.5338889,112.5816667,144.0680556
+  ];
+  result.houses.forEach((value,index)=>assert.ok(Math.abs(((value-expected[index]+180)%360+360)%360-180)<0.0003,
+    `house ${index+1}: expected ${expected[index]}, received ${value}`));
+  assert.ok(Math.abs(result.ASC-expected[0])<0.0003);
+  assert.ok(Math.abs(result.MC-expected[9])<0.0003);
+  assert.ok(Math.abs(placidusPointFactor(result.houses[10],70,60,23+26/60+20/3600)-1/3)<1e-8);
+});
+
+test("Placidus cusps reproduce the Astrodienst RAMC 170 latitude 60 reference table", () => {
+  const result=calculatePlacidusHouses({ramcDeg:170,latitudeDeg:60,obliquityDeg:23+26/60+20/3600});
+  const expected={
+    ASC:229.2594444,house2:259.3575,house3:305.5211111,
+    MC:169.1211111,house11:197.3713889,house12:215.9319444
+  };
+  for(const [key,value] of Object.entries(expected)) {
+    const actual=key==="ASC"?result.ASC:key==="MC"?result.MC:
+      key==="house2"?result.houses[1]:key==="house3"?result.houses[2]:
+      key==="house11"?result.houses[10]:result.houses[11];
+    assert.ok(Math.abs(((actual-value+180)%360+360)%360-180)<0.0003,
+      `${key}: expected ${value}, received ${actual}`);
+  }
+});
+
+test("Placidus cusps are exactly opposite in house pairs and reject unvalidated polar latitudes", () => {
+  const result=calculatePlacidusHouses({ramcDeg:123.4,latitudeDeg:48.8,obliquityDeg:23.4});
+  for(let i=0;i<6;i++) {
+    const opposite=((result.houses[i+6]-result.houses[i]+180)%360+360)%360-180;
+    assert.ok(Math.abs(Math.abs(opposite)-180)<1e-8);
+  }
+  assert.throws(()=>calculatePlacidusHouses({ramcDeg:100,latitudeDeg:66,obliquityDeg:23.4}),RangeError);
+});
+
+test("Greenwich mean sidereal time reproduces the J2000 reference", () => {
+  assert.ok(Math.abs(greenwichMeanSiderealTimeDeg(2451545.0)-280.46061837)<1e-8);
+});
 
 test("standalone chart uses VSOP87A for planets and includes both mean lunar nodes", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
