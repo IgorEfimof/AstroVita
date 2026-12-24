@@ -1,0 +1,38 @@
+name: AstroVita aspect events vs JPL Horizons
+
+on:
+  push:
+    branches:
+      - feature/astro-engine-accuracy
+    paths:
+      - "scripts/aspect-events-horizons-check.mjs"
+      - "astro-engine/aspect-events.js"
+      - "astro-engine/chart-adapter-vsop87.js"
+      - "astro-engine/time-scales.js"
+      - "astro-engine/frames-vsop87.js"
+      - "astro-engine/frames-iau2006.js"
+      - "astro-engine/lunar-vector.js"
+      - "astro-engine/lunar-nodes.js"
+      - "astro-engine/vsop87a-candidate.js"
+      - "vendor/vsop87a.min.js"
+      - ".github/workflows/aspect-horizons.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aspect-horizons-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare exact aspect event times with independent JPL Horizons vectors
+        run: node scripts/aspect-events-horizons-check.mjs
