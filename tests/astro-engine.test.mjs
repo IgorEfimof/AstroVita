@@ -87,3 +87,15 @@ test("angular rate handles retrograde wrap across 0 degrees", () => {
   const rate = angularRateDegPerDay(t => (1 - t + 360) % 360, 0, 1);
   assert.equal(rate, -1);
 });
+
+
+test("geocentric positions and speed are available at both validity boundaries", () => {
+  for (const jd of [2378496.5, 2469807.5]) {
+    for (const key of ["MERC","VEN","MARS","JUP","SAT"]) {
+      const p = jplGeocentricPosition(key, jd);
+      assert.ok(Number.isFinite(p.lon), key + " longitude at " + jd);
+      assert.ok(Number.isFinite(p.spd), key + " speed at " + jd);
+      assert.equal(p.rx, p.spd < 0);
+    }
+  }
+});
