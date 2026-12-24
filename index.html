@@ -261,6 +261,12 @@ svg{width:100%;height:130px;display:block}
 const D2R=Math.PI/180,R2D=180/Math.PI,J2000=2451545.0;
 const norm=a=>((a%360)+360)%360;
 const diff=(a,b)=>{let d=Math.abs(norm(a)-norm(b));return d>180?360-d:d;};
+const nowJD=()=>Date.now()/86400000+2440587.5;
+function localJD(y,m,d,hh,mm,zone){
+ return AstroTimeZone.localDateTimeToJDUTC({year:y,month:m,day:d,hour:hh,minute:mm},zone).jdUTC;
+}
+function localTimeAtJD(jd,zone){return AstroTimeZone.formatJDInZone(jd,zone);}
+function resolvedZone(city,zone){return zone||AstroTimeZone.cityTimeZoneForName(city)||"Europe/Moscow";}
 function mskJD(y,m,d,hh,mm,ss=0){const ut=hh-3+mm/60+ss/3600;
  let Y=y,M=m;if(M<=2){Y--;M+=12;}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);
  return Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5+ut/24;}
