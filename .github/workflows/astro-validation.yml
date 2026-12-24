@@ -10,6 +10,7 @@ on:
       - "vendor/**"
       - "tests/**"
       - "scripts/build-chart-adapter-browser.mjs"
+      - "scripts/build-vsop87a-chart-adapter-browser.mjs"
       - ".github/workflows/astro-validation.yml"
   pull_request:
     branches:
@@ -31,7 +32,8 @@ jobs:
       - name: Verify generated offline chart adapter bundle
         run: |
           node scripts/build-chart-adapter-browser.mjs
-          git diff --exit-code -- astro-engine/chart-adapter-browser.js
+          node scripts/build-vsop87a-chart-adapter-browser.mjs
+          git diff --exit-code -- astro-engine/chart-adapter-browser.js astro-engine/chart-adapter-vsop87-browser.js
       - name: Check standalone ephemeris math
         run: node --test tests/astro-engine.test.mjs
       - name: Check inline application JavaScript syntax
