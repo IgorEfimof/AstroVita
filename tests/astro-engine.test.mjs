@@ -486,7 +486,7 @@ test("unified chart adapter returns all bodies in mean ecliptic of date", () => 
     assert.equal(state.jdUTC,jdUTC);
     assert.ok(Number.isFinite(state.jdTT) && Number.isFinite(state.jdTDB));
   }
-  assert.ok(Math.abs(((positions.SOUTH_NODE.lon-positions.NORTH_NODE.lon+540)%360)-180)<1e-8);
+  assert.ok(Math.abs(((positions.SOUTH_NODE.lon-positions.NORTH_NODE.lon+360)%360)-180)<1e-8);
 });
 
 test("unified chart adapter produces stable finite positions at reference epochs", () => {
