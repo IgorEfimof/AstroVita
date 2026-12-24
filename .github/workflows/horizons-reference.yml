@@ -38,3 +38,5 @@ jobs:
         run: node scripts/horizons-sun-check.mjs
       - name: Compare geocentric ecliptic longitude rates and retrograde stations with Horizons
         run: node scripts/horizons-longitude-rate-check.mjs
+
+# Re-run reference validation after parser correction.
