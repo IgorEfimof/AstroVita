@@ -39,3 +39,10 @@ The CI suite now passes 37 tests, including a check that all 62 city names in th
 2. Confirm that old exported JSON records load and re-save with a sensible city-based zone fallback.
 3. Decide and document the application's historical calendar convention for dates before local standard-time records are reliable.
 4. Only after these checks, move on to remaining apparent/geometric coordinate policy and the unified calculation adapter.
+
+
+## Отдельный слой астрономических шкал времени (2026-12-24)
+
+Добавлен, но пока не подключён к интерфейсу, модуль `astro-engine/time-scales.js`. Он преобразует JD UTC в отдельные JD UT1, TT и TDB. TT рассчитывается по TAI−UTC с 1972 года и по оценке ΔT NASA до 1972 года; TDB использует короткую периодическую аппроксимацию. Ограничения и точность подробно зафиксированы в `docs/TIME-SCALES.md`.
+
+GitHub Actions run `51627102947` подтвердил **42/42 теста**. Это проверка автономного модуля; она ещё не означает, что временные шкалы подключены к карте или что проверка Safari завершена.
