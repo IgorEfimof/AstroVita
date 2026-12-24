@@ -452,3 +452,15 @@ test("time-scale conversion rejects invalid and unsupported epochs", () => {
   assert.throws(()=>astronomicalTimesFromUTC(jdFromISO("2051-01-01T00:00:00Z")),RangeError);
   assert.throws(()=>tdbMinusTTSeconds(Infinity),TypeError);
 });
+
+
+test("offline time-scale browser bundle matches the tested source module", async () => {
+  const source=await readFile(new URL("../astro-engine/time-scales-browser.js",import.meta.url),"utf8");
+  const window={};
+  vm.runInNewContext(source,{window});
+  assert.equal(typeof window.AstroTimeScales.astronomicalTimesFromUTC,"function");
+  const jd=Date.parse("2000-01-01T12:00:00Z")/86400000+2440587.5;
+  const result=window.AstroTimeScales.astronomicalTimesFromUTC(jd);
+  assert.equal(result.taiMinusUTCSeconds,32);
+  assert.ok(result.jdTT>result.jdUTC && result.jdTDB>result.jdTT);
+});
