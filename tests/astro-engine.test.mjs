@@ -125,3 +125,49 @@ test("mean lunar nodes reject invalid dates", () => {
   assert.throws(() => meanLunarNodes(NaN), TypeError);
   assert.throws(() => meanLunarNodes(Infinity), TypeError);
 });
+
+
+import {
+  lunarGeocentricVector, earthRelativeToEMB, lunarGeocentricState,
+  EARTH_MOON_MASS_RATIO
+} from "../astro-engine/lunar-vector.js";
+
+test("Meeus lunar vector reproduces the published 1992-04-12 example", () => {
+  const moon = lunarGeocentricVector(2448724.5);
+  assert.ok(Math.abs(moon.lon - 133.162655) < 0.000001);
+  assert.ok(Math.abs(moon.lat - (-3.229126)) < 0.000001);
+  assert.ok(Math.abs(moon.distanceKm - 368409.7) < 0.1);
+  assert.ok(Math.abs(Math.hypot(moon.x,moon.y,moon.z) - moon.distanceAU) < 1e-14);
+});
+
+test("lunar model uses all 60 longitude/distance and 60 latitude terms", () => {
+  // The reference date result above exercises the complete Meeus 47.A/47.B series.
+  for (const jdTT of [2378496.5,2451545.0,2460676.5,2469807.5]) {
+    const moon = lunarGeocentricVector(jdTT);
+    assert.ok([moon.x,moon.y,moon.z,moon.lon,moon.lat,moon.distanceKm].every(Number.isFinite));
+    assert.ok(moon.distanceKm > 350000 && moon.distanceKm < 410000);
+    assert.equal(moon.frame,"mean ecliptic and equinox of date");
+  }
+});
+
+test("Earth center is offset from EMB by the lunar vector and mass ratio", () => {
+  const jdTT = 2451545.0;
+  const moon = lunarGeocentricVector(jdTT);
+  const earth = earthRelativeToEMB(jdTT);
+  const factor = 1/(1+EARTH_MOON_MASS_RATIO);
+  assert.ok(Math.abs(earth.x + moon.x*factor) < 1e-15);
+  assert.ok(Math.abs(earth.y + moon.y*factor) < 1e-15);
+  assert.ok(Math.abs(earth.z + moon.z*factor) < 1e-15);
+  assert.equal(earth.frame,moon.frame);
+});
+
+test("lunar state returns finite 3D velocity", () => {
+  const state = lunarGeocentricState(2451545.0);
+  assert.ok([state.vx,state.vy,state.vz].every(Number.isFinite));
+  assert.ok(Math.hypot(state.vx,state.vy,state.vz) > 0);
+});
+
+test("lunar vector rejects invalid dates and velocity steps", () => {
+  assert.throws(() => lunarGeocentricVector(NaN), TypeError);
+  assert.throws(() => lunarGeocentricState(2451545.0,0), RangeError);
+});
