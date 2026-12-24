@@ -11,6 +11,7 @@ on:
       - "tests/**"
       - "scripts/build-chart-adapter-browser.mjs"
       - "scripts/build-vsop87a-chart-adapter-browser.mjs"
+      - "scripts/build-placidus-houses-browser.mjs"
       - "scripts/horizons-lunar-rate-check.mjs"
       - ".github/workflows/astro-validation.yml"
   pull_request:
@@ -34,7 +35,8 @@ jobs:
         run: |
           node scripts/build-chart-adapter-browser.mjs
           node scripts/build-vsop87a-chart-adapter-browser.mjs
-          git diff --exit-code -- astro-engine/chart-adapter-browser.js astro-engine/chart-adapter-vsop87-browser.js
+          node scripts/build-placidus-houses-browser.mjs
+          git diff --exit-code -- astro-engine/chart-adapter-browser.js astro-engine/chart-adapter-vsop87-browser.js astro-engine/placidus-houses-browser.js
       - name: Check standalone ephemeris math
         run: node --test tests/*.test.mjs
       - name: Check Horizons validation script syntax
