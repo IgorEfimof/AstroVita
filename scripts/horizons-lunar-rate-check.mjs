@@ -41,7 +41,10 @@ function parse(payload){
     [/Center body name.*\(399\)/i,"Earth center"],
     [/Reference frame.*ICRF/i,"ICRF frame"],
     [/Output units.*AU-D/i,"AU-D units"]
-  ]) if(!header.some(line=>re.test(line) && (label!=="Moon target" || /\(301\)/i.test(line))) throw new Error("Horizons header did not confirm "+label);
+  ]) {
+    const found=header.some(line=>re.test(line) && (label!=="Moon target" || /\(301\)/i.test(line)));
+    if(!found) throw new Error("Horizons header did not confirm "+label);
+  }
   const rows=[];
   for(const line of result.slice(start+5,end).split(/\r?\n/)){
     const f=line.split(",");
