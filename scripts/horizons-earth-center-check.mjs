@@ -5,7 +5,7 @@
  * Earth-center offset. Horizons is queried sequentially, one request per body,
  * at four TDB epochs, relative to Earth's center (@399) in ICRF.
  */
-import { jplEarthCenteredVector } from "../astro-engine/geocentric.js";
+import { jplEarthCenteredVector, jplEarthCenteredVelocity } from "../astro-engine/geocentric.js";
 import { jplHeliocentricVector, subtractVectors } from "../astro-engine/jpl-kepler.js";
 
 const API = "https://ssd.jpl.nasa.gov/api/horizons.api";
@@ -50,10 +50,16 @@ function parseHorizons(payload, body, centerId) {
     throw new Error("Horizons did not confirm ICRF");
   }
   const table = result.slice(start + 5, end);
+  if (!headerLines.some(line => /Output units/i.test(line) && /AU-D/i.test(line))) {
+    throw new Error("Horizons did not confirm AU-D units");
+  }
   const rows = [];
   for (const line of table.split(/\r?\n/)) {
-    const nums = line.split(",").map(finiteNumber).filter(n => n !== null);
-    if (nums.length >= 3) rows.push({ x: nums.at(-3), y: nums.at(-2), z: nums.at(-1) });
+    const fields=line.split(",");
+    const values=fields.slice(2,8).map(finiteNumber);
+    if(values.length===6 && values.every(Number.isFinite)) {
+      rows.push({x:values[0],y:values[1],z:values[2],vx:values[3],vy:values[4],vz:values[5]});
+    }
   }
   if (rows.length !== EPOCHS.length) {
     throw new Error(`Expected ${EPOCHS.length} Horizons XYZ rows, got ${rows.length}: ${table.slice(0, 1200)}`);
@@ -76,8 +82,29 @@ function tdbToTt(jdTDB) {
 }
 
 function toJplEquatorial(v) {
-  const c = Math.cos(EPSILON_JPL), s = Math.sin(EPSILON_JPL);
-  return { x: v.x, y: v.y * c - v.z * s, z: v.y * s + v.z * c };
+  const c=Math.cos(EPSILON_JPL),s=Math.sin(EPSILON_JPL);
+  return {x:v.x,y:v.y*c-v.z*s,z:v.y*s+v.z*c};
+}
+function fromJplEquatorial(v) {
+  const c=Math.cos(EPSILON_JPL),s=Math.sin(EPSILON_JPL);
+  return {x:v.x,y:v.y*c+v.z*s,z:-v.y*s+v.z*c};
+}
+function jplEmbVelocity(key,jdTDB,h=0.01) {
+  const before=subtractVectors(jplHeliocentricVector(key,jdTDB-h),jplHeliocentricVector("EMB",jdTDB-h));
+  const after=subtractVectors(jplHeliocentricVector(key,jdTDB+h),jplHeliocentricVector("EMB",jdTDB+h));
+  return {x:(after.x-before.x)/(2*h),y:(after.y-before.y)/(2*h),z:(after.z-before.z)/(2*h)};
+}
+function rateDegPerDay(p,v) {
+  return (p.x*v.y-p.y*v.x)/(p.x*p.x+p.y*p.y)*180/Math.PI;
+}
+function velocityMetrics(model,reference) {
+  const dx=model.x-reference.x,dy=model.y-reference.y,dz=model.z-reference.z;
+  return {
+    velocityErrorKmS:Math.hypot(dx,dy,dz)*AU_KM/86400,
+    modelAngularRateDegPerDay:rateDegPerDay(model.position,model),
+    horizonsAngularRateDegPerDay:rateDegPerDay(reference.position,reference),
+    angularRateErrorDegPerDay:rateDegPerDay(model.position,model)-rateDegPerDay(reference.position,reference)
+  };
 }
 
 function metrics(model, reference) {
@@ -111,7 +138,7 @@ async function fetchBody(body, centerId) {
     REF_SYSTEM: "'ICRF'",
     VEC_CORR: "'NONE'",
     OUT_UNITS: "'AU-D'",
-    VEC_TABLE: "'1'",
+    VEC_TABLE: "'2'",
     CSV_FORMAT: "'YES'",
     VEC_LABELS: "'NO'"
   });
@@ -139,20 +166,24 @@ async function main() {
       const jdTT = tdbToTt(jdTDB);
       const planetHelio = jplHeliocentricVector(body.key, jdTDB);
       const embHelio = jplHeliocentricVector("EMB", jdTDB);
-      const modelEmb = toJplEquatorial(subtractVectors(planetHelio, embHelio));
-      const modelEarth = toJplEquatorial(jplEarthCenteredVector(body.key, jdTDB, jdTT));
-      const horizonsEmb = embReference.rows[j];
-      const horizonsEarth = earthReference.rows[j];
-      const modelEarthOffset = {
-        x: modelEmb.x - modelEarth.x,
-        y: modelEmb.y - modelEarth.y,
-        z: modelEmb.z - modelEarth.z
-      };
-      const horizonsEarthOffset = {
-        x: horizonsEmb.x - horizonsEarth.x,
-        y: horizonsEmb.y - horizonsEarth.y,
-        z: horizonsEmb.z - horizonsEarth.z
-      };
+      const modelEmb=toJplEquatorial(subtractVectors(planetHelio,embHelio));
+      const modelEarthPosition=jplEarthCenteredVector(body.key,jdTDB,jdTT);
+      const modelEarthVelocity=jplEarthCenteredVelocity(body.key,jdTDB,jdTT);
+      const modelEarth=toJplEquatorial(modelEarthPosition);
+      const modelEarthV=toJplEquatorial(modelEarthVelocity);
+      const modelEmbV=toJplEquatorial(jplEmbVelocity(body.key,jdTDB));
+      const horizonsEmb=embReference.rows[j];
+      const horizonsEarth=earthReference.rows[j];
+      const horizonsEmbV={x:horizonsEmb.vx,y:horizonsEmb.vy,z:horizonsEmb.vz};
+      const horizonsEarthV={x:horizonsEarth.vx,y:horizonsEarth.vy,z:horizonsEarth.vz};
+      const modelEarthOffset={x:modelEmb.x-modelEarth.x,y:modelEmb.y-modelEarth.y,z:modelEmb.z-modelEarth.z};
+      const horizonsEarthOffset={x:horizonsEmb.x-horizonsEarth.x,y:horizonsEmb.y-horizonsEarth.y,z:horizonsEmb.z-horizonsEarth.z};
+      const modelEarthOffsetV={x:modelEmbV.x-modelEarthV.x,y:modelEmbV.y-modelEarthV.y,z:modelEmbV.z-modelEarthV.z};
+      const horizonsEarthOffsetV={x:horizonsEmbV.x-horizonsEarthV.x,y:horizonsEmbV.y-horizonsEarthV.y,z:horizonsEmbV.z-horizonsEarthV.z};
+      const modelEarthVEC={...modelEarthV,position:modelEarth};
+      const horizonsEarthVEC={...fromJplEquatorial(horizonsEarthV),position:fromJplEquatorial(horizonsEarth)};
+      const modelEarthOffsetVEC={...modelEarthOffsetV,position:fromJplEquatorial(modelEarthOffset)};
+      const horizonsEarthOffsetVEC={...fromJplEquatorial(horizonsEarthOffsetV),position:fromJplEquatorial(horizonsEarthOffset)};
       const result = {
         body: body.name,
         jdTDB,
@@ -162,15 +193,17 @@ async function main() {
           horizonsXYZ_AU: horizonsEmb,
           ...metrics(modelEmb, horizonsEmb)
         },
-        earthCenter: {
-          modelXYZ_AU: modelEarth,
-          horizonsXYZ_AU: horizonsEarth,
-          ...metrics(modelEarth, horizonsEarth)
+        earthCenter:{
+          modelXYZ_AU:modelEarth,horizonsXYZ_AU:horizonsEarth,
+          ...metrics(modelEarth,horizonsEarth),
+          modelVelocity_AU_day:modelEarthV,horizonsVelocity_AU_day:horizonsEarthV,
+          ...velocityMetrics(modelEarthVEC,horizonsEarthVEC)
         },
-        earthOffset: {
-          modelXYZ_AU: modelEarthOffset,
-          horizonsXYZ_AU: horizonsEarthOffset,
-          ...metrics(modelEarthOffset, horizonsEarthOffset)
+        earthOffset:{
+          modelXYZ_AU:modelEarthOffset,horizonsXYZ_AU:horizonsEarthOffset,
+          ...metrics(modelEarthOffset,horizonsEarthOffset),
+          modelVelocity_AU_day:modelEarthOffsetV,horizonsVelocity_AU_day:horizonsEarthOffsetV,
+          ...velocityMetrics(modelEarthOffsetVEC,horizonsEarthOffsetVEC)
         }
       };
       all.push(result);
@@ -185,13 +218,17 @@ async function main() {
       maxEmbAngularErrorArcsec: Math.max(...rows.map(item => item.emb.angularErrorArcsec)),
       maxEarthAngularErrorArcsec: Math.max(...rows.map(item => item.earthCenter.angularErrorArcsec)),
       maxEarthOffsetErrorKm: Math.max(...rows.map(item => item.earthOffset.errorKm)),
-      maxEarthOffsetAngularErrorArcsec: Math.max(...rows.map(item => item.earthOffset.angularErrorArcsec))
+      maxEarthOffsetAngularErrorArcsec:Math.max(...rows.map(item=>item.earthOffset.angularErrorArcsec)),
+      maxEarthCenterVelocityErrorKmS:Math.max(...rows.map(item=>item.earthCenter.velocityErrorKmS)),
+      maxEarthOffsetVelocityErrorKmS:Math.max(...rows.map(item=>item.earthOffset.velocityErrorKmS)),
+      maxAngularRateErrorDegPerDay:Math.max(...rows.map(item=>Math.abs(item.earthCenter.angularRateErrorDegPerDay)))
     };
   });
   console.log(JSON.stringify({
     kind: "HORIZONS_EMB_AND_EARTH_CENTER_SUMMARY",
     apiVersion,
-    centers: ["@3 (Earth-Moon barycenter)", "@399 (Earth center)"],
+    centers:["@3 (Earth-Moon barycenter)","@399 (Earth center)"],
+    stateVector:"VEC_TABLE=2; XYZ and VXYZ; AU and AU/day",
     frame: "ICRF",
     timeInput: "TDB; lunar model input TT estimated with the standard periodic approximation",
     epochs: EPOCHS,
