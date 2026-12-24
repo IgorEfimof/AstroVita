@@ -100,10 +100,11 @@ async function main() {
       z:-reference.rows[i].y*Math.sin(EPSILON_JPL)+reference.rows[i].z*Math.cos(EPSILON_JPL)
     };
     const refDate=transformJplJ2000ToMeanEclipticDate(refJ2000,jdTT);
-    const modelLon=(Math.atan2(modelJ2000.y,modelJ2000.x)*R2D+360)%360;
+    const modelDate=transformJplJ2000ToMeanEclipticDate(modelJ2000,jdTT);
+    const modelLon=(Math.atan2(modelDate.y,modelDate.x)*R2D+360)%360;
     const refLon=(Math.atan2(refDate.y,refDate.x)*R2D+360)%360;
     const lonErrorArcsec=((((modelLon-refLon+540)%360)-180)*3600);
-    const modelLat=Math.atan2(modelJ2000.z,Math.hypot(modelJ2000.x,modelJ2000.y))*R2D;
+    const modelLat=Math.atan2(modelDate.z,Math.hypot(modelDate.x,modelDate.y))*R2D;
     const refLat=Math.atan2(refDate.z,Math.hypot(refDate.x,refDate.y))*R2D;
     const result={
       jdTDB,jdTT,modelLonDeg:modelLon,horizonsLonDeg:refLon,
