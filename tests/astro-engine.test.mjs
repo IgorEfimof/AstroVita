@@ -375,6 +375,7 @@ test("offline browser bundle exposes the same IANA conversion and city map", asy
 test("AstroVita standalone HTML loads the offline time-zone bundle and removes fixed-Moscow conversions", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/<script src="\.\/astro-engine\/time-zone-browser\.js"><\/script>/);
+  assert.match(html,/<script src="\.\/astro-engine\/time-scales-browser\.js"><\/script>/);
   assert.match(html,/id="timeZone"/);
   assert.match(html,/id="synTimeZone"/);
   assert.match(html,/localJD\(y,m,d,hh,mm,r\.timeZone\)/);
