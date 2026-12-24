@@ -108,13 +108,6 @@ async function fetchBody(body) {
   if(!response.ok) throw new Error("Horizons HTTP "+response.status+" for "+body.name);
   return parseHorizons(await response.json(),body);
 }
-function rates(rows) {
-  return rows.map((row,i)=>{
-    const a=rows[Math.max(0,i-1)],b=rows[Math.min(rows.length-1,i+1)];
-    const dt=b.jd-a.jd;
-    return dt>0?signed(row.lon===undefined?longitude(b):b.lon-(a.lon??0))/dt:0;
-  });
-}
 function longitudeRates(rows) {
   return rows.map((row,i)=>{
     const a=rows[Math.max(0,i-1)],b=rows[Math.min(rows.length-1,i+1)];
