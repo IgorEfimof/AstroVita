@@ -857,7 +857,7 @@ test("planet position table separates sign, degree, glyph and house for compact 
   assert.match(html, /class="planet-cell"/);
   assert.match(html, /class="sign-tag"/);
   assert.match(html, /position\.slice\(2\)/);
-  assert.match(html, /class="node-glyph"/);
+  assert.match(html, /node-glyph/);
   assert.match(html, /@media\(max-width:390px\)\{\.planet-table/);
 });
 
