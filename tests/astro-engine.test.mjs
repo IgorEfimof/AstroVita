@@ -229,7 +229,7 @@ test("frame transformations reject invalid vectors and dates", () => {
 });
 
 
-import { jplEarthCenteredVector, jplEarthCenteredPosition, jplGeocentricSunVector } from "../astro-engine/geocentric.js";
+import { jplEarthCenteredVector, jplEarthCenteredPosition, jplGeocentricSunVector, jplEarthCenteredVelocity, jplEarthCenteredState } from "../astro-engine/geocentric.js";
 
 test("Earth-centered planetary vectors apply the lunar EMB correction in a common J2000 frame", () => {
   for (const jd of [2378496.5,2451545.0,2460676.5,2469807.5]) {
@@ -264,4 +264,29 @@ test("geocentric Sun vector is finite and Earth-centered in J2000 mean ecliptic"
 
 test("geocentric Sun vector rejects missing time scales", () => {
   assert.throws(() => jplGeocentricSunVector(2451545.0,NaN), TypeError);
+});
+
+
+test("Earth-centered XYZ velocities are finite in the same fixed J2000 frame", () => {
+  for (const key of ["MERC","VEN","MARS","JUP","SAT"]) {
+    for (const jd of [2378496.5,2451545.0,2460676.5,2469807.5]) {
+      const h=0.01;
+      const tdb=Math.min(2469807.5-h,Math.max(2378496.5+h,jd));
+      const tt=tdb;
+      const velocity=jplEarthCenteredVelocity(key,tdb,tt,h);
+      assert.ok([velocity.x,velocity.y,velocity.z].every(Number.isFinite),key+" velocity must be finite");
+      assert.equal(velocity.unit,"AU/day");
+      const state=jplEarthCenteredState(key,tdb,tt,h);
+      assert.ok(Number.isFinite(state.angularRateDegPerDay),key+" angular rate must be finite");
+      assert.equal(state.retrograde,state.angularRateDegPerDay<0);
+      const xy2=state.x*state.x+state.y*state.y;
+      const expected=(state.x*state.vy-state.y*state.vx)/xy2*180/Math.PI;
+      assert.ok(Math.abs(state.angularRateDegPerDay-expected)<1e-12);
+    }
+  }
+});
+
+test("Earth-centered velocity rejects invalid finite-difference steps", () => {
+  assert.throws(()=>jplEarthCenteredVelocity("MARS",2451545,2451545,0),RangeError);
+  assert.throws(()=>jplEarthCenteredVelocity("MARS",2451545,2451545,1),RangeError);
 });
