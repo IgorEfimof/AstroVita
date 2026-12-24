@@ -104,11 +104,39 @@ async function fetchHorizonsBody(key, times) {
       CSV_FORMAT: "'YES'",
       VEC_LABELS: "'NO'"
     });
-    const response = await fetch(API + "?" + params.toString(), {
-      headers: { accept: "application/json" }
-    });
-    if (!response.ok) throw new Error("Horizons HTTP " + response.status + " for " + key);
-    rows.push(...parseHorizons(await response.json(), key, chunk.length));
+    let payload = null;
+    let lastError = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const response = await fetch(API + "?" + params.toString(), {
+          headers: { accept: "application/json" },
+          signal: AbortSignal.timeout(60000)
+        });
+        if (!response.ok) {
+          const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+          const detail = "Horizons HTTP " + response.status + " for " + key;
+          if (!retryable || attempt === 4) throw new Error(detail);
+          const retryAfter = Number(response.headers.get("retry-after"));
+          const delay = Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.min(retryAfter * 1000, 30000)
+            : Math.min(1500 * (2 ** attempt), 12000);
+          console.warn(detail + "; retry " + (attempt + 1) + "/4 in " + delay + " ms");
+          await sleep(delay);
+          continue;
+        }
+        payload = await response.json();
+        break;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 4) throw error;
+        const delay = Math.min(1500 * (2 ** attempt), 12000);
+        console.warn("Horizons request failed for " + key + ": " +
+          (error?.message || String(error)) + "; retry " + (attempt + 1) + "/4 in " + delay + " ms");
+        await sleep(delay);
+      }
+    }
+    if (!payload) throw lastError || new Error("Horizons returned no payload for " + key);
+    rows.push(...parseHorizons(payload, key, chunk.length));
     if (offset + BATCH_SIZE < times.length) await sleep(1100);
   }
   return rows;
