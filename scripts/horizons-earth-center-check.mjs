@@ -90,9 +90,13 @@ function fromJplEquatorial(v) {
   return {x:v.x,y:v.y*c+v.z*s,z:-v.y*s+v.z*c};
 }
 function jplEmbVelocity(key,jdTDB,h=0.01) {
-  const before=subtractVectors(jplHeliocentricVector(key,jdTDB-h),jplHeliocentricVector("EMB",jdTDB-h));
-  const after=subtractVectors(jplHeliocentricVector(key,jdTDB+h),jplHeliocentricVector("EMB",jdTDB+h));
-  return {x:(after.x-before.x)/(2*h),y:(after.y-before.y)/(2*h),z:(after.z-before.z)/(2*h)};
+  const start=2378496.5,end=2469807.5;
+  const beforeJD=jdTDB-h<start?jdTDB:jdTDB-h;
+  const afterJD=jdTDB+h>end?jdTDB:jdTDB+h;
+  const before=subtractVectors(jplHeliocentricVector(key,beforeJD),jplHeliocentricVector("EMB",beforeJD));
+  const after=subtractVectors(jplHeliocentricVector(key,afterJD),jplHeliocentricVector("EMB",afterJD));
+  const dt=afterJD-beforeJD;
+  return {x:(after.x-before.x)/dt,y:(after.y-before.y)/dt,z:(after.z-before.z)/dt};
 }
 function rateDegPerDay(p,v) {
   return (p.x*v.y-p.y*v.x)/(p.x*p.x+p.y*p.y)*180/Math.PI;
