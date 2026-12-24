@@ -1,0 +1,21 @@
+name: AstroVita JPL Horizons reference check
+
+on:
+  push:
+    branches:
+      - feature/astro-engine-accuracy
+    paths:
+      - "astro-engine/jpl-kepler.js"
+      - "scripts/horizons-reference-check.mjs"
+      - ".github/workflows/horizons-reference.yml"
+
+jobs:
+  horizons-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare JPL Table 1 vectors with Horizons
+        run: node scripts/horizons-reference-check.mjs
