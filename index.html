@@ -500,6 +500,12 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.strokeStyle=d%30===0?v('--ink'):v('--muted');
   ctx.globalAlpha=d%30===0?1:d%10===0?.85:d%5===0?.65:.42;
   ctx.lineWidth=d%30===0?2.4:d%10===0?1.8:d%5===0?1.3:.8;ctx.stroke();
+  if(d%10===0){
+   const label=point(d,R-56);
+   ctx.fillStyle=v('--muted');ctx.font="bold 12px sans-serif";
+   ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText((d%30)+"°",label.x,label.y);
+  }
  }
  ctx.globalAlpha=1;
 
@@ -544,9 +550,15 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  });
 
  // Планеты: символы и градусные подписи на разнесённых радиальных дорожках.
- const sorted=[...ch.pos].sort((a,b)=>a.lon-b.lon);
- sorted.forEach((p,i)=>{
-  const lane=i%3,rad=R-92-lane*29,pp=point(p.lon,rad),lp=point(p.lon,rad-34);
+ const sorted=[...ch.pos].sort((a,b)=>a.lon-b.lon),laneItems=[[],[],[]];
+ sorted.forEach(p=>{
+  let lane=0,best=-1;
+  for(let j=0;j<3;j++){
+   const nearest=laneItems[j].length?Math.min(...laneItems[j].map(L=>diff(L,p.lon))):180;
+   if(nearest>best){best=nearest;lane=j;}
+  }
+  laneItems[lane].push(p.lon);
+  const rad=R-92-lane*29,pp=point(p.lon,rad),lp=point(p.lon,rad-34);
   const col=p.k===hi?v('--asc'):(p.rx?v('--rx'):v('--planet'));
   ctx.save();
   if(p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
