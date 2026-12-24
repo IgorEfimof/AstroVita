@@ -9,6 +9,7 @@ on:
       - "astro-engine/frames-vsop87.js"
       - "astro-engine/vsop87a-candidate.js"
       - "vendor/vsop87a.min.js"
+      - ".github/workflows/vsop87a-horizons.yml"
   workflow_dispatch:
 
 permissions:
