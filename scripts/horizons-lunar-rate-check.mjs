@@ -25,7 +25,7 @@ function tdbToTt(jdTDB){
 }
 function finiteNumber(value){
   const s=value.trim();
-  if(!/^[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[EeDd][-+]?\\d+)?$/.test(s)) return null;
+  if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?$/.test(s)) return null;
   const n=Number(s.replace(/[dD]/,"E"));
   return Number.isFinite(n)?n:null;
 }
@@ -35,15 +35,15 @@ function parse(payload){
   if(payload.error) throw new Error("Horizons API error: "+payload.error);
   const result=payload.result||"",start=result.indexOf("$$SOE"),end=result.indexOf("$$EOE");
   if(start<0||end<=start) throw new Error("Horizons response has no ephemeris data");
-  const header=result.slice(0,start).split(/\\r?\\n/);
+  const header=result.slice(0,start).split(/\r?\n/);
   for(const [re,label] of [
-    [/Target body name.*\\(301\\)/i,"Moon target"],
-    [/Center body name.*\\(399\\)/i,"Earth center"],
+    [/Target body name/i,"Moon target"],
+    [/Center body name.*\(399\)/i,"Earth center"],
     [/Reference frame.*ICRF/i,"ICRF frame"],
     [/Output units.*AU-D/i,"AU-D units"]
   ]) if(!header.some(line=>re.test(line))) throw new Error("Horizons header did not confirm "+label);
   const rows=[];
-  for(const line of result.slice(start+5,end).split(/\\r?\\n/)){
+  for(const line of result.slice(start+5,end).split(/\r?\n/)){
     const f=line.split(",");
     const jd=finiteNumber(f[0]),xyz=f.slice(2,5).map(finiteNumber);
     if(Number.isFinite(jd)&&xyz.length===3&&xyz.every(Number.isFinite)) rows.push({jd,x:xyz[0],y:xyz[1],z:xyz[2]});
