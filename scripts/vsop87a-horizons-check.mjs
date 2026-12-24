@@ -23,6 +23,7 @@ const STOP="2027-01-01";
 const STEP_DAYS=1;
 const CHECK_EPOCHS=[2378496.5,2451545.0,2460676.5,2469807.5];
 const FINE_STEP_DAYS=0.001;
+const OUTER_FINE_STEP_DAYS=0.0001;
 const FINE_RADIUS_STEPS=30;
 const BODIES=[
   {key:"MERC",id:"199",name:"Mercury"},
@@ -159,12 +160,12 @@ function matchStations(modelStations,referenceStations) {
     return {modelJD:s.jd,referenceJD:ref.jd,differenceDays:s.jd-ref.jd,direction:s.direction};
   });
 }
-function makeFineTimes(pairs) {
+function makeFineTimes(pairs,stepDays=FINE_STEP_DAYS) {
   const values=new Set();
   for(const pair of pairs) {
     if(pair.referenceJD===null) continue;
     const center=(pair.modelJD+pair.referenceJD)/2;
-    for(let i=-FINE_RADIUS_STEPS;i<=FINE_RADIUS_STEPS;i++) values.add(Number((center+i*FINE_STEP_DAYS).toFixed(8)));
+    for(let i=-FINE_RADIUS_STEPS;i<=FINE_RADIUS_STEPS;i++) values.add(Number((center+i*stepDays).toFixed(8)));
   }
   return [...values].sort((a,b)=>a-b);
 }
@@ -251,7 +252,9 @@ async function main() {
       };
     });
 
-    const fineTimes=makeFineTimes(summary.stationComparisons);
+    const fineStepDays=(body.key==="JUP"||body.key==="SAT")?OUTER_FINE_STEP_DAYS:FINE_STEP_DAYS;
+    const fineTimes=makeFineTimes(summary.stationComparisons,fineStepDays);
+    summary.stationRefinement={stepDays:fineStepDays,radiusDays:FINE_RADIUS_STEPS*fineStepDays};
     if(fineTimes.length) {
       const fineReference=await fetchBody(body,fineTimes);
       const fineModelRows=[];
@@ -266,7 +269,7 @@ async function main() {
       summary.refinedStationComparisons=summary.stationComparisons.map(pair=>{
         if(pair.referenceJD===null) return {...pair,refinedModelJD:null,refinedReferenceJD:null,refinedDifferenceDays:null};
         const center=(pair.modelJD+pair.referenceJD)/2;
-        const windowDays=FINE_RADIUS_STEPS*FINE_STEP_DAYS+0.001;
+        const windowDays=FINE_RADIUS_STEPS*fineStepDays+fineStepDays;
         const lo=center-windowDays,hi=center+windowDays;
         const m=fineModelRows.filter(row=>row.jd>=lo&&row.jd<=hi);
         const h=fineReferenceRows.filter(row=>row.jd>=lo&&row.jd<=hi);
@@ -298,7 +301,7 @@ async function main() {
     timeScale:"VSOP87A input TT; Horizons vectors TDB converted to TT with standard periodic TDB-TT approximation",
     interval:{start:START,stop:STOP,stepDays:STEP_DAYS},
     additionalEpochsTDB:CHECK_EPOCHS,
-    stationRefinement:{stepDays:FINE_STEP_DAYS,radiusDays:FINE_RADIUS_STEPS*FINE_STEP_DAYS},
+    stationRefinement:{innerPlanetStepDays:FINE_STEP_DAYS,outerPlanetStepDays:OUTER_FINE_STEP_DAYS,radiusSteps:FINE_RADIUS_STEPS},
     rateMethod:"central finite difference of date-frame ecliptic longitude on the same daily grid",
     totalRetrogradeSignDisagreements:allMismatches,
     nonNearStationSignDisagreements:nonNearStationMismatches,
