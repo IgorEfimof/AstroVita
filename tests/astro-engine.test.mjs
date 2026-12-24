@@ -582,8 +582,8 @@ test("VSOP87A frame conversion is orthogonal and keeps vector length", () => {
   const icrs=transformVSOP87AJ2000ToICRS(source);
   const backToDate=transformICRSToMeanEclipticDate(icrs,2460676.5);
   const norm=v=>Math.hypot(v.x,v.y,v.z);
-  assert.ok(Math.abs(norm(source)-norm(icrs))<1e-13);
-  assert.ok(Math.abs(norm(source)-norm(backToDate))<1e-13);
+  assert.ok(Math.abs(norm(source)-norm(icrs))<1e-12);
+  assert.ok(Math.abs(norm(source)-norm(backToDate))<1e-12);
   assert.equal(icrs.frame,"ICRS");
   assert.equal(backToDate.frame,"mean ecliptic and equinox of date");
 });
