@@ -64,6 +64,14 @@ th{color:var(--muted);font-weight:600}
 details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
 .apply{color:var(--good);font-weight:600}.sep{color:var(--bad)}
 .rx{color:var(--rx);font-weight:700}.st{color:var(--rx);font-weight:600}
+.planet-table .planet-cell{white-space:nowrap;font-weight:600}
+.planet-glyph{display:inline-block;min-width:23px;color:var(--planet);font-size:17px;text-align:center;margin-right:3px}
+.node-glyph{display:inline-block;min-width:23px;color:var(--node);font-size:17px;text-align:center;margin-right:3px;font-weight:700}
+.planet-table .position-cell{white-space:nowrap}
+.sign-tag{display:inline-block;padding:2px 5px;margin-right:4px;border-radius:6px;background:var(--zod);font-size:10px;color:var(--muted)}
+.planet-table .house-cell{text-align:center;font-weight:700}
+.planet-table .planet-highlight{color:var(--asc);background:var(--zod)}
+@media(max-width:390px){.planet-table{font-size:11px}.planet-table th,.planet-table td{padding:5px 2px}.sign-tag{font-size:9px;padding:2px 3px}.planet-glyph,.node-glyph{min-width:19px;margin-right:1px}}
 .badge{font-size:10px;padding:1px 5px;border-radius:6px;background:var(--zod)}
 .shp{font-size:11px;line-height:1.7;background:var(--zod);padding:7px;border-radius:10px;margin-top:6px}
 .aspect-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 12px;margin:9px auto 2px;font-size:11px;color:var(--ink)}
@@ -750,10 +758,12 @@ function run(){
  let h=`<b>${title}</b> · ${r.name||''} · ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})<br>`;
  h+=`<span class="pill">ASC ${fmt(ch.ASC)}</span><span class="pill">DSC ${fmt(ch.DSC)}</span>
      <span class="pill">MC ${fmt(ch.MC)}</span><span class="pill">IC ${fmt(ch.IC)}</span><br>`;
- h+='<table><tr><th>Планета</th><th>Положение</th><th>Дом</th><th>Упр. дома</th></tr>';
- ch.pos.forEach(p=>{const hs=houseOf(p.lon,ch.houses),sc=Math.floor(ch.houses[hs-1]/30);
-  h+=`<tr${p.k===hi?' style="color:var(--asc);font-weight:600"':''}><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td>
-  <td>${fmt(p.lon)}</td><td>${hs}</td><td>${PLANETS[MOD_SIGN_RULER[sc]].n.split(' ')[0]}</td></tr>`;});
+ h+='<table class="planet-table"><tr><th>Планета</th><th>Положение</th><th>Дом</th><th>Упр.</th></tr>';
+ ch.pos.forEach(p=>{const hs=houseOf(p.lon,ch.houses),sc=Math.floor(ch.houses[hs-1]/30),sign=Math.floor(norm(p.lon)/30),position=fmt(p.lon);
+  const glyph=p.n.split(' ')[0],name=p.n.slice(glyph.length).trim();
+  const node=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
+  h+=`<tr${p.k===hi?' class="planet-highlight"':''}><td class="planet-cell"><span class="${node?'node-glyph':'planet-glyph'}">${glyph}</span><span>${name}</span>${p.rx?' <span class="rx">℞</span>':''}</td>
+  <td class="position-cell"><span class="sign-tag">${SIGNS[sign]} ${SNAME[sign]}</span><b>${position.slice(2)}</b></td><td class="house-cell">${hs}</td><td>${PLANETS[MOD_SIGN_RULER[sc]].n.split(' ')[0]}</td></tr>`;});
  h+='</table>';
  if(ov){h+='<hr><b>'+(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты')+'</b><table>';
   ov.pos.forEach(p=>h+=`<tr><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td><td>${fmt(p.lon)}</td></tr>`);h+='</table>';}
