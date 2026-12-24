@@ -3,6 +3,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import {
+  vsop87AGeocentricVector,
+  vsop87AGeocentricSunVector
+} from "../astro-engine/vsop87a-candidate.js";
+import {
+  transformVSOP87AJ2000ToICRS,
+  transformICRSToMeanEclipticDate,
+  vsop87AFrameOrthogonalityError
+} from "../astro-engine/frames-vsop87.js";
+import {
   JPL_TABLE1, jplHeliocentricVector, subtractVectors,
   longitudeFromVector, angularRateDegPerDay, jplGeocentricPosition
 } from "../astro-engine/jpl-kepler.js";
@@ -538,4 +547,65 @@ test("offline chart adapter browser bundle matches the source module", async () 
   assert.ok(Math.abs(sourceState.lon-bundledState.lon)<1e-12);
   assert.ok(Math.abs(sourceState.spd-bundledState.spd)<1e-12);
   assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
+});
+
+
+test("vendored VSOP87A matches upstream published J2000 check values", async () => {
+  const source=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(source,context);
+  const vsop87a=context.vsop87a;
+  assert.equal(typeof vsop87a,"function");
+  const coord=vsop87a(2451545.0);
+  const expected={
+    mercury:[-0.1300934115,-0.4472876716,-0.0245983802],
+    venus:[-0.7183022797,-0.0326546017,0.0410142975],
+    earth:[-0.1771354586,0.9672416237,-0.0000039],
+    mars:[1.3907159264,-0.0134157043,-0.0344677967],
+    jupiter:[4.0011740268,2.9385810077,-0.1017837501],
+    saturn:[6.4064068573,6.5699929449,-0.3690768029]
+  };
+  for(const [body,values] of Object.entries(expected)) {
+    assert.deepEqual(
+      [coord[body].x,coord[body].y,coord[body].z].map(value=>Number(value.toFixed(10))),
+      values,
+      body+" must match the upstream VSOP87A J2000 check vector"
+    );
+  }
+  assert.ok(coord["earth-moon"]);
+  assert.notDeepEqual(coord.earth,coord["earth-moon"]);
+});
+
+test("VSOP87A frame conversion is orthogonal and keeps vector length", () => {
+  assert.ok(vsop87AFrameOrthogonalityError()<1e-14);
+  const source={x:0.4,y:-0.7,z:0.2};
+  const icrs=transformVSOP87AJ2000ToICRS(source);
+  const backToDate=transformICRSToMeanEclipticDate(icrs,2460676.5);
+  const norm=v=>Math.hypot(v.x,v.y,v.z);
+  assert.ok(Math.abs(norm(source)-norm(icrs))<1e-13);
+  assert.ok(Math.abs(norm(source)-norm(backToDate))<1e-13);
+  assert.equal(icrs.frame,"ICRS");
+  assert.equal(backToDate.frame,"mean ecliptic and equinox of date");
+});
+
+test("VSOP87A candidate subtracts geocentric Earth center, not EMB", async () => {
+  const source=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(source,context);
+  const vsop87a=context.vsop87a;
+  const jdTT=2451545.0;
+  const raw=vsop87a(jdTT);
+  const expected=transformVSOP87AJ2000ToICRS({
+    x:raw.jupiter.x-raw.earth.x,
+    y:raw.jupiter.y-raw.earth.y,
+    z:raw.jupiter.z-raw.earth.z
+  });
+  const actual=vsop87AGeocentricVector(vsop87a,"JUP",jdTT);
+  const sun=vsop87AGeocentricSunVector(vsop87a,jdTT);
+  assert.ok(Math.abs(actual.x-expected.x)<1e-12);
+  assert.ok(Math.abs(actual.y-expected.y)<1e-12);
+  assert.ok(Math.abs(actual.z-expected.z)<1e-12);
+  assert.equal(actual.frame,"mean ecliptic and equinox of date");
+  assert.equal(sun.frame,"mean ecliptic and equinox of date");
+  assert.throws(()=>vsop87AGeocentricVector(vsop87a,"PLUTO",jdTT),RangeError);
 });
