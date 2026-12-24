@@ -5,13 +5,30 @@ import {
   longitudeFromVector, angularRateDegPerDay, jplGeocentricPosition
 } from "../astro-engine/jpl-kepler.js";
 
-test("JPL Table 1 includes the five planets and Earth-Moon barycenter", () => {
-  for (const key of ["MERC","VEN","EMB","MARS","JUP","SAT"]) assert.ok(JPL_TABLE1[key]);
-  // Regression guard: exact EMB rates from the JPL Table 1 1800–2050 row.
-  assert.deepEqual(
-    [JPL_TABLE1.EMB.da,JPL_TABLE1.EMB.de,JPL_TABLE1.EMB.dI,JPL_TABLE1.EMB.dL,JPL_TABLE1.EMB.dvarpi,JPL_TABLE1.EMB.dOmega],
-    [.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0]
-  );
+test("JPL Table 1 coefficients match the 1800–2050 source table", () => {
+  const expected = {
+    MERC: [.38709927,.20563593,7.00497902,252.25032350,77.45779628,48.33076593,
+      .00000037,.00001906,-.00594749,149472.67411175,.16047689,-.12534081],
+    VEN: [.72333566,.00677672,3.39467605,181.97909950,131.60246718,76.67984255,
+      .00000390,-.00004107,-.00078890,58517.81538729,.00268329,-.27769418],
+    EMB: [1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0,
+      .00000562,-.00004392,-.01294668,35999.37244981,.32327364,0],
+    MARS: [1.52371034,.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,
+      .00001847,.00007882,-.00813131,19140.30268499,.44441088,-.29257343],
+    JUP: [5.20288700,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,
+      -.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106],
+    SAT: [9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,
+      -.00125060,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794]
+  };
+  for (const [key, values] of Object.entries(expected)) {
+    const q = JPL_TABLE1[key];
+    assert.ok(q, key + " must exist");
+    assert.deepEqual(
+      [q.a,q.e,q.I,q.L,q.varpi,q.Omega,q.da,q.de,q.dI,q.dL,q.dvarpi,q.dOmega],
+      values,
+      key + " coefficients must match JPL Table 1"
+    );
+  }
 });
 
 test("Kepler solver returns finite 3D vectors in the declared frame", () => {
