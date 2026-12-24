@@ -22,6 +22,8 @@ const START="2025-01-01";
 const STOP="2027-01-01";
 const STEP_DAYS=1;
 const CHECK_EPOCHS=[2378496.5,2451545.0,2460676.5,2469807.5];
+const FINE_STEP_DAYS=0.001;
+const FINE_RADIUS_STEPS=30;
 const BODIES=[
   {key:"MERC",id:"199",name:"Mercury"},
   {key:"VEN",id:"299",name:"Venus"},
@@ -162,7 +164,7 @@ function makeFineTimes(pairs) {
   for(const pair of pairs) {
     if(pair.referenceJD===null) continue;
     const center=(pair.modelJD+pair.referenceJD)/2;
-    for(let i=-15;i<=15;i++) values.add(Number((center+i*0.01).toFixed(8)));
+    for(let i=-FINE_RADIUS_STEPS;i<=FINE_RADIUS_STEPS;i++) values.add(Number((center+i*FINE_STEP_DAYS).toFixed(8)));
   }
   return [...values].sort((a,b)=>a-b);
 }
@@ -264,7 +266,8 @@ async function main() {
       summary.refinedStationComparisons=summary.stationComparisons.map(pair=>{
         if(pair.referenceJD===null) return {...pair,refinedModelJD:null,refinedReferenceJD:null,refinedDifferenceDays:null};
         const center=(pair.modelJD+pair.referenceJD)/2;
-        const lo=center-0.151,hi=center+0.151;
+        const windowDays=FINE_RADIUS_STEPS*FINE_STEP_DAYS+0.001;
+        const lo=center-windowDays,hi=center+windowDays;
         const m=fineModelRows.filter(row=>row.jd>=lo&&row.jd<=hi);
         const h=fineReferenceRows.filter(row=>row.jd>=lo&&row.jd<=hi);
         const ms=stations(m,longitudeRates(m)).filter(st=>st.direction===pair.direction);
@@ -295,6 +298,7 @@ async function main() {
     timeScale:"VSOP87A input TT; Horizons vectors TDB converted to TT with standard periodic TDB-TT approximation",
     interval:{start:START,stop:STOP,stepDays:STEP_DAYS},
     additionalEpochsTDB:CHECK_EPOCHS,
+    stationRefinement:{stepDays:FINE_STEP_DAYS,radiusDays:FINE_RADIUS_STEPS*FINE_STEP_DAYS},
     rateMethod:"central finite difference of date-frame ecliptic longitude on the same daily grid",
     totalRetrogradeSignDisagreements:allMismatches,
     nonNearStationSignDisagreements:nonNearStationMismatches,
