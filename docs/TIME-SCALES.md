@@ -79,3 +79,10 @@ GitHub Actions run [51627614381](https://github.com/IgorEfimof/AstroVita/actions
 GitHub Actions run [51627974978](https://github.com/IgorEfimof/AstroVita/actions/runs/51627974978): **47 тестов passed, 0 failed**. Проверены соответствие bundle исходному модулю, загрузка в HTML, генерация и синтаксис inline JavaScript.
 
 Bundle пока не переключил интерфейс на новые положения. Старый `planetPos()` остаётся активным до завершения политики apparent/geometric координат и проверки домов.
+
+
+## Координатная политика (2026-12-24)
+
+Создан `docs/APPARENT-COORDINATE-POLICY.md`. Зафиксировано, что production-карта должна использовать видимые геоцентрические положения в истинной эклиптике даты; средние лунные узлы остаются математическими точками в средней эклиптике даты. Текущий `chart-adapter.js` — геометрический промежуточный слой, не production apparent engine. В его выходных данных теперь явно стоят `positionKind:"geometric"`, `apparent:false` и флаги отсутствующих light-time/aberration/solar-deflection/nutation corrections, чтобы геометрический результат нельзя было случайно принять за видимый.
+
+Проверка точности показала, что JPL Table 1 не подходит как единственная production-теория для внешних планет: максимальные расхождения с Horizons на 20 точках — 342.371″ для Юпитера и 598.020″ для Сатурна. До подключения необходимо оценить VSOP2013/TOP2013/ELP-MPP02 и их лицензии/размеры.
