@@ -817,3 +817,13 @@ test("offline VSOP87A browser bundle matches the source chart adapter", async ()
   assert.ok(Math.abs(sourceState.spd-bundledState.spd)<1e-12);
   assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
 });
+
+test("traditional sign rulers map only to the seven classical planets", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const match = html.match(/const MOD_SIGN_RULER=\[([^\]]+)\]/);
+  assert.ok(match, "the chart must declare sign rulers");
+  const rulers = match[1].split(",").map(value => Number(value.trim()));
+  assert.deepEqual(rulers, [4,3,1,0,2,1,3,4,5,6,6,5]);
+  assert.ok(rulers.every(index => Number.isInteger(index) && index >= 0 && index < 7),
+    "every sign ruler must resolve to one of the seven classical planets");
+});
