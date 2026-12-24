@@ -24,9 +24,9 @@ const MAX_MODEL_HORIZONS_DIFFERENCE_SECONDS = 120;
 const PAIRS = [
   { a: "SUN", b: "MOON", startJD: 2461041.5, endJD: 2461071.5, stepDays: 0.5 },
   { a: "MARS", b: "JUP", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 },
-  { a: "MERCURY", b: "SATURN", startJD: 2460676.5, endJD: 2461406.5, stepDays: 0.5 },
-  { a: "VENUS", b: "MARS", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 },
-  { a: "SATURN", b: "JUP", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 }
+  { a: "MERC", b: "SAT", startJD: 2460676.5, endJD: 2461406.5, stepDays: 0.5 },
+  { a: "VEN", b: "MARS", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 },
+  { a: "SAT", b: "JUP", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 }
 ];
 const BODY_IDS = Object.freeze({ SUN: "10", MOON: "301", MERCURY: "199", VENUS: "299", MARS: "499", JUP: "599", SATURN: "699" });
 const BODY_NAMES = Object.freeze({ SUN: "Sun", MOON: "Moon", MERCURY: "Mercury", VENUS: "Venus", MARS: "Mars", JUP: "Jupiter", SATURN: "Saturn" });
