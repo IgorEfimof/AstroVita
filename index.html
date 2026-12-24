@@ -772,8 +772,8 @@ function run(){
  /* 🗂 Синастрия вывод */
  if(mode==='syn'&&chB){
   synResult.style.display='block';
-  let s=`<b>А ${r.name||''}</b> (${r.date} ${r.time}, ${r.city}) &nbsp;×&nbsp;
-         <b>Б ${rB.name||''}</b> (${rB.date} ${rB.time}, ${rB.city})<br>
+  let s=`<b>А ${r.name||''}</b> (${r.date} ${r.time}, ${r.timeZone}, ${r.city}) &nbsp;×&nbsp;
+         <b>Б ${rB.name||''}</b> (${rB.date} ${rB.time}, ${rB.timeZone}, ${rB.city})<br>
   <span class="pill">ASC Б ${fmt(chB.ASC)}</span><span class="pill">MC Б ${fmt(chB.MC)}</span>
   <span class="pill">Совпадений: ${synAl.filter(x=>x.asp.deg===0).length}</span>
   <span class="pill">Оппозиций: ${synAl.filter(x=>x.asp.deg===180).length}</span>`;
