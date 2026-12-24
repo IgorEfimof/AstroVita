@@ -171,3 +171,53 @@ test("lunar vector rejects invalid dates and velocity steps", () => {
   assert.throws(() => lunarGeocentricVector(NaN), TypeError);
   assert.throws(() => lunarGeocentricState(2451545.0,0), RangeError);
 });
+
+
+import {
+  meanObliquityIAU2006, biasPrecessionMatrixIAU2006,
+  jplEclipticJ2000ToMeanEclipticDateMatrix,
+  transformJplJ2000ToMeanEclipticDate,
+  transformMeanEclipticDateToJplJ2000, matrixOrthogonalityError
+} from "../astro-engine/frames-iau2006.js";
+
+test("IAU 2006 mean obliquity reproduces the J2000 canonical value", () => {
+  const arcsec = meanObliquityIAU2006(2451545.0) * 180/Math.PI * 3600;
+  assert.ok(Math.abs(arcsec - 84381.406) < 1e-9);
+});
+
+test("IAU 2006 bias-precession matrix is orthogonal at protocol epochs", () => {
+  for (const jdTT of [2378496.5,2451545.0,2460676.5,2469807.5]) {
+    const matrix = biasPrecessionMatrixIAU2006(jdTT);
+    assert.ok(matrix.flat().every(Number.isFinite));
+    assert.ok(matrixOrthogonalityError(matrix) < 1e-14);
+  }
+});
+
+test("JPL J2000 ecliptic to date-ecliptic matrix preserves vector norm", () => {
+  const vector = {x:0.31,y:-0.72,z:0.18};
+  const before = Math.hypot(vector.x,vector.y,vector.z);
+  for (const jdTT of [2378496.5,2451545.0,2460676.5,2469807.5]) {
+    const matrix = jplEclipticJ2000ToMeanEclipticDateMatrix(jdTT);
+    assert.ok(matrixOrthogonalityError(matrix) < 1e-14);
+    const dateVector = transformJplJ2000ToMeanEclipticDate(vector,jdTT);
+    const after = Math.hypot(dateVector.x,dateVector.y,dateVector.z);
+    assert.ok(Math.abs(after-before) < 1e-14);
+    assert.equal(dateVector.frame,"mean ecliptic and equinox of date");
+  }
+});
+
+test("J2000/date frame transformations are inverse rotations", () => {
+  const vector = {x:-1.234,y:0.567,z:2.345};
+  for (const jdTT of [2378496.5,2451545.0,2460676.5,2469807.5]) {
+    const dateVector = transformJplJ2000ToMeanEclipticDate(vector,jdTT);
+    const back = transformMeanEclipticDateToJplJ2000(dateVector,jdTT);
+    assert.ok(Math.abs(back.x-vector.x) < 1e-13);
+    assert.ok(Math.abs(back.y-vector.y) < 1e-13);
+    assert.ok(Math.abs(back.z-vector.z) < 1e-13);
+  }
+});
+
+test("frame transformations reject invalid vectors and dates", () => {
+  assert.throws(() => transformJplJ2000ToMeanEclipticDate({x:1,y:2,z:NaN},2451545), TypeError);
+  assert.throws(() => transformJplJ2000ToMeanEclipticDate({x:1,y:2,z:3},NaN), TypeError);
+});
