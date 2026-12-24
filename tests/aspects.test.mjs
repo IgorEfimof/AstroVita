@@ -55,6 +55,36 @@ test("exact aspects and stationary relative motion are distinguished", () => {
   assert.equal(aspectMotion(body(20, 1), body(75, 1), 60).motion, "stationary");
 });
 
+test("equidistant aspect branches are marked ambiguous", () => {
+  const state = aspectMotion(body(0, 0), body(180, 1), 60);
+  assert.equal(state.branchAmbiguous, true);
+  assert.equal(state.motion, "ambiguous");
+  assert.equal(state.applying, false);
+});
+
+test("applying classification agrees with a forward finite difference", () => {
+  const cases = [
+    { aspect: 0, delta: 359, relativeSpeed: 2 },
+    { aspect: 60, delta: 55, relativeSpeed: 1 },
+    { aspect: 90, delta: 87, relativeSpeed: 1 },
+    { aspect: 120, delta: 123, relativeSpeed: -1 },
+    { aspect: 180, delta: 179, relativeSpeed: 2 }
+  ];
+  const dt = 1e-4;
+  const circularAspectOrb = (delta, aspect) =>
+    Math.min(
+      Math.abs(((delta - aspect + 540) % 360) - 180),
+      Math.abs(((delta + aspect + 540) % 360) - 180)
+    );
+
+  for (const item of cases) {
+    const state = aspectMotion(body(0, 0), body(item.delta, item.relativeSpeed), item.aspect);
+    const nextOrb = circularAspectOrb(item.delta + item.relativeSpeed * dt, item.aspect);
+    assert.equal(state.motion, "applying");
+    assert.ok(nextOrb < state.orbDeg, item.aspect + " degree aspect should move closer");
+  }
+});
+
 test("aspect classifier rejects unsupported angles and invalid states", () => {
   assert.throws(() => aspectMotion(body(0, 1), body(45, 1), 45), RangeError);
   assert.throws(() => aspectMotion(body(NaN, 1), body(60, 1), 60), TypeError);
