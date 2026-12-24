@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "astro-engine/**"
       - "tests/**"
+      - "scripts/build-chart-adapter-browser.mjs"
       - ".github/workflows/astro-validation.yml"
   pull_request:
     branches:
@@ -26,6 +27,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify generated offline chart adapter bundle
+        run: |
+          node scripts/build-chart-adapter-browser.mjs
+          git diff --exit-code -- astro-engine/chart-adapter-browser.js
       - name: Check standalone ephemeris math
         run: node --test tests/astro-engine.test.mjs
       - name: Check inline application JavaScript syntax
