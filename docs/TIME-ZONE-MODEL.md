@@ -18,17 +18,24 @@ Birth time is a local civil time at a place, not a universal Moscow-time value. 
 - Repeated autumn local time: default is the earlier UTC occurrence; callers may explicitly choose `later` or `reject`.
 - Nonexistent spring-gap local time: rejected with an explicit error. The program must not silently move a recorded birth time.
 
-## Important boundary
+## Interface integration — completed first pass (2026-12-24)
 
-The new module is isolated and tested; the current HTML interface still uses its legacy fixed-MSK conversion. It has deliberately not yet been wired into `index.html`. Before that change, the UI must preserve the selected city's IANA zone for natal and synastry records, show/allow correction of the zone for custom locations, use the correct zone when displaying local event times, and use UTC directly for "now" transit calculations. This avoids replacing one hidden time assumption with another.
+The standalone application now loads `astro-engine/time-zone-browser.js`, a classic-script offline bundle generated from the tested conversion and city-map modules. No CDN, network request, or paid dependency is needed.
 
-## Next integration sequence
+- Natal and synastry forms have independent editable IANA time-zone fields.
+- Selecting one of the 62 built-in cities fills coordinates and its mapped IANA zone.
+- Custom locations can enter an IANA zone manually; the field is visible rather than silently assuming the city is in Moscow time.
+- New database records store `timeZone`; old records without this property fall back to the mapped zone for their city, or to `Europe/Moscow` for unknown legacy locations.
+- Natal and synastry calculations convert the entered local civil time to JD UTC. A repeated autumn hour defaults to the earlier occurrence; a nonexistent spring-gap time is rejected with a visible message.
+- Transit/current-time calculations use the actual UTC instant. The "Now" button displays that instant in the selected city zone.
+- Forecast date defaults, exact-event calendar, aspect-graph contact labels, and report event times use the selected location's zone.
+- The fixed-MSK `mskJD` and `jdMSK` helpers and visible Moscow-only labels were removed.
 
-1. Add an explicit time-zone field to the natal and synastry input records, defaulting from the built-in city map.
-2. Convert local civil time to JD UTC with the tested module's same algorithm embedded in the offline HTML build.
-3. Keep transit/current-time calculations based on the actual current UTC instant.
-4. Format displayed event times in the selected location's IANA zone.
-5. Add end-to-end browser checks for DST boundary dates and old saved records with no zone field.
-6. Only then remove the legacy fixed `mskJD`/Moscow display helpers.
+The CI suite verifies that the offline bundle loads, exercises its conversion and formatting, and compiles the application's inline scripts. It also checks that the fixed-MSK conversion helpers are absent. This is a static/runtime unit check, not yet a full visual or interactive Safari test.
 
-The calculation core remains isolated from the chart UI until these checks pass.
+## Remaining verification
+
+1. Test the updated interface on iPhone Safari with at least one city outside Moscow, including a historical DST date and a custom IANA zone.
+2. Confirm that old exported JSON records load and re-save with a sensible city-based zone fallback.
+3. Decide and document the application's historical calendar convention for dates before local standard-time records are reliable.
+4. Only after these checks, move on to remaining apparent/geometric coordinate policy and the unified calculation adapter.
