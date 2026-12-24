@@ -1,0 +1,27 @@
+name: VSOP87A Horizons comparison
+
+on:
+  push:
+    branches:
+      - feature/astro-engine-accuracy
+    paths:
+      - "scripts/vsop87a-horizons-check.mjs"
+      - "astro-engine/frames-vsop87.js"
+      - "astro-engine/vsop87a-candidate.js"
+      - "vendor/vsop87a.min.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare VSOP87A positions and retrograde stations with JPL Horizons
+        run: node scripts/vsop87a-horizons-check.mjs
