@@ -28,7 +28,7 @@ const BODIES = [
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const finiteNumber = value => {
-  if (!/^[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[EeDd][-+]?\\d+)?$/.test(value.trim())) return null;
+  if (!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?$/.test(value.trim())) return null;
   const n = Number(value.trim().replace(/[dD]/, "E"));
   return Number.isFinite(n) ? n : null;
 };
@@ -46,7 +46,7 @@ function parseHorizonsCsv(payload, expectedCount) {
   }
   const body = result.slice(start + 5, end);
   const rows = [];
-  for (const line of body.split(/\\r?\\n/)) {
+  for (const line of body.split(/\r?\n/)) {
     const cells = line.split(",");
     const nums = cells.map(cell => finiteNumber(cell)).filter(n => n !== null);
     if (nums.length >= 3) rows.push({ x: nums.at(-3), y: nums.at(-2), z: nums.at(-1) });
