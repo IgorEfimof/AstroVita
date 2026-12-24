@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 import {
   JPL_TABLE1, jplHeliocentricVector, subtractVectors,
   longitudeFromVector, angularRateDegPerDay, jplGeocentricPosition
@@ -350,4 +352,21 @@ test("every built-in city time zone is a valid IANA identifier", () => {
   assert.equal(cityTimeZoneForName("Новосибирск"),"Asia/Novosibirsk");
   assert.equal(cityTimeZoneForName("Нью-Йорк"),"America/New_York");
   assert.equal(cityTimeZoneForName("Неизвестный город"),null);
+});
+
+
+test("offline browser bundle exposes the same IANA conversion and city map", async () => {
+  const source=await readFile(new URL("../astro-engine/time-zone-browser.js",import.meta.url),"utf8");
+  const window={};
+  vm.runInNewContext(source,{window,Intl,Date,Map,Set,Number,Math,TypeError,RangeError});
+  assert.equal(typeof window.AstroTimeZone.localDateTimeToJDUTC,"function");
+  assert.equal(window.AstroTimeZone.cityTimeZoneForName("Иваново"),"Europe/Moscow");
+  assert.equal(window.AstroTimeZone.cityTimeZoneForName("Нью-Йорк"),"America/New_York");
+  const result=window.AstroTimeZone.localDateTimeToUTC(
+    {year:2010,month:7,day:1,hour:12,minute:0},"Europe/Moscow"
+  );
+  assert.equal(result.utcISO,"2010-07-01T08:00:00.000Z");
+  const formatted=window.AstroTimeZone.formatJDInZone(2451545,"UTC");
+  assert.equal(formatted.date,"2000-01-01");
+  assert.equal(formatted.time,"12:00");
 });
