@@ -221,3 +221,24 @@ test("frame transformations reject invalid vectors and dates", () => {
   assert.throws(() => transformJplJ2000ToMeanEclipticDate({x:1,y:2,z:NaN},2451545), TypeError);
   assert.throws(() => transformJplJ2000ToMeanEclipticDate({x:1,y:2,z:3},NaN), TypeError);
 });
+
+
+import { jplEarthCenteredVector, jplEarthCenteredPosition } from "../astro-engine/geocentric.js";
+
+test("Earth-centered planetary vectors apply the lunar EMB correction in a common J2000 frame", () => {
+  for (const jd of [2378496.5,2451545.0,2460676.5,2469807.5]) {
+    for (const key of ["MERC","VEN","MARS","JUP","SAT"]) {
+      const v = jplEarthCenteredVector(key,jd,jd);
+      assert.ok([v.x,v.y,v.z].every(Number.isFinite));
+      assert.equal(v.frame,"J2000 mean ecliptic");
+      assert.equal(v.origin,"Earth center");
+      const p = jplEarthCenteredPosition(key,jd,jd);
+      assert.ok(Number.isFinite(p.lon) && p.lon >= 0 && p.lon < 360);
+    }
+  }
+});
+
+test("Earth-centered vector rejects EMB and missing time scales", () => {
+  assert.throws(() => jplEarthCenteredVector("EMB",2451545,2451545), RangeError);
+  assert.throws(() => jplEarthCenteredVector("MARS",2451545,NaN), TypeError);
+});
