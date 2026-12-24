@@ -6,7 +6,6 @@ on:
       - feature/astro-engine-accuracy
     paths:
       - "astro-engine/jpl-kepler.js"
-      - "scripts/horizons-reference-check.mjs"
       - "scripts/horizons-earth-center-check.mjs"
       - "astro-engine/geocentric.js"
       - "astro-engine/lunar-vector.js"
@@ -24,7 +23,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Compare JPL Table 1 vectors with Horizons at EMB
-        run: node scripts/horizons-reference-check.mjs
-      - name: Compare Earth-centered vectors with Horizons
+      - name: Compare EMB and Earth-centered vectors with Horizons
         run: node scripts/horizons-earth-center-check.mjs
