@@ -99,3 +99,29 @@ test("geocentric positions and speed are available at both validity boundaries",
     }
   }
 });
+
+
+import { meanLunarNodes } from "../astro-engine/lunar-nodes.js";
+
+test("mean lunar nodes use Meeus J2000 reference and remain opposite", () => {
+  const nodes = meanLunarNodes(2451545.0);
+  assert.ok(Math.abs(nodes.north - 125.04452) < 1e-10);
+  assert.ok(Math.abs(nodes.south - 305.04452) < 1e-10);
+  assert.equal(nodes.frame, "mean ecliptic and equinox of date");
+  assert.equal(nodes.model, "Meeus mean lunar node");
+});
+
+test("mean lunar nodes remain normalized and exactly opposite at protocol epochs", () => {
+  for (const jdTT of [2378496.5, 2451545.0, 2460676.5, 2469807.5]) {
+    const nodes = meanLunarNodes(jdTT);
+    assert.ok(nodes.north >= 0 && nodes.north < 360);
+    assert.ok(nodes.south >= 0 && nodes.south < 360);
+    const separation = ((nodes.south - nodes.north + 360) % 360);
+    assert.ok(Math.abs(separation - 180) < 1e-10);
+  }
+});
+
+test("mean lunar nodes reject invalid dates", () => {
+  assert.throws(() => meanLunarNodes(NaN), TypeError);
+  assert.throws(() => meanLunarNodes(Infinity), TypeError);
+});
