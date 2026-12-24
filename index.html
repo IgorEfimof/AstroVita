@@ -723,7 +723,7 @@ function run(){
   else hi=r.sig==='auto'?null:r.sig;}
  else if(mode==='prog'||mode==='solar'){
   const tgt=prompt(mode==='prog'?'Дата прогноза (ГГГГ-ММ-ДД) · 1 день = 1 год':'Дата прогноза (ГГГГ-ММ-ДД) · Солнечная дуга',
-   new Date(Date.now()+3 * 3600e3).toISOString().slice(0,10));if(!tgt)return;
+   localTimeAtJD(nowJD(),r.timeZone).date);if(!tgt)return;
   const[ty,tm,td]=tgt.split('-').map(Number),tjd=localJD(ty,tm,td,12,0,r.timeZone),years=(tjd-ch.jd)/365.2422;
   if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);title=`Прогрессия · ${years.toFixed(2)} лет`;}
   else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));
@@ -785,7 +785,7 @@ function run(){
 
  /* Календарь */
  const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone);
- calendar.innerHTML=ev.length?('<table><tr><th>Местное · ${r.timeZone}</th><th>Событие</th><th>Аспект</th><th>К чему</th></tr>'+
+ calendar.innerHTML=ev.length?('<table><tr><th>Местное · '+r.timeZone+'</th><th>Событие</th><th>Аспект</th><th>К чему</th></tr>'+
   ev.map(e=>`<tr><td><b>${e.when}</b></td><td>${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]}</td>
   <td class="${e.asp==='℞'?'st':''}">${e.asp} <small>${e.name}</small></td>
   <td>${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:'—'}</td></tr>`).join('')+'</table>')
