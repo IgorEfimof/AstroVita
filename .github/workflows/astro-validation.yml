@@ -35,7 +35,9 @@ jobs:
           node scripts/build-vsop87a-chart-adapter-browser.mjs
           git diff --exit-code -- astro-engine/chart-adapter-browser.js astro-engine/chart-adapter-vsop87-browser.js
       - name: Check standalone ephemeris math
-        run: node --test tests/astro-engine.test.mjs
+        run: node --test tests/*.test.mjs
+      - name: Check Horizons validation script syntax
+        run: node --check scripts/horizons-lunar-rate-check.mjs
       - name: Check inline application JavaScript syntax
         run: |
           node --input-type=module -e '
