@@ -408,7 +408,7 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/chartBodyAtUTC\("SUN",jd\)/);
   assert.match(html,/k:"NORTH_NODE",n:"☊ Северный узел"/);
   assert.match(html,/k:"SOUTH_NODE",n:"☋ Южный узел"/);
-  assert.match(html,/pos\.push\(\.\.\.node,lon:p\.lon,spd:p\.spd,rx:p\.rx\)/);
+  assert.match(html,/pos\.push\(\{\.\.\.node,lon:p\.lon,spd:p\.spd,rx:p\.rx\)/);
 });
 
 test("every city in the HTML directory has an explicit IANA mapping", async () => {
