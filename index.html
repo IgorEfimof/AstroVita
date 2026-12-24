@@ -489,7 +489,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   const p=point(L,R-48);
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(p.x,p.y);
   ctx.strokeStyle=v('--accent');ctx.lineWidth=2.4;ctx.setLineDash([7,4]);ctx.stroke();ctx.setLineDash([]);
-  const lab=point(L,R-30);
+  const lab=point(L,R+22);
   ctx.fillStyle=v('--accent');ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(label,lab.x,lab.y);
  }
@@ -498,7 +498,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   const p=point(L,R-48);
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(p.x,p.y);
   ctx.strokeStyle=v('--asc');ctx.lineWidth=3;ctx.stroke();
-  const lab=point(L,R-30);
+  const lab=point(L,R+22);
   ctx.fillStyle=v('--asc');ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(k?'DSC':'ASC',lab.x,lab.y);
  });
