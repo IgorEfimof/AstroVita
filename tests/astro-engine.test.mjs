@@ -849,6 +849,8 @@ test("aspect legend uses distinct line patterns matching the five supported aspe
   assert.match(html, /\.legend-sextile\{border-top:3px dashed var\(--aspect-good\)\}/);
   assert.match(html, /\.legend-trine\{border-top:3px solid var\(--aspect-good\)\}/);
   assert.match(html, /\.legend-opposition\{border-top:3px dotted var\(--aspect-bad\)\}/);
+  assert.match(html, /\.legend-square\{width:26px;height:3px;border:0;background:repeating-linear-gradient\(90deg,var\(--aspect-bad\) 0 8px,transparent 8px 11px,var\(--aspect-bad\) 11px 13px,transparent 13px 16px\)\}/);
+  assert.match(html, /ctx\.setLineDash\(deg===60\?\[5,4\]:deg===90\?\[8,3,2,3\]:deg===180\?\[2,3,2,3\]:\[\]\)/);
 });
 
 test("planet position table separates sign, degree, glyph and house for compact screens", async () => {
