@@ -839,6 +839,16 @@ test("offline VSOP87A browser bundle matches the source chart adapter", async ()
   assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
 });
 
+test("planet position table separates sign, degree, glyph and house for compact screens", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /class="planet-table"/);
+  assert.match(html, /class="planet-cell"/);
+  assert.match(html, /class="sign-tag"/);
+  assert.match(html, /position\.slice\(2\)/);
+  assert.match(html, /class="node-glyph"/);
+  assert.match(html, /@media\(max-width:390px\)\{\.planet-table/);
+});
+
 test("traditional sign rulers map only to the seven classical planets", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const match = html.match(/const MOD_SIGN_RULER=\[([^\]]+)\]/);
