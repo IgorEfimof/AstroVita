@@ -305,8 +305,8 @@ const DEF_ASPECTS=[
  {deg:90,name:"Квадратура",orb:7,sym:"□"},{deg:120,name:"Тригон",orb:8,sym:"△"},
  {deg:180,name:"Оппозиция",orb:9,sym:"☍"}
 ];
-const fmt=l=>{l=norm(l);const s=Math.floor(l/30),g=l-s*30,d=Math.floor(g),m=Math.round((g-d)*60);
- return`${SIGNS[s]} ${String(d+(m===60?1:0)).padStart(2,'0')}°${String(m===60?0:m).padStart(2,'0')}′`;};
+const fmt=l=>{const totalMinutes=Math.round(norm(l)*60)%(360*60),s=Math.floor(totalMinutes/1800),withinSign=totalMinutes%1800,d=Math.floor(withinSign/60),m=withinSign%60;
+ return`${SIGNS[s]} ${String(d).padStart(2,'0')}°${String(m).padStart(2,'0')}′`;};
 function houseOf(l,h){for(let i=0;i<12;i++){const a=h[i],b=h[(i+1)%12];
  if(i<9?(l>=a&&l<b):(l>=a||l<b))return i+1;}return 1;}
 
