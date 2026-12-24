@@ -8,6 +8,7 @@ on:
       - "astro-engine/jpl-kepler.js"
       - "scripts/horizons-earth-center-check.mjs"
       - "scripts/horizons-lunar-check.mjs"
+      - "scripts/horizons-lunar-rate-check.mjs"
       - "scripts/horizons-sun-check.mjs"
       - "scripts/horizons-longitude-rate-check.mjs"
       - "astro-engine/frames-iau2006.js"
@@ -31,6 +32,8 @@ jobs:
         run: node scripts/horizons-earth-center-check.mjs
       - name: Compare lunar vector with Horizons
         run: node scripts/horizons-lunar-check.mjs
+      - name: Compare lunar longitude rate with Horizons
+        run: node scripts/horizons-lunar-rate-check.mjs
       - name: Compare geometric Sun vector with Horizons
         run: node scripts/horizons-sun-check.mjs
       - name: Compare geocentric ecliptic longitude rates and retrograde stations with Horizons
