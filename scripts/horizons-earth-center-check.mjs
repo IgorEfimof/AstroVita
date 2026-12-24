@@ -6,6 +6,7 @@
  * at four TDB epochs, relative to Earth's center (@399) in ICRF.
  */
 import { jplEarthCenteredVector } from "../astro-engine/geocentric.js";
+import { jplHeliocentricVector, subtractVectors } from "../astro-engine/jpl-kepler.js";
 
 const API = "https://ssd.jpl.nasa.gov/api/horizons.api";
 const AU_KM = 149597870.7;
@@ -28,7 +29,7 @@ function finiteNumber(value) {
   return Number.isFinite(n) ? n : null;
 }
 
-function parseHorizons(payload, body) {
+function parseHorizons(payload, body, centerId) {
   if (payload.error) throw new Error(`Horizons API error: ${payload.error}`);
   if (!payload.signature?.version || !String(payload.signature.source || "").includes("NASA/JPL")) {
     throw new Error("Unexpected Horizons API signature");
@@ -42,8 +43,8 @@ function parseHorizons(payload, body) {
   if (!headerLines.some(line => /Target body name/i.test(line) && line.includes(`(${body.id})`))) {
     throw new Error(`Unexpected Horizons target for ${body.name}`);
   }
-  if (!headerLines.some(line => /Center body name/i.test(line) && line.includes("(399)"))) {
-    throw new Error("Horizons did not confirm Earth center (399)");
+  if (!headerLines.some(line => /Center body name/i.test(line) && line.includes(`(${centerId})`))) {
+    throw new Error(`Horizons did not confirm requested center (${centerId})`);
   }
   if (!headerLines.some(line => /Reference frame/i.test(line) && /ICRF/i.test(line))) {
     throw new Error("Horizons did not confirm ICRF");
@@ -95,14 +96,14 @@ function metrics(model, reference) {
   };
 }
 
-async function fetchBody(body) {
+async function fetchBody(body, centerId) {
   const params = new URLSearchParams({
     format: "json",
     COMMAND: `'${body.id}'`,
     OBJ_DATA: "'NO'",
     MAKE_EPHEM: "'YES'",
     EPHEM_TYPE: "'VECTORS'",
-    CENTER: "'@399'",
+    CENTER: `'@${centerId}'`,
     TLIST: EPOCHS.map(jd => `'${jd.toFixed(1)}'`).join(" "),
     TLIST_TYPE: "'JD'",
     TIME_TYPE: "'TDB'",
@@ -118,7 +119,7 @@ async function fetchBody(body) {
     headers: { accept: "application/json" }
   });
   if (!response.ok) throw new Error(`Horizons HTTP ${response.status} for ${body.name}`);
-  return parseHorizons(await response.json(), body);
+  return parseHorizons(await response.json(), body, centerId);
 }
 
 async function main() {
@@ -126,20 +127,51 @@ async function main() {
   let apiVersion = null;
   for (let i = 0; i < BODIES.length; i++) {
     const body = BODIES[i];
-    const reference = await fetchBody(body);
-    apiVersion ??= reference.apiVersion;
-    console.log(JSON.stringify({ kind: "HORIZONS_EARTH_CENTER_HEADER", body: body.name, lines: reference.headerLines }));
+    const embReference = await fetchBody(body, "3");
+    apiVersion ??= embReference.apiVersion;
+    console.log(JSON.stringify({ kind: "HORIZONS_EMB_HEADER", body: body.name, lines: embReference.headerLines }));
+    await sleep(1200);
+    const earthReference = await fetchBody(body, "399");
+    console.log(JSON.stringify({ kind: "HORIZONS_EARTH_CENTER_HEADER", body: body.name, lines: earthReference.headerLines }));
+
     for (let j = 0; j < EPOCHS.length; j++) {
       const jdTDB = EPOCHS[j];
       const jdTT = tdbToTt(jdTDB);
-      const model = toJplEquatorial(jplEarthCenteredVector(body.key, jdTDB, jdTT));
+      const planetHelio = jplHeliocentricVector(body.key, jdTDB);
+      const embHelio = jplHeliocentricVector("EMB", jdTDB);
+      const modelEmb = toJplEquatorial(subtractVectors(planetHelio, embHelio));
+      const modelEarth = toJplEquatorial(jplEarthCenteredVector(body.key, jdTDB, jdTT));
+      const horizonsEmb = embReference.rows[j];
+      const horizonsEarth = earthReference.rows[j];
+      const modelEarthOffset = {
+        x: modelEmb.x - modelEarth.x,
+        y: modelEmb.y - modelEarth.y,
+        z: modelEmb.z - modelEarth.z
+      };
+      const horizonsEarthOffset = {
+        x: horizonsEmb.x - horizonsEarth.x,
+        y: horizonsEmb.y - horizonsEarth.y,
+        z: horizonsEmb.z - horizonsEarth.z
+      };
       const result = {
         body: body.name,
         jdTDB,
         jdTT,
-        modelXYZ_AU: model,
-        horizonsXYZ_AU: reference.rows[j],
-        ...metrics(model, reference.rows[j])
+        emb: {
+          modelXYZ_AU: modelEmb,
+          horizonsXYZ_AU: horizonsEmb,
+          ...metrics(modelEmb, horizonsEmb)
+        },
+        earthCenter: {
+          modelXYZ_AU: modelEarth,
+          horizonsXYZ_AU: horizonsEarth,
+          ...metrics(modelEarth, horizonsEarth)
+        },
+        earthOffset: {
+          modelXYZ_AU: modelEarthOffset,
+          horizonsXYZ_AU: horizonsEarthOffset,
+          ...metrics(modelEarthOffset, horizonsEarthOffset)
+        }
       };
       all.push(result);
       console.log(JSON.stringify(result));
@@ -150,17 +182,18 @@ async function main() {
     const rows = all.filter(item => item.body === body.name);
     return {
       body: body.name,
-      maxAngularErrorArcsec: Math.max(...rows.map(item => item.angularErrorArcsec)),
-      maxPositionErrorKm: Math.max(...rows.map(item => item.errorKm)),
-      maxRangeErrorKm: Math.max(...rows.map(item => Math.abs(item.rangeErrorKm)))
+      maxEmbAngularErrorArcsec: Math.max(...rows.map(item => item.emb.angularErrorArcsec)),
+      maxEarthAngularErrorArcsec: Math.max(...rows.map(item => item.earthCenter.angularErrorArcsec)),
+      maxEarthOffsetErrorKm: Math.max(...rows.map(item => item.earthOffset.errorKm)),
+      maxEarthOffsetAngularErrorArcsec: Math.max(...rows.map(item => item.earthOffset.angularErrorArcsec))
     };
   });
   console.log(JSON.stringify({
-    kind: "HORIZONS_EARTH_CENTER_SUMMARY",
+    kind: "HORIZONS_EMB_AND_EARTH_CENTER_SUMMARY",
     apiVersion,
-    center: "@399 (Earth center)",
+    centers: ["@3 (Earth-Moon barycenter)", "@399 (Earth center)"],
     frame: "ICRF",
-    timeInput: "TDB; model lunar input TT estimated with the standard periodic approximation",
+    timeInput: "TDB; lunar model input TT estimated with the standard periodic approximation",
     epochs: EPOCHS,
     summary
   }, null, 2));
