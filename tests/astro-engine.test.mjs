@@ -7,6 +7,11 @@ import {
 
 test("JPL Table 1 includes the five planets and Earth-Moon barycenter", () => {
   for (const key of ["MERC","VEN","EMB","MARS","JUP","SAT"]) assert.ok(JPL_TABLE1[key]);
+  // Regression guard: exact EMB rates from the JPL Table 1 1800–2050 row.
+  assert.deepEqual(
+    [JPL_TABLE1.EMB.da,JPL_TABLE1.EMB.de,JPL_TABLE1.EMB.dI,JPL_TABLE1.EMB.dL,JPL_TABLE1.EMB.dvarpi,JPL_TABLE1.EMB.dOmega],
+    [.00026291,.00005105,.00035372,218.45945325,-.32241464,-.00508664]
+  );
 });
 
 test("Kepler solver returns finite 3D vectors in the declared frame", () => {
