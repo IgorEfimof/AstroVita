@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Витасфера SUPER · OFFLINE</title>
+<title>AstroVita · OFFLINE</title>
 <style>
 :root{
  --bg:#f5f2ec;--panel:#fffdf9;--ink:#24211d;--line:#cfc6b8;
@@ -81,7 +81,7 @@ svg{width:100%;height:130px;display:block}
 </style>
 </head>
 
-<h1>🜂 Витасфера SUPER</h1>
+<h1>🜂 AstroVita</h1>
 <div class="sub">Плацидус · 7 планет · 1970–2030 · местное время по часовому поясу города</div>
 <div class="off">● 100% OFFLINE · без сети · без CDN · данные только на устройстве</div>
 
@@ -627,7 +627,7 @@ function current(){return{name:name.value,date:date.value,time:time.value,city:c
  qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
  timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:+synLat.value,lon:+synLon.value};}
-function exportJSON(){const blob=new Blob([JSON.stringify({app:"vitasfera-super",ver:"2.2",exported:new Date().toISOString(),db:getDB()},null,2)],{type:"application/json"});
+function exportJSON(){const blob=new Blob([JSON.stringify({app:"astrovita",ver:"2.2",exported:new Date().toISOString(),db:getDB()},null,2)],{type:"application/json"});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
  a.download=`vitasfera_base_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('База экспортирована');}
 function applyImport(txt){try{const o=JSON.parse(txt),arr=Array.isArray(o)?o:o.db;if(!Array.isArray(arr))throw 0;
@@ -652,7 +652,7 @@ let last=null,reportStr='',mode='natal';
 function buildReportText(){
  if(!last)return'';
  const{ch,ov,sig,title,r,chB,rB,synAl}=last,L=[];
- L.push('ВИТАСФЕРА · ПРОТОКОЛ ПРОГНОЗА');
+ L.push('ASTROVITA · ПРОТОКОЛ ПРОГНОЗА');
  L.push(`Кверент А: ${r.name||'—'} | ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})`);
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
@@ -689,7 +689,7 @@ function copyReport(){if(!reportStr)makeReport();
 function saveReportToNote(){if(!reportStr)makeReport();noteBox.value=(noteBox.value?noteBox.value+'\n\n':'')+reportStr;
  const r=current(),d=getDB(),i=d.findIndex(x=>x.name===r.name);if(i>=0){d[i].note=noteBox.value;setDB(d);renderDB();}toast('Сохранено в заметку');}
 function shareReport(){if(!reportStr)makeReport();
- if(navigator.share)navigator.share({title:'Витасфера · прогноз',text:reportStr}).catch(()=>copyReport());else copyReport();}
+ if(navigator.share)navigator.share({title:'AstroVita · прогноз',text:reportStr}).catch(()=>copyReport());else copyReport();}
 function printPDF(){if(!last){toast('Сначала постройте карту');return;}
  if(!reportStr)reportStr=buildReportText();
  $('printArea').textContent=reportStr;
