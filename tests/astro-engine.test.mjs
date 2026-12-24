@@ -376,6 +376,7 @@ test("AstroVita standalone HTML loads the offline time-zone bundle and removes f
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/<script src="\.\/astro-engine\/time-zone-browser\.js"><\/script>/);
   assert.match(html,/<script src="\.\/astro-engine\/time-scales-browser\.js"><\/script>/);
+  assert.match(html,/<script src="\.\/astro-engine\/chart-adapter-browser\.js"><\/script>/);
   assert.match(html,/id="timeZone"/);
   assert.match(html,/id="synTimeZone"/);
   assert.match(html,/localJD\(y,m,d,hh,mm,r\.timeZone\)/);
@@ -508,4 +509,19 @@ test("unified chart adapter rejects unsupported bodies and invalid steps", () =>
   assert.throws(()=>chartBodyAtUTC("SUN",2451545,0),RangeError);
   assert.throws(()=>chartBodyAtUTC("SUN",NaN),TypeError);
   assert.throws(()=>chartPositionsAtUTC(2451545,[]),TypeError);
+});
+
+
+test("offline chart adapter browser bundle matches the source module", async () => {
+  const source=await readFile(new URL("../astro-engine/chart-adapter-browser.js",import.meta.url),"utf8");
+  const window={};
+  vm.runInNewContext(source,{window});
+  assert.equal(typeof window.AstroChartAdapter.chartBodyAtUTC,"function");
+  assert.deepEqual(window.AstroChartAdapter.DEFAULT_CHART_BODY_KEYS,[...DEFAULT_CHART_BODY_KEYS]);
+  const jdUTC=2451545.0;
+  const sourceState=chartBodyAtUTC("MERC",jdUTC);
+  const bundledState=window.AstroChartAdapter.chartBodyAtUTC("MERC",jdUTC);
+  assert.ok(Math.abs(sourceState.lon-bundledState.lon)<1e-12);
+  assert.ok(Math.abs(sourceState.spd-bundledState.spd)<1e-12);
+  assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
 });
