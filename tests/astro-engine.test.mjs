@@ -385,3 +385,15 @@ test("AstroVita standalone HTML loads the offline time-zone bundle and removes f
   assert.ok(inline.length>=2);
   for(const script of inline) new vm.Script(script);
 });
+
+
+test("every city in the HTML directory has an explicit IANA mapping", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const block=html.match(/const CITIES=\[([\s\S]*?)\n\];/);
+  assert.ok(block,"built-in city directory must exist");
+  const cityNames=[...block[1].matchAll(/\["([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(cityNames.length,62);
+  for(const city of cityNames) {
+    assert.ok(Object.hasOwn(CITY_TIME_ZONES,city),city+" must have an explicit time zone");
+  }
+});
