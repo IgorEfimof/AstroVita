@@ -9,14 +9,14 @@ test("AstroVita exposes only the five supported aspects", () => {
 });
 
 test("sextile is applying when its angular error is shrinking", () => {
-  const state = aspectMotion(body(0, 1), body(55, 0), 60);
+  const state = aspectMotion(body(0, -1), body(55, 0), 60);
   assert.equal(state.motion, "applying");
   assert.equal(state.applying, true);
   assert.equal(state.orbDeg, 5);
 });
 
 test("sextile is separating when its angular error is growing", () => {
-  const state = aspectMotion(body(0, 0), body(55, 1), 60);
+  const state = aspectMotion(body(0, 0), body(55, -1), 60);
   assert.equal(state.motion, "separating");
   assert.equal(state.applying, false);
 });
@@ -38,7 +38,7 @@ test("opposition uses the nearest signed branch", () => {
 test("retrograde relative motion is classified from relative speed", () => {
   const state = aspectMotion(body(10, -1), body(74, -3), 60);
   assert.equal(state.relativeSpeedDegPerDay, -2);
-  assert.equal(state.motion, "separating");
+  assert.equal(state.motion, "applying");
 });
 
 test("exact aspects and stationary relative motion are distinguished", () => {
