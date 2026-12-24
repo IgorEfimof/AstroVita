@@ -113,7 +113,7 @@ async function fetchHorizonsBody(key, times) {
           signal: AbortSignal.timeout(60000)
         });
         if (!response.ok) {
-          const responseDetail = (await response.text().catch(() => "")).replace(/\\s+/g, " ").slice(0, 400);
+          const responseDetail = (await response.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 400);
           const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
           const detail = "Horizons HTTP " + response.status + " for " + key + (responseDetail ? ": " + responseDetail : "");
           if (!retryable || attempt === 4) throw new Error(detail);
