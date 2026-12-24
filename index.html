@@ -627,13 +627,16 @@ function renderDB(){const q=(search.value||"").toLowerCase(),all=getDB();
   mSyn.classList.add('active');synBox.style.display='block';run();toast('Загружен как Кверент Б');});
  dbList.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const a=getDB();a.splice(+b.dataset.d,1);setDB(a);renderDB();refreshSynPick();});
  refreshSynPick();}
-function fill(r){Object.keys(r).forEach(k=>{if($(k))$(k).value=r[k]??''});run();}
+function fill(r){Object.keys(r).forEach(k=>{if($(k))$(k).value=r[k]??''});
+ timeZone.value=resolvedZone(r.city,r.timeZone);run();}
 function fillB(r){synName.value=r.name||'';synDate.value=r.date;synTime.value=r.time;
- synCity.value=r.city||'Иваново';synLat.value=r.lat;synLon.value=r.lon;}
+ synCity.value=r.city||'Иваново';synLat.value=r.lat;synLon.value=r.lon;
+ synTimeZone.value=resolvedZone(r.city,r.timeZone);}
 function current(){return{name:name.value,date:date.value,time:time.value,city:citySearch.value,
- lat:+lat.value,lon:+lon.value,qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
+ timeZone:resolvedZone(citySearch.value,timeZone.value),lat:+lat.value,lon:+lon.value,
+ qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
- lat:+synLat.value,lon:+synLon.value};}
+ timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:+synLat.value,lon:+synLon.value};}
 function exportJSON(){const blob=new Blob([JSON.stringify({app:"vitasfera-super",ver:"2.2",exported:new Date().toISOString(),db:getDB()},null,2)],{type:"application/json"});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
  a.download=`vitasfera_base_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('База экспортирована');}
@@ -661,7 +664,7 @@ function buildReportText(){
  const{ch,ov,sig,title,r,chB,rB,synAl}=last,L=[];
  L.push('ВИТАСФЕРА · ПРОТОКОЛ ПРОГНОЗА');
  L.push(`Кверент А: ${r.name||'—'} | ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})`);
- L.push(`Рождение: ${r.date} ${r.time} МСК (UTC+3)`);L.push(`Режим: ${title}`);
+ L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
  L.push('ДОМА (Плацидус):');
  for(let i=0;i<12;i++){const s=Math.floor(ch.houses[i]/30);
@@ -675,15 +678,15 @@ function buildReportText(){
   L.push('');L.push(`ХОРАР: ${r.qHouse} дом · кусп ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]})`);
   L.push(` Управитель: ${PLANETS[MOD_SIGN_RULER[sc]].n} | Сигнификатор: ${PLANETS.find(p=>p.k===sig)?.n||'—'}`);
   L.push(` Луна-со-сигн: ${fmt(ch.pos[0].lon)}`);if(r.qText)L.push(` Вопрос: ${r.qText}`);}
- if(mode==='syn'&&chB){L.push('');L.push(`СИНАСТРИЯ Б: ${rB.name||'—'} · ${rB.date} ${rB.time} МСК · ${rB.city}`);
+ if(mode==='syn'&&chB){L.push('');L.push(`СИНАСТРИЯ Б: ${rB.name||'—'} · ${rB.date} ${rB.time} · ${rB.timeZone} · ${rB.city}`);
   L.push(` ASC Б ${fmt(chB.ASC)} · MC Б ${fmt(chB.MC)}`);
   L.push(' Взаимные аспекты (А → Б):');
   synAl.forEach(x=>L.push(`  ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)`));}
  const al=aspectsOf(ch,ov);
  L.push('');L.push(`Аспекты (${al.length}):`);
  al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)${ov?' — '+(x.applying?'→ applying':'← separating'):''}`));
- const ev=preciseEvents(ch,r.lat,r.lon);
- L.push('');L.push('Ближайшие точные события (МСК):');
+ const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone);
+ L.push('');L.push('Ближайшие точные события (местное время · '+r.timeZone+'):');
  ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:''} ${e.name}`));
  if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
  return L.join('\n');
@@ -718,11 +721,12 @@ synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]
 function run(){
  const r=current();if(!r.date)return;
  const[y,m,d]=r.date.split('-').map(Number),[hh,mm]=r.time.split(':').map(Number);
- const ch=placidus(mskJD(y,m,d,hh,mm),r.lat,r.lon);ch.birth=r.date;
+ let birthJD;try{birthJD=localJD(y,m,d,hh,mm,r.timeZone);}catch(e){toast("Проверьте часовой пояс и время: "+e.message);return;}
+ const ch=placidus(birthJD,r.lat,r.lon);ch.birth=r.date;
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
- if(mode==='transit'){const n=new Date(Date.now()+3 * 3600e3);
-  ov=placidus(mskJD(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate(),n.getUTCHours(),n.getUTCMinutes()),r.lat,r.lon);
+ if(mode==='transit'){
+  ov=placidus(nowJD(),r.lat,r.lon);
   title='Транзит → Натальная';}
  else if(mode==='horar'){title='Хорарная карта';
   if(r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
@@ -732,7 +736,7 @@ function run(){
  else if(mode==='prog'||mode==='solar'){
   const tgt=prompt(mode==='prog'?'Дата прогноза (ГГГГ-ММ-ДД) · 1 день = 1 год':'Дата прогноза (ГГГГ-ММ-ДД) · Солнечная дуга',
    new Date(Date.now()+3 * 3600e3).toISOString().slice(0,10));if(!tgt)return;
-  const[ty,tm,td]=tgt.split('-').map(Number),tjd=mskJD(ty,tm,td,12,0),years=(tjd-ch.jd)/365.2422;
+  const[ty,tm,td]=tgt.split('-').map(Number),tjd=localJD(ty,tm,td,12,0,r.timeZone),years=(tjd-ch.jd)/365.2422;
   if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);title=`Прогрессия · ${years.toFixed(2)} лет`;}
   else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));
    ov.pos.forEach(p=>p.lon=norm(p.lon+arc));ov.ASC=norm(ch.ASC+arc);ov.DSC=norm(ov.ASC+180);
@@ -741,7 +745,8 @@ function run(){
  else if(mode==='syn'){
   rB=currentB();if(!rB.date){toast('Задайте дату Б');return;}
   const[y2,m2,d2]=rB.date.split('-').map(Number),[h2,mi2]=rB.time.split(':').map(Number);
-  chB=placidus(mskJD(y2,m2,d2,h2,mi2),rB.lat,rB.lon);
+  let birthBJD;try{birthBJD=localJD(y2,m2,d2,h2,mi2,rB.timeZone);}catch(e){toast("Проверьте часовой пояс Б: "+e.message);return;}
+  chB=placidus(birthBJD,rB.lat,rB.lon);
   synAl=aspectsOf(ch,chB);
   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
  }
@@ -791,8 +796,8 @@ function run(){
  }else synResult.style.display='none';
 
  /* Календарь */
- const ev=preciseEvents(ch,r.lat,r.lon);
- calendar.innerHTML=ev.length?('<table><tr><th>МСК</th><th>Событие</th><th>Аспект</th><th>К чему</th></tr>'+
+ const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone);
+ calendar.innerHTML=ev.length?('<table><tr><th>Местное · ${r.timeZone}</th><th>Событие</th><th>Аспект</th><th>К чему</th></tr>'+
   ev.map(e=>`<tr><td><b>${e.when}</b></td><td>${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]}</td>
   <td class="${e.asp==='℞'?'st':''}">${e.asp} <small>${e.name}</small></td>
   <td>${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:'—'}</td></tr>`).join('')+'</table>')
