@@ -476,8 +476,12 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.fillStyle=v('--house');ctx.globalAlpha=i%2?.5:.12;ctx.fill();ctx.globalAlpha=1;
   ctx.strokeStyle=v('--line');ctx.lineWidth=1.2;ctx.stroke();
   const mid=norm(L1+norm(L2-L1)/2),p=point(mid,R-66);
-  ctx.fillStyle=v('--ink');ctx.globalAlpha=.72;ctx.font="18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(i+1,p.x,p.y);ctx.globalAlpha=1;
+  // Номер дома получает собственную спокойную метку, отделённую от шкалы градусов.
+  ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);
+  ctx.fillStyle=v('--panel');ctx.globalAlpha=.94;ctx.fill();
+  ctx.strokeStyle=v('--line');ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle=v('--ink');ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(i+1,p.x,p.y);
  }
 
  // Куспиды, ASC и DSC — в той же системе углов, что и шкала.
