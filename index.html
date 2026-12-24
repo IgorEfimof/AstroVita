@@ -396,6 +396,7 @@ citySearch.oninput=citySearch.onchange=()=>{const c=CITIES.find(x=>x[0].toLowerC
 function orbFor(a,b,deg){const k=[a,b].sort().join('|');
  const c=JSON.parse(localStorage.getItem("orb_v2")||"{}")[k];
  return c!=null?+c:DEF_ASPECTS.find(x=>x.deg===deg).orb;}
+const aspectColor=deg=>deg===0?'var(--aspect-conj)':(deg===60||deg===120?'var(--aspect-good)':'var(--aspect-bad)');
 function aspectsOf(A,B=null){
  const left=B?B.pos:A.pos,right=B?A.pos:A.pos,out=[];
  left.forEach(p=>right.forEach(q=>{if(B?p.k===q.k:p.k>=q.k)return;
@@ -557,9 +558,12 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.fillText(fmt(p.lon)+(p.rx?' ℞':''),lp.x,lp.y);
  });
  if(ov)ov.pos.forEach(p=>{
-  const pp=point(p.lon,R-14);
-  ctx.beginPath();ctx.arc(pp.x,pp.y,5,0,Math.PI*2);
-  ctx.fillStyle=v('--asc');ctx.fill();
+  const pp=point(p.lon,R-18);
+  ctx.beginPath();ctx.arc(pp.x,pp.y,17,0,Math.PI*2);
+  ctx.fillStyle=v('--asc');ctx.globalAlpha=.16;ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle=v('--asc');ctx.font="bold 22px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  const glyph=(PLANETS.find(z=>z.k===p.k)?.n||p.n).split(' ')[0];
+  ctx.fillText(glyph+(p.rx?' ℞':''),pp.x,pp.y);
  });
  ctx.restore();
 }
@@ -744,7 +748,7 @@ function run(){
   Луна-со-сигн: ${fmt(ch.pos[0].lon)}<br>${(r.qText||'').replace(/\n/g,'<br>')}`;}
  const al=aspectsOf(ch,ov);
  h+=`<hr><b>Аспекты (${al.length})</b><table><tr><th>Аспект</th><th>Орб</th><th>${ov?'Тренд':''}</th></tr>`;
- al.forEach(x=>h+=`<tr><td>${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} <small>${x.asp.name}</small></td>
+ al.forEach(x=>h+=`<tr><td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} <small>${x.asp.name}</small></td>
   <td>${x.orb}°</td><td>${ov?(x.applying?'<span class="apply">→ applying</span>':'<span class="sep">← separating</span>'):''}</td></tr>`);
  h+='</table>';result.innerHTML=h;
 
@@ -758,7 +762,7 @@ function run(){
   <span class="pill">Оппозиций: ${synAl.filter(x=>x.asp.deg===180).length}</span>`;
   s+='<table><tr><th>А → Б</th><th>Аспект</th><th>Орб</th></tr>';
   synAl.forEach(x=>s+=`<tr><td>${x.a.n.split(' ')[0]} → ${x.b.n.split(' ')[0]}</td>
-   <td>${x.asp.sym} <small>${x.asp.name}</small></td><td>${x.orb}°</td></tr>`);
+   <td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.asp.sym} <small>${x.asp.name}</small></td><td>${x.orb}°</td></tr>`);
   s+='</table>';synOut.innerHTML=s;
  }else synResult.style.display='none';
 
