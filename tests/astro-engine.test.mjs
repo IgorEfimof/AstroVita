@@ -746,6 +746,37 @@ test("VSOP87A full chart adapter validates inputs", async () => {
   assert.throws(()=>adapter.chartBodyAtUTC("JUP",2451545,0),RangeError);
 });
 
+test("browser chart pipeline calculates a complete Placidus chart for an IANA local birth time", async () => {
+  const vendor=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const zone=await readFile(new URL("../astro-engine/time-zone-browser.js",import.meta.url),"utf8");
+  const adapter=await readFile(new URL("../astro-engine/chart-adapter-vsop87-browser.js",import.meta.url),"utf8");
+  const houses=await readFile(new URL("../astro-engine/placidus-houses-browser.js",import.meta.url),"utf8");
+  const context={Intl,Date,Map,Set,Number,Math,TypeError,RangeError};
+  context.window=context;
+  vm.runInNewContext(vendor,context);
+  vm.runInNewContext(zone,context);
+  vm.runInNewContext(adapter,context);
+  vm.runInNewContext(houses,context);
+
+  const local=context.AstroTimeZone.localDateTimeToJDUTC(
+    {year:1990,month:6,day:15,hour:12,minute:30},"Europe/Moscow"
+  );
+  const sun=context.AstroVSOPChartAdapter.chartBodyAtUTC("SUN",local.jdUTC);
+  const ramc=context.AstroPlacidus.greenwichMeanSiderealTimeDeg(sun.jdUT1)+40.9819;
+  const chart=context.AstroPlacidus.calculatePlacidusHouses({
+    ramcDeg:ramc,latitudeDeg:56.99658,obliquityDeg:sun.obliquityDeg
+  });
+  assert.equal(chart.houses.length,12);
+  assert.ok(chart.houses.every(value=>Number.isFinite(value)&&value>=0&&value<360));
+  assert.ok(Number.isFinite(chart.ASC)&&Number.isFinite(chart.MC));
+  for(let i=0;i<6;i++) {
+    const separation=((chart.houses[i+6]-chart.houses[i]+360)%360);
+    assert.ok(Math.abs(separation-180)<1e-8,"opposite cusp pair "+(i+1)+"/"+(i+7));
+  }
+  assert.equal(sun.frame,"mean ecliptic and equinox of date");
+  assert.ok(Number.isFinite(sun.obliquityDeg));
+});
+
 test("offline VSOP87A browser bundle matches the source chart adapter", async () => {
   const vendor=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
   const bundle=await readFile(new URL("../astro-engine/chart-adapter-vsop87-browser.js",import.meta.url),"utf8");
