@@ -70,3 +70,12 @@ GitHub Actions run [51627102947](https://github.com/IgorEfimof/AstroVita/actions
 GitHub Actions run [51627614381](https://github.com/IgorEfimof/AstroVita/actions/runs/51627614381): **46 тестов passed, 0 failed**.
 
 Адаптер пока изолирован и не подключён к `index.html`. Это сознательно: перед заменой старой `planetPos()` нужно отдельно проверить дома/UT1, точность углов и интеграцию аспектов.
+
+
+## Офлайн browser bundle единого адаптера (2026-12-24)
+
+Создан `astro-engine/chart-adapter-browser.js`, генерируемый скриптом `scripts/build-chart-adapter-browser.mjs`. Он публикует `window.AstroChartAdapter` и загружается в `index.html`. Генерация воспроизводима: CI заново строит bundle и проверяет отсутствие diff.
+
+GitHub Actions run [51627974978](https://github.com/IgorEfimof/AstroVita/actions/runs/51627974978): **47 тестов passed, 0 failed**. Проверены соответствие bundle исходному модулю, загрузка в HTML, генерация и синтаксис inline JavaScript.
+
+Bundle пока не переключил интерфейс на новые положения. Старый `planetPos()` остаётся активным до завершения политики apparent/geometric координат и проверки домов.
