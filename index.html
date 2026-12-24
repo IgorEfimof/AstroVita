@@ -82,7 +82,7 @@ svg{width:100%;height:130px;display:block}
 </head>
 
 <h1>🜂 Витасфера SUPER</h1>
-<div class="sub">Плацидус · 7 планет · 1970–2030 · МСК UTC+3 · база: Иваново</div>
+<div class="sub">Плацидус · 7 планет · 1970–2030 · местное время по часовому поясу города</div>
 <div class="off">● 100% OFFLINE · без сети · без CDN · данные только на устройстве</div>
 
 <!-- РЕЖИМЫ -->
@@ -110,7 +110,7 @@ svg{width:100%;height:130px;display:block}
  <div class="row"><div style="flex:2"><label>Кверент А</label><input id="name" placeholder="Имя / запрос"></div>
  <div style="flex:1"><label>Дата</label><input id="date" type="date"></div></div>
  <div class="row">
-  <div style="flex:1"><label>Время (МСК +3)</label><input id="time" type="time" value="12:00"></div>
+  <div style="flex:1"><label>Время рождения (местное)</label><input id="time" type="time" value="12:00"></div>
   <div style="flex:2"><label>Город (точные координаты)</label>
    <input id="citySearch" list="cities" placeholder="Иваново…" value="Иваново">
    <datalist id="cities"></datalist><datalist id="timeZones"></datalist></div>
@@ -238,7 +238,7 @@ svg{width:100%;height:130px;display:block}
 
 <!-- КАЛЕНДАРЬ -->
 <div class="card">
- <details><summary>📅 Точные события 30 дней (ЧЧ:ММ МСК + станции ℞)</summary>
+ <details><summary>📅 Точные события 30 дней (местное время + станции ℞)</summary>
  <div id="calendar"></div></details>
 </div>
 
@@ -267,19 +267,7 @@ function localJD(y,m,d,hh,mm,zone){
 }
 function localTimeAtJD(jd,zone){return AstroTimeZone.formatJDInZone(jd,zone);}
 function resolvedZone(city,zone){return zone||AstroTimeZone.cityTimeZoneForName(city)||"Europe/Moscow";}
-function mskJD(y,m,d,hh,mm,ss=0){const ut=hh-3+mm/60+ss/3600;
- let Y=y,M=m;if(M<=2){Y--;M+=12;}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);
- return Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5+ut/24;}
-function jdMSK(jd,withTime=false){
- const z=Math.floor(jd+0.5),f=jd+0.5-z;let a=z;
- if(z>=2299161){const al=Math.floor((z-1867216.25)/36524.25);a=z+1+al-Math.floor(al/4);}
- const b=a+1524,c=Math.floor((b-122.1)/365.25),dd=Math.floor(365.25*c),e=Math.floor((b-dd)/30.6001);
- const day=b-dd-Math.floor(30.6001*e)+f,mo=e<14?e-1:e-13,yr=mo>2?c-4716:c-4715;
- const hhT=(day-Math.floor(day))*24+3;
- const dt=new Date(Date.UTC(yr,mo-1,Math.floor(day))+Math.round(hhT*3600e3));
- return withTime?{date:dt.toISOString().slice(0,10),time:dt.toISOString().slice(11,16)}
-               :dt.toISOString().slice(0,10);
-}
+
 function Tof(jd){return (jd-J2000)/36525;}
 function sunLon(jd){const T=Tof(jd),L0=norm(280.46646+36000.76983*T+.0003032*T*T),
  M=norm(357.52911+35999.05029*T-.0001537*T*T),
@@ -471,7 +459,7 @@ function drawSpark(){
  for(let i=0;i<N;i++)if(vals[i]*vals[i+1]<=0){
   const hit=exactHit(jd0+i,jd0+i+1,tK,nat,asp.deg);
   if(hit){const tm=localTimeAtJD(hit,last.r.timeZone);
-   zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} МСК ·
+   zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} ·
     ${PLANETS.find(p=>p.k===tK).n} ${asp.sym} ${PLANETS.find(p=>p.k===nK).n} (${asp.name})</div>`;break;}
  }
  const s=getComputedStyle(document.body),accent=s.getPropertyValue('--accent').trim(),
@@ -617,7 +605,7 @@ function renderDB(){const q=(search.value||"").toLowerCase(),all=getDB();
  cnt.textContent=all.length;dbList.innerHTML='';
  d.forEach(r=>{const i=all.indexOf(r),el=document.createElement('div');el.className='item';
   el.innerHTML=`<b>${r.name||'Без имени'}</b> <span class="badge">${r.city||''}</span>
-   <small>${r.date} ${r.time} МСК ${r.note?'· '+r.note.slice(0,55):''}</small>
+   <small>${r.date} ${r.time} ${resolvedZone(r.city,r.timeZone)} ${r.note?'· '+r.note.slice(0,55):''}</small>
    <div style="margin-top:4px"><button class="mini sec" data-o="${i}">Открыть</button>
    <button class="mini sec" data-s="${i}">Как Б</button>
    <button class="mini sec" data-d="${i}">✕</button></div>`;dbList.appendChild(el);});
@@ -808,8 +796,8 @@ function run(){
 }
 
 $('build').onclick=run;
-$('now').onclick=()=>{const n=new Date(Date.now()+3 * 3600e3);
- date.value=n.toISOString().slice(0,10);time.value=n.toISOString().slice(11,16);run();};
+$('now').onclick=()=>{const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
+ date.value=local.date;time.value=local.time;run();};
 $('clear').onclick=()=>{['name','date','time','qText','note'].forEach(k=>$(k).value='');
  $('reportCard').style.display='none';run();};
 $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
