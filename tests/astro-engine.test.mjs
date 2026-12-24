@@ -69,3 +69,21 @@ test("geocentric positions expose retrograde state from signed angular rate", ()
   assert.equal(direct.rx, direct.spd < 0);
   assert.equal(direct.origin, "EMB approximation");
 });
+
+
+test("JPL Table 1 vectors remain finite at all protocol boundary epochs", () => {
+  for (const jd of [2378496.5, 2451545.0, 2460676.5, 2469807.5]) {
+    for (const key of ["MERC","VEN","EMB","MARS","JUP","SAT"]) {
+      const v = jplHeliocentricVector(key, jd);
+      assert.ok([v.x,v.y,v.z,v.a,v.e].every(Number.isFinite), key + " at " + jd);
+      const r = Math.hypot(v.x,v.y,v.z);
+      assert.ok(r >= v.a*(1-v.e)-1e-9, key + " perihelion bound at " + jd);
+      assert.ok(r <= v.a*(1+v.e)+1e-9, key + " aphelion bound at " + jd);
+    }
+  }
+});
+
+test("angular rate handles retrograde wrap across 0 degrees", () => {
+  const rate = angularRateDegPerDay(t => (1 - t + 360) % 360, 0, 1);
+  assert.equal(rate, -1);
+});
