@@ -46,3 +46,10 @@ The CI suite now passes 37 tests, including a check that all 62 city names in th
 Добавлен, но пока не подключён к интерфейсу, модуль `astro-engine/time-scales.js`. Он преобразует JD UTC в отдельные JD UT1, TT и TDB. TT рассчитывается по TAI−UTC с 1972 года и по оценке ΔT NASA до 1972 года; TDB использует короткую периодическую аппроксимацию. Ограничения и точность подробно зафиксированы в `docs/TIME-SCALES.md`.
 
 GitHub Actions run `51627102947` подтвердил **42/42 теста**. Это проверка автономного модуля; она ещё не означает, что временные шкалы подключены к карте или что проверка Safari завершена.
+
+
+## Подключение offline time-scale bundle (2026-12-24)
+
+`index.html` теперь загружает также `astro-engine/time-scales-browser.js`, который публикует `window.AstroTimeScales`. Он пока не меняет расчёт карты: существующий `planetPos()` остаётся старым до появления и проверки общего адаптера.
+
+GitHub Actions run `51627368744`: **43/43 теста пройдены**; проверены browser bundle и синтаксис inline JavaScript.
