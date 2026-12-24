@@ -31,7 +31,7 @@ The standalone application now loads `astro-engine/time-zone-browser.js`, a clas
 - Forecast date defaults, exact-event calendar, aspect-graph contact labels, and report event times use the selected location's zone.
 - The fixed-MSK `mskJD` and `jdMSK` helpers and visible Moscow-only labels were removed.
 
-The CI suite verifies that the offline bundle loads, exercises its conversion and formatting, and compiles the application's inline scripts. It also checks that the fixed-MSK conversion helpers are absent. This is a static/runtime unit check, not yet a full visual or interactive Safari test.
+The CI suite now passes 37 tests, including a check that all 62 city names in the HTML directory have explicit IANA mappings, that the offline bundle loads and converts/formats dates correctly, and that the application's inline scripts compile. It also checks that the fixed-MSK conversion helpers are absent. This is a static/runtime unit check, not yet a full visual or interactive Safari test.
 
 ## Remaining verification
 
