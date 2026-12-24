@@ -263,6 +263,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./vendor/vsop87a.min.js"></script>
 <script src="./astro-engine/chart-adapter-vsop87-browser.js"></script>
 <script src="./astro-engine/placidus-houses-browser.js"></script>
+<script src="./astro-engine/aspect-events-browser.js"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -383,24 +384,44 @@ function exactHit(jd0,jd1,trKey,natLon,aspDeg){
   if(f(m1)<f(m2))b=m2;else a=m1;}const m=(a+b)/2;return f(m)<.25?m:null;
 }
 function preciseEvents(ch,lat,lon,timeZone){
- const jd0=nowJD();
- const out=[];
- ch.pos.forEach(n=>PLANETS.forEach(t=>{
-  const pT=planetPos(t.k,jd0);
-  for(const asp of DEF_ASPECTS){const o=orbFor(t.k,n.k,asp.deg);
-   if(Math.abs(Math.abs(diff(pT.lon,n.lon)-asp.deg))<=o+.5){
-    const hit=exactHit(jd0,jd0+30,t.k,n.lon,asp.deg);
-    if(hit){const tm=localTimeAtJD(hit,timeZone);
-     out.push({when:`${tm.date} ${tm.time}`,p:t.k,asp:asp.sym,name:asp.name,to:n.k});}}}}));
- PLANETS.filter(p=>p.k!=="SUN"&&p.k!=="MOON").forEach(t=>{
-  let a=jd0,sa=planetPos(t.k,a).spd;
-  for(let step=0;step<30 * 24;step+=2){const j=jd0+step/24,s=planetPos(t.k,j).spd;
-   if(sa*s<0){let lo=j-2/24,hi=j;for(let i=0;i<24;i++){const m=(lo+hi)/2;
-    if(planetPos(t.k,m).spd*sa>0)lo=m;else hi=m;}
-    const tm=localTimeAtJD((lo+hi)/2,timeZone);
-    out.push({when:`${tm.date} ${tm.time}`,p:t.k,asp:'℞',name:sa>0?'Станция → ретроградная':'Станция → директная',to:null});break;}
-   sa=s;}});
- return out.sort((x,y)=>x.when.localeCompare(y.when)).slice(0,40);
+ const jd0=nowJD(),endJD=jd0+30,out=[],cache=new Map();
+ const positionAt=(key,jd)=>{
+  const cacheKey=key+"|"+jd.toFixed(10);
+  if(!cache.has(cacheKey))cache.set(cacheKey,planetPos(key,jd));
+  return cache.get(cacheKey);
+ };
+ const natalBodies=ch.pos.filter(n=>PLANETS.some(p=>p.k===n.k));
+ // Один общий движок ищет все пять аспектов, включая повторные проходы при ретроградности.
+ for(const t of PLANETS)for(const n of natalBodies){
+  const hits=AstroAspectEvents.findExactAspectEvents({
+   positionA:jd=>positionAt(t.k,jd),
+   positionB:()=>({lon:n.lon,spd:0}),
+   startJD:jd0,endJD,stepDays:.5,timeToleranceDays:1e-7
+  });
+  hits.forEach(hit=>{
+   const tm=localTimeAtJD(hit.jd,timeZone),asp=DEF_ASPECTS.find(x=>x.deg===hit.aspectDeg);
+   out.push({jd:hit.jd,when:`${tm.date} ${tm.time}`,p:t.k,asp:asp.sym,name:asp.name,to:n.k});
+  });
+ }
+ // Станции планет: отдельное уточнение смены знака скорости.
+ for(const t of PLANETS.filter(p=>p.k!=="SUN"&&p.k!=="MOON")){
+  let previousJD=jd0,previousSpeed=positionAt(t.k,jd0).spd;
+  for(let step=1;step<=30*12;step++){
+   const jd=jd0+step/12,speed=positionAt(t.k,jd).spd;
+   if(previousSpeed*speed<0){
+    let lo=previousJD,hi=jd,loSpeed=previousSpeed;
+    for(let i=0;i<32;i++){
+     const mid=(lo+hi)/2,midSpeed=positionAt(t.k,mid).spd;
+     if(midSpeed*loSpeed>0){lo=mid;loSpeed=midSpeed;}else hi=mid;
+    }
+    const hit=(lo+hi)/2,tm=localTimeAtJD(hit,timeZone);
+    out.push({jd:hit,when:`${tm.date} ${tm.time}`,p:t.k,asp:"℞",
+     name:previousSpeed>0?"Станция → ретроградная":"Станция → директная",to:null});
+   }
+   previousJD=jd;previousSpeed=speed;
+  }
+ }
+ return out.sort((a,b)=>a.jd-b.jd).slice(0,40);
 }
 
 /* ================= 📈 ГРАФИК ОРБА 90 ДНЕЙ ================= */
