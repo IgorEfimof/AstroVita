@@ -45,10 +45,10 @@ function parseHorizonsCsv(payload, expectedCount, body) {
     throw new Error("Horizons response is missing $$SOE/$$EOE markers");
   }
   const header = result.slice(0, start);
-  if (!new RegExp(`Target body name:.*\\\\(${body.id}\\\\)`, "i").test(header)) {
+  if (!header.split(/\r?\n/).some(line => /Target body name/i.test(line) && line.includes(`(${body.id})`))) {
     throw new Error(`Horizons target header does not confirm ${body.name} (${body.id})`);
   }
-  if (!/Center body name:.*\\\\(3\\\\)/i.test(header)) {
+  if (!header.split(/\r?\n/).some(line => /Center body name/i.test(line) && line.includes("(3)"))) {
     throw new Error("Horizons center header does not confirm Earth-Moon barycenter (3)");
   }
   const table = result.slice(start + 5, end);
