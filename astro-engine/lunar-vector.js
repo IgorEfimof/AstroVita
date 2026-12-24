@@ -120,7 +120,12 @@ export function earthRelativeToEMB(jdTT) {
   };
 }
 
-/** Central-difference velocity in AU/day, in the same rotating date-ecliptic frame. */
+/**
+ * Central-difference derivative of XYZ components in AU/day.
+ * These components are expressed in the rotating mean-ecliptic-of-date frame;
+ * this is not yet an inertial velocity vector. Do not use it for dynamics until
+ * the frame-rotation derivative is included or the vector is transformed to J2000.
+ */
 export function lunarGeocentricState(jdTT, halfStepDays=0.001) {
   if (!(halfStepDays > 0) || !Number.isFinite(halfStepDays)) throw new RangeError("halfStepDays must be positive and finite");
   const p=lunarGeocentricVector(jdTT);
