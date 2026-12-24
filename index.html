@@ -10,19 +10,19 @@
 :root{
  --bg:#f5f2ec;--panel:#fffdf9;--ink:#24211d;--line:#cfc6b8;
  --zod:#eee5d5;--house:#e2d7c3;--accent:#8a5a36;--asc:#b23a48;
- --planet:#263746;--aspect:#6f8796;--aspect-conj:#2868a8;--aspect-good:#23864f;--aspect-bad:#c03935;--good:#2f7d57;--bad:#a33b3b;--muted:#7c7468;--rx:#c46a2b;
+ --planet:#263746;--node:#75519a;--aspect:#6f8796;--aspect-conj:#2868a8;--aspect-good:#23864f;--aspect-bad:#c03935;--good:#2f7d57;--bad:#a33b3b;--muted:#7c7468;--rx:#c46a2b;
  --b:#3b6ea5;
 }
 [data-theme="dark"]{
  --bg:#101216;--panel:#191d23;--ink:#eee8dd;--line:#363c45;
  --zod:#222830;--house:#1d232a;--accent:#d6a774;--asc:#e87d89;
- --planet:#f2e8d5;--aspect:#93a9b8;--aspect-conj:#75b5f0;--aspect-good:#65d69a;--aspect-bad:#ff7777;--good:#5fc08f;--bad:#e06b6b;--muted:#9aa0a8;--rx:#e6a35c;
+ --planet:#f2e8d5;--node:#c59bea;--aspect:#93a9b8;--aspect-conj:#75b5f0;--aspect-good:#65d69a;--aspect-bad:#ff7777;--good:#5fc08f;--bad:#e06b6b;--muted:#9aa0a8;--rx:#e6a35c;
  --b:#7fb2ea;
 }
 [data-theme="grey"]{
  --bg:#d6d7d8;--panel:#e7e8e9;--ink:#26282a;--line:#a6a9ac;
  --zod:#d0d2d4;--house:#c5c8ca;--accent:#565b60;--asc:#8f3c47;
- --planet:#2f3235;--aspect:#697178;--aspect-conj:#356fa8;--aspect-good:#287548;--aspect-bad:#ad3434;--good:#3b7356;--bad:#8f3c3c;--muted:#6b7075;--rx:#a05a26;
+ --planet:#2f3235;--node:#624b79;--aspect:#697178;--aspect-conj:#356fa8;--aspect-good:#287548;--aspect-bad:#ad3434;--good:#3b7356;--bad:#8f3c3c;--muted:#6b7075;--rx:#a05a26;
  --b:#456b8f;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -537,14 +537,16 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   }
   laneItems[lane].push({lon:p.lon,half:bestHalf});
   const rad=R-92-lane*24,pp=point(p.lon,rad),lp=point(p.lon,rad-31);
-  const col=p.k===hi?v('--asc'):(p.rx?v('--rx'):v('--planet'));
+  const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
+  const col=p.k===hi?v('--asc'):(isNode?v('--node'):(p.rx?v('--rx'):v('--planet')));
   ctx.save();
   if(p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
-  ctx.fillStyle=col;ctx.font="bold 27px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  if(isNode){ctx.beginPath();ctx.arc(pp.x,pp.y,18,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.8;ctx.stroke();ctx.globalAlpha=1;}
+  ctx.fillStyle=col;ctx.font="bold 30px serif";ctx.textAlign="center";ctx.textBaseline="middle";
   const glyph=(PLANETS.find(z=>z.k===p.k)?.n||p.n).split(' ')[0];
   ctx.fillText(glyph,pp.x,pp.y);
   ctx.restore();
-  ctx.fillStyle=col;ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle=col;ctx.font="bold 17px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(label,lp.x,lp.y);
  });
  if(ov)ov.pos.forEach(p=>{
