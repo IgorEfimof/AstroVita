@@ -264,6 +264,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/chart-adapter-vsop87-browser.js"></script>
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
+<script src="./astro-engine/aspects-browser.js"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -365,13 +366,18 @@ function orbFor(a,b,deg){const k=[a,b].sort().join('|');
 const aspectColor=deg=>deg===0?'var(--aspect-conj)':(deg===60||deg===120?'var(--aspect-good)':'var(--aspect-bad)');
 function aspectsOf(A,B=null){
  const left=B?B.pos:A.pos,right=B?A.pos:A.pos,out=[];
- left.forEach(p=>right.forEach(q=>{if(B?p.k===q.k:p.k>=q.k)return;
-  const dd=diff(p.lon,q.lon);
-  for(const asp of DEF_ASPECTS){const o=orbFor(p.k,q.k,asp.deg),de=Math.abs(dd-asp.deg);
-   if(de<=o){let ap=null;
-    if(B){const sb=B.pos.find(x=>x.k===p.k).spd,sa=A.pos.find(x=>x.k===q.k).spd,rel=sb-sa;
-     ap=Math.abs(diff(p.lon-rel*.25,q.lon)-asp.deg)<Math.abs(diff(p.lon+rel*.25,q.lon)-asp.deg);}
-    out.push({a:p,b:q,asp,orb:de.toFixed(1),applying:ap});break;}}}));
+ left.forEach(p=>right.forEach(q=>{
+  if(B?p.k===q.k:p.k>=q.k)return;
+  for(const asp of DEF_ASPECTS){
+   const state=AstroAspects.aspectMotion(p,q,asp.deg);
+   const o=orbFor(p.k,q.k,asp.deg);
+   if(state.orbDeg<=o){
+    out.push({a:p,b:q,asp,orb:state.orbDeg.toFixed(1),
+     applying:state.applying,motion:state.motion});
+    break;
+   }
+  }
+ }));
  return out;
 }
 
@@ -666,7 +672,7 @@ function buildReportText(){
   synAl.forEach(x=>L.push(`  ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)`));}
  const al=aspectsOf(ch,ov);
  L.push('');L.push(`Аспекты (${al.length}):`);
- al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)${ov?' — '+(x.applying?'→ applying':'← separating'):''}`));
+ al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)${x.motion==='applying'?' — сходящийся':x.motion==='separating'?' — расходящийся':x.motion==='exact'?' — точный':x.motion==='ambiguous'?' — неоднозначное направление':' — без относительного движения'}`));
  const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone);
  L.push('');L.push('Ближайшие точные события (местное время · '+r.timeZone+'):');
  ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:''} ${e.name}`));
