@@ -95,7 +95,22 @@ export function angularRateDegPerDay(longitudeAt, jdTDB, halfStepDays = 0.01) {
 }
 
 export function jplGeocentricPosition(key, jdTDB) {
-  const lon = jplGeocentricLongitude(key, jdTDB);
-  const spd = angularRateDegPerDay(t => jplGeocentricLongitude(key, t), jdTDB);
+  const startJD = 2378496.5;
+  const endJD = 2469807.5;
+  const h = 0.01;
+  const longitudeAt = t => jplGeocentricLongitude(key, t);
+  const lon = longitudeAt(jdTDB);
+  let spd;
+
+  if (jdTDB - h < startJD) {
+    const next = longitudeAt(jdTDB + h);
+    spd = (((next - lon + 540) % 360) - 180) / h;
+  } else if (jdTDB + h > endJD) {
+    const previous = longitudeAt(jdTDB - h);
+    spd = (((lon - previous + 540) % 360) - 180) / h;
+  } else {
+    spd = angularRateDegPerDay(longitudeAt, jdTDB, h);
+  }
+
   return { lon, spd, rx:spd < 0, origin:"EMB approximation", frame:"J2000 mean ecliptic" };
 }
