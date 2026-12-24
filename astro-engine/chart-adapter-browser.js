@@ -42,7 +42,11 @@ const LEAP_SECONDS = Object.freeze([
 function decimalYearFromJD(jdUTC) {
   const date = new Date((jdUTC-JD_UNIX_EPOCH)*DAY_SECONDS*1000);
   if (!Number.isFinite(date.getTime())) throw new RangeError("JD UTC is outside the supported calendar range");
-  return date.getUTCFullYear()+(date.getUTCMonth()+0.5)/12;
+  const year=date.getUTCFullYear();
+  const yearStart=Date.UTC(year,0,1);
+  const nextYearStart=Date.UTC(year+1,0,1);
+  const fraction=(date.getTime()-yearStart)/(nextYearStart-yearStart);
+  return year+fraction;
 }
 
 /** NASA Espenak-Meeus polynomial approximation for Delta-T, 1800–2050. */
