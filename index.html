@@ -397,11 +397,14 @@ const CITIES=[
 ["Нью-Йорк",40.71278,-74.00611],["Лос-Анджелес",34.05223,-118.24368],
 ["Токио",35.67620,139.65030],["Дубай",25.20485,55.27078]
 ];
-CITIES.forEach(c=>{document.getElementById('cities').appendChild(new Option(c[0],c[0]));
- document.getElementById('synCity').addEventListener('change',()=>{
-  const z=CITIES.find(x=>x[0]===synCity.value);if(z){synLat.value=z[1];synLon.value=z[2];}});});
-citySearch.oninput=citySearch.onchange=()=>{const c=CITIES.find(x=>x[0].toLowerCase()===citySearch.value.trim().toLowerCase());
- if(c){lat.value=c[1];lon.value=c[2];run();}};
+CITIES.forEach(c=>document.getElementById('cities').appendChild(new Option(c[0],c[0])));
+["Europe/Moscow","Europe/Kaliningrad","Europe/Samara","Europe/Minsk","Europe/Kyiv","Asia/Yekaterinburg","Asia/Novosibirsk","Asia/Omsk","Asia/Krasnoyarsk","Asia/Irkutsk","Asia/Vladivostok","Asia/Almaty","Asia/Tashkent","Asia/Tbilisi","Asia/Yerevan","Asia/Baku","Europe/Istanbul","Europe/London","Europe/Paris","Europe/Berlin","America/New_York","America/Los_Angeles","Asia/Tokyo","Asia/Dubai","UTC"].forEach(z=>timeZones.appendChild(new Option(z,z)));
+function updateCityA(){const z=CITIES.find(x=>x[0].toLowerCase()===citySearch.value.trim().toLowerCase());
+ if(z){lat.value=z[1];lon.value=z[2];timeZone.value=resolvedZone(z[0],"");}}
+function updateCityB(){const z=CITIES.find(x=>x[0].toLowerCase()===synCity.value.trim().toLowerCase());
+ if(z){synLat.value=z[1];synLon.value=z[2];synTimeZone.value=resolvedZone(z[0],"");}}
+citySearch.oninput=updateCityA;citySearch.onchange=()=>{updateCityA();run();};synCity.onchange=updateCityB;
+updateCityA();updateCityB();
 
 /* ================= ОРБЫ / АСПЕКТЫ ================= */
 function orbFor(a,b,deg){const k=[a,b].sort().join('|');
