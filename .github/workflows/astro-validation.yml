@@ -11,6 +11,7 @@ on:
       - "tests/**"
       - "scripts/build-chart-adapter-browser.mjs"
       - "scripts/build-vsop87a-chart-adapter-browser.mjs"
+      - "scripts/horizons-lunar-rate-check.mjs"
       - ".github/workflows/astro-validation.yml"
   pull_request:
     branches:
