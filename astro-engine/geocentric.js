@@ -34,11 +34,41 @@ export function jplEarthCenteredVector(key,jdTDB,jdTT) {
     frame:"J2000 mean ecliptic",
     origin:"Earth center",
     model:"JPL Table 1 + Meeus lunar EMB correction + IAU 2006 frame transform",
-    caveat:"Approximate model; not independently validated against Horizons."
+    caveat:"Planetary accuracy remains limited by JPL Table 1; Earth-center correction independently checked against Horizons."
   };
 }
 
 export function jplEarthCenteredPosition(key,jdTDB,jdTT) {
   const vector=jplEarthCenteredVector(key,jdTDB,jdTT);
   return {...vector,lon:longitudeFromVector(vector)};
+}
+
+
+/**
+ * Geometric geocentric Sun vector in J2000 mean ecliptic.
+ * Earth heliocentric position = EMB heliocentric position + Earth relative to EMB.
+ * The Sun as seen from Earth's center is the opposite of that vector.
+ */
+export function jplGeocentricSunVector(jdTDB,jdTT) {
+  if (!Number.isFinite(jdTDB) || !Number.isFinite(jdTT)) {
+    throw new TypeError("Both jdTDB and jdTT must be finite Julian Dates");
+  }
+  const embHeliocentric = jplHeliocentricVector("EMB",jdTDB);
+  const earthFromEMBDate = earthRelativeToEMB(jdTT);
+  const earthFromEMBJ2000 = transformMeanEclipticDateToJplJ2000(earthFromEMBDate,jdTT);
+  const earthHeliocentric = {
+    x:embHeliocentric.x + earthFromEMBJ2000.x,
+    y:embHeliocentric.y + earthFromEMBJ2000.y,
+    z:embHeliocentric.z + earthFromEMBJ2000.z
+  };
+  return {
+    x:-earthHeliocentric.x,
+    y:-earthHeliocentric.y,
+    z:-earthHeliocentric.z,
+    jdTDB,jdTT,
+    frame:"J2000 mean ecliptic",
+    origin:"Earth center",
+    model:"JPL Table 1 EMB + Meeus lunar EMB correction + IAU 2006 frame transform",
+    caveat:"Geometric Sun vector; apparent corrections are not applied."
+  };
 }
