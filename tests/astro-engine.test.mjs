@@ -10,7 +10,7 @@ test("JPL Table 1 includes the five planets and Earth-Moon barycenter", () => {
   // Regression guard: exact EMB rates from the JPL Table 1 1800–2050 row.
   assert.deepEqual(
     [JPL_TABLE1.EMB.da,JPL_TABLE1.EMB.de,JPL_TABLE1.EMB.dI,JPL_TABLE1.EMB.dL,JPL_TABLE1.EMB.dvarpi,JPL_TABLE1.EMB.dOmega],
-    [.00026291,.00005105,.00035372,218.45945325,-.32241464,-.00508664]
+    [.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0]
   );
 });
 
