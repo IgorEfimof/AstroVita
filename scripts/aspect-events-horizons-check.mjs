@@ -28,8 +28,8 @@ const PAIRS = [
   { a: "VEN", b: "MARS", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 },
   { a: "SAT", b: "JUP", startJD: 2460676.5, endJD: 2461406.5, stepDays: 1 }
 ];
-const BODY_IDS = Object.freeze({ SUN: "10", MOON: "301", MERCURY: "199", VENUS: "299", MARS: "499", JUP: "599", SATURN: "699" });
-const BODY_NAMES = Object.freeze({ SUN: "Sun", MOON: "Moon", MERCURY: "Mercury", VENUS: "Venus", MARS: "Mars", JUP: "Jupiter", SATURN: "Saturn" });
+const BODY_IDS = Object.freeze({ SUN: "10", MOON: "301", MERC: "199", VEN: "299", MARS: "499", JUP: "599", SAT: "699" });
+const BODY_NAMES = Object.freeze({ SUN: "Sun", MOON: "Moon", MERC: "Mercury", VEN: "Venus", MARS: "Mars", JUP: "Jupiter", SAT: "Saturn" });
 
 const wrap = value => ((value % 360) + 360) % 360;
 const signed = value => ((value + 540) % 360) - 180;
