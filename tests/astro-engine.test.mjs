@@ -524,7 +524,7 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/laneItems=\[\[\],\[\],\[\],\[\],\[\]\]/);
   assert.match(html,/ctx\.measureText\(label\)\.width/);
   assert.match(html,/const label=fmt\(p\.lon\)\+\(p\.rx\?' ℞':''\)/);
-  assert.match(html,/deg===60\?\[5,4\]:deg===90\?\[8,4\]:deg===180\?\[2,3,2,3\]:\[\]/);
+  assert.match(html,/deg===60\?\[5,4\]:deg===90\?\[8,3,2,3\]:deg===180\?\[2,3,2,3\]:\[\]/);
   for(const legendText of ['☌ Соединение','⚹ Секстиль','□ Квадратура','△ Тригон','☍ Оппозиция']) {
     assert.ok(html.includes(legendText),'aspect legend must include '+legendText);
   }
