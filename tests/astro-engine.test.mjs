@@ -176,9 +176,15 @@ test("lunar vector rejects invalid dates and velocity steps", () => {
 import {
   meanObliquityIAU2006, biasPrecessionMatrixIAU2006,
   jplEclipticJ2000ToMeanEclipticDateMatrix,
+  JPL_ECLIPTIC_J2000_OBLIQUITY_ARCSEC,
   transformJplJ2000ToMeanEclipticDate,
   transformMeanEclipticDateToJplJ2000, matrixOrthogonalityError
 } from "../astro-engine/frames-iau2006.js";
+
+test("JPL Table 1 source ecliptic uses its documented fixed obliquity", () => {
+  assert.equal(JPL_ECLIPTIC_J2000_OBLIQUITY_ARCSEC, 84381.408);
+  assert.ok(Math.abs(JPL_ECLIPTIC_J2000_OBLIQUITY_ARCSEC / 3600 - 23.43928) < 1e-12);
+});
 
 test("IAU 2006 mean obliquity reproduces the J2000 canonical value", () => {
   const arcsec = meanObliquityIAU2006(2451545.0) * 180/Math.PI * 3600;
