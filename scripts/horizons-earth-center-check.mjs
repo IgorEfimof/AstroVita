@@ -180,9 +180,9 @@ async function main() {
       const horizonsEarthOffset={x:horizonsEmb.x-horizonsEarth.x,y:horizonsEmb.y-horizonsEarth.y,z:horizonsEmb.z-horizonsEarth.z};
       const modelEarthOffsetV={x:modelEmbV.x-modelEarthV.x,y:modelEmbV.y-modelEarthV.y,z:modelEmbV.z-modelEarthV.z};
       const horizonsEarthOffsetV={x:horizonsEmbV.x-horizonsEarthV.x,y:horizonsEmbV.y-horizonsEarthV.y,z:horizonsEmbV.z-horizonsEarthV.z};
-      const modelEarthVEC={...modelEarthV,position:modelEarth};
+      const modelEarthVEC={...modelEarthVelocity,position:modelEarthPosition};
       const horizonsEarthVEC={...fromJplEquatorial(horizonsEarthV),position:fromJplEquatorial(horizonsEarth)};
-      const modelEarthOffsetVEC={...modelEarthOffsetV,position:fromJplEquatorial(modelEarthOffset)};
+      const modelEarthOffsetVEC={...fromJplEquatorial(modelEarthOffsetV),position:fromJplEquatorial(modelEarthOffset)};
       const horizonsEarthOffsetVEC={...fromJplEquatorial(horizonsEarthOffsetV),position:fromJplEquatorial(horizonsEarthOffset)};
       const result = {
         body: body.name,
