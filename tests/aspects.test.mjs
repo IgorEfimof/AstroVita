@@ -21,6 +21,15 @@ test("sextile is separating when its angular error is growing", () => {
   assert.equal(state.applying, false);
 });
 
+test("square and trine both use the nearest angular branch", () => {
+  const square = aspectMotion(body(0, 0), body(87, 1), 90);
+  const trine = aspectMotion(body(0, 0), body(123, -1), 120);
+  assert.equal(square.motion, "applying");
+  assert.equal(trine.motion, "applying");
+  assert.equal(square.orbDeg, 3);
+  assert.equal(trine.orbDeg, 3);
+});
+
 test("conjunction classification is wrap-safe across 0 degrees", () => {
   const applying = aspectMotion(body(0, 0), body(359, 2), 0);
   const separating = aspectMotion(body(0, 0), body(359, -2), 0);
