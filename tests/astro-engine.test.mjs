@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { createVSOP87AChartAdapter } from "../astro-engine/chart-adapter-vsop87.js";
 import {
   vsop87AGeocentricVector,
   vsop87AGeocentricSunVector
@@ -609,4 +610,55 @@ test("VSOP87A candidate subtracts geocentric Earth center, not EMB", async () =>
   assert.equal(actual.frame,"mean ecliptic and equinox of date");
   assert.equal(sun.frame,"mean ecliptic and equinox of date");
   assert.throws(()=>vsop87AGeocentricVector(vsop87a,"PLUTO",jdTT),RangeError);
+});
+
+
+test("VSOP87A full chart adapter returns a consistent geometric chart body set", async () => {
+  const source=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(source,context);
+  const adapter=createVSOP87AChartAdapter(context.vsop87a);
+  const positions=adapter.chartPositionsAtUTC(2451545.0);
+  assert.deepEqual(
+    Array.from(adapter.DEFAULT_CHART_BODY_KEYS),
+    ["SUN","MOON","MERC","VEN","MARS","JUP","SAT","NORTH_NODE","SOUTH_NODE"]
+  );
+  for(const [key,state] of Object.entries(positions)) {
+    assert.ok([state.lon,state.spd,state.jdTT,state.jdTDB,state.obliquityDeg].every(Number.isFinite),key+" must be finite");
+    assert.equal(state.frame,"mean ecliptic and equinox of date");
+    assert.equal(state.origin,"Earth center");
+    assert.equal(state.positionKind,"geometric");
+    assert.equal(state.apparent,false);
+  }
+  assert.match(positions.JUP.source,/VSOP87A/);
+  assert.match(positions.SUN.source,/VSOP87A/);
+  assert.equal(positions.MOON.source,"Meeus lunar theory");
+  assert.equal(positions.NORTH_NODE.source,"Meeus mean lunar node");
+});
+
+test("VSOP87A full chart adapter validates inputs", async () => {
+  assert.throws(()=>createVSOP87AChartAdapter(null),TypeError);
+  const source=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(source,context);
+  const adapter=createVSOP87AChartAdapter(context.vsop87a);
+  assert.throws(()=>adapter.chartBodyAtUTC("PLUTO",2451545),RangeError);
+  assert.throws(()=>adapter.chartBodyAtUTC("JUP",NaN),TypeError);
+  assert.throws(()=>adapter.chartBodyAtUTC("JUP",2451545,0),RangeError);
+});
+
+test("offline VSOP87A browser bundle matches the source chart adapter", async () => {
+  const vendor=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const bundle=await readFile(new URL("../astro-engine/chart-adapter-vsop87-browser.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(vendor,context);
+  context.window=context;
+  vm.runInNewContext(bundle,context);
+  assert.equal(typeof context.AstroVSOPChartAdapter.chartBodyAtUTC,"function");
+  const sourceAdapter=createVSOP87AChartAdapter(context.vsop87a);
+  const sourceState=sourceAdapter.chartBodyAtUTC("SAT",2451545.0);
+  const bundledState=context.AstroVSOPChartAdapter.chartBodyAtUTC("SAT",2451545.0);
+  assert.ok(Math.abs(sourceState.lon-bundledState.lon)<1e-12);
+  assert.ok(Math.abs(sourceState.spd-bundledState.spd)<1e-12);
+  assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
 });
