@@ -1,0 +1,61 @@
+/**
+ * Pure aspect geometry and applying/separating classification.
+ *
+ * Longitudes and speeds must use one common zodiac/frame and degrees/day.
+ * Only AstroVita's five supported Ptolemaic aspects are accepted.
+ */
+const SUPPORTED = Object.freeze([0, 60, 90, 120, 180]);
+const norm = value => ((value % 360) + 360) % 360;
+const signed = value => ((value + 540) % 360) - 180;
+
+function validateBody(body, label) {
+  if (!body || !Number.isFinite(body.lon) || !Number.isFinite(body.spd)) {
+    throw new TypeError(label + " must provide finite lon and spd values");
+  }
+}
+
+function signedErrorToAspect(delta, aspectDeg) {
+  const direct = signed(delta - aspectDeg);
+  const mirrored = signed(delta + aspectDeg);
+  return Math.abs(direct) <= Math.abs(mirrored) ? direct : mirrored;
+}
+
+/**
+ * Return angular error and motion for one pair/aspect.
+ * Applying means the absolute error is decreasing at the supplied instant.
+ */
+export function aspectMotion(a, b, aspectDeg, exactToleranceDeg = 1e-7) {
+  validateBody(a, "Body A");
+  validateBody(b, "Body B");
+  if (!SUPPORTED.includes(aspectDeg)) {
+    throw new RangeError("Unsupported aspect: " + aspectDeg);
+  }
+  if (!Number.isFinite(exactToleranceDeg) || exactToleranceDeg < 0) {
+    throw new RangeError("exactToleranceDeg must be finite and non-negative");
+  }
+
+  const delta = norm(b.lon - a.lon);
+  const errorDeg = signedErrorToAspect(delta, aspectDeg);
+  const relativeSpeedDegPerDay = b.spd - a.spd;
+  const orbDeg = Math.abs(errorDeg);
+
+  let motion = "stationary";
+  if (orbDeg <= exactToleranceDeg) {
+    motion = "exact";
+  } else if (Math.abs(relativeSpeedDegPerDay) > 1e-12) {
+    motion = errorDeg * relativeSpeedDegPerDay < 0 ? "applying" : "separating";
+  }
+
+  return Object.freeze({
+    aspectDeg,
+    errorDeg,
+    orbDeg,
+    relativeSpeedDegPerDay,
+    motion,
+    applying: motion === "applying"
+  });
+}
+
+export function supportedAspectDegrees() {
+  return [...SUPPORTED];
+}
