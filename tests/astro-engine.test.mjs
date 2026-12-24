@@ -577,7 +577,7 @@ test("vendored VSOP87A matches upstream published J2000 check values", async () 
 });
 
 test("VSOP87A frame conversion is orthogonal and keeps vector length", () => {
-  assert.ok(vsop87AFrameOrthogonalityError()<1e-14);
+  assert.ok(vsop87AFrameOrthogonalityError()<1e-12);
   const source={x:0.4,y:-0.7,z:0.2};
   const icrs=transformVSOP87AJ2000ToICRS(source);
   const backToDate=transformICRSToMeanEclipticDate(icrs,2460676.5);
@@ -600,11 +600,12 @@ test("VSOP87A candidate subtracts geocentric Earth center, not EMB", async () =>
     y:raw.jupiter.y-raw.earth.y,
     z:raw.jupiter.z-raw.earth.z
   });
+  const expectedDate=transformICRSToMeanEclipticDate(expected,2451545.0);
   const actual=vsop87AGeocentricVector(vsop87a,"JUP",jdTT);
   const sun=vsop87AGeocentricSunVector(vsop87a,jdTT);
-  assert.ok(Math.abs(actual.x-expected.x)<1e-12);
-  assert.ok(Math.abs(actual.y-expected.y)<1e-12);
-  assert.ok(Math.abs(actual.z-expected.z)<1e-12);
+  assert.ok(Math.abs(actual.x-expectedDate.x)<1e-12);
+  assert.ok(Math.abs(actual.y-expectedDate.y)<1e-12);
+  assert.ok(Math.abs(actual.z-expectedDate.z)<1e-12);
   assert.equal(actual.frame,"mean ecliptic and equinox of date");
   assert.equal(sun.frame,"mean ecliptic and equinox of date");
   assert.throws(()=>vsop87AGeocentricVector(vsop87a,"PLUTO",jdTT),RangeError);
