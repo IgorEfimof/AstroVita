@@ -1,0 +1,50 @@
+name: AstroVita validation
+
+on:
+  push:
+    branches:
+      - feature/astro-engine-accuracy
+    paths:
+      - "index.html"
+      - "astro-engine/**"
+      - "tests/**"
+      - ".github/workflows/astro-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "astro-engine/**"
+      - "tests/**"
+      - ".github/workflows/astro-validation.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check standalone ephemeris math
+        run: node --test tests/astro-engine.test.mjs
+      - name: Check inline application JavaScript syntax
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { spawnSync } from "node:child_process";
+            const html = fs.readFileSync("index.html", "utf8");
+            const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            if (!scripts.length) throw new Error("No inline script found");
+            for (const [i, match] of scripts.entries()) {
+              const code = match[1].trim();
+              if (!code) continue;
+              const file = `/tmp/astrovita-inline-${i}.js`;
+              fs.writeFileSync(file, code);
+              const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+              if (result.status !== 0) {
+                process.stderr.write(result.stderr);
+                process.exit(result.status ?? 1);
+              }
+            }
+          '
