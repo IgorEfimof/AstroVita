@@ -809,6 +809,12 @@ function chartBodyAtUTC(key,jdUTC,halfStepDays=0.01) {
     jdTDB:center.times.jdTDB,
     obliquityDeg:meanObliquityIAU2006(center.times.jdTT)*R2D,
     frame:"mean ecliptic and equinox of date",
+    positionKind:"geometric",
+    apparent:false,
+    lightTimeCorrection:false,
+    aberrationCorrection:false,
+    solarDeflectionCorrection:false,
+    nutationCorrection:false,
     origin:"Earth center",
     source:center.source,
     speedUnit:"degrees/day"
