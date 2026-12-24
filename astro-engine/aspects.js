@@ -35,12 +35,17 @@ export function aspectMotion(a, b, aspectDeg, exactToleranceDeg = 1e-7) {
   }
 
   const delta = norm(b.lon - a.lon);
+  const directError = signed(delta - aspectDeg);
+  const mirroredError = signed(delta + aspectDeg);
+  const branchAmbiguous = Math.abs(Math.abs(directError) - Math.abs(mirroredError)) <= 1e-12;
   const errorDeg = signedErrorToAspect(delta, aspectDeg);
   const relativeSpeedDegPerDay = b.spd - a.spd;
   const orbDeg = Math.abs(errorDeg);
 
   let motion = "stationary";
-  if (orbDeg <= exactToleranceDeg) {
+  if (branchAmbiguous) {
+    motion = "ambiguous";
+  } else if (orbDeg <= exactToleranceDeg) {
     motion = "exact";
   } else if (Math.abs(relativeSpeedDegPerDay) > 1e-12) {
     motion = errorDeg * relativeSpeedDegPerDay < 0 ? "applying" : "separating";
@@ -51,6 +56,7 @@ export function aspectMotion(a, b, aspectDeg, exactToleranceDeg = 1e-7) {
     errorDeg,
     orbDeg,
     relativeSpeedDegPerDay,
+    branchAmbiguous,
     motion,
     applying: motion === "applying"
   });
