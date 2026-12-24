@@ -442,7 +442,7 @@ test("Placidus cusps are exactly opposite in house pairs and reject unvalidated 
 });
 
 test("Placidus cusp solver remains defined through the Ivanovo latitude across the full sidereal cycle", () => {
-  for(const latitudeDeg of [56.99658,-56.99658,0]) {
+  for(const latitudeDeg of [56.99658,-56.99658,0,60,-60]) {
     for(let ramcDeg=0;ramcDeg<360;ramcDeg+=10) {
       const result=calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg:23.439291});
       assert.equal(result.houses.length,12);
