@@ -54,7 +54,7 @@ function fromJplEquatorial(v) {
 function longitude(v) {
   return wrap(Math.atan2(v.y,v.x)*R2D);
 }
-function parseHorizons(payload,body) {
+function parseHorizons(payload,body,expectedRows=null) {
   if(payload.error) throw new Error("Horizons API error: "+payload.error);
   const result=payload.result||"";
   const start=result.indexOf("$$SOE"),end=result.indexOf("$$EOE");
@@ -81,10 +81,11 @@ function parseHorizons(payload,body) {
       rows.push({jd,x:xyz[0],y:xyz[1],z:xyz[2]});
     }
   }
-  if(rows.length<700) throw new Error("Expected at least 700 daily Horizons vectors for "+body.name+", got "+rows.length);
+  if(expectedRows===null && rows.length<700) throw new Error("Expected at least 700 daily Horizons vectors for "+body.name+", got "+rows.length);
+  if(expectedRows!==null && rows.length!==expectedRows) throw new Error("Expected "+expectedRows+" fine Horizons vectors for "+body.name+", got "+rows.length);
   return {rows,apiVersion:payload.signature?.version};
 }
-async function fetchBody(body) {
+async function fetchBody(body,tlist=null) {
   const params=new URLSearchParams({
     format:"json",
     COMMAND:"'"+body.id+"'",
@@ -92,9 +93,14 @@ async function fetchBody(body) {
     MAKE_EPHEM:"'YES'",
     EPHEM_TYPE:"'VECTORS'",
     CENTER:"'@399'",
-    START_TIME:"'"+START+"'",
-    STOP_TIME:"'"+STOP+"'",
-    STEP_SIZE:"'1 d'",
+    ...(tlist?{
+      TLIST:tlist.map(jd=>"'"+jd.toFixed(8)+"'").join(" "),
+      TLIST_TYPE:"'JD'"
+    }:{
+      START_TIME:"'"+START+"'",
+      STOP_TIME:"'"+STOP+"'",
+      STEP_SIZE:"'1 d'"
+    }),
     TIME_TYPE:"'TDB'",
     REF_PLANE:"'FRAME'",
     REF_SYSTEM:"'ICRF'",
@@ -106,7 +112,7 @@ async function fetchBody(body) {
   });
   const response=await fetch(API+"?"+params.toString(),{headers:{accept:"application/json"}});
   if(!response.ok) throw new Error("Horizons HTTP "+response.status+" for "+body.name);
-  return parseHorizons(await response.json(),body);
+  return parseHorizons(await response.json(),body,tlist?tlist.length:null);
 }
 function longitudeRates(rows) {
   return rows.map((row,i)=>{
@@ -128,6 +134,26 @@ function stations(rows,rate) {
   }
   return out;
 }
+function matchStations(modelStations,referenceStations) {
+  const used=new Set();
+  return modelStations.map(s=>{
+    const candidates=referenceStations.map((r,index)=>({...r,index}))
+      .filter(r=>r.direction===s.direction&&!used.has(r.index));
+    if(!candidates.length) return {modelJD:s.jd,referenceJD:null,differenceDays:null,direction:s.direction};
+    const ref=candidates.reduce((best,r)=>Math.abs(r.jd-s.jd)<Math.abs(best.jd-s.jd)?r:best,candidates[0]);
+    used.add(ref.index);
+    return {modelJD:s.jd,referenceJD:ref.jd,differenceDays:s.jd-ref.jd,direction:s.direction};
+  });
+}
+function makeFineTimes(pairs) {
+  const values=new Set();
+  for(const pair of pairs) {
+    if(pair.referenceJD===null) continue;
+    const center=(pair.modelJD+pair.referenceJD)/2;
+    for(let i=-15;i<=15;i++) values.add(Number((center+i*0.01).toFixed(8)));
+  }
+  return [...values].sort((a,b)=>a-b);
+}
 function summarize(body,modelRows,referenceRows) {
   const modelRates=longitudeRates(modelRows);
   const referenceRates=longitudeRates(referenceRows);
@@ -143,16 +169,7 @@ function summarize(body,modelRows,referenceRows) {
   const nonNearStationMismatch=signDisagreements.filter(item=>!item.nearStation).length;
   const modelStations=stations(modelRows,modelRates);
   const referenceStations=stations(referenceRows,referenceRates);
-  const usedReferenceStations=new Set();
-  const stationPairs=modelStations.map(s=>{
-    const candidates=referenceStations
-      .map((r,index)=>({...r,index}))
-      .filter(r=>r.direction===s.direction&&!usedReferenceStations.has(r.index));
-    if(!candidates.length) return {modelJD:s.jd,referenceJD:null,differenceDays:null,direction:s.direction};
-    const ref=candidates.reduce((best,r)=>Math.abs(r.jd-s.jd)<Math.abs(best.jd-s.jd)?r:best,candidates[0]);
-    usedReferenceStations.add(ref.index);
-    return {modelJD:s.jd,referenceJD:ref.jd,differenceDays:s.jd-ref.jd,direction:s.direction};
-  });
+  const stationPairs=matchStations(modelStations,referenceStations);
   return {
     body:body.name,
     samples:modelRows.length,
@@ -187,6 +204,36 @@ async function main() {
       referenceRows.push({jd:ref.jd,lon:longitude(horizonDate)});
     }
     const summary=summarize(body,modelRows,referenceRows);
+    const fineTimes=makeFineTimes(summary.stationComparisons);
+    if(fineTimes.length) {
+      const fineReference=await fetchBody(body,fineTimes);
+      const fineModelRows=[];
+      const fineReferenceRows=[];
+      for(const ref of fineReference.rows) {
+        const jdTT=tdbToTt(ref.jd);
+        const model=transformJplJ2000ToMeanEclipticDate(jplEarthCenteredVector(body.key,ref.jd,jdTT),jdTT);
+        const horizon=transformJplJ2000ToMeanEclipticDate(fromJplEquatorial(ref),jdTT);
+        fineModelRows.push({jd:ref.jd,lon:longitude(model)});
+        fineReferenceRows.push({jd:ref.jd,lon:longitude(horizon)});
+      }
+      summary.refinedStationComparisons=summary.stationComparisons.map(pair=>{
+        if(pair.referenceJD===null) return {...pair,refinedModelJD:null,refinedReferenceJD:null,refinedDifferenceDays:null};
+        const center=(pair.modelJD+pair.referenceJD)/2;
+        const lo=center-0.151,hi=center+0.151;
+        const m=fineModelRows.filter(row=>row.jd>=lo&&row.jd<=hi);
+        const h=fineReferenceRows.filter(row=>row.jd>=lo&&row.jd<=hi);
+        const ms=stations(m,longitudeRates(m)).filter(st=>st.direction===pair.direction);
+        const hs=stations(h,longitudeRates(h)).filter(st=>st.direction===pair.direction);
+        const modelStation=ms[0]||null,referenceStation=hs[0]||null;
+        return {
+          ...pair,
+          refinedModelJD:modelStation?.jd??null,
+          refinedReferenceJD:referenceStation?.jd??null,
+          refinedDifferenceDays:modelStation&&referenceStation?modelStation.jd-referenceStation.jd:null
+        };
+      });
+      summary.refinedFineSampleCount=fineTimes.length;
+    }
     summaries.push(summary);
     console.log(JSON.stringify({kind:"LONGITUDE_RATE_BODY",...summary}));
     if(bi<BODIES.length-1) await sleep(1200);
