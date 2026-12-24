@@ -7,8 +7,9 @@
  *
  * Source vector convention:
  * JPL Approximate Positions Table 1, J2000 mean ecliptic/equinox XYZ.
- * JPL documents the fixed J2000 obliquity rotation to equatorial
- * "ICRF" / "J2000 frame"; this implementation then applies IAU 2006
+ * JPL documents the fixed J2000 obliquity rotation (23.43928 deg =
+ * 84381.408 arcsec) to equatorial "ICRF" / "J2000 frame"; this
+ * implementation then applies IAU 2006
  * bias-precession and date obliquity to reach mean ecliptic/equinox of date.
  *
  * Time argument is JD TT. This module transforms positions only.
@@ -18,7 +19,8 @@ const D2R = Math.PI / 180;
 const AS2R = D2R / 3600;
 const J2000 = 2451545.0;
 const DAYS_PER_CENTURY = 36525.0;
-const EPSILON_J2000 = 84381.406 * AS2R;
+export const JPL_ECLIPTIC_J2000_OBLIQUITY_ARCSEC = 84381.408; // JPL Table 1: epsilon = 23.43928 deg
+const EPSILON_J2000 = JPL_ECLIPTIC_J2000_OBLIQUITY_ARCSEC * AS2R;
 
 const identity = () => [[1,0,0],[0,1,0],[0,0,1]];
 
