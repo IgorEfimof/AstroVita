@@ -290,3 +290,48 @@ test("Earth-centered velocity rejects invalid finite-difference steps", () => {
   assert.throws(()=>jplEarthCenteredVelocity("MARS",2451545,2451545,0),RangeError);
   assert.throws(()=>jplEarthCenteredVelocity("MARS",2451545,2451545,1),RangeError);
 });
+
+
+import { localDateTimeToUTC, localDateTimeToJDUTC } from "../astro-engine/time-zone.js";
+
+test("IANA conversion respects historical Moscow offset changes", () => {
+  const winter=localDateTimeToUTC({year:2010,month:1,day:1,hour:12,minute:0},"Europe/Moscow");
+  const summer=localDateTimeToUTC({year:2010,month:7,day:1,hour:12,minute:0},"Europe/Moscow");
+  const modern=localDateTimeToUTC({year:2020,month:1,day:1,hour:12,minute:0},"Europe/Moscow");
+  assert.equal(winter.utcISO,"2010-01-01T09:00:00.000Z");
+  assert.equal(summer.utcISO,"2010-07-01T08:00:00.000Z");
+  assert.equal(modern.utcISO,"2020-01-01T09:00:00.000Z");
+  assert.equal(winter.offsetMinutes,180);
+  assert.equal(summer.offsetMinutes,240);
+});
+
+test("IANA conversion resolves repeated autumn local time explicitly", () => {
+  const civil={year:2024,month:11,day:3,hour:1,minute:30};
+  const earlier=localDateTimeToUTC(civil,"America/New_York","earlier");
+  const later=localDateTimeToUTC(civil,"America/New_York","later");
+  assert.equal(earlier.utcISO,"2024-11-03T05:30:00.000Z");
+  assert.equal(later.utcISO,"2024-11-03T06:30:00.000Z");
+  assert.equal(earlier.ambiguous,true);
+  assert.equal(later.occurrence,"later");
+  assert.throws(()=>localDateTimeToUTC(civil,"America/New_York","reject"),/occurs twice/);
+});
+
+test("IANA conversion rejects nonexistent spring-gap times and invalid zones", () => {
+  assert.throws(
+    ()=>localDateTimeToUTC({year:2024,month:3,day:10,hour:2,minute:30},"America/New_York"),
+    /does not exist/
+  );
+  assert.throws(
+    ()=>localDateTimeToUTC({year:2024,month:1,day:1,hour:12,minute:0},"Not/A_Real_Zone"),
+    RangeError
+  );
+});
+
+test("IANA conversion validates calendar dates and returns Julian UTC", () => {
+  assert.throws(
+    ()=>localDateTimeToUTC({year:2024,month:2,day:30,hour:12,minute:0},"Europe/Moscow"),
+    /Invalid calendar date/
+  );
+  const result=localDateTimeToJDUTC({year:2000,month:1,day:1,hour:12,minute:0},"UTC");
+  assert.ok(Math.abs(result.jdUTC-2451545.0)<1e-10);
+});
