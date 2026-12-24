@@ -100,8 +100,8 @@ export function jplEarthCenteredVelocity(key,jdTDB,jdTT,halfStepDays=0.01) {
     y:(after.y-before.y)/dt,
     z:(after.z-before.z)/dt,
     unit:"AU/day",
-    method:"central finite difference of fixed-frame XYZ",
-    halfStepDays:dt/2
+    method:beforeTDB===jdTDB?"forward":afterTDB===jdTDB?"backward":"central",
+    stepDays:dt
   };
 }
 
