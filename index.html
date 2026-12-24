@@ -431,23 +431,22 @@ function exactHit(jd0,jd1,trKey,natLon,aspDeg){
  let a=jd0,b=jd1;for(let i=0;i<40;i++){const m1=a+(b-a)/3,m2=b-(b-a)/3;
   if(f(m1)<f(m2))b=m2;else a=m1;}const m=(a+b)/2;return f(m)<.25?m:null;
 }
-function preciseEvents(ch,lat,lon){
- const now=new Date(Date.now()+3 * 3600e3);
- const jd0=mskJD(now.getUTCFullYear(),now.getUTCMonth()+1,now.getUTCDate(),now.getUTCHours(),now.getUTCMinutes());
+function preciseEvents(ch,lat,lon,timeZone){
+ const jd0=nowJD();
  const out=[];
  ch.pos.forEach(n=>PLANETS.forEach(t=>{
   const pT=planetPos(t.k,jd0);
   for(const asp of DEF_ASPECTS){const o=orbFor(t.k,n.k,asp.deg);
    if(Math.abs(Math.abs(diff(pT.lon,n.lon)-asp.deg))<=o+.5){
     const hit=exactHit(jd0,jd0+30,t.k,n.lon,asp.deg);
-    if(hit){const tm=jdMSK(hit,true);
+    if(hit){const tm=localTimeAtJD(hit,timeZone);
      out.push({when:`${tm.date} ${tm.time}`,p:t.k,asp:asp.sym,name:asp.name,to:n.k});}}}}));
  PLANETS.filter(p=>p.k!=="SUN"&&p.k!=="MOON").forEach(t=>{
   let a=jd0,sa=planetPos(t.k,a).spd;
   for(let step=0;step<30 * 24;step+=2){const j=jd0+step/24,s=planetPos(t.k,j).spd;
    if(sa*s<0){let lo=j-2/24,hi=j;for(let i=0;i<24;i++){const m=(lo+hi)/2;
     if(planetPos(t.k,m).spd*sa>0)lo=m;else hi=m;}
-    const tm=jdMSK((lo+hi)/2,true);
+    const tm=localTimeAtJD((lo+hi)/2,timeZone);
     out.push({when:`${tm.date} ${tm.time}`,p:t.k,asp:'℞',name:sa>0?'Станция → ретроградная':'Станция → директная',to:null});break;}
    sa=s;}});
  return out.sort((x,y)=>x.when.localeCompare(y.when)).slice(0,40);
@@ -458,8 +457,7 @@ function drawSpark(){
  const ch=last&&last.ch;if(!ch)return;
  const tK=gT.value,nK=gN.value,asp=DEF_ASPECTS.find(x=>x.deg===+gA.value);
  const nat=ch.pos.find(p=>p.k===nK).lon;
- const now=new Date(Date.now()+3 * 3600e3);
- const jd0=mskJD(now.getUTCFullYear(),now.getUTCMonth()+1,now.getUTCDate(),0,0);
+ const jd0=nowJD();
  const N=90,vals=[];
  for(let i=0;i<=N;i++){
   const p=planetPos(tK,jd0+i).lon;
@@ -472,7 +470,7 @@ function drawSpark(){
  let zeroHit='';
  for(let i=0;i<N;i++)if(vals[i]*vals[i+1]<=0){
   const hit=exactHit(jd0+i,jd0+i+1,tK,nat,asp.deg);
-  if(hit){const tm=jdMSK(hit,true);
+  if(hit){const tm=localTimeAtJD(hit,last.r.timeZone);
    zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} МСК ·
     ${PLANETS.find(p=>p.k===tK).n} ${asp.sym} ${PLANETS.find(p=>p.k===nK).n} (${asp.name})</div>`;break;}
  }
