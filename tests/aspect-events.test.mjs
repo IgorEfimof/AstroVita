@@ -47,6 +47,20 @@ test("finds two crossings caused by a retrograde-like reversal", () => {
   assert.ok(Math.abs(events[1].jd - 7) < 1e-8);
 });
 
+test("finds two crossings hidden inside a coarse interval around a station", () => {
+  const events = findExactAspectEvents({
+    positionA: fixed(0),
+    positionB: jd => ({
+      lon: 60 + (jd - 5.2) ** 2 - 0.01,
+      spd: 2 * (jd - 5.2)
+    }),
+    startJD: 5, endJD: 6, stepDays: 1, aspectDeg: 60
+  });
+  assert.equal(events.length, 2);
+  assert.ok(Math.abs(events[0].jd - 5.1) < 1e-7);
+  assert.ok(Math.abs(events[1].jd - 5.3) < 1e-7);
+});
+
 test("does not report an aspect that is never crossed", () => {
   const events = findExactAspectEvents({
     positionA: fixed(0),
