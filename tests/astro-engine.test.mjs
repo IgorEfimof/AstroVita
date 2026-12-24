@@ -466,3 +466,46 @@ test("offline time-scale browser bundle matches the tested source module", async
   assert.ok(result.jdTT>result.jdUTC);
   assert.ok(Math.abs((result.jdTDB-result.jdTT)*86400-result.tdbMinusTTSeconds)<1e-4);
 });
+
+
+import {
+  chartBodyAtUTC, chartPositionsAtUTC, DEFAULT_CHART_BODY_KEYS
+} from "../astro-engine/chart-adapter.js";
+
+test("unified chart adapter returns all bodies in mean ecliptic of date", () => {
+  const jdUTC=2451545.0;
+  const positions=chartPositionsAtUTC(jdUTC);
+  assert.deepEqual(Object.keys(positions),[...DEFAULT_CHART_BODY_KEYS]);
+  for(const [key,state] of Object.entries(positions)) {
+    assert.ok(Number.isFinite(state.lon),key+" longitude must be finite");
+    assert.ok(state.lon>=0 && state.lon<360,key+" longitude must be normalized");
+    assert.ok(Number.isFinite(state.spd),key+" speed must be finite");
+    assert.equal(state.retrograde,state.spd<0);
+    assert.equal(state.frame,"mean ecliptic and equinox of date");
+    assert.equal(state.origin,"Earth center");
+    assert.equal(state.jdUTC,jdUTC);
+    assert.ok(Number.isFinite(state.jdTT) && Number.isFinite(state.jdTDB));
+  }
+  assert.ok(Math.abs(((positions.SOUTH_NODE.lon-positions.NORTH_NODE.lon+540)%360)-180)<1e-8);
+});
+
+test("unified chart adapter produces stable finite positions at reference epochs", () => {
+  for(const jdUTC of [
+    2378496.5,
+    2451545.0,
+    2460676.5,
+    Date.parse("2049-12-31T23:00:00Z")/86400000+2440587.5
+  ]) {
+    for(const key of ["SUN","MOON","MERC","VEN","MARS","JUP","SAT","NORTH_NODE","SOUTH_NODE"]) {
+      const state=chartBodyAtUTC(key,jdUTC);
+      assert.ok([state.lon,state.spd,state.obliquityDeg].every(Number.isFinite),key+" state must be finite");
+    }
+  }
+});
+
+test("unified chart adapter rejects unsupported bodies and invalid steps", () => {
+  assert.throws(()=>chartBodyAtUTC("PLUTO",2451545),RangeError);
+  assert.throws(()=>chartBodyAtUTC("SUN",2451545,0),RangeError);
+  assert.throws(()=>chartBodyAtUTC("SUN",NaN),TypeError);
+  assert.throws(()=>chartPositionsAtUTC(2451545,[]),TypeError);
+});
