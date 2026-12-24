@@ -19,7 +19,7 @@ const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 const WINDOW_DAYS = 0.04;
 const FINE_STEP_DAYS = 0.0025;
-const BATCH_SIZE = 80;
+const BATCH_SIZE = 20;
 const MAX_MODEL_HORIZONS_DIFFERENCE_SECONDS = 120;
 const PAIRS = [
   { a: "SUN", b: "MOON", startJD: 2461041.5, endJD: 2461071.5, stepDays: 0.5 },
@@ -113,8 +113,9 @@ async function fetchHorizonsBody(key, times) {
           signal: AbortSignal.timeout(60000)
         });
         if (!response.ok) {
+          const responseDetail = (await response.text().catch(() => "")).replace(/\\s+/g, " ").slice(0, 400);
           const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
-          const detail = "Horizons HTTP " + response.status + " for " + key;
+          const detail = "Horizons HTTP " + response.status + " for " + key + (responseDetail ? ": " + responseDetail : "");
           if (!retryable || attempt === 4) throw new Error(detail);
           const retryAfter = Number(response.headers.get("retry-after"));
           const delay = Number.isFinite(retryAfter) && retryAfter > 0
@@ -137,7 +138,7 @@ async function fetchHorizonsBody(key, times) {
     }
     if (!payload) throw lastError || new Error("Horizons returned no payload for " + key);
     rows.push(...parseHorizons(payload, key, chunk.length));
-    if (offset + BATCH_SIZE < times.length) await sleep(1100);
+    if (offset + BATCH_SIZE < times.length) await sleep(1800);
   }
   return rows;
 }
