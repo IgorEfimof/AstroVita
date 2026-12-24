@@ -254,8 +254,8 @@ svg{width:100%;height:130px;display:block}
 <div id="toast"></div>
 
 <script src="./astro-engine/time-zone-browser.js"></script>
-<script src="./astro-engine/time-scales-browser.js"></script>
-<script src="./astro-engine/chart-adapter-browser.js"></script>
+<script src="./vendor/vsop87a.min.js"></script>
+<script src="./astro-engine/chart-adapter-vsop87-browser.js"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -271,10 +271,7 @@ function localTimeAtJD(jd,zone){return AstroTimeZone.formatJDInZone(jd,zone);}
 function resolvedZone(city,zone){return zone||AstroTimeZone.cityTimeZoneForName(city)||"Europe/Moscow";}
 
 function Tof(jd){return (jd-J2000)/36525;}
-function sunLon(jd){const T=Tof(jd),L0=norm(280.46646+36000.76983*T+.0003032*T*T),
- M=norm(357.52911+35999.05029*T-.0001537*T*T),
- C=(1.914602-.004817*T-.000014*T*T)*Math.sin(M*D2R)+(.019993-.000101*T)*Math.sin(2*M*D2R)+.000289*Math.sin(3*M*D2R),
- Om=norm(125.04-1934.136*T);return norm(L0+C-.00569-.00478*Math.sin(Om*D2R));}
+function sunLon(jd){return AstroVSOPChartAdapter.chartBodyAtUTC("SUN",jd).lon;}
 function moonLon(jd){const T=Tof(jd),L=norm(218.3164477+481267.88123421*T-.0015786*T*T+T*T*T/538841),
  D=norm(297.8501921+445267.1114034*T-.0018819*T*T),M=norm(357.5291092+35999.0502909*T-.0001536*T*T),
  Mp=norm(134.9633964+477198.8675055*T+.0087414*T*T),F=norm(93.2720950+483202.0175233*T-.0036539*T*T),
@@ -302,17 +299,8 @@ const ELEM={
   da:-.00125060,de:-.00050991,dI:.00193609,dL:1222.49362201,dw:-.41897216,dO:-.28867794}
 };
 function planetPos(k,jd){
- if(k==="SUN")return{lon:sunLon(jd),spd:.985647};
- if(k==="MOON")return{lon:moonLon(jd),spd:13.176396};
- const q=ELEM[k],T=Tof(jd),a=q.a+q.da*T,e=q.e+q.de*T,I=(q.I+q.dI*T)*D2R,
- w=(q.w+q.O+q.dw*T+q.dO*T)*D2R,O=(q.O+q.dO*T)*D2R,
- M=norm(q.L-q.w+(q.dL-q.dw-q.dO)*T)*D2R;let E=M;
- for(let i=0;i<8;i++)E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
- const v=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2)),u=v+w;
- const x=Math.cos(O)*Math.cos(u)-Math.sin(O)*Math.sin(u)*Math.cos(I);
- const y=Math.sin(O)*Math.cos(u)+Math.cos(O)*Math.sin(u)*Math.cos(I);
- const spd=(q.dL-q.dw-q.dO)/36525*R2D*(1+e*Math.cos(v))** 2/(1-e*e)** 1.5;
- return{lon:norm(Math.atan2(y,x)*R2D),spd};
+ const p=AstroVSOPChartAdapter.chartBodyAtUTC(k,jd);
+ return{lon:p.lon,spd:p.spd,rx:p.rx};
 }
 function placidus(jd,lat,lon){
  const T=Tof(jd),eps=(23.439291-.0000004*(jd-J2000))*D2R,
@@ -332,8 +320,8 @@ function placidus(jd,lat,lon){
    err=pole-alt;c+=err*.35;if(Math.abs(err)<.0004)break;}
   return norm(c);}
  for(let i=0;i<12;i++)cusps[i]=cusp(i);
- const pos=PLANETS.map(p=>{const a=planetPos(p.k,jd),b=planetPos(p.k,jd+.25);
-  return{k:p.k,n:p.n,lon:a.lon,spd:a.spd,rx:b.lon<a.lon-.0001};});
+ const pos=PLANETS.map(p=>{const a=planetPos(p.k,jd);
+  return{k:p.k,n:p.n,lon:a.lon,spd:a.spd,rx:a.rx};});
  return{jd,lat,lon,lst,ASC:asc,DSC:norm(asc+180),MC:mc,IC:norm(mc+180),houses:cusps,pos};
 }
 
