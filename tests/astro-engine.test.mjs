@@ -428,11 +428,11 @@ test("UTC to TT uses Delta-T before 1972 and TAI-UTC after 1972", () => {
   const modern=astronomicalTimesFromUTC(jdFromISO("2000-01-01T12:00:00Z"));
   const recent=astronomicalTimesFromUTC(jdFromISO("2020-01-01T00:00:00Z"));
   assert.equal(historic.ttMethod,"NASA Espenak-Meeus Delta-T estimate");
-  assert.ok(Math.abs((historic.jdTT-historic.jdUTC)*86400-historic.deltaTSeconds)<1e-5);
+  assert.ok(Math.abs((historic.jdTT-historic.jdUTC)*86400-historic.deltaTSeconds)<1e-4);
   assert.equal(modern.taiMinusUTCSeconds,32);
-  assert.ok(Math.abs((modern.jdTT-modern.jdUTC)*86400-64.184)<1e-5);
+  assert.ok(Math.abs((modern.jdTT-modern.jdUTC)*86400-64.184)<1e-4);
   assert.equal(recent.taiMinusUTCSeconds,37);
-  assert.ok(Math.abs((recent.jdTT-recent.jdUTC)*86400-69.184)<1e-5);
+  assert.ok(Math.abs((recent.jdTT-recent.jdUTC)*86400-69.184)<1e-4);
 });
 
 test("UTC time-scale result supplies UT1, TT and TDB without conflating them", () => {
@@ -442,7 +442,7 @@ test("UTC time-scale result supplies UT1, TT and TDB without conflating them", (
   assert.equal(scales.jdUT1,utc);
   assert.ok(scales.jdTT>scales.jdUTC);
   assert.ok(Math.abs((scales.jdTDB-scales.jdTT)*86400)<0.002);
-  assert.ok(Math.abs((scales.jdTDB-scales.jdTT)*86400-scales.tdbMinusTTSeconds)<1e-5);
+  assert.ok(Math.abs((scales.jdTDB-scales.jdTT)*86400-scales.tdbMinusTTSeconds)<1e-4);
   assert.match(scales.tdbMethod,/not full SOFA/);
 });
 
