@@ -381,76 +381,29 @@ function aspectsOf(A,B=null){
  return out;
 }
 
-/* ================= 🕰 БИНАРНЫЙ ПОИСК ТОЧНОГО ВХОДА ================= */
-function exactHit(jd0,jd1,trKey,natLon,aspDeg){
- const f=j=>Math.abs(diff(planetPos(trKey,j).lon,natLon)-aspDeg);
- for(let j=jd0;j<=jd1;j+=.25){if(f(j)<.02){let a=Math.max(jd0,j-.25),b=j;
-  for(let i=0;i<18;i++){const m=(a+b)/2;if(f(m)<.02)b=m;else a=m;}return b;}}
- let a=jd0,b=jd1;for(let i=0;i<40;i++){const m1=a+(b-a)/3,m2=b-(b-a)/3;
-  if(f(m1)<f(m2))b=m2;else a=m1;}const m=(a+b)/2;return f(m)<.25?m:null;
-}
-function preciseEvents(ch,lat,lon,timeZone){
- const jd0=nowJD(),endJD=jd0+30,out=[],cache=new Map();
- const positionAt=(key,jd)=>{
-  const cacheKey=key+"|"+jd.toFixed(10);
-  if(!cache.has(cacheKey))cache.set(cacheKey,planetPos(key,jd));
-  return cache.get(cacheKey);
- };
- const natalBodies=ch.pos.filter(n=>PLANETS.some(p=>p.k===n.k));
- // Один общий движок ищет все пять аспектов, включая повторные проходы при ретроградности.
- for(const t of PLANETS)for(const n of natalBodies){
-  const hits=AstroAspectEvents.findExactAspectEvents({
-   positionA:jd=>positionAt(t.k,jd),
-   positionB:()=>({lon:n.lon,spd:0}),
-   startJD:jd0,endJD,stepDays:.5,timeToleranceDays:1e-7
-  });
-  hits.forEach(hit=>{
-   const tm=localTimeAtJD(hit.jd,timeZone),asp=DEF_ASPECTS.find(x=>x.deg===hit.aspectDeg);
-   out.push({jd:hit.jd,when:`${tm.date} ${tm.time}`,p:t.k,asp:asp.sym,name:asp.name,to:n.k});
-  });
- }
- // Станции планет: отдельное уточнение смены знака скорости.
- for(const t of PLANETS.filter(p=>p.k!=="SUN"&&p.k!=="MOON")){
-  let previousJD=jd0,previousSpeed=positionAt(t.k,jd0).spd;
-  for(let step=1;step<=30*12;step++){
-   const jd=jd0+step/12,speed=positionAt(t.k,jd).spd;
-   if(previousSpeed*speed<0){
-    let lo=previousJD,hi=jd,loSpeed=previousSpeed;
-    for(let i=0;i<32;i++){
-     const mid=(lo+hi)/2,midSpeed=positionAt(t.k,mid).spd;
-     if(midSpeed*loSpeed>0){lo=mid;loSpeed=midSpeed;}else hi=mid;
-    }
-    const hit=(lo+hi)/2,tm=localTimeAtJD(hit,timeZone);
-    out.push({jd:hit,when:`${tm.date} ${tm.time}`,p:t.k,asp:"℞",
-     name:previousSpeed>0?"Станция → ретроградная":"Станция → директная",to:null});
-   }
-   previousJD=jd;previousSpeed=speed;
-  }
- }
- return out.sort((a,b)=>a.jd-b.jd).slice(0,40);
-}
-
 /* ================= 📈 ГРАФИК ОРБА 90 ДНЕЙ ================= */
 function drawSpark(){
  const ch=last&&last.ch;if(!ch)return;
  const tK=gT.value,nK=gN.value,asp=DEF_ASPECTS.find(x=>x.deg===+gA.value);
  const nat=ch.pos.find(p=>p.k===nK).lon;
- const jd0=nowJD();
- const N=90,vals=[];
+ const jd0=nowJD(),N=90,vals=[];
  for(let i=0;i<=N;i++){
-  const p=planetPos(tK,jd0+i).lon;
-  const signed=(()=>{let d=diff(p,nat)-asp.deg;if(d>180)d-=360;if(d<-180)d+=360;return d;})();
-  vals.push(signed);
+  const p=planetPos(tK,jd0+i);
+  vals.push(AstroAspects.aspectMotion({lon:nat,spd:0},p,asp.deg).errorDeg);
  }
  const W=460,H=130,pad=16,max=Math.max(8,...vals.map(Math.abs));
- const X=i=>pad+i*(W-2*pad)/N, Y=v=>H/2-v/max*(H/2-pad);
+ const X=i=>pad+i*(W-2*pad)/N,Y=v=>H/2-v/max*(H/2-pad);
  let d='';vals.forEach((v,i)=>d+=(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1));
+ const events=AstroAspectEvents.findExactAspectEvents({
+  positionA:jd=>({lon:nat,spd:0}),
+  positionB:jd=>planetPos(tK,jd),
+  startJD:jd0,endJD:jd0+90,stepDays:.5,timeToleranceDays:1e-7
+ });
  let zeroHit='';
- for(let i=0;i<N;i++)if(vals[i]*vals[i+1]<=0){
-  const hit=exactHit(jd0+i,jd0+i+1,tK,nat,asp.deg);
-  if(hit){const tm=localTimeAtJD(hit,last.r.timeZone);
-   zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} ·
-    ${PLANETS.find(p=>p.k===tK).n} ${asp.sym} ${PLANETS.find(p=>p.k===nK).n} (${asp.name})</div>`;break;}
+ if(events.length){
+  const tm=localTimeAtJD(events[0].jd,last.r.timeZone);
+  zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} ·
+   ${PLANETS.find(p=>p.k===tK).n} ${asp.sym} ${PLANETS.find(p=>p.k===nK).n} (${asp.name})</div>`;
  }
  const s=getComputedStyle(document.body),accent=s.getPropertyValue('--accent').trim(),
        line=s.getPropertyValue('--line').trim(),ink=s.getPropertyValue('--ink').trim();
