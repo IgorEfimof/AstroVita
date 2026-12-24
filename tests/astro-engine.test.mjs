@@ -401,6 +401,16 @@ test("AstroVita standalone HTML loads the offline time-zone bundle and removes f
 });
 
 
+test("standalone chart uses VSOP87A for planets and includes both mean lunar nodes", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/chart-adapter-vsop87-browser\.js/);
+  assert.match(html,/chartBodyAtUTC\(k,jd\)/);
+  assert.match(html,/chartBodyAtUTC\("SUN",jd\)/);
+  assert.match(html,/k:"NORTH_NODE",n:"☊ Северный узел"/);
+  assert.match(html,/k:"SOUTH_NODE",n:"☋ Южный узел"/);
+  assert.match(html,/pos\.push\(\.\.\.node,lon:p\.lon,spd:p\.spd,rx:p\.rx\)/);
+});
+
 test("every city in the HTML directory has an explicit IANA mapping", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   const block=html.match(/const CITIES=\[([\s\S]*?)\n\];/);
