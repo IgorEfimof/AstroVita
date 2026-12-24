@@ -483,6 +483,12 @@ test("unified chart adapter returns all bodies in mean ecliptic of date", () => 
     assert.ok(Number.isFinite(state.spd),key+" speed must be finite");
     assert.equal(state.retrograde,state.spd<0);
     assert.equal(state.frame,"mean ecliptic and equinox of date");
+    assert.equal(state.positionKind,"geometric");
+    assert.equal(state.apparent,false);
+    assert.equal(state.lightTimeCorrection,false);
+    assert.equal(state.aberrationCorrection,false);
+    assert.equal(state.solarDeflectionCorrection,false);
+    assert.equal(state.nutationCorrection,false);
     assert.equal(state.origin,"Earth center");
     assert.equal(state.jdUTC,jdUTC);
     assert.ok(Number.isFinite(state.jdTT) && Number.isFinite(state.jdTDB));
