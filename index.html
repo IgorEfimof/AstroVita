@@ -364,10 +364,25 @@ function orbFor(a,b,deg){const k=[a,b].sort().join('|');
  const c=JSON.parse(localStorage.getItem("orb_v2")||"{}")[k];
  return c!=null?+c:DEF_ASPECTS.find(x=>x.deg===deg).orb;}
 const aspectColor=deg=>deg===0?'var(--aspect-conj)':(deg===60||deg===120?'var(--aspect-good)':'var(--aspect-bad)');
+function aspectMotionText(x){
+ return x.motion==='applying'?'сходящийся':x.motion==='separating'?'расходящийся':
+  x.motion==='exact'?'точный':x.motion==='ambiguous'?'направление неоднозначно':
+  x.motion==='stationary'?'без относительного движения':'не определено';
+}
+function aspectMotionHtml(x){
+ return x.motion==='applying'?'<span class="apply">→ Сходится</span>':
+  x.motion==='separating'?'<span class="sep">← Расходится</span>':
+  x.motion==='exact'?'<b>Точный</b>':
+  x.motion==='ambiguous'?'Неоднозначно':'Стационарный';
+}
+function aspectOrbQuality(x){
+ const limit=orbFor(x.a.k,x.b.k,x.asp.deg),ratio=limit>0?Number(x.orb)/limit:0;
+ return ratio<=.2?'очень точный':ratio<=.4?'точный':ratio<=.7?'умеренный':'широкий';
+}
 function aspectsOf(A,B=null){
- const left=B?B.pos:A.pos,right=B?A.pos:A.pos,out=[];
+ const left=A.pos,right=B?B.pos:A.pos,out=[];
  left.forEach(p=>right.forEach(q=>{
-  if(B?p.k===q.k:p.k>=q.k)return;
+  if(!B&&p.k>=q.k)return;
   for(const asp of DEF_ASPECTS){
    const state=AstroAspects.aspectMotion(p,q,asp.deg);
    const o=orbFor(p.k,q.k,asp.deg);
@@ -622,10 +637,11 @@ function buildReportText(){
  if(mode==='syn'&&chB){L.push('');L.push(`СИНАСТРИЯ Б: ${rB.name||'—'} · ${rB.date} ${rB.time} · ${rB.timeZone} · ${rB.city}`);
   L.push(` ASC Б ${fmt(chB.ASC)} · MC Б ${fmt(chB.MC)}`);
   L.push(' Взаимные аспекты (А → Б):');
-  synAl.forEach(x=>L.push(`  ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)`));}
- const al=aspectsOf(ch,ov);
- L.push('');L.push(`Аспекты (${al.length}):`);
- al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)${x.motion==='applying'?' — сходящийся':x.motion==='separating'?' — расходящийся':x.motion==='exact'?' — точный':x.motion==='ambiguous'?' — неоднозначное направление':' — без относительного движения'}`));
+  synAl.forEach(x=>L.push(`  ${x.a.n.split(' ')[0]} → ${x.b.n.split(' ')[0]} ${x.asp.sym} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}, ${aspectMotionText(x)})`));}
+ const al=aspectsOf(ch,ov).sort((a,b)=>Number(a.orb)-Number(b.orb));
+ L.push('');L.push(`Аспекты (${al.length}; от меньшего орба к большему):`);
+ L.push(' Орб — расстояние до точного угла; меньший орб означает более точный аспект.');
+ al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}; ${aspectMotionText(x)})`));
  const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone);
  L.push('');L.push('Ближайшие точные события (местное время · '+r.timeZone+'):');
  ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:''} ${e.name}`));
@@ -716,11 +732,11 @@ function run(){
   h+=`<hr><b>Хорар · ${r.qHouse} дом</b><br>Кусп: ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]}) →
   управитель <b>${PLANETS[MOD_SIGN_RULER[sc]].n}</b><br>Сигнификатор: <b>${PLANETS.find(p=>p.k===hi)?.n||'—'}</b> ·
   Луна-со-сигн: ${fmt(ch.pos[0].lon)}<br>${(r.qText||'').replace(/\n/g,'<br>')}`;}
- const al=aspectsOf(ch,ov);
- h+=`<hr><b>Аспекты (${al.length})</b><table><tr><th>Аспект</th><th>Орб</th><th>${ov?'Тренд':''}</th></tr>`;
+ const al=aspectsOf(ch,ov).sort((a,b)=>Number(a.orb)-Number(b.orb));
+ h+=`<hr><b>Аспекты (${al.length})</b><table><tr><th>Аспект</th><th>Орб / точность</th><th>Движение</th></tr>`;
  al.forEach(x=>h+=`<tr><td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} <small>${x.asp.name}</small></td>
-  <td>${x.orb}°</td><td>${ov?(x.applying?'<span class="apply">→ applying</span>':'<span class="sep">← separating</span>'):''}</td></tr>`);
- h+='</table>';result.innerHTML=h;
+  <td><b>${x.orb}°</b> <small>· ${aspectOrbQuality(x)}</small></td><td>${aspectMotionHtml(x)}</td></tr>`);
+ h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';result.innerHTML=h;
 
  /* 🗂 Синастрия вывод */
  if(mode==='syn'&&chB){
@@ -730,10 +746,11 @@ function run(){
   <span class="pill">ASC Б ${fmt(chB.ASC)}</span><span class="pill">MC Б ${fmt(chB.MC)}</span>
   <span class="pill">Совпадений: ${synAl.filter(x=>x.asp.deg===0).length}</span>
   <span class="pill">Оппозиций: ${synAl.filter(x=>x.asp.deg===180).length}</span>`;
-  s+='<table><tr><th>А → Б</th><th>Аспект</th><th>Орб</th></tr>';
-  synAl.forEach(x=>s+=`<tr><td>${x.a.n.split(' ')[0]} → ${x.b.n.split(' ')[0]}</td>
-   <td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.asp.sym} <small>${x.asp.name}</small></td><td>${x.orb}°</td></tr>`);
-  s+='</table>';synOut.innerHTML=s;
+  s+='<table><tr><th>А → Б</th><th>Аспект</th><th>Орб / точность</th><th>Движение</th></tr>';
+  synAl.sort((a,b)=>Number(a.orb)-Number(b.orb)).forEach(x=>s+=`<tr><td>${x.a.n.split(' ')[0]} → ${x.b.n.split(' ')[0]}</td>
+   <td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.asp.sym} <small>${x.asp.name}</small></td>
+   <td><b>${x.orb}°</b> <small>· ${aspectOrbQuality(x)}</small></td><td>${aspectMotionHtml(x)}</td></tr>`);
+  s+='</table><div class="shp">Сначала показаны наиболее точные аспекты. Направление движения отражает, приближается ли пара к точному углу или уже удаляется от него.</div>';synOut.innerHTML=s;
  }else synResult.style.display='none';
 
  /* Календарь */
