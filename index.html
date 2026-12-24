@@ -113,10 +113,12 @@ svg{width:100%;height:130px;display:block}
   <div style="flex:1"><label>Время (МСК +3)</label><input id="time" type="time" value="12:00"></div>
   <div style="flex:2"><label>Город (точные координаты)</label>
    <input id="citySearch" list="cities" placeholder="Иваново…" value="Иваново">
-   <datalist id="cities"></datalist></div>
+   <datalist id="cities"></datalist><datalist id="timeZones"></datalist></div>
  </div>
  <div class="row">
-  <div style="flex:1"><label>Широта</label><input id="lat" type="number" step="0.00001" value="56.99658"></div>
+  <div style="flex:1"><label>Часовой пояс (IANA)</label><input id="timeZone" list="timeZones" value="Europe/Moscow"></div>
+  <div class="row">
+   <div style="flex:1"><label>Широта</label><input id="lat" type="number" step="0.00001" value="56.99658"></div>
   <div style="flex:1"><label>Долгота</label><input id="lon" type="number" step="0.00001" value="40.97665"></div>
  </div>
 
@@ -129,13 +131,14 @@ svg{width:100%;height:130px;display:block}
   </div>
   <div class="row">
    <div style="flex:1"><label>Дата Б</label><input id="synDate" type="date" value="1997-08-22"></div>
-   <div style="flex:1"><label>Время Б (МСК)</label><input id="synTime" type="time" value="09:30"></div>
+   <div style="flex:1"><label>Время Б (местное)</label><input id="synTime" type="time" value="09:30"></div>
   </div>
   <div class="row">
    <div style="flex:2"><label>Город Б</label><input id="synCity" list="cities" value="Иваново"></div>
    <div style="flex:1"><label>Шир.</label><input id="synLat" type="number" step="0.00001" value="56.99658"></div>
    <div style="flex:1"><label>Долг.</label><input id="synLon" type="number" step="0.00001" value="40.97665"></div>
   </div>
+  <div class="row"><div style="flex:1"><label>Часовой пояс Б (IANA)</label><input id="synTimeZone" list="timeZones" value="Europe/Moscow"></div></div>
  </div>
 
  <div id="horarBox" style="display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
@@ -249,9 +252,10 @@ svg{width:100%;height:130px;display:block}
 <div id="printArea"></div>
 <div id="toast"></div>
 
+<script src="./astro-engine/time-zone-browser.js"></script>
 <script>
 /* =====================================================================
-   АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · МСК+3
+   АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
    ===================================================================== */
 const D2R=Math.PI/180,R2D=180/Math.PI,J2000=2451545.0;
 const norm=a=>((a%360)+360)%360;
