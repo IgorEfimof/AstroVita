@@ -463,5 +463,6 @@ test("offline time-scale browser bundle matches the tested source module", async
   const jd=Date.parse("2000-01-01T12:00:00Z")/86400000+2440587.5;
   const result=window.AstroTimeScales.astronomicalTimesFromUTC(jd);
   assert.equal(result.taiMinusUTCSeconds,32);
-  assert.ok(result.jdTT>result.jdUTC && result.jdTDB>result.jdTT);
+  assert.ok(result.jdTT>result.jdUTC);
+  assert.ok(Math.abs((result.jdTDB-result.jdTT)*86400-result.tdbMinusTTSeconds)<1e-4);
 });
