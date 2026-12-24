@@ -506,6 +506,11 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/ctx\.arc\(pp\.x,pp\.y,18,0,Math\.PI\*2\)/);
   assert.match(html,/ctx\.font="bold 30px serif"/);
   assert.match(html,/ctx\.font="bold 17px sans-serif"/);
+  assert.match(html,/const candidate=\[\{radius:glyphRadius/);
+  assert.match(html,/for\(const a of candidate\)for\(const b of existing\)/);
+  assert.match(html,/const overlapX=a\.half\+b\.half-tangent,overlapY=/);
+  assert.match(html,/laneItems\.flat\(\)/);
+
   assert.match(html,/ctx\.setLineDash\(\[7,4\]\)/);
   assert.match(html,/ctx\.fillText\(label,lab\.x,lab\.y\)/);
   assert.match(html,/for\(let d=0;d<360;d\+\+\)/);
