@@ -229,7 +229,7 @@ test("frame transformations reject invalid vectors and dates", () => {
 });
 
 
-import { jplEarthCenteredVector, jplEarthCenteredPosition } from "../astro-engine/geocentric.js";
+import { jplEarthCenteredVector, jplEarthCenteredPosition, jplGeocentricSunVector } from "../astro-engine/geocentric.js";
 
 test("Earth-centered planetary vectors apply the lunar EMB correction in a common J2000 frame", () => {
   for (const jd of [2378496.5,2451545.0,2460676.5,2469807.5]) {
@@ -247,4 +247,21 @@ test("Earth-centered planetary vectors apply the lunar EMB correction in a commo
 test("Earth-centered vector rejects EMB and missing time scales", () => {
   assert.throws(() => jplEarthCenteredVector("EMB",2451545,2451545), RangeError);
   assert.throws(() => jplEarthCenteredVector("MARS",2451545,NaN), TypeError);
+});
+
+
+test("geocentric Sun vector is finite and Earth-centered in J2000 mean ecliptic", () => {
+  for (const jd of [2378496.5,2451545.0,2460676.5,2469807.5]) {
+    const sun = jplGeocentricSunVector(jd,jd);
+    const range = Math.hypot(sun.x,sun.y,sun.z);
+    assert.ok([sun.x,sun.y,sun.z].every(Number.isFinite));
+    assert.ok(range > 0.98 && range < 1.02);
+    assert.equal(sun.frame,"J2000 mean ecliptic");
+    assert.equal(sun.origin,"Earth center");
+    assert.match(sun.caveat,/Geometric Sun vector/);
+  }
+});
+
+test("geocentric Sun vector rejects missing time scales", () => {
+  assert.throws(() => jplGeocentricSunVector(2451545.0,NaN), TypeError);
 });
