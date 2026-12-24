@@ -256,6 +256,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/time-zone-browser.js"></script>
 <script src="./vendor/vsop87a.min.js"></script>
 <script src="./astro-engine/chart-adapter-vsop87-browser.js"></script>
+<script src="./astro-engine/placidus-houses-browser.js"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -303,30 +304,19 @@ function planetPos(k,jd){
  return{lon:p.lon,spd:p.spd,rx:p.rx};
 }
 function placidus(jd,lat,lon){
- const T=Tof(jd),eps=(23.439291-.0000004*(jd-J2000))*D2R,
- lst=norm(280.46061837+360.98564736629*(jd-J2000)+.000387933*T*T+lon),
- th=lst*D2R,ph=lat*D2R,
- asc=norm(Math.atan2(Math.cos(th),-(Math.sin(th)*Math.cos(ph)+Math.tan(ph)*Math.sin(eps)))*R2D+180),
- mc=norm(Math.atan2(Math.sin(th),Math.cos(th)*Math.cos(eps))*R2D),
- cusps=new Array(12);cusps[0]=asc;cusps[9]=mc;cusps[3]=norm(asc+180);cusps[6]=norm(mc+180);
- const decS=Math.asin(Math.sin(eps)*Math.sin(sunLon(jd)*D2R));
- const H0=Math.acos(Math.max(-1,Math.min(1,(Math.cos(115*D2R)-Math.sin(ph)*Math.sin(decS))/(Math.cos(ph)*Math.cos(decS)))))*R2D;
- const day=H0/15,night=12-day;
- function cusp(n){if(cusps[n]!=null)return cusps[n];
-  const pole=n>0&&n<9?(90-day*15/n):-(90-night*15/(n-9));let c=asc+n*30;
-  for(let i=0;i<80;i++){const t2=norm(lst+c-asc)*D2R,
-   dec=Math.asin(Math.sin(eps)*Math.sin(c*D2R)),
-   alt=Math.asin(Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(t2))*R2D,
-   err=pole-alt;c+=err*.35;if(Math.abs(err)<.0004)break;}
-  return norm(c);}
- for(let i=0;i<12;i++)cusps[i]=cusp(i);
+ const sun=AstroVSOPChartAdapter.chartBodyAtUTC("SUN",jd),
+  lst=norm(AstroPlacidus.greenwichMeanSiderealTimeDeg(sun.jdUT1)+lon),
+  calculated=AstroPlacidus.calculatePlacidusHouses({
+   ramcDeg:lst,latitudeDeg:lat,obliquityDeg:sun.obliquityDeg
+  });
  const pos=PLANETS.map(p=>{const a=planetPos(p.k,jd);
   return{k:p.k,n:p.n,lon:a.lon,spd:a.spd,rx:a.rx};});
  for(const node of [{k:"NORTH_NODE",n:"☊ Северный узел"},{k:"SOUTH_NODE",n:"☋ Южный узел"}]){
   const p=AstroVSOPChartAdapter.chartBodyAtUTC(node.k,jd);
   pos.push({...node,lon:p.lon,spd:p.spd,rx:p.rx});
  }
- return{jd,lat,lon,lst,ASC:asc,DSC:norm(asc+180),MC:mc,IC:norm(mc+180),houses:cusps,pos};
+ return{jd,lat,lon,lst,ASC:calculated.ASC,DSC:calculated.DSC,
+  MC:calculated.MC,IC:calculated.IC,houses:calculated.houses,pos};
 }
 
 /* ================= СПРАВОЧНИКИ ================= */
@@ -704,7 +694,7 @@ function run(){
  const r=current();if(!r.date)return;
  const[y,m,d]=r.date.split('-').map(Number),[hh,mm]=r.time.split(':').map(Number);
  let birthJD;try{birthJD=localJD(y,m,d,hh,mm,r.timeZone);}catch(e){toast("Проверьте часовой пояс и время: "+e.message);return;}
- const ch=placidus(birthJD,r.lat,r.lon);ch.birth=r.date;
+ let ch;try{ch=placidus(birthJD,r.lat,r.lon);}catch(e){toast("Не удалось рассчитать дома Плацидуса: "+e.message);return;}ch.birth=r.date;
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
  if(mode==='transit'){
