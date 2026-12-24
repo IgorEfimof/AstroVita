@@ -498,6 +498,7 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/pos\.push\(\{\.\.\.node,lon:p\.lon,spd:p\.spd,rx:p\.rx\}\)/);
   assert.match(html,/const angle=L=>Math\.PI\+\(ch\.ASC-norm\(L\)\)\*D2R/);
   assert.match(html,/for\(const \[label,L\] of \[\['MC',ch\.MC\],\['IC',ch\.IC\]\]\)/);
+  assert.match(html,/const lab=point\(L,R\+22\)/);
   assert.match(html,/ctx\.setLineDash\(\[7,4\]\)/);
   assert.match(html,/ctx\.fillText\(label,lab\.x,lab\.y\)/);
   assert.match(html,/for\(let d=0;d<360;d\+\+\)/);
