@@ -511,6 +511,17 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/--aspect-bad:/);
 });
 
+test("zodiac formatter carries rounded minutes across sign and 360-degree boundaries", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const declaration=html.match(/const fmt=l=>\{[\s\S]*?\};/);
+  assert.ok(declaration,"inline zodiac formatter must exist");
+  const values=vm.runInNewContext(declaration[0]+"; [fmt(29.9999),fmt(359.9999),fmt(30.0001),fmt(-0.0001)]",{
+    SIGNS:["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"],
+    norm:value=>((value%360)+360)%360
+  });
+  assert.deepEqual(values,["♉ 00°00′","♈ 00°00′","♉ 00°00′","♈ 00°00′"]);
+});
+
 test("every city in the HTML directory has an explicit IANA mapping", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   const block=html.match(/const CITIES=\[([\s\S]*?)\n\];/);
