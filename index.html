@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Витасфера SUPER · OFFLINE</title>
+<style>
+:root{
+ --bg:#f5f2ec;--panel:#fffdf9;--ink:#24211d;--line:#cfc6b8;
+ --zod:#eee5d5;--house:#e2d7c3;--accent:#8a5a36;--asc:#b23a48;
+ --planet:#263746;--aspect:#6f8796;--good:#2f7d57;--bad:#a33b3b;--muted:#7c7468;--rx:#c46a2b;
+ --b:#3b6ea5;
+}
+[data-theme="dark"]{
+ --bg:#101216;--panel:#191d23;--ink:#eee8dd;--line:#363c45;
+ --zod:#222830;--house:#1d232a;--accent:#d6a774;--asc:#e87d89;
+ --planet:#f2e8d5;--aspect:#93a9b8;--good:#5fc08f;--bad:#e06b6b;--muted:#9aa0a8;--rx:#e6a35c;
+ --b:#7fb2ea;
+}
+[data-theme="grey"]{
+ --bg:#d6d7d8;--panel:#e7e8e9;--ink:#26282a;--line:#a6a9ac;
+ --zod:#d0d2d4;--house:#c5c8ca;--accent:#565b60;--asc:#8f3c47;
+ --planet:#2f3235;--aspect:#697178;--good:#3b7356;--bad:#8f3c3c;--muted:#6b7075;--rx:#a05a26;
+ --b:#456b8f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:var(--bg);color:var(--ink);
+ padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);transition:.25s}
+h1{font:600 17px/1.2 -apple-system;text-align:center;margin:8px 0;letter-spacing:.4px}
+.sub{text-align:center;font-size:11px;color:var(--muted);margin:-4px 0 6px}
+.off{font-size:10px;color:var(--good);text-align:center;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:end}
+label{font-size:11px;color:var(--muted);display:block;margin:5px 0 2px}
+input,select,button,textarea{
+ font-size:14px;padding:9px;border-radius:10px;border:1px solid var(--line);
+ background:var(--panel);color:var(--ink);width:100%;outline:none}
+button{background:var(--accent);color:#fff;border:none;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.mini{width:auto;padding:6px 9px;font-size:12px}
+button.active{background:var(--accent);color:#fff}
+.tabs{display:flex;gap:5px;margin-bottom:8px}
+.tabs button{flex:1;padding:8px 2px;font-size:10.5px}
+.theme{display:flex;gap:5px}.theme button{flex:1;font-size:11px;padding:7px}
+canvas{width:100%;max-width:460px;display:block;margin:auto;touch-action:none}
+canvas.dual{max-width:920px}
+.list{max-height:190px;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
+.item{padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.item small{color:var(--muted);display:block}
+.pill{display:inline-block;padding:2px 7px;border-radius:99px;background:var(--zod);font-size:11px;margin:1px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+.orbrow{display:flex;align-items:center;gap:6px;margin:4px 0}
+.orbrow span{flex:1;font-size:12px}.orbrow input{width:58px;padding:5px;font-size:12px}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
+.apply{color:var(--good);font-weight:600}.sep{color:var(--bad)}
+.rx{color:var(--rx);font-weight:700}.st{color:var(--rx);font-weight:600}
+.badge{font-size:10px;padding:1px 5px;border-radius:6px;background:var(--zod)}
+.shp{font-size:11px;line-height:1.7;background:var(--zod);padding:7px;border-radius:10px;margin-top:6px}
+#toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);
+ background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:99px;font-size:12px;
+ opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+pre.report{white-space:pre-wrap;font:12px/1.55 -apple-system;background:var(--zod);
+ padding:10px;border-radius:10px;margin:8px 0 0;max-height:320px;overflow:auto}
+#printArea{display:none}
+@media print{
+ body{background:#fff;color:#000;padding:0}
+ .card,.tabs,.theme,h1,.sub,.off,#toast{display:none !important}
+ #printArea{display:block !important;font:11pt/1.5 -apple-system;padding:14mm;white-space:pre-wrap}
+}
+svg{width:100%;height:130px;display:block}
+</style>
+</head>
+
+<h1>🜂 Витасфера SUPER</h1>
+<div class="sub">Плацидус · 7 планет · 1970–2030 · МСК UTC+3 · база: Иваново</div>
+<div class="off">● 100% OFFLINE · без сети · без CDN · данные только на устройстве</div>
+
+<!-- РЕЖИМЫ -->
+<div class="card">
+ <div class="tabs">
+  <button id="mNatal" class="active">Натальная</button>
+  <button id="mTransit">Транзит</button>
+  <button id="mHorar">Хорар</button>
+  <button id="mProg">Прогрессия</button>
+  <button id="mSolar">Солн.дуга</button>
+  <button id="mSyn">🗂 Синастрия</button>
+ </div>
+ <div class="theme">
+  <button onclick="theme('light')">☀ Светлый</button>
+  <button onclick="theme('dark')">🌙 Тёмный</button>
+  <button onclick="theme('grey')">◐ Серый</button>
+  <button onclick="exportPNG()">📸 Фото</button>
+  <button onclick="makeReport()">📊 Отчёт</button>
+  <button onclick="printPDF()">🖨 PDF</button>
+ </div>
+</div>
+
+<!-- ДАННЫЕ -->
+<div class="card">
+ <div class="row"><div style="flex:2"><label>Кверент А</label><input id="name" placeholder="Имя / запрос"></div>
+ <div style="flex:1"><label>Дата</label><input id="date" type="date"></div></div>
+ <div class="row">
+  <div style="flex:1"><label>Время (МСК +3)</label><input id="time" type="time" value="12:00"></div>
+  <div style="flex:2"><label>Город (точные координаты)</label>
+   <input id="citySearch" list="cities" placeholder="Иваново…" value="Иваново">
+   <datalist id="cities"></datalist></div>
+ </div>
+ <div class="row">
+  <div style="flex:1"><label>Широта</label><input id="lat" type="number" step="0.00001" value="56.99658"></div>
+  <div style="flex:1"><label>Долгота</label><input id="lon" type="number" step="0.00001" value="40.97665"></div>
+ </div>
+
+ <!-- 🗂 БЛОК ВТОРОЙ КАРТЫ -->
+ <div id="synBox" style="display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
+  <label>Кверент Б (выбрать из базы или задать вручную)</label>
+  <div class="row">
+   <div style="flex:2"><select id="synPick"><option value="">— выбрать из базы —</option></select></div>
+   <div style="flex:1"><input id="synName" placeholder="Имя Б"></div>
+  </div>
+  <div class="row">
+   <div style="flex:1"><label>Дата Б</label><input id="synDate" type="date" value="1997-08-22"></div>
+   <div style="flex:1"><label>Время Б (МСК)</label><input id="synTime" type="time" value="09:30"></div>
+  </div>
+  <div class="row">
+   <div style="flex:2"><label>Город Б</label><input id="synCity" list="cities" value="Иваново"></div>
+   <div style="flex:1"><label>Шир.</label><input id="synLat" type="number" step="0.00001" value="56.99658"></div>
+   <div style="flex:1"><label>Долг.</label><input id="synLon" type="number" step="0.00001" value="40.97665"></div>
+  </div>
+ </div>
+
+ <div id="horarBox" style="display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
+  <div class="row">
+   <div style="flex:1"><label>Дом вопроса (1–12)</label><select id="qHouse">
+    <option value="">— выбрать —</option>
+    <script>for(let i=1;i<=12;i++)document.write(`<option value="${i}">${i} дом</option>`)</script>
+   </select></div>
+   <div style="flex:1"><label>Сигнификатор</label><select id="sig">
+    <option value="auto">Авто (управитель)</option>
+    <option value="MOON">☽ Луна</option><option value="SUN">☉ Солнце</option>
+    <option value="MERC">☿ Меркурий</option><option value="VEN">♀ Венера</option>
+    <option value="MARS">♂ Марс</option><option value="JUP">♃ Юпитер</option>
+    <option value="SAT">♄ Сатурн</option>
+   </select></div>
+  </div>
+  <label>Вопрос / поле вопроса</label>
+  <textarea id="qText" rows="2" placeholder="Примут ли предложение?"></textarea>
+ </div>
+
+ <label>Заметка астролога к кверенту</label>
+ <textarea id="noteBox" rows="2" placeholder="Прогноз, рекомендации, дата ключевого события…"></textarea>
+
+ <div class="row" style="margin-top:9px">
+  <button id="build">Построить</button>
+  <button class="sec" id="save">💾 Сохранить</button>
+  <button class="sec mini" id="now">Сейчас</button>
+  <button class="sec mini" id="clear">Новый</button>
+ </div>
+</div>
+
+<!-- БАЗА + JSON -->
+<div class="card">
+ <details open><summary>📇 База кверентов (<span id="cnt">0</span>)</summary>
+ <input id="search" placeholder="🔍 Поиск: имя / город / заметка / вопрос" style="margin:6px 0">
+ <div class="list" id="dbList"></div>
+ <div class="row" style="margin-top:8px">
+  <button class="sec mini" onclick="exportJSON()">⬇ Экспорт JSON</button>
+  <button class="sec mini" onclick="document.getElementById('impFile').click()">⬆ Импорт файла</button>
+  <button class="sec mini" onclick="importPaste()">⬆ Вставить JSON</button>
+  <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+ </div>
+ </details>
+</div>
+
+<!-- КАРТА -->
+<div class="card"><canvas id="wheel" width="920" height="920"></canvas></div>
+
+<!-- ДОМА -->
+<div class="card">
+ <details open><summary>🏠 Куспы и управители 12 домов (Плацидус)</summary>
+ <div id="housesBox"></div></details>
+</div>
+
+<!-- РЕЗУЛЬТАТ -->
+<div class="card" id="result"></div>
+
+<!-- 🗂 СИНАСТРИЯ -->
+<div class="card" id="synResult" style="display:none">
+ <details open><summary>🗂 Синастрия А × Б (взаимные аспекты 7×7)</summary>
+ <div id="synOut"></div></details>
+</div>
+
+<!-- 📈 ГРАФИК ОРБОВ -->
+<div class="card">
+ <details><summary>📈 График орба пары на 90 дней (точка входа ЧЧ:ММ)</summary>
+ <div class="row">
+  <div style="flex:1"><label>Транзит</label><select id="gT"></select></div>
+  <div style="flex:1"><label>Натальная</label><select id="gN"></select></div>
+  <div style="flex:1"><label>Аспект</label><select id="gA"></select></div>
+ </div>
+ <div id="spark"></div>
+ </details>
+</div>
+
+<!-- ОТЧЁТ -->
+<div class="card" id="reportCard" style="display:none">
+ <details open><summary>📊 Протокол прогноза (готовый текст для клиента)</summary>
+ <pre class="report" id="reportText"></pre>
+ <div class="row" style="margin-top:8px">
+  <button class="mini" onclick="copyReport()">📋 Скопировать</button>
+  <button class="sec mini" onclick="saveReportToNote()">💾 В заметку</button>
+  <button class="sec mini" onclick="shareReport()">↗ Поделиться</button>
+  <button class="sec mini" onclick="printPDF()">🖨 PDF</button>
+ </div>
+ </details>
+</div>
+
+<!-- КАЛЕНДАРЬ -->
+<div class="card">
+ <details><summary>📅 Точные события 30 дней (ЧЧ:ММ МСК + станции ℞)</summary>
+ <div id="calendar"></div></details>
+</div>
+
+<!-- ОРБЫ -->
+<div class="card">
+ <details><summary>⚙ Настраиваемые орбы (каждая пара планет)</summary>
+ <div id="orbEditor"></div>
+ <button class="sec mini" style="margin-top:8px" onclick="resetOrbs()">Сбросить к базовым</button>
+ </details>
+</div>
+
+<div id="printArea"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · МСК+3
+   ===================================================================== */
+const D2R=Math.PI/180,R2D=180/Math.PI,J2000=2451545.0;
+const norm=a=>((a%360)+360)%360;
+const diff=(a,b)=>{let d=Math.abs(norm(a)-norm(b));return d>180?360-d:d;};
+function mskJD(y,m,d,hh,mm,ss=0){const ut=hh-3+mm/60+ss/3600;
+ let Y=y,M=m;if(M<=2){Y--;M+=12;}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);
+ return Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5+ut/24;}
+function jdMSK(jd,withTime=false){
+ const z=Math.floor(jd+0.5),f=jd+0.5-z;let a=z;
+ if(z>=2299161){const al=Math.floor((z-1867216.25)/36524.25);a=z+1+al-Math.floor(al/4);}
+ const b=a+1524,c=Math.floor((b-122.1)/365.25),dd=Math.floor(365.25*c),e=Math.floor((b-dd)/30.6001);
+ const day=b-dd-Math.floor(30.6001*e)+f,mo=e<14?e-1:e-13,yr=mo>2?c-4716:c-4715;
+ const hhT=(day-Math.floor(day))*24+3;
+ const dt=new Date(Date.UTC(yr,mo-1,Math.floor(day))+Math.round(hhT*3600e3));
+ return withTime?{date:dt.toISOString().slice(0,10),time:dt.toISOString().slice(11,16)}
+               :dt.toISOString().slice(0,10);
+}
+function Tof(jd){return (jd-J2000)/36525;}
+function sunLon(jd){const T=Tof(jd),L0=norm(280.46646+36000.76983*T+.0003032*T*T),
+ M=norm(357.52911+35999.05029*T-.0001537*T*T),
+ C=(1.914602-.004817*T-.000014*T*T)*Math.sin(M*D2R)+(.019993-.000101*T)*Math.sin(2*M*D2R)+.000289*Math.sin(3*M*D2R),
+ Om=norm(125.04-1934.136*T);return norm(L0+C-.00569-.00478*Math.sin(Om*D2R));}
+function moonLon(jd){const T=Tof(jd),L=norm(218.3164477+481267.88123421*T-.0015786*T*T+T*T*T/538841),
+ D=norm(297.8501921+445267.1114034*T-.0018819*T*T),M=norm(357.5291092+35999.0502909*T-.0001536*T*T),
+ Mp=norm(134.9633964+477198.8675055*T+.0087414*T*T),F=norm(93.2720950+483202.0175233*T-.0036539*T*T),
+ E=1-.002516*T-.0000074*T*T,A=[
+ [6288774,0,0,1,0],[1274027,2,0,-1,0],[658314,2,0,0,0],[213618,0,0,2,0],[-185116,0,1,0,0],
+ [-114332,0,0,0,2],[58793,2,0,-2,0],[57066,2,-1,-1,0],[53322,2,-1,0,0],[45758,2,-1,-2,0],
+ [-40923,0,1,-1,0],[-34720,1,0,0,0],[-30383,2,0,1,0],[15327,2,-2,0,0],[-12528,0,0,1,2],
+ [10980,0,0,1,-2],[10675,4,0,-1,0],[10034,0,0,3,0],[8548,4,0,-2,0],[-7888,2,1,-1,0],
+ [-6766,2,1,0,0],[-5163,1,0,-1,0],[4987,1,1,0,0],[4036,2,-1,1,0],[3994,4,0,0,0],
+ [3861,2,0,2,0],[3665,0,1,-2,0],[-2689,2,0,-3,0],[-2602,0,2,0,0],[2390,2,-1,-3,0],
+ [-2348,1,0,2,0],[2236,2,-2,-1,0]];let S=0;
+ for(const[c,iD,iM,iMp,iF]of A){const m=iM?E**Math.abs(iM):1;
+  S+=c*m*Math.sin((iD*D+iM*M+iMp*Mp+iF*F)*D2R);}
+ return norm(L+S/1e6+.0003*Math.sin((Mp-F)*D2R));}
+const ELEM={
+ MERC:{a:.38709927,e:.20563593,I:7.00497902,L:252.25032350,w:77.45779628,O:48.33076593,
+  da:.00000037,de:.00001906,dI:-.00594749,dL:149472.67411175,dw:.16047689,dO:-.12534081},
+ VEN :{a:.72333566,e:.00677672,I:3.39467605,L:181.97909950,w:131.60246718,O:76.67984255,
+  da:.00000390,de:-.00004107,dI:-.00078890,dL:58517.81538729,dw:.00268329,dO:-.27769418},
+ MARS:{a:1.52371034,e:.09339410,I:1.84969142,L:-4.55343205,w:-23.94362959,O:49.55953891,
+  da:.00001847,de:.00007882,dI:-.00813131,dL:19140.30268499,dw:.44441088,dO:-.29257343},
+ JUP :{a:5.20288700,e:.04838624,I:1.30439695,L:34.39644051,w:14.72847983,O:100.47390909,
+  da:-.00011607,de:-.00013253,dI:-.00183714,dL:3034.74612775,dw:.21252668,dO:.20469106},
+ SAT :{a:9.53667594,e:.05386179,I:2.48599187,L:49.95424423,w:92.59887831,O:113.66242448,
+  da:-.00125060,de:-.00050991,dI:.00193609,dL:1222.49362201,dw:-.41897216,dO:-.28867794}
+};
+function planetPos(k,jd){
+ if(k==="SUN")return{lon:sunLon(jd),spd:.985647};
+ if(k==="MOON")return{lon:moonLon(jd),spd:13.176396};
+ const q=ELEM[k],T=Tof(jd),a=q.a+q.da*T,e=q.e+q.de*T,I=(q.I+q.dI*T)*D2R,
+ w=(q.w+q.O+q.dw*T+q.dO*T)*D2R,O=(q.O+q.dO*T)*D2R,
+ M=norm(q.L-q.w+(q.dL-q.dw-q.dO)*T)*D2R;let E=M;
+ for(let i=0;i<8;i++)E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+ const v=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2)),u=v+w;
+ const x=Math.cos(O)*Math.cos(u)-Math.sin(O)*Math.sin(u)*Math.cos(I);
+ const y=Math.sin(O)*Math.cos(u)+Math.cos(O)*Math.sin(u)*Math.cos(I);
+ const spd=(q.dL-q.dw-q.dO)/36525*R2D*(1+e*Math.cos(v))** 2/(1-e*e)** 1.5;
+ return{lon:norm(Math.atan2(y,x)*R2D),spd};
+}
+function placidus(jd,lat,lon){
+ const T=Tof(jd),eps=(23.439291-.0000004*(jd-J2000))*D2R,
+ lst=norm(280.46061837+360.98564736629*(jd-J2000)+.000387933*T*T+lon),
+ th=lst*D2R,ph=lat*D2R,
+ asc=norm(Math.atan2(Math.cos(th),-(Math.sin(th)*Math.cos(ph)+Math.tan(ph)*Math.sin(eps)))*R2D+180),
+ mc=norm(Math.atan2(Math.sin(th),Math.cos(th)*Math.cos(eps))*R2D),
+ cusps=new Array(12);cusps[0]=asc;cusps[9]=mc;cusps[3]=norm(asc+180);cusps[6]=norm(mc+180);
+ const decS=Math.asin(Math.sin(eps)*Math.sin(sunLon(jd)*D2R));
+ const H0=Math.acos(Math.max(-1,Math.min(1,(Math.cos(115*D2R)-Math.sin(ph)*Math.sin(decS))/(Math.cos(ph)*Math.cos(decS)))))*R2D;
+ const day=H0/15,night=12-day;
+ function cusp(n){if(cusps[n]!=null)return cusps[n];
+  const pole=n>0&&n<9?(90-day*15/n):-(90-night*15/(n-9));let c=asc+n*30;
+  for(let i=0;i<80;i++){const t2=norm(lst+c-asc)*D2R,
+   dec=Math.asin(Math.sin(eps)*Math.sin(c*D2R)),
+   alt=Math.asin(Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(t2))*R2D,
+   err=pole-alt;c+=err*.35;if(Math.abs(err)<.0004)break;}
+  return norm(c);}
+ for(let i=0;i<12;i++)cusps[i]=cusp(i);
+ const pos=PLANETS.map(p=>{const a=planetPos(p.k,jd),b=planetPos(p.k,jd+.25);
+  return{k:p.k,n:p.n,lon:a.lon,spd:a.spd,rx:b.lon<a.lon-.0001};});
+ return{jd,lat,lon,lst,ASC:asc,DSC:norm(asc+180),MC:mc,IC:norm(mc+180),houses:cusps,pos};
+}
+
+/* ================= СПРАВОЧНИКИ ================= */
+const SIGNS=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+const SNAME=["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"];
+const PLANETS=[
+ {k:"MOON",n:"☽ Луна"},{k:"MERC",n:"☿ Меркурий"},{k:"SUN",n:"☉ Солнце"},
+ {k:"VEN",n:"♀ Венера"},{k:"MARS",n:"♂ Марс"},{k:"JUP",n:"♃ Юпитер"},{k:"SAT",n:"♄ Сатурн"}
+];
+const MOD_SIGN_RULER=[3,4,5,1,2,6,7,8,9,10,11,0];
+const DEF_ASPECTS=[
+ {deg:0,name:"Соединение",orb:8,sym:"☌"},{deg:60,name:"Секстиль",orb:6,sym:"⚹"},
+ {deg:90,name:"Квадратура",orb:7,sym:"□"},{deg:120,name:"Тригон",orb:8,sym:"△"},
+ {deg:180,name:"Оппозиция",orb:9,sym:"☍"}
+];
+const fmt=l=>{l=norm(l);const s=Math.floor(l/30),g=l-s*30,d=Math.floor(g),m=Math.round((g-d)*60);
+ return`${SIGNS[s]} ${String(d+(m===60?1:0)).padStart(2,'0')}°${String(m===60?0:m).padStart(2,'0')}′`;};
+function houseOf(l,h){for(let i=0;i<12;i++){const a=h[i],b=h[(i+1)%12];
+ if(i<9?(l>=a&&l<b):(l>=a||l<b))return i+1;}return 1;}
+
+/* 🏙 ГОРОДА · Иваново базовый, точные координаты */
+const CITIES=[
+["Иваново",56.99658,40.97665],["Москва",55.75583,37.61730],["Санкт-Петербург",59.93428,30.33510],
+["Кинешма",57.44278,42.14778],["Шуя",56.85194,41.36917],["Фурманов",57.25444,41.93750],
+["Вичуга",57.48306,42.16500],["Тейково",56.84750,40.13583],["Родники",57.09722,41.69611],
+["Юрьевец",57.02028,43.16583],["Приволжск",57.36639,41.96389],["Пучеж",56.98083,43.05806],
+["Новосибирск",55.00838,82.93573],["Екатеринбург",56.83894,60.60571],
+["Казань",55.79613,49.10688],["Нижний Новгород",56.29650,43.93606],
+["Челябинск",55.16444,61.43684],["Самара",53.19588,50.10020],
+["Омск",54.98848,73.37122],["Ростов-на-Дону",47.23571,39.70151],
+["Уфа",54.73876,55.97205],["Красноярск",56.01528,92.89325],
+["Воронеж",51.67204,39.18430],["Пермь",58.01046,56.25017],
+["Волгоград",48.70805,44.51334],["Тюмень",57.15222,65.52722],
+["Саратов",51.53356,46.03426],["Иркутск",52.28698,104.30504],
+["Краснодар",45.03547,38.97531],["Ярославль",57.62607,39.88447],
+["Томск",56.49771,84.97437],["Оренбург",51.76820,55.09690],
+["Кемерово",55.35493,86.08731],["Рязань",54.62958,39.74185],
+["Астрахань",46.34965,48.04083],["Пенза",53.19587,45.01846],
+["Липецк",52.60313,39.57076],["Киров",58.60355,49.66889],
+["Чебоксары",56.14394,47.24659],["Тула",54.19312,37.61798],
+["Калининград",54.71043,20.45221],["Сочи",43.60282,39.73470],
+["Владивосток",43.11554,131.88550],["Хабаровск",48.48271,135.08389],
+["Новокузнецк",53.75896,87.12113],["Барнаул",53.35478,83.76973],
+["Минск",53.90060,27.55900],["Киев",50.45010,30.52340],
+["Алматы",43.22201,76.85125],["Ташкент",41.29950,69.24010],
+["Тбилиси",41.71514,44.82710],["Ереван",40.17918,44.49910],
+["Баку",40.40926,49.86709],["Стамбул",41.00823,28.97836],
+["Лондон",51.50735,-0.12775],["Париж",48.85661,2.35222],
+["Берлин",52.52001,13.40495],["Рим",41.90278,12.49637],
+["Нью-Йорк",40.71278,-74.00611],["Лос-Анджелес",34.05223,-118.24368],
+["Токио",35.67620,139.65030],["Дубай",25.20485,55.27078]
+];
+CITIES.forEach(c=>{document.getElementById('cities').appendChild(new Option(c[0],c[0]));
+ document.getElementById('synCity').addEventListener('change',()=>{
+  const z=CITIES.find(x=>x[0]===synCity.value);if(z){synLat.value=z[1];synLon.value=z[2];}});});
+citySearch.oninput=citySearch.onchange=()=>{const c=CITIES.find(x=>x[0].toLowerCase()===citySearch.value.trim().toLowerCase());
+ if(c){lat.value=c[1];lon.value=c[2];run();}};
+
+/* ================= ОРБЫ / АСПЕКТЫ ================= */
+function orbFor(a,b,deg){const k=[a,b].sort().join('|');
+ const c=JSON.parse(localStorage.getItem("orb_v2")||"{}")[k];
+ return c!=null?+c:DEF_ASPECTS.find(x=>x.deg===deg).orb;}
+function aspectsOf(A,B=null){
+ const left=B?B.pos:A.pos,right=B?A.pos:A.pos,out=[];
+ left.forEach(p=>right.forEach(q=>{if(B?p.k===q.k:p.k>=q.k)return;
+  const dd=diff(p.lon,q.lon);
+  for(const asp of DEF_ASPECTS){const o=orbFor(p.k,q.k,asp.deg),de=Math.abs(dd-asp.deg);
+   if(de<=o){let ap=null;
+    if(B){const sb=B.pos.find(x=>x.k===p.k).spd,sa=A.pos.find(x=>x.k===q.k).spd,rel=sb-sa;
+     ap=Math.abs(diff(p.lon-rel*.25,q.lon)-asp.deg)<Math.abs(diff(p.lon+rel*.25,q.lon)-asp.deg);}
+    out.push({a:p,b:q,asp,orb:de.toFixed(1),applying:ap});break;}}}));
+ return out;
+}
+
+/* ================= 🕰 БИНАРНЫЙ ПОИСК ТОЧНОГО ВХОДА ================= */
+function exactHit(jd0,jd1,trKey,natLon,aspDeg){
+ const f=j=>Math.abs(diff(planetPos(trKey,j).lon,natLon)-aspDeg);
+ for(let j=jd0;j<=jd1;j+=.25){if(f(j)<.02){let a=Math.max(jd0,j-.25),b=j;
+  for(let i=0;i<18;i++){const m=(a+b)/2;if(f(m)<.02)b=m;else a=m;}return b;}}
+ let a=jd0,b=jd1;for(let i=0;i<40;i++){const m1=a+(b-a)/3,m2=b-(b-a)/3;
+  if(f(m1)<f(m2))b=m2;else a=m1;}const m=(a+b)/2;return f(m)<.25?m:null;
+}
+function preciseEvents(ch,lat,lon){
+ const now=new Date(Date.now()+3 * 3600e3);
+ const jd0=mskJD(now.getUTCFullYear(),now.getUTCMonth()+1,now.getUTCDate(),now.getUTCHours(),now.getUTCMinutes());
+ const out=[];
+ ch.pos.forEach(n=>PLANETS.forEach(t=>{
+  const pT=planetPos(t.k,jd0);
+  for(const asp of DEF_ASPECTS){const o=orbFor(t.k,n.k,asp.deg);
+   if(Math.abs(Math.abs(diff(pT.lon,n.lon)-asp.deg))<=o+.5){
+    const hit=exactHit(jd0,jd0+30,t.k,n.lon,asp.deg);
+    if(hit){const tm=jdMSK(hit,true);
+     out.push({when:`${tm.date} ${tm.time}`,p:t.k,asp:asp.sym,name:asp.name,to:n.k});}}}}));
+ PLANETS.filter(p=>p.k!=="SUN"&&p.k!=="MOON").forEach(t=>{
+  let a=jd0,sa=planetPos(t.k,a).spd;
+  for(let step=0;step<30 * 24;step+=2){const j=jd0+step/24,s=planetPos(t.k,j).spd;
+   if(sa*s<0){let lo=j-2/24,hi=j;for(let i=0;i<24;i++){const m=(lo+hi)/2;
+    if(planetPos(t.k,m).spd*sa>0)lo=m;else hi=m;}
+    const tm=jdMSK((lo+hi)/2,true);
+    out.push({when:`${tm.date} ${tm.time}`,p:t.k,asp:'℞',name:sa>0?'Станция → ретроградная':'Станция → директная',to:null});break;}
+   sa=s;}});
+ return out.sort((x,y)=>x.when.localeCompare(y.when)).slice(0,40);
+}
+
+/* ================= 📈 ГРАФИК ОРБА 90 ДНЕЙ ================= */
+function drawSpark(){
+ const ch=last&&last.ch;if(!ch)return;
+ const tK=gT.value,nK=gN.value,asp=DEF_ASPECTS.find(x=>x.deg===+gA.value);
+ const nat=ch.pos.find(p=>p.k===nK).lon;
+ const now=new Date(Date.now()+3 * 3600e3);
+ const jd0=mskJD(now.getUTCFullYear(),now.getUTCMonth()+1,now.getUTCDate(),0,0);
+ const N=90,vals=[];
+ for(let i=0;i<=N;i++){
+  const p=planetPos(tK,jd0+i).lon;
+  const signed=(()=>{let d=diff(p,nat)-asp.deg;if(d>180)d-=360;if(d<-180)d+=360;return d;})();
+  vals.push(signed);
+ }
+ const W=460,H=130,pad=16,max=Math.max(8,...vals.map(Math.abs));
+ const X=i=>pad+i*(W-2*pad)/N, Y=v=>H/2-v/max*(H/2-pad);
+ let d='';vals.forEach((v,i)=>d+=(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1));
+ let zeroHit='';
+ for(let i=0;i<N;i++)if(vals[i]*vals[i+1]<=0){
+  const hit=exactHit(jd0+i,jd0+i+1,tK,nat,asp.deg);
+  if(hit){const tm=jdMSK(hit,true);
+   zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} МСК ·
+    ${PLANETS.find(p=>p.k===tK).n} ${asp.sym} ${PLANETS.find(p=>p.k===nK).n} (${asp.name})</div>`;break;}
+ }
+ const s=getComputedStyle(document.body),accent=s.getPropertyValue('--accent').trim(),
+       line=s.getPropertyValue('--line').trim(),ink=s.getPropertyValue('--ink').trim();
+ spark.innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+  <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="${line}" stroke-dasharray="3 3"/>
+  <path d="${d}" fill="none" stroke="${accent}" stroke-width="2.2"/>
+  <text x="${pad}" y="12" font-size="10" fill="${ink}" opacity=".7">+${max.toFixed(0)}°</text>
+  <text x="${pad}" y="${H-3}" font-size="10" fill="${ink}" opacity=".7">−${max.toFixed(0)}°</text>
+  <text x="${W-pad}" y="${H-3}" font-size="10" text-anchor="end" fill="${ink}" opacity=".7">90 дней →</text>
+ </svg>${zeroHit||'<div class="shp">Точного пересечения 0° за 90 дней нет (макс. '+Math.min(...vals.map(Math.abs)).toFixed(1)+'° от точного аспекта).</div>'}`;
+}
+
+/* ================= РИСОВАНИЕ (одна / две карты) ================= */
+const cv=document.getElementById('wheel'),ctx=cv.getContext('2d'),R=410,C=460;
+function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
+ const s=getComputedStyle(document.body),v=n=>s.getPropertyValue(n).trim();
+ ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);ctx.translate(C,C);ctx.rotate(-Math.PI/2);
+ ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.strokeStyle=v('--line');ctx.lineWidth=2;ctx.stroke();
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,b=(i+1)*Math.PI/6;
+  ctx.beginPath();ctx.arc(0,0,R,a,b);ctx.arc(0,0,R-46,b,a,true);ctx.closePath();
+  ctx.fillStyle=v('--zod');ctx.fill();ctx.strokeStyle=v('--line');ctx.lineWidth=1;ctx.stroke();
+  ctx.save();ctx.rotate(a+Math.PI/12);ctx.translate(0,-(R-23));ctx.rotate(Math.PI);
+  ctx.fillStyle=v('--ink');ctx.font="28px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(SIGNS[i],0,0);ctx.restore();}
+ for(let i=0;i<12;i++){const a=ch.houses[i]*Math.PI/180,b=ch.houses[(i+1)%12]*Math.PI/180;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R-48,a,b);ctx.closePath();
+  ctx.fillStyle=v('--house');ctx.globalAlpha=i%2?.5:.12;ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=v('--line');ctx.lineWidth=1.2;ctx.stroke();
+  const mid=a+(((b-a)+2*Math.PI)%(2*Math.PI))/2;
+  ctx.save();ctx.rotate(mid);ctx.translate(0,-(R-66));ctx.rotate(Math.PI);
+  ctx.fillStyle=v('--ink');ctx.globalAlpha=.65;ctx.font="18px sans-serif";ctx.textAlign="center";
+  ctx.fillText(i+1,0,0);ctx.restore();}
+ [ch.ASC,ch.DSC].forEach((a,k)=>{const r=a*Math.PI/180;
+  ctx.save();ctx.rotate(r);ctx.strokeStyle=v('--asc');ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(R-48,0);ctx.stroke();
+  ctx.translate(R-32,0);ctx.rotate(Math.PI);ctx.fillStyle=v('--asc');
+  ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(k?'DSC':'ASC',0,0);ctx.restore();});
+ const put=(p,rad,col,alpha=1,glow=false)=>{const r=p.lon*Math.PI/180;
+  ctx.save();ctx.rotate(r);ctx.translate(rad,0);ctx.rotate(Math.PI);ctx.globalAlpha=alpha;
+  if(glow){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
+  ctx.fillStyle=col;ctx.font="bold 25px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(p.n.split(' ')[0]+(p.rx?' ℞':''),0,0);ctx.restore();};
+ ch.pos.forEach((p,i)=>put(p,R-96-(i%2)*32,p.k===hi?v('--asc'):(p.rx?v('--rx'):v('--planet')),1,p.k===hi));
+ if(ov)ov.pos.forEach((p,i)=>put(p,R-12,v('--asc'),.95));
+ const list=aspectsOf(ch,ov),map={};ch.pos.forEach(p=>map[p.k]=p.lon);
+ if(ov)ov.pos.forEach(p=>map['T_'+p.k]=p.lon);
+ list.forEach(x=>{const a=map[x.a.k],b=map[x.b.k];if(a==null||b==null)return;
+  const r1=a*Math.PI/180,r2=b*Math.PI/180;
+  ctx.beginPath();ctx.moveTo(Math.cos(r1)*178,Math.sin(r1)*178);
+  ctx.lineTo(Math.cos(r2)*178,Math.sin(r2)*178);
+  ctx.strokeStyle=x.asp.deg===0?v('--asc'):v('--aspect');
+  ctx.lineWidth=x.asp.deg%90===0?1.8:1;ctx.globalAlpha=.5;ctx.stroke();ctx.globalAlpha=1;});
+ ctx.restore();
+}
+function draw(ch,ov,hi=null,chB=null){
+ if(chB){
+  cv.width=1840;cv.height=920;cv.classList.add('dual');
+  ctx.clearRect(0,0,1840,920);
+  drawOne(ch,null,hi,0,0,1);drawOne(chB,null,null,920,0,1);
+  const s=getComputedStyle(document.body),ink=s.getPropertyValue('--ink').trim();
+  ctx.fillStyle=ink;ctx.font="bold 26px -apple-system";ctx.textAlign="center";
+  ctx.fillText('А · '+(last.r.name||'Кверент А'),460,900);
+  ctx.fillText('Б · '+(last.rB.name||'Кверент Б'),1380,900);
+ }else{
+  cv.width=920;cv.height=920;cv.classList.remove('dual');
+  ctx.clearRect(0,0,920,920);drawOne(ch,ov,hi);
+ }
+}
+
+/* ================= БАЗА + JSON ================= */
+const KEY="vitasfera_pro_db",$=id=>document.getElementById(id);
+const getDB=()=>JSON.parse(localStorage.getItem(KEY)||"[]"),setDB=d=>localStorage.setItem(KEY,JSON.stringify(d));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1900);}
+function refreshSynPick(){const p=synPick,old=p.value;p.innerHTML='<option value="">— выбрать из базы —</option>';
+ getDB().forEach((r,i)=>p.appendChild(new Option(`${r.name||'—'} · ${r.date}`,i)));p.value=old;}
+function renderDB(){const q=(search.value||"").toLowerCase(),all=getDB();
+ const d=all.filter(r=>[r.name,r.city,r.note,r.qText].join(' ').toLowerCase().includes(q));
+ cnt.textContent=all.length;dbList.innerHTML='';
+ d.forEach(r=>{const i=all.indexOf(r),el=document.createElement('div');el.className='item';
+  el.innerHTML=`<b>${r.name||'Без имени'}</b> <span class="badge">${r.city||''}</span>
+   <small>${r.date} ${r.time} МСК ${r.note?'· '+r.note.slice(0,55):''}</small>
+   <div style="margin-top:4px"><button class="mini sec" data-o="${i}">Открыть</button>
+   <button class="mini sec" data-s="${i}">Как Б</button>
+   <button class="mini sec" data-d="${i}">✕</button></div>`;dbList.appendChild(el);});
+ dbList.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>fill(getDB()[+b.dataset.o]));
+ dbList.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{fillB(getDB()[+b.dataset.s]);
+  mode='syn';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
+  mSyn.classList.add('active');synBox.style.display='block';run();toast('Загружен как Кверент Б');});
+ dbList.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const a=getDB();a.splice(+b.dataset.d,1);setDB(a);renderDB();refreshSynPick();});
+ refreshSynPick();}
+function fill(r){Object.keys(r).forEach(k=>{if($(k))$(k).value=r[k]??''});run();}
+function fillB(r){synName.value=r.name||'';synDate.value=r.date;synTime.value=r.time;
+ synCity.value=r.city||'Иваново';synLat.value=r.lat;synLon.value=r.lon;}
+function current(){return{name:name.value,date:date.value,time:time.value,city:citySearch.value,
+ lat:+lat.value,lon:+lon.value,qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
+function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
+ lat:+synLat.value,lon:+synLon.value};}
+function exportJSON(){const blob=new Blob([JSON.stringify({app:"vitasfera-super",ver:"2.2",exported:new Date().toISOString(),db:getDB()},null,2)],{type:"application/json"});
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
+ a.download=`vitasfera_base_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('База экспортирована');}
+function applyImport(txt){try{const o=JSON.parse(txt),arr=Array.isArray(o)?o:o.db;if(!Array.isArray(arr))throw 0;
+ const m=new Map(getDB().map(x=>[x.name+'|'+x.date,x]));arr.forEach(x=>m.set((x.name||'')+'|'+(x.date||''),x));
+ setDB([...m.values()]);renderDB();toast(`Импорт ${arr.length}, всего ${getDB().length}`);}catch(e){toast('Ошибка JSON');}}
+impFile.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>applyImport(r.result);r.readAsText(f);};
+function importPaste(){const t=prompt('Вставьте JSON базы:');if(t)applyImport(t);}
+
+/* ================= ОРБЫ ================= */
+function renderOrbs(){const box=orbEditor;box.innerHTML='',keys=new Set();
+ for(let i=0;i<PLANETS.length;i++)for(let j=i+1;j<PLANETS.length;j++)
+  keys.add([PLANETS[i].k,PLANETS[j].k].sort().join('|'));
+ const c=JSON.parse(localStorage.getItem("orb_v2")||"{}");
+ keys.forEach(k=>{const[a,b]=k.split('|'),row=document.createElement('div');row.className='orbrow';
+  row.innerHTML=`<span>${a} – ${b}</span><input type="number" min="0" max="15" step="0.5" value="${c[k]??8}" data-k="${k}">`;box.appendChild(row);});
+ box.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{const z=JSON.parse(localStorage.getItem("orb_v2")||"{}");
+  z[inp.dataset.k]=+inp.value;localStorage.setItem("orb_v2",JSON.stringify(z));run();});}
+function resetOrbs(){localStorage.removeItem("orb_v2");renderOrbs();run();}
+
+/* ================= ОТЧЁТ + 🖨 PDF ================= */
+let last=null,reportStr='',mode='natal';
+function buildReportText(){
+ if(!last)return'';
+ const{ch,ov,sig,title,r,chB,rB,synAl}=last,L=[];
+ L.push('ВИТАСФЕРА · ПРОТОКОЛ ПРОГНОЗА');
+ L.push(`Кверент А: ${r.name||'—'} | ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})`);
+ L.push(`Рождение: ${r.date} ${r.time} МСК (UTC+3)`);L.push(`Режим: ${title}`);
+ L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
+ L.push('ДОМА (Плацидус):');
+ for(let i=0;i<12;i++){const s=Math.floor(ch.houses[i]/30);
+  L.push(` ${String(i+1).padStart(2)} дом: ${fmt(ch.houses[i])} (${SNAME[s]}) — упр. ${PLANETS[MOD_SIGN_RULER[s]].n}`);}
+ L.push('  Шпаргалка: '+Array.from({length:12},(_,i)=>`${i+1}:${PLANETS[MOD_SIGN_RULER[Math.floor(ch.houses[i]/30)]].n.split(' ')[0]}`).join(' '));
+ L.push('');L.push('Натальные планеты:');
+ ch.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)} · дом ${houseOf(p.lon,ch.houses)}`));
+ if(ov){L.push('');L.push(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты:');
+  ov.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)}`));}
+ if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
+  L.push('');L.push(`ХОРАР: ${r.qHouse} дом · кусп ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]})`);
+  L.push(` Управитель: ${PLANETS[MOD_SIGN_RULER[sc]].n} | Сигнификатор: ${PLANETS.find(p=>p.k===sig)?.n||'—'}`);
+  L.push(` Луна-со-сигн: ${fmt(ch.pos[0].lon)}`);if(r.qText)L.push(` Вопрос: ${r.qText}`);}
+ if(mode==='syn'&&chB){L.push('');L.push(`СИНАСТРИЯ Б: ${rB.name||'—'} · ${rB.date} ${rB.time} МСК · ${rB.city}`);
+  L.push(` ASC Б ${fmt(chB.ASC)} · MC Б ${fmt(chB.MC)}`);
+  L.push(' Взаимные аспекты (А → Б):');
+  synAl.forEach(x=>L.push(`  ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)`));}
+ const al=aspectsOf(ch,ov);
+ L.push('');L.push(`Аспекты (${al.length}):`);
+ al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}°)${ov?' — '+(x.applying?'→ applying':'← separating'):''}`));
+ const ev=preciseEvents(ch,r.lat,r.lon);
+ L.push('');L.push('Ближайшие точные события (МСК):');
+ ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:''} ${e.name}`));
+ if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
+ return L.join('\n');
+}
+function makeReport(){if(!last){toast('Сначала постройте карту');return;}
+ reportStr=buildReportText();$('reportText').textContent=reportStr;$('reportCard').style.display='block';toast('Протокол сформирован');}
+function copyReport(){if(!reportStr)makeReport();
+ if(navigator.clipboard)navigator.clipboard.writeText(reportStr).then(()=>toast('Скопировано ✓'));
+ else{const t=document.createElement('textarea');t.value=reportStr;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('Скопировано ✓');}}
+function saveReportToNote(){if(!reportStr)makeReport();noteBox.value=(noteBox.value?noteBox.value+'\n\n':'')+reportStr;
+ const r=current(),d=getDB(),i=d.findIndex(x=>x.name===r.name);if(i>=0){d[i].note=noteBox.value;setDB(d);renderDB();}toast('Сохранено в заметку');}
+function shareReport(){if(!reportStr)makeReport();
+ if(navigator.share)navigator.share({title:'Витасфера · прогноз',text:reportStr}).catch(()=>copyReport());else copyReport();}
+function printPDF(){if(!last){toast('Сначала постройте карту');return;}
+ if(!reportStr)reportStr=buildReportText();
+ $('printArea').textContent=reportStr;
+ window.print(); /* iOS Safari → Поделиться → Печать → Сохранить PDF */}
+window.addEventListener('afterprint',()=>toast('PDF готов (Сохранить в Файлы)'));
+
+/* ================= ЗАПУСК ================= */
+function theme(t){document.documentElement.dataset.theme=t;if(last)draw(last.ch,last.ov,last.sig,last.chB);}
+function exportPNG(){const a=document.createElement('a');a.download=`vitasfera_${name.value||'chart'}.png`;a.href=cv.toDataURL('image/png');a.click();}
+
+PLANETS.forEach(p=>{
+ gT.appendChild(new Option(p.n,p.k));gN.appendChild(new Option(p.n,p.k));
+ gA.appendChild(new Option(`${DEF_ASPECTS[0].sym} ${DEF_ASPECTS[0].name}`,0));
+});
+gT.value='SAT';gN.value='MOON';gA.value='180';
+[gT,gN,gA].forEach(el=>el.onchange=drawSpark);
+synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]);run();};
+
+function run(){
+ const r=current();if(!r.date)return;
+ const[y,m,d]=r.date.split('-').map(Number),[hh,mm]=r.time.split(':').map(Number);
+ const ch=placidus(mskJD(y,m,d,hh,mm),r.lat,r.lon);ch.birth=r.date;
+ let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
+
+ if(mode==='transit'){const n=new Date(Date.now()+3 * 3600e3);
+  ov=placidus(mskJD(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate(),n.getUTCHours(),n.getUTCMinutes()),r.lat,r.lon);
+  title='Транзит → Натальная';}
+ else if(mode==='horar'){title='Хорарная карта';
+  if(r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
+   hi=(r.sig==='auto')?PLANETS[MOD_SIGN_RULER[sc]].k:r.sig;
+   if(r.sig==='auto')sig.value=PLANETS[MOD_SIGN_RULER[sc]].k;}
+  else hi=r.sig==='auto'?null:r.sig;}
+ else if(mode==='prog'||mode==='solar'){
+  const tgt=prompt(mode==='prog'?'Дата прогноза (ГГГГ-ММ-ДД) · 1 день = 1 год':'Дата прогноза (ГГГГ-ММ-ДД) · Солнечная дуга',
+   new Date(Date.now()+3 * 3600e3).toISOString().slice(0,10));if(!tgt)return;
+  const[ty,tm,td]=tgt.split('-').map(Number),tjd=mskJD(ty,tm,td,12,0),years=(tjd-ch.jd)/365.2422;
+  if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);title=`Прогрессия · ${years.toFixed(2)} лет`;}
+  else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));
+   ov.pos.forEach(p=>p.lon=norm(p.lon+arc));ov.ASC=norm(ch.ASC+arc);ov.DSC=norm(ov.ASC+180);
+   ov.MC=norm(ch.MC+arc);ov.IC=norm(ov.MC+180);ov.houses=ov.houses.map(x=>norm(x+arc));
+   title=`Солнечная дуга · ${arc.toFixed(2)}° (${years.toFixed(1)} лет)`;}}
+ else if(mode==='syn'){
+  rB=currentB();if(!rB.date){toast('Задайте дату Б');return;}
+  const[y2,m2,d2]=rB.date.split('-').map(Number),[h2,mi2]=rB.time.split(':').map(Number);
+  chB=placidus(mskJD(y2,m2,d2,h2,mi2),rB.lat,rB.lon);
+  synAl=aspectsOf(ch,chB);
+  title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
+ }
+ last={ch,ov,sig,title,r,chB,rB,synAl};draw(ch,ov,hi,chB);
+
+ /* Дома */
+ let hb=`<table><tr><th>Дом</th><th>Кусп</th><th>Знак</th><th>Управитель</th></tr>`;
+ for(let i=0;i<12;i++){const s=Math.floor(ch.houses[i]/30);
+  hb+=`<tr><td>${i+1}</td><td>${fmt(ch.houses[i])}</td><td>${SIGNS[s]} ${SNAME[s]}</td>
+  <td>${PLANETS[MOD_SIGN_RULER[s]].n}</td></tr>`;}
+ hb+='</table><div class="shp"><b>Одной строкой:</b> '+
+  Array.from({length:12},(_,i)=>`${i+1}д=${PLANETS[MOD_SIGN_RULER[Math.floor(ch.houses[i]/30)]].n.split(' ')[0]}`).join(' · ')+'</div>';
+ housesBox.innerHTML=hb;
+
+ let h=`<b>${title}</b> · ${r.name||''} · ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})<br>`;
+ h+=`<span class="pill">ASC ${fmt(ch.ASC)}</span><span class="pill">DSC ${fmt(ch.DSC)}</span>
+     <span class="pill">MC ${fmt(ch.MC)}</span><span class="pill">IC ${fmt(ch.IC)}</span><br>`;
+ h+='<table><tr><th>Планета</th><th>Положение</th><th>Дом</th><th>Упр. дома</th></tr>';
+ ch.pos.forEach(p=>{const hs=houseOf(p.lon,ch.houses),sc=Math.floor(ch.houses[hs-1]/30);
+  h+=`<tr${p.k===hi?' style="color:var(--asc);font-weight:600"':''}><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td>
+  <td>${fmt(p.lon)}</td><td>${hs}</td><td>${PLANETS[MOD_SIGN_RULER[sc]].n.split(' ')[0]}</td></tr>`;});
+ h+='</table>';
+ if(ov){h+='<hr><b>'+(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты')+'</b><table>';
+  ov.pos.forEach(p=>h+=`<tr><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td><td>${fmt(p.lon)}</td></tr>`);h+='</table>';}
+ if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
+  h+=`<hr><b>Хорар · ${r.qHouse} дом</b><br>Кусп: ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]}) →
+  управитель <b>${PLANETS[MOD_SIGN_RULER[sc]].n}</b><br>Сигнификатор: <b>${PLANETS.find(p=>p.k===hi)?.n||'—'}</b> ·
+  Луна-со-сигн: ${fmt(ch.pos[0].lon)}<br>${(r.qText||'').replace(/\n/g,'<br>')}`;}
+ const al=aspectsOf(ch,ov);
+ h+=`<hr><b>Аспекты (${al.length})</b><table><tr><th>Аспект</th><th>Орб</th><th>${ov?'Тренд':''}</th></tr>`;
+ al.forEach(x=>h+=`<tr><td>${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} <small>${x.asp.name}</small></td>
+  <td>${x.orb}°</td><td>${ov?(x.applying?'<span class="apply">→ applying</span>':'<span class="sep">← separating</span>'):''}</td></tr>`);
+ h+='</table>';result.innerHTML=h;
+
+ /* 🗂 Синастрия вывод */
+ if(mode==='syn'&&chB){
+  synResult.style.display='block';
+  let s=`<b>А ${r.name||''}</b> (${r.date} ${r.time}, ${r.city}) &nbsp;×&nbsp;
+         <b>Б ${rB.name||''}</b> (${rB.date} ${rB.time}, ${rB.city})<br>
+  <span class="pill">ASC Б ${fmt(chB.ASC)}</span><span class="pill">MC Б ${fmt(chB.MC)}</span>
+  <span class="pill">Совпадений: ${synAl.filter(x=>x.asp.deg===0).length}</span>
+  <span class="pill">Оппозиций: ${synAl.filter(x=>x.asp.deg===180).length}</span>`;
+  s+='<table><tr><th>А → Б</th><th>Аспект</th><th>Орб</th></tr>';
+  synAl.forEach(x=>s+=`<tr><td>${x.a.n.split(' ')[0]} → ${x.b.n.split(' ')[0]}</td>
+   <td>${x.asp.sym} <small>${x.asp.name}</small></td><td>${x.orb}°</td></tr>`);
+  s+='</table>';synOut.innerHTML=s;
+ }else synResult.style.display='none';
+
+ /* Календарь */
+ const ev=preciseEvents(ch,r.lat,r.lon);
+ calendar.innerHTML=ev.length?('<table><tr><th>МСК</th><th>Событие</th><th>Аспект</th><th>К чему</th></tr>'+
+  ev.map(e=>`<tr><td><b>${e.when}</b></td><td>${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]}</td>
+  <td class="${e.asp==='℞'?'st':''}">${e.asp} <small>${e.name}</small></td>
+  <td>${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:'—'}</td></tr>`).join('')+'</table>')
+  :'<small>Событий за 30 дней нет.</small>';
+
+ drawSpark();
+ if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}
+}
+
+$('build').onclick=run;
+$('now').onclick=()=>{const n=new Date(Date.now()+3 * 3600e3);
+ date.value=n.toISOString().slice(0,10);time.value=n.toISOString().slice(11,16);run();};
+$('clear').onclick=()=>{['name','date','time','qText','note'].forEach(k=>$(k).value='');
+ $('reportCard').style.display='none';run();};
+$('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
+ const d=getDB(),i=d.findIndex(x=>x.name===r.name);i>=0?d[i]=r:d.push(r);setDB(d);renderDB();toast('Сохранено в базу');};
+['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach((id,i)=>$(id).onclick=()=>{
+ ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
+ $(id).classList.add('active');mode=['natal','transit','horar','prog','solar','syn'][i];
+ horarBox.style.display=(mode==='horar')?'block':'none';
+ synBox.style.display=(mode==='syn')?'block':'none';run();});
+search.oninput=renderDB;
+
+date.value='1995-03-15';
+renderOrbs();renderDB();run();
+</script>
+</body>
+</html>
