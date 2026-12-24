@@ -322,6 +322,10 @@ function placidus(jd,lat,lon){
  for(let i=0;i<12;i++)cusps[i]=cusp(i);
  const pos=PLANETS.map(p=>{const a=planetPos(p.k,jd);
   return{k:p.k,n:p.n,lon:a.lon,spd:a.spd,rx:a.rx};});
+ for(const node of [{k:"NORTH_NODE",n:"☊ Северный узел"},{k:"SOUTH_NODE",n:"☋ Южный узел"}]){
+  const p=AstroVSOPChartAdapter.chartBodyAtUTC(node.k,jd);
+  pos.push({...node,lon:p.lon,spd:p.spd,rx:p.rx});
+ }
  return{jd,lat,lon,lst,ASC:asc,DSC:norm(asc+180),MC:mc,IC:norm(mc+180),houses:cusps,pos};
 }
 
