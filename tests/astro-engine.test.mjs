@@ -425,6 +425,14 @@ test("Delta-T polynomial returns documented epoch-scale values", () => {
   assert.throws(()=>deltaTSeconds(jdFromISO("1799-12-31T00:00:00Z")),RangeError);
 });
 
+test("Delta-T uses the exact day and time within the calendar year", () => {
+  const jan1Noon=deltaTSeconds(jdFromISO("2000-01-01T12:00:00Z"));
+  const jan31Noon=deltaTSeconds(jdFromISO("2000-01-31T12:00:00Z"));
+  assert.ok(Math.abs(jan1Noon-63.86046)<0.001);
+  assert.ok(jan31Noon>jan1Noon+0.02);
+  assert.ok(jan31Noon<jan1Noon+0.04);
+});
+
 test("UTC to TT uses Delta-T before 1972 and TAI-UTC after 1972", () => {
   const historic=astronomicalTimesFromUTC(jdFromISO("1900-01-15T12:00:00Z"));
   const modern=astronomicalTimesFromUTC(jdFromISO("2000-01-01T12:00:00Z"));
