@@ -335,3 +335,19 @@ test("IANA conversion validates calendar dates and returns Julian UTC", () => {
   const result=localDateTimeToJDUTC({year:2000,month:1,day:1,hour:12,minute:0},"UTC");
   assert.ok(Math.abs(result.jdUTC-2451545.0)<1e-10);
 });
+
+
+import { CITY_TIME_ZONES, cityTimeZoneForName } from "../astro-engine/city-timezones.js";
+
+test("every built-in city time zone is a valid IANA identifier", () => {
+  assert.ok(Object.keys(CITY_TIME_ZONES).length>=60);
+  for(const [city,zone] of Object.entries(CITY_TIME_ZONES)) {
+    assert.ok(city.length>0 && zone.includes("/"),city+" must have a named IANA zone");
+    assert.doesNotThrow(()=>new Intl.DateTimeFormat("en",{timeZone:zone}),city+" zone must be supported");
+  }
+  assert.equal(cityTimeZoneForName("Иваново"),"Europe/Moscow");
+  assert.equal(cityTimeZoneForName("Калининград"),"Europe/Kaliningrad");
+  assert.equal(cityTimeZoneForName("Новосибирск"),"Asia/Novosibirsk");
+  assert.equal(cityTimeZoneForName("Нью-Йорк"),"America/New_York");
+  assert.equal(cityTimeZoneForName("Неизвестный город"),null);
+});
