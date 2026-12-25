@@ -833,15 +833,17 @@ function orbFor(a,b,deg){const k=[a,b].sort().join('|');
  return c!=null?+c:DEF_ASPECTS.find(x=>x.deg===deg).orb;}
 const aspectColor=deg=>deg===0?'var(--aspect-conj)':(deg===60||deg===120?'var(--aspect-good)':'var(--aspect-bad)');
 function aspectMotionText(x){
- return x.motion==='applying'?'сходящийся':x.motion==='separating'?'расходящийся':
+ const phase=x.motion==='applying'?'сходящийся':x.motion==='separating'?'расходящийся':
   x.motion==='exact'?'точный':x.motion==='ambiguous'?'направление неоднозначно':
   x.motion==='stationary'?'без относительного движения':'не определено';
+ return x.nearExact&&x.motion!=='exact'?phase+' · пик близко':phase;
 }
 function aspectMotionHtml(x){
- return x.motion==='applying'?'<span class="apply">→ Сходится</span>':
+ const label=x.motion==='applying'?'<span class="apply">→ Сходится</span>':
   x.motion==='separating'?'<span class="sep">← Расходится</span>':
   x.motion==='exact'?'<b>Точный</b>':
   x.motion==='ambiguous'?'Неоднозначно':'Стационарный';
+ return x.nearExact&&x.motion!=='exact'?label+' <small>· пик близко</small>':label;
 }
 function aspectOrbQuality(x){
  const limit=orbFor(x.a.k,x.b.k,x.asp.deg),ratio=limit>0?Number(x.orb)/limit:0;
@@ -850,16 +852,24 @@ function aspectOrbQuality(x){
 let nodeAspectsEnabled=localStorage.getItem('astrovita_node_aspects')!=='0';
 function aspectsOf(A,B=null){
  const left=A.pos,right=B?B.pos:A.pos,out=[];
+ const transitOverlay=!!B&&mode==='transit';
  left.forEach(p=>right.forEach(q=>{
   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE'||q.k==='NORTH_NODE'||q.k==='SOUTH_NODE';
   if(isNode&&!nodeAspectsEnabled)return;
   if(!B&&p.k>=q.k)return;
   for(const asp of DEF_ASPECTS){
-   const state=AstroAspects.aspectMotion(p,q,asp.deg);
+   // В транзитах натальная планета — неподвижная точка, её скорость рождения не участвует.
+   const base=transitOverlay?{lon:p.lon,spd:0}:p;
+   const state=AstroAspects.aspectMotion(base,q,asp.deg);
    const o=orbFor(p.k,q.k,asp.deg);
    if(state.orbDeg<=o){
+    // Близость к пику — отдельный признак; она не заменяет фазу и не выдаётся за точный контакт.
+    const nearExact=transitOverlay&&
+     (state.motion==='applying'||state.motion==='separating')&&
+     Math.abs(state.relativeSpeedDegPerDay)>1e-12&&
+     state.orbDeg<=Math.min(Math.abs(state.relativeSpeedDegPerDay),1);
     out.push({a:p,b:q,asp,orb:state.orbDeg.toFixed(1),
-     applying:state.applying,motion:state.motion});
+     applying:state.applying,motion:state.motion,nearExact});
     break;
    }
   }
