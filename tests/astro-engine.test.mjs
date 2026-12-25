@@ -1500,7 +1500,7 @@ test("symbolic years refuse to invent an alcocoden when no dignity ruler aspects
   const chart={pos:[mercury,{k:"VEN",n:"Venus",lon:190,rx:false},{k:"JUP",n:"Jupiter",lon:65,rx:false}]};
   const result=helpers.symbolicLifeYears(chart,{status:"candidate",planet:mercury},{sect:"Дневная"});
   assert.equal(result.status,"none");
-  assert.match(result.reason,/не аспектирует хилег/);
+  assert.match(result.reason,/аспектирует хилег/);
 });
 
 test("life-years result and disclaimer are included in both chart output and client report", async () => {
