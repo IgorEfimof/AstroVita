@@ -500,6 +500,46 @@ function clientTransitStory(x,natal){
  return phase+' '+tc.role.subject.charAt(0).toUpperCase()+tc.role.subject.slice(1)+' выходит на первый план: '+related+'. '+tc.role.action.charAt(0).toUpperCase()+tc.role.action.slice(1)+'. '+
   'Одновременно затрагивается ваша способность '+nc.role.action+' — её жизненная область: '+natalRelated+'. В привычной манере вы решаете эти вопросы '+nc.style+'. '+link+' '+style+' '+practical;
 }
+function clientNatalConclusion(ch){
+ const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
+ const planets=ch.pos.filter(p=>classical.has(p.k));
+ if(!planets.length)return'ОБЩИЙ ВЫВОД. Недостаточно данных о планетах, чтобы выделить основные жизненные темы карты.';
+ const counts=new Map();
+ planets.forEach(p=>{const h=clientHouse(p,ch);counts.set(h,(counts.get(h)||0)+1);});
+ const ranked=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+ let focus=[];
+ if(ranked[0][1]>=2){
+  const max=ranked[0][1];
+  focus=ranked.filter(([h,n])=>n===max).slice(0,3).map(([h])=>h);
+ }else{
+  ['SUN','MOON'].forEach(k=>{
+   const p=planets.find(x=>x.k===k);
+   if(p){const h=clientHouse(p,ch);if(!focus.includes(h))focus.push(h);}
+  });
+  const ascSign=clientSign(ch.ASC);
+  const ascRuler=PLANETS[MOD_SIGN_RULER[ascSign]];
+  const ruler=ascRuler&&planets.find(p=>p.k===ascRuler.k);
+  if(ruler){const h=clientHouse(ruler,ch);if(!focus.includes(h))focus.push(h);}
+  for(const [h] of ranked){if(focus.length>=3)break;if(!focus.includes(h))focus.push(h);}
+ }
+ const actions={
+  1:'самостоятельно определить цель и ближайший конкретный шаг',
+  2:'вести ясный учёт доходов, расходов и крупных покупок',
+  3:'проверять договорённости, сообщения и документы до ответа',
+  4:'распределять домашние обязанности и заранее обсуждать жилищные решения',
+  5:'выделять время на детей, творчество или собственный проект',
+  6:'уточнять рабочую нагрузку, график и повседневные обязанности',
+  7:'прямо согласовывать условия отношений, сотрудничества и договоров',
+  8:'проверять общие деньги, долги, налоги и финансовые обязательства',
+  9:'сверять обучение и юридические вопросы с конкретной целью',
+  10:'определять профессиональную цель, обязанности и критерии результата',
+  11:'договариваться о своей роли в коллективе и совместных планах',
+  12:'завершать незакрытые дела и соблюдать границы нагрузки'
+ };
+ const areas=focus.map(h=>CLIENT_LIFE_AREAS[h-1]).filter(Boolean);
+ const steps=focus.map(h=>actions[h]).filter(Boolean);
+ return 'ОБЩИЙ ВЫВОД. Наиболее заметные жизненные темы вашей карты — '+clientJoinAreas(areas)+'. Практический ориентир: '+clientJoinAreas(steps)+'. Это не предопределённые события, а области, где ваши решения и последовательные действия особенно важны.';
+}
 function natalNarrative(ch){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
  const planets=ch.pos.filter(p=>classical.has(p.k));
@@ -548,8 +588,7 @@ function natalNarrative(ch){
   }).filter(Boolean);
   if(stories.length)out.push('КАК РАЗНЫЕ СТОРОНЫ ЖИЗНИ ВЛИЯЮТ ДРУГ НА ДРУГА. '+stories.join(' '));
  }
- const ruled=clientRuledHouses(ruler?.k||'NONE',ch);
- out.push('ОБЩИЙ ВЫВОД. Ваша карта описывает не набор отдельных качеств, а взаимосвязь личных решений, повседневных обязанностей, отношений и долгосрочных целей. Практически полезно начинать с тех конкретных дел, где вы можете влиять на результат, и не принимать важные решения, не учитывая их последствия для связанных областей жизни.');
+ out.push(clientNatalConclusion(ch));
  return out;
 }
 function transitPhaseGroups(found){
