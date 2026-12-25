@@ -1155,7 +1155,7 @@ test("client database rejects impossible dates, blank or out-of-range coordinate
 test("client database export refuses to create an empty backup when storage is unreadable", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   const start=html.indexOf("function exportJSON()");
-  const end=html.indexOf("\\nfunction applyImport(",start);
+  const end=html.indexOf("function applyImport(",start);
   assert.ok(start>=0&&end>start,"database export function must exist");
   const source=html.slice(start,end);
   let blobCreations=0;
