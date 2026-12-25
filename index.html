@@ -478,6 +478,23 @@ function essentialDignityScore(planet,day){
  if(chaldeanFaceRuler(lon)===idx)return 1;
  return 0;
 }
+function alcocodenYearAssessment(ch,planet,house,day){
+ const angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house);
+ const cadent=[3,6,9,12].includes(house);
+ const dignity=essentialDignityScore(planet,day);
+ const sun=ch.pos.find(p=>p.k==='SUN');
+ const solarDistance=sun&&planet.k!=='SUN'?Math.abs(signedAngle(planet.lon-sun.lon)):180;
+ const combust=planet.k!=='SUN'&&solarDistance<=8.5;
+ const maleficAspects=ch.pos.filter(p=>['MARS','SAT'].includes(p.k)&&p.k!==planet.k)
+  .map(p=>hylegAspect(planet,p)).filter(x=>x&&[0,90,180].includes(x.aspect.deg));
+ const afflicted=maleficAspects.length>0;
+ const direct=!planet.rx;
+ let yearClass='minor';
+ if((angular||dignity>=3)&&direct&&!combust&&!afflicted)yearClass='greater';
+ else if(!cadent||dignity>0||!afflicted)yearClass='middle';
+ return{yearClass,dignity,angular,succedent,cadent,direct,combust,solarDistance,
+  maleficAspects:maleficAspects.map(x=>({planet:x.planet,aspect:x.aspect,orb:x.orb}))};
+}
 function alcocodenFor(ch,hyleg,life){
  if(!hyleg||hyleg.status!=='candidate'||!life)return null;
  const hp=hyleg.planet,day=life.sect==='Дневная';
@@ -487,11 +504,9 @@ function alcocodenFor(ch,hyleg,life){
  // или экзальтации может быть одновременно хилегом и алькокоденом.
  if((hp.k==='SUN'||hp.k==='MOON')&&
    (MOD_SIGN_RULER[hSign]===hpIndex||EXALTATION_RULER[hSign]===hpIndex)){
-  const house=houseOf(hp.lon,ch.houses);
-  const yearClass=[1,4,7,10].includes(house)?'greater':
-   [2,5,8,11].includes(house)?'middle':'minor';
+  const house=houseOf(hp.lon,ch.houses),assessment=alcocodenYearAssessment(ch,hp,house,day);
   return{status:'calculated',planet:hp,kind:'Хилег одновременно является алькокоденом',
-   aspect:null,house,score:100,yearClass,baseYears:PLANETARY_YEARS[hp.k][yearClass],
+   aspect:null,house,score:100,...assessment,baseYears:PLANETARY_YEARS[hp.k][assessment.yearClass],
    candidates:[]};
  }
  const rulers=dignityRulersAt(hp.lon,day),candidates=[];
@@ -510,16 +525,15 @@ function alcocodenFor(ch,hyleg,life){
  if(!candidates.length)return{status:'none',reason:'Нет управителя достоинства, который аспектирует хилег.'};
  candidates.sort((a,b)=>b.score-a.score||a.aspect.orb-b.aspect.orb);
  const best=candidates[0],years=PLANETARY_YEARS[best.planet.k];
- const className=[1,4,7,10].includes(best.house)?'greater':
-  [2,5,8,11].includes(best.house)?'middle':'minor';
- return{status:'calculated',...best,yearClass:className,baseYears:years[className],
+ const assessment=alcocodenYearAssessment(ch,best.planet,best.house,day);
+ return{status:'calculated',...best,...assessment,baseYears:years[assessment.yearClass],
   candidates:candidates.map(x=>({planet:x.planet,aspect:x.aspect,house:x.house,score:x.score}))};
 }
 function symbolicLifeYears(ch,hyleg,life){
  const alc=alcocodenFor(ch,hyleg,life);
  if(!alc||alc.status!=='calculated')return alc;
  return{...alc,years:alc.baseYears,
-  method:'Планетарные годы алькокодена по его положению в доме; без дополнительных произвольных поправок.'};
+  method:'Класс лет выбран по угловому/последующему/падающему дому, основным достоинствам, прямому или ретроградному движению, близости к Солнцу и напряжённым аспектам Марса/Сатурна. Отдельные добавления и вычитания лет по аспектам не применяются, чтобы не смешивать варианты средневековых авторов.'};
 }
 function masculineSign(lon){return Math.floor(norm(lon)/30)%2===0;}
 function masculineQuadrant(house){return[4,5,6,10,11,12].includes(house);}
