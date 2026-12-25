@@ -507,10 +507,10 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  for(const [label,L] of [['MC',ch.MC],['IC',ch.IC]]){
   const p=point(L,R-48);
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(p.x,p.y);
-  ctx.strokeStyle=v('--accent');ctx.lineWidth=2.4;ctx.setLineDash([7,4]);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=v('--accent');ctx.lineWidth=1.6;ctx.globalAlpha=.58;ctx.setLineDash([7,4]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
   const lab=point(L,R+22);
-  ctx.fillStyle=v('--accent');ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(label,lab.x,lab.y);
+  ctx.fillStyle=v('--accent');ctx.globalAlpha=.82;ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(label,lab.x,lab.y);ctx.globalAlpha=1;
  }
 
  [ch.ASC,ch.DSC].forEach((L,k)=>{
