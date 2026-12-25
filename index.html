@@ -348,20 +348,17 @@ const fmt=l=>{const totalMinutes=Math.round(norm(l)*60)%(360*60),s=Math.floor(to
 function houseOf(l,h){for(let i=0;i<12;i++){const a=h[i],b=h[(i+1)%12];
  if(i<9?(l>=a&&l<b):(l>=a||l<b))return i+1;}return 1;}
 
-/* ================= АРАБСКИЕ ЖРЕБИИ =================
-   Жребий Смерти: днём ASC + Марс − Сатурн,
-   ночью ASC + Сатурн − Марс. Источник формулы: Astrodienst.
-   Дневная карта: Солнце над горизонтом (дома 7–12).
-   Положение дома вычисляется по используемой в карте системе Плацидуса.
+/* ================= АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ =================
+   Основной используемый метод: ASC + куспид VIII дома − Луна.
+   Дневная/ночная инверсия к этой формуле не применяется.
+   Дом результата определяется по куспидам Плацидуса.
 */
 function lotOfDeath(ch){
- const sun=ch.pos.find(p=>p.k==='SUN'),mars=ch.pos.find(p=>p.k==='MARS'),saturn=ch.pos.find(p=>p.k==='SAT');
- if(!sun||!mars||!saturn)return null;
- const sunHouse=houseOf(sun.lon,ch.houses),isDay=sunHouse>=7;
- const lon=norm(ch.ASC+(isDay?mars.lon-saturn.lon:saturn.lon-mars.lon));
- return{lon,house:houseOf(lon,ch.houses),isDay,
-  formula:isDay?'ASC + Марс − Сатурн':'ASC + Сатурн − Марс',
-  sunHouse};
+ const moon=ch.pos.find(p=>p.k==='MOON'),cusp8=ch.houses[7];
+ if(!moon||!Number.isFinite(cusp8)||!Number.isFinite(ch.ASC))return null;
+ const lon=norm(ch.ASC+cusp8-moon.lon);
+ return{lon,house:houseOf(lon,ch.houses),cusp8,moon:moon.lon,
+  formula:'ASC + куспид VIII дома − Луна'};
 }
 
 /* 🏙 ГОРОДА · Иваново базовый, точные координаты */
@@ -554,6 +551,20 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.fillStyle=v('--asc');ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(k?'DSC':'ASC',lab.x,lab.y);
  });
+
+ // Жребий Смерти: отдельный знак на собственном кольце карты.
+ const deathLot=lotOfDeath(ch);
+ if(deathLot){
+  const p=point(deathLot.lon,R-82);
+  ctx.save();
+  ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);
+  ctx.fillStyle=v('--panel');ctx.globalAlpha=.96;ctx.fill();
+  ctx.strokeStyle=v('--accent');ctx.lineWidth=2;ctx.stroke();
+  ctx.globalAlpha=1;ctx.fillStyle=v('--accent');
+  ctx.font="bold 19px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("✧",p.x,p.y);
+  ctx.restore();
+ }
 
  // Аспекты: цвет и штрих одновременно кодируют тип аспекта.
  const list=aspectsOf(ch,ov).sort((a,b)=>Number(b.orb)-Number(a.orb));
@@ -833,17 +844,13 @@ function buildReportText(){
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
  const deathLot=lotOfDeath(ch);
- if(deathLot){L.push('АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ');
-  L.push(` ${fmt(deathLot.lon)} · ${deathLot.house} дом · ${deathLot.isDay?'дневная':'ночная'} карта`);
-  L.push(` Формула: ${deathLot.formula} (Плацидус; Солнце в ${deathLot.sunHouse} доме)`);
-  L.push(' Символическая традиционная точка; не предназначена для предсказания даты или факта смерти.');}
-
- L.push('ДОМА (Плацидус):');
- for(let i=0;i<12;i++){const s=Math.floor(ch.houses[i]/30);
-  L.push(` ${String(i+1).padStart(2)} дом: ${fmt(ch.houses[i])} (${SNAME[s]}) — упр. ${PLANETS[MOD_SIGN_RULER[s]].n}`);}
- L.push('  Шпаргалка: '+Array.from({length:12},(_,i)=>`${i+1}:${PLANETS[MOD_SIGN_RULER[Math.floor(ch.houses[i]/30)]].n.split(' ')[0]}`).join(' '));
- L.push('');L.push('Натальные планеты:');
- ch.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)} · дом ${houseOf(p.lon,ch.houses)}`));
+ if(deathLot){const sign=Math.floor(norm(deathLot.lon)/30);
+  h+=`<hr><b>✧ Арабский жребий · Смерти</b><div class="shp">
+   <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
+   Формула: ${deathLot.formula}<br>
+   Куспид VIII дома: ${fmt(deathLot.cusp8)} · Луна: ${fmt(deathLot.moon)}<br>
+   <small>Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.</small>
+  </div>`;}
  if(ov){L.push('');L.push(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты:');
   ov.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)}`));}
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
