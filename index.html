@@ -516,7 +516,7 @@ function natalNarrative(ch){
   const roles=items.map(({c})=>c.role.subject);
   const styles=items.map(({c})=>c.style);
   const managed=items.flatMap(({p})=>clientAreasForPlanet(p.k,ch));
-  practical.push('В повседневных делах это особенно заметно в вопросах '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+'. Вы можете '+clientJoinAreas(actions)+'. Дополнительно эта область связана с '+clientJoinAreas(managed)+'.');
+  practical.push('В повседневных делах это особенно заметно в вопросах '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+'. Вы можете '+clientJoinAreas(actions)+'.'+(managed.length?' Дополнительно эта область связана с '+clientJoinAreas(managed)+'.':''));
  });
  if(practical.length)out.push('ГДЕ ВАШИ КАЧЕСТВА ПРОЯВЛЯЮТСЯ НА ПРАКТИКЕ. '+practical.join(' '));
  const aspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k))
@@ -525,7 +525,7 @@ function natalNarrative(ch){
   const stories=aspects.map(x=>{
    const a=clientPlanetContext(x.a,ch),b=clientPlanetContext(x.b,ch);
    if(!a||!b)return'';
-   return clientAspectLink(x.asp.deg)+' В вашей жизни это связывает '+a.area+' с '+b.area+'. В одной из этих тем вы действуете '+a.style+', в другой — '+b.style+'. '+(x.motion==='applying'?'В момент рождения эта связь формировалась и усиливалась.':x.motion==='separating'?'В момент рождения точный момент этой связи уже проходил.':x.motion==='exact'?'В момент рождения связь была близка к точной.':'Фаза этой связи при рождении не выражена однозначно.');
+   return clientAspectLink(x.asp.deg)+' В вашей жизни это связывает '+a.area+' с '+b.area+'. Здесь взаимодействуют '+a.role.subject+' и '+b.role.subject+'. В одной из этих тем вы действуете '+a.style+', в другой — '+b.style+'. '+(x.motion==='applying'?'В момент рождения эта связь формировалась и усиливалась.':x.motion==='separating'?'В момент рождения точный момент этой связи уже проходил.':x.motion==='exact'?'В момент рождения связь была близка к точной.':'Фаза этой связи при рождении не выражена однозначно.');
   }).filter(Boolean);
   if(stories.length)out.push('КАК РАЗНЫЕ СТОРОНЫ ЖИЗНИ ВЛИЯЮТ ДРУГ НА ДРУГА. '+stories.join(' '));
  }
