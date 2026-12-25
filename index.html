@@ -376,8 +376,8 @@ function houseOf(l,h){
 }
 
 /* ============== ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ ==============
-   Подготовительный слой метода Машаллы: секта, предшествующая сизигия
-   и Жребий Фортуны. Сам по себе не вычисляет срок жизни.
+   Контекст метода Машаллы: секта, предшествующая сизигия и Жребий Фортуны.
+   Символические годы рассчитываются отдельно через хилег и алькокоден.
 */
 function signedAngle(a){return((a+180)%360+360)%360-180;}
 function solarLunarPhase(jd){return norm(planetPos('MOON',jd).lon-sunLon(jd));}
@@ -1140,9 +1140,9 @@ function buildReportText(){
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
  const lifeContext=traditionalLifeContext(ch);
+ const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
+ const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
   if(lifeContext){
-   const hylegCheck=preliminaryHyleg(ch,lifeContext);
-   const lifeYears=symbolicLifeYears(ch,hylegCheck,lifeContext);
    L.push('');
    L.push('ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ · ПОДГОТОВИТЕЛЬНЫЕ ДАННЫЕ');
    L.push(`Секта: ${lifeContext.sect} · главное светило секты: ${lifeContext.sectLight}`);
@@ -1167,7 +1167,9 @@ function buildReportText(){
   L.push(`Положение: ${fmt(deathLot.lon)} · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом`);
   L.push(`Формула: ${deathLot.formula}`);
   L.push(`Куспид VIII дома: ${fmt(deathLot.cusp8)} · Луна: ${fmt(deathLot.moon)}`);
-  L.push('Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.');
+  if(lifeYears?.status==='calculated')L.push(`Символические годы по методу Машаллы: ${lifeYears.years} (${lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые'} годы алькокодена).`);
+  else L.push('Символические годы пока не рассчитаны: '+(lifeYears?.reason||'не найден подходящий хилег или алькокоден.'));
+  L.push('Это историческая астрологическая символика, не медицинский, научный или фактический прогноз продолжительности жизни и не предсказание даты смерти.');
  }
  if(ov){L.push('');L.push(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты:');
   ov.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)}`));}
@@ -1289,7 +1291,7 @@ function run(){
     Жребий Фортуны: ${fmt(lifeContext.fortune)} · ${lifeContext.fortuneHouse} дом<br>
     ${hylegCheck.status==='candidate'?'Предварительный кандидат в хилеги: '+hylegCheck.kind+' — '+hylegCheck.planet.n+' · '+fmt(hylegCheck.planet.lon)+' · '+hylegCheck.house+' дом<br>Свидетельства: '+hylegCheck.witnesses.map(x=>x.planet.n+' ('+x.aspect.sym+', орб '+x.orb.toFixed(1)+'°)').join('; ')+'<br>':'Подходящий кандидат пока не найден по основным достоинствам.<br>'}
     ${lifeYears?.status==='calculated'?'Алькокоден: '+lifeYears.planet.n+' · '+lifeYears.house+' дом · '+(lifeYears.aspect?lifeYears.aspect.aspect.name+', орб '+lifeYears.aspect.orb.toFixed(1)+'°':'сам хилег')+'<br>Символические годы: <b>'+lifeYears.years+'</b> ('+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+' годы).<br>':'Алькокоден пока не определён: '+(lifeYears?.reason||'недостаточно условий для выбора')+'<br>'}
-    <small>Расчёт символический, по традиционной астрологической методике; не является фактическим прогнозом продолжительности жизни. Отбор хилега пока предварительный: условие пола знака/квадранта и полный сравнительный разбор ещё предстоит завершить.</small>
+    <small>Расчёт основан на традиционной методике Машаллы и имеет исключительно символический исторический характер. Он не является медицинским, научным или фактическим прогнозом продолжительности жизни и не предсказывает дату смерти. Выбор хилега остаётся предварительным до завершения полной сравнительной проверки.</small>
    </div>`;
   }
   const deathLot=lotOfDeath(ch);
@@ -1298,7 +1300,8 @@ function run(){
    <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
    Формула: ${deathLot.formula}<br>
    Куспид VIII дома: ${fmt(deathLot.cusp8)} · Луна: ${fmt(deathLot.moon)}<br>
-   <small>Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.</small>
+   ${lifeYears?.status==='calculated'?'Символические годы по методу Машаллы: <b>'+lifeYears.years+'</b> ('+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+' годы алькокодена).':'Символические годы пока не рассчитаны: '+(lifeYears?.reason||'не найден подходящий хилег или алькокоден')+'.'}<br>
+   <small>Историческая астрологическая символика, не медицинский, научный или фактический прогноз и не предсказание даты смерти.</small>
   </div>`;}
 
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
