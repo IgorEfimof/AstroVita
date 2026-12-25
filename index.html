@@ -638,7 +638,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
     return tangent>=item.half+labelHalf+5;
    }));
    if(row<0)row=labelRows.length-1;
-   const labelRadius=isTransit?labelBase-row*17:markerRadius-30-row*14,
+   const labelRadius=labelBase-row*(isTransit?17:14),
          lp=point(p.lon,labelRadius),pp=point(p.lon,markerRadius);
    labelRows[row].push({lon:p.lon,radius:labelRadius,half:labelHalf});
    const col=isTransit?v('--asc'):(p.k===hi?v('--asc'):(isNode?v('--node'):(p.rx?v('--rx'):v('--planet'))));
@@ -695,8 +695,8 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
    ctx.fillStyle=col;ctx.fillText(degreeLabel,lp.x,lp.y);
   }
   ctx.restore();
-  // Внутри колеса не дублируем зодиакальные знаки и градусы у каждой планеты.
-  // Градусы домов остаются на отдельной дорожке куспидов.
+  // Градусы натальных планет подписаны рядом с их символами;
+  // градусы куспидов домов остаются на отдельной дорожке.
  }
  placements.forEach(paintPlanet);
  transitPlacements.forEach(paintPlanet);
