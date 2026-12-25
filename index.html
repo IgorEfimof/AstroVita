@@ -378,60 +378,136 @@ function houseOf(l,h){
 
 /* ============== ТЕКСТОВОЕ ОПИСАНИЕ ВИТАСФЕРЫ ============== */
 function natalNarrative(ch){
- const day=houseOf(ch.pos.find(p=>p.k==='SUN').lon,ch.houses)>=7;
  const planets=ch.pos.filter(p=>PLANETS.some(x=>x.k===p.k));
- const byHouse=Array.from({length:12},(_,i)=>planets.filter(p=>houseOf(p.lon,ch.houses)===i+1));
- const houseTopics=['личность, тело и жизненный путь','деньги, имущество и личные ресурсы','мышление, обучение, общение и ближнее окружение','семья, корни, дом и внутреннее основание','творчество, дети, радость и самовыражение','труд, повседневные обязанности и здоровье','партнёрство, брак и открытые союзы','общие средства, долги, кризисы и трансформация','мировоззрение, вера, высшее обучение и дальние путешествия','призвание, карьера, статус и общественная роль','друзья, единомышленники, покровители и планы','уединение, скрытые процессы и завершение циклов'];
- const elementNames={fire:'огня',earth:'земли',air:'воздуха',water:'воды'};
- const signTone=['инициативный, прямой и деятельный','устойчивый, практичный и чувственный','подвижный, любознательный и общительный','восприимчивый, заботливый и эмоциональный',
-  'яркий, творческий и стремящийся проявить себя','внимательный, аналитичный и практичный','ориентированный на равновесие и сотрудничество','глубокий, интенсивный и проницательный',
-  'открытый, ищущий смысл и расширение горизонтов','сдержанный, целеустремлённый и организованный','независимый, оригинальный и идейный','чуткий, воображающий и восприимчивый'];
- const aspectMeaning={0:'соединение усиливает взаимодействие двух начал',60:'секстиль указывает на возможность сотрудничества и развития',90:'квадратура показывает напряжение, требующее усилий и осознанного решения',120:'тригон обозначает естественную поддержку и лёгкость взаимодействия',180:'оппозиция подчёркивает полярность и необходимость искать равновесие'};
- const pName=p=>p.n.replace(/^\S+\s*/,'');
+ const byKey=k=>planets.find(p=>p.k===k);
  const signOf=lon=>Math.floor(norm(lon)/30);
- const houseRuler=i=>PLANETS[MOD_SIGN_RULER[signOf(ch.houses[i])]];
- const rulerPosition=r=>planets.find(p=>p.k===r.k);
+ const pName=p=>p?p.n.replace(/^\S+\s*/,''):'';
+ const houseTopics=['личность и жизненный путь','деньги и личные ресурсы','общение и обучение','дом и семья','творчество и дети','работа и повседневные обязанности','партнёрство и брак','общие деньги и перемены','образование и мировоззрение','призвание и карьера','друзья и планы на будущее','уединение и внутренняя жизнь'];
+ const signTone=[
+  'действовать прямо, быстро включаться в новое и брать инициативу',
+  'ценить надёжность, осязаемый результат, комфорт и устойчивость',
+  'собирать информацию, общаться, учиться и соединять разные идеи',
+  'чутко реагировать на атмосферу, заботиться о близких и искать чувство защищённости',
+  'проявлять себя ярко, творчески и щедро, нуждаться в признании своего вклада',
+  'замечать детали, улучшать процессы и приносить пользу через конкретное дело',
+  'искать справедливость, договариваться и учитывать интересы других',
+  'проникать в суть вещей, замечать скрытые мотивы и не бояться глубоких перемен',
+  'расширять кругозор, искать смысл и осваивать новые горизонты',
+  'ставить долгосрочные цели, брать ответственность и добиваться прочного результата',
+  'мыслить самостоятельно, ценить свободу и находить нестандартные решения',
+  'действовать через воображение, сочувствие, интуицию и тонкое понимание людей'
+ ];
+ const planetGifts={
+  SUN:'самостоятельность, воля, способность вести за собой и создавать собственное направление',
+  MOON:'чуткость к людям и обстоятельствам, память, адаптивность и умение заботиться',
+  MERC:'обучение, анализ, речь, письмо, торговля и способность находить полезные связи',
+  VEN:'вкус, дипломатия, чувство меры, создание гармонии и умение располагать к себе',
+  MARS:'решительность, смелость, инициативность и способность действовать в сложной ситуации',
+  JUP:'широта взглядов, наставничество, доверие, обучение и умение видеть перспективу',
+  SAT:'выдержка, дисциплина, терпение, ответственность и способность строить надолго'
+ };
+ const planetNeeds={
+  SUN:'важно иметь право на самостоятельное решение и видеть смысл в том, что вы делаете',
+  MOON:'важны эмоциональная безопасность, понятный ритм жизни и возможность восстанавливаться',
+  MERC:'важны движение мысли, новые знания, обмен информацией и разнообразие задач',
+  VEN:'важны доброжелательная среда, уважение, красота и человеческое взаимодействие',
+  MARS:'важны конкретная цель, пространство для инициативы и возможность действовать',
+  JUP:'важны развитие, перспективы, свобода мировоззрения и ощущение роста',
+  SAT:'важны ясные правила, устойчивый план и время, чтобы довести дело до результата'
+ };
+ const day=houseOf(byKey('SUN').lon,ch.houses)>=7;
+ const rulerIndex=MOD_SIGN_RULER[signOf(ch.ASC)];
+ const ascRuler=PLANETS[rulerIndex],ascRulerPos=byKey(ascRuler.k);
+ const ascSign=signOf(ch.ASC);
  const paragraphs=[];
- const ascSign=signOf(ch.ASC),ascRuler=houseRuler(0),ascRulerPos=rulerPosition(ascRuler);
- paragraphs.push('Ваша витасфера — это карта основных жизненных склонностей, ресурсов и задач. Она описывает потенциал и вероятные способы проявления характера, а не устанавливает неизменную судьбу.');
- paragraphs.push('Восходящий знак — '+SNAME[ascSign]+'. Он задаёт общий стиль поведения: '+signTone[ascSign]+'. Управитель Асцендента — '+pName(ascRuler)+(ascRulerPos?' находится в '+SNAME[signOf(ascRulerPos.lon)]+' и '+houseOf(ascRulerPos.lon,ch.houses)+' доме, поэтому тема '+houseTopics[houseOf(ascRulerPos.lon,ch.houses)-1]+' особенно связана с самореализацией и личным жизненным направлением.':'. Его положение требует отдельной проверки.')); 
- const counts={fire:0,earth:0,air:0,water:0};
- planets.forEach(p=>counts[SIGN_ELEMENTS[signOf(p.lon)]]++);
- const dominant=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
- if(dominant[0][1])paragraphs.push('В распределении планет заметнее всего стихия '+elementNames[dominant[0][0]]+'. Это подчёркивает '+({fire:'инициативу, волю и потребность действовать',earth:'практичность, устойчивость и ориентацию на конкретный результат',air:'интеллект, обмен идеями и социальные связи',water:'эмоциональную восприимчивость, интуицию и глубину переживаний'}[dominant[0][0]])+'.');
- const active=byHouse.map((a,i)=>a.length?i+1:null).filter(Boolean);
- paragraphs.push(active.length?'Наиболее активны '+active.map(n=>n+' дом').join(', ')+'. Именно в этих сферах карта показывает повышенную включённость и необходимость личного участия.':'Планеты не выделяют отдельные дома по своему присутствию; тогда особенно важно оценивать управителей домов и связи между ними.');
- for(let i=0;i<12;i++){
-  const sign=signOf(ch.houses[i]),r=houseRuler(i),rp=rulerPosition(r),ps=byHouse[i];
-  let sentence=(i+1)+' дом отвечает за '+houseTopics[i]+'. На его куспиде '+SNAME[sign]+', поэтому эта сфера окрашена качествами знака: '+signTone[sign]+'. Управитель дома — '+pName(r);
-  if(rp)sentence+='; он расположен в '+SNAME[signOf(rp.lon)]+' в '+houseOf(rp.lon,ch.houses)+' доме. Это связывает темы '+houseTopics[i]+' с темами '+houseTopics[houseOf(rp.lon,ch.houses)-1]+'.';
-  if(ps.length)sentence+=' В самом доме находятся '+ps.map(p=>pName(p)+' в '+SNAME[signOf(p.lon)]).join(', ')+', что делает эту область особенно заметной в жизни.';
-  else sentence+=' Планет в доме нет, поэтому его трактовка в первую очередь раскрывается через положение и состояние управителя.';
-  paragraphs.push(sentence);
+ const houseOfPlanet=p=>houseOf(p.lon,ch.houses);
+ const housePhrase=h=>houseTopics[h-1];
+ const planetCondition=p=>{
+  const score=essentialDignityScore(p,day),h=houseOfPlanet(p);
+  const sun=byKey('SUN'),distance=p.k==='SUN'?180:Math.abs(signedAngle(p.lon-sun.lon));
+  const combust=p.k!=='SUN'&&distance<=8.5;
+  const hard=planets.filter(q=>['MARS','SAT'].includes(q.k)&&q.k!==p.k)
+   .some(q=>{const a=hylegAspect(p,q);return a&&[0,90,180].includes(a.aspect.deg);});
+  return{score,h,combust,hard,retro:!!p.rx,angular:[1,4,7,10].includes(h)};
+ };
+ const roleText=(p)=>{
+  const c=planetCondition(p);
+  let t=planetGifts[p.k]+'.';
+  if(c.score>=3)t+=' В этой карте это качество имеет хорошую внутреннюю опору и может стать устойчивым преимуществом.';
+  else if(c.angular)t+=' Эта тема заметна в жизни и часто требует от вас активного участия.';
+  else t+=' Это качество раскрывается постепенно — через практику, подходящую среду и накопленный опыт.';
+  if(c.retro)t+=' Вам может быть полезно сначала обдумать и выработать собственный способ действовать, а уже затем включаться во внешний темп.';
+  if(c.combust)t+=' Иногда бывает трудно сразу отделить собственное желание от ожиданий или давления окружающих; помогают пауза и ясные личные ориентиры.';
+  if(c.hard)t+=' В напряжённых обстоятельствах эта способность может включаться резко: важно не действовать из раздражения и не превращать каждую задачу в борьбу.';
+  return t;
+ };
+ paragraphs.push('ВАША ВИТАСФЕРА');
+ paragraphs.push('В основе вашего характера — стремление '+signTone[ascSign]+'. Обычно вы производите впечатление человека с таким способом реагировать на жизнь. Это не приговор и не готовый сценарий: карта показывает привычные склонности и ресурсы, которыми можно распоряжаться осознанно.');
+ if(ascRulerPos){
+  const rh=houseOfPlanet(ascRulerPos),rs=signOf(ascRulerPos.lon);
+  paragraphs.push('Важный ключ к самореализации — '+pName(ascRuler)+'. Ваши силы особенно включаются через сферу «'+housePhrase(rh)+'». Здесь полезно проявлять качества '+signTone[rs]+'. Когда вы направляете энергию в эту область, появляется ощущение, что вы занимаетесь своим делом.');
  }
- const strengths=[],challenges=[];
- planets.forEach(p=>{
-  const h=houseOf(p.lon,ch.houses),score=essentialDignityScore(p,day),sun=planets.find(x=>x.k==='SUN');
-  const solar=p.k==='SUN'?180:Math.abs(signedAngle(p.lon-sun.lon));
-  const combust=p.k!=='SUN'&&solar<=8.5;
-  const afflict=planets.filter(x=>['MARS','SAT'].includes(x.k)&&x.k!==p.k).map(x=>hylegAspect(p,x)).filter(x=>x&&[0,90,180].includes(x.aspect.deg));
-  const angular=[1,4,7,10].includes(h),retro=!!p.rx;
-  if(score>=3&&!retro&&!combust)strengths.push(pName(p)+' — выраженная опора карты благодаря достоинству в знаке'+(angular?' и угловому положению':'')+'.');
-  else if(score===0||retro||combust||afflict.length)challenges.push(pName(p)+' требует внимания: '+[score===0?'нет основных эссенциальных достоинств':null,retro?'ретроградное движение':null,combust?'сожжение Солнцем':null,afflict.length?'напряжённая связь с Марсом или Сатурном':null].filter(Boolean).join(', ')+'.');
- });
- if(strengths.length)paragraphs.push('Сильные стороны карты: '+strengths.slice(0,5).join(' '));
- if(challenges.length)paragraphs.push('Зоны развития: '+challenges.slice(0,5).join(' '));
- const links=[];
- const aspects=aspectsOf(ch);
- for(let i=0;i<12;i++){
-  const r=houseRuler(i);
-  aspects.filter(a=>a.a.k===r.k||a.b.k===r.k).forEach(a=>{
-   const other=a.a.k===r.k?a.b:a.a;
-   links.push('Управитель '+(i+1)+' дома, '+pName(r)+', образует '+a.asp.name.toLowerCase()+' с '+pName(other)+': '+aspectMeaning[a.asp.deg]+'.');
+ const sun=byKey('SUN'),moon=byKey('MOON');
+ if(sun&&moon){
+  const sh=houseOfPlanet(sun),mh=houseOfPlanet(moon);
+  paragraphs.push('Внутренне вам важно '+planetNeeds.SUN+'. Это связано с тем, что для вас особенно значима сфера «'+housePhrase(sh)+'». При этом эмоционально вы нуждаетесь в другом важном условии: '+planetNeeds.MOON+'. Чувство устойчивости усиливается, когда в сфере «'+housePhrase(mh)+'» есть порядок, надёжность и возможность быть собой.');
+ }
+ const elementCounts={fire:0,earth:0,air:0,water:0};
+ planets.forEach(p=>elementCounts[SIGN_ELEMENTS[signOf(p.lon)]]++);
+ const dominant=Object.entries(elementCounts).sort((a,b)=>b[1]-a[1]);
+ const elementText={fire:'инициатива и действие',earth:'практичность и материальный результат',air:'идеи, общение и обучение',water:'эмоциональная глубина и интуитивное понимание'};
+ if(dominant[0][1]>=2)paragraphs.push('В вашем характере особенно заметна ориентация на '+elementText[dominant[0][0]]+'. Это естественный способ включаться в жизнь. Противоположные качества тоже можно развивать, но лучше не строить всю жизнь на том, что постоянно требует от вас чрезмерного напряжения.');
+ const ranked=planets.map(p=>({p,c:planetCondition(p)})).sort((a,b)=>(b.c.score*2+(b.c.angular?2:0)-(b.c.retro?1:0)-(b.c.combust?2:0)-(b.c.hard?1:0))-(a.c.score*2+(a.c.angular?2:0)-(a.c.retro?1:0)-(a.c.combust?2:0)-(a.c.hard?1:0)));
+ const gifts=ranked.slice(0,3).map(x=>roleText(x.p));
+ if(gifts.length)paragraphs.push('ВАШИ СИЛЬНЫЕ СТОРОНЫ\n'+gifts.join(' '));
+ const challenged=ranked.filter(x=>x.c.retro||x.c.combust||x.c.hard).sort((a,b)=>(Number(b.c.hard)+Number(b.c.combust)+Number(b.c.retro))-(Number(a.c.hard)+Number(a.c.combust)+Number(a.c.retro))).slice(0,2);
+ if(challenged.length){
+  const lines=challenged.map(({p,c})=>{
+   const patterns={
+    SUN:'не обесценивать собственные решения и не измерять свою значимость только внешним одобрением',
+    MOON:'не принимать каждое настроение за окончательный вывод и бережно относиться к потребности в отдыхе',
+    MERC:'не распыляться на множество дел и проверять факты, прежде чем делать выводы',
+    VEN:'не соглашаться на неудобные условия только ради мира и одобрения',
+    MARS:'не тратить силы на постоянное противостояние и выбирать, за что действительно стоит бороться',
+    JUP:'не обещать больше, чем позволяют реальные ресурсы, и проверять большие ожидания практикой',
+    SAT:'не превращать осторожность в отказ от возможностей и не требовать от себя мгновенного результата'
+   };
+   return pName(p)+': полезно учиться '+patterns[p.k]+'.';
   });
+  paragraphs.push('ЧТО МОЖЕТ МЕШАТЬ\n'+lines.join(' '));
+ }else{
+  paragraphs.push('ЧТО МОЖЕТ МЕШАТЬ\nВ этой карте нет оснований объявлять какую-либо способность «плохой» или бесполезной. Ваши трудности скорее будут зависеть от обстоятельств, привычек и выбранной среды, чем от одного отдельного показателя.');
  }
- if(links.length)paragraphs.push('Связи управителей и планет: '+[...new Set(links)].slice(0,14).join(' '));
- paragraphs.push('Итог: сильные качества показывают, на что можно опираться, а напряжённые положения — где требуется больше осознанности, опыта и работы над собой. Окончательный смысл каждого показателя раскрывается только в сочетании со всей картой.');
+ const focusHouses=[10,2,6,7,3,5,9,11];
+ const focus=focusHouses.map(n=>({n,score:byHouse[n-1].length+(houseOfPlanet(byKey(PLANETS[MOD_SIGN_RULER[signOf(ch.houses[n-1])]].k)||{lon:ch.houses[n-1]},ch.houses)===1?0.5:0)}))
+  .sort((a,b)=>b.score-a.score).slice(0,3).filter(x=>x.score>0);
+ const careerRuler=PLANETS[MOD_SIGN_RULER[signOf(ch.houses[9])]];
+ const careerPos=byKey(careerRuler.k);
+ const moneyRuler=PLANETS[MOD_SIGN_RULER[signOf(ch.houses[1])]];
+ const moneyPos=byKey(moneyRuler.k);
+ let direction='В выборе занятий ориентируйтесь на те задачи, где ваши сильные качества действительно востребованы, а результат можно увидеть и оценить.';
+ if(careerPos)direction='Профессиональное направление стоит искать через сферу «'+housePhrase(houseOfPlanet(careerPos))+'»: именно туда ведёт управитель вашей карьеры. Соединяйте это с тем, что у вас получается естественно, а не только с престижем или чужими ожиданиями.';
+ if(moneyPos)direction+=' Вопрос заработка связан со сферой «'+housePhrase(houseOfPlanet(moneyPos))+'»; полезно развивать практические навыки и способы получать доход через эту область.';
+ paragraphs.push('ГДЕ РАСКРЫВАТЬСЯ\n'+direction);
+ if(focus.length)paragraphs.push('Дополнительные точки роста — '+focus.map(x=>housePhrase(x.n)).join('; ')+'. Здесь могут появляться полезные возможности, особенно если действовать последовательно и не пытаться охватить всё сразу.');
+ const rulerLinks=[];
+ const aspects=aspectsOf(ch);
+ for(const p of planets){
+  const links=aspects.filter(a=>a.a.k===p.k||a.b.k===p.k).filter(a=>[0,60,90,120,180].includes(a.asp.deg));
+  const supportive=links.filter(a=>[60,120].includes(a.asp.deg));
+  const tense=links.filter(a=>[90,180].includes(a.asp.deg));
+  if(supportive.length&&rulerLinks.length<2){
+   const q=supportive[0].a.k===p.k?supportive[0].b:supportive[0].a;
+   rulerLinks.push('Ваши '+planetGifts[p.k]+' хорошо сочетаются с '+planetGifts[q.k]+'. Это помогает соединять разные способности и использовать их вместе.');
+  }
+  if(tense.length&&rulerLinks.length<3){
+   const q=tense[0].a.k===p.k?tense[0].b:tense[0].a;
+   rulerLinks.push('Иногда между '+planetGifts[p.k]+' и '+planetGifts[q.k]+' возникает внутреннее противоречие. Не обязательно выбирать что-то одно: важно найти подходящий ритм и распределить роли.');
+  }
+ }
+ if(rulerLinks.length)paragraphs.push('КАК СОЕДИНЯТЬ СВОИ СПОСОБНОСТИ\n'+rulerLinks.join(' '));
+ paragraphs.push('КУДА НЕ СТОИТ НАПРАВЛЯТЬ ВСЕ СИЛЫ\nНе нужно заставлять себя быть человеком с совершенно иным характером или выбирать путь только потому, что он считается престижным. Если занятие постоянно требует подавлять ваши естественные качества, стоит изменить способ работы, условия или роль. Это не означает, что направление закрыто: оно может потребовать другого подхода, обучения или подходящих партнёров.');
+ paragraphs.push('ГЛАВНЫЙ ОРИЕНТИР\nВаш лучший путь — опираться на сильные качества, развивать их в конкретном деле и осознанно обходиться с теми сторонами характера, которые требуют больше внимания. Натальная карта помогает увидеть возможные направления, но решения и жизненный результат остаются за вами.');
  return paragraphs;
 }
 /* ============== ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ ==============
