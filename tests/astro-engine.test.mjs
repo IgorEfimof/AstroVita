@@ -1043,3 +1043,34 @@ test("chart runner validates both people and forecast target dates before calcul
   assert.ok(html.includes("if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(tgt))"));
   assert.match(html,/try\{tjd=localJD\(ty,tm,td,12,0,r\.timeZone\);\}catch\(e\)/);
 });
+
+
+test("client database rejects impossible dates, blank or out-of-range coordinates and invalid zones", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const validation=html.match(/function validatedBirthJD\\(r,label='А'\\)\\{[\\s\\S]*?\\n\\}/);
+  const record=html.match(/const validRecord=r=>\\{[\\s\\S]*?\\n\\};/);
+  assert.ok(validation,"birth validator must exist");
+  assert.ok(record,"database record validator must exist");
+  const validRecordFn=vm.runInNewContext(`
+    const resolvedZone=(city,zone)=>zone||"Europe/Moscow";
+    const localJD=(y,m,d,hh,mm,zone)=>{
+      const date=new Date(Date.UTC(y,m-1,d,hh,mm));
+      if(date.getUTCFullYear()!==y||date.getUTCMonth()+1!==m||date.getUTCDate()!==d||
+        hh<0||hh>23||mm<0||mm>59)throw new RangeError("Invalid calendar date or time");
+      new Intl.DateTimeFormat("en",{timeZone:zone}).format(date);
+      return 2460000.5;
+    };
+    ${validation[0]}
+    ${record[0]}
+    validRecord;
+  `);
+  const valid={date:"2000-02-29",time:"12:00",lat:56.9,lon:40.9,city:"Иваново"};
+  assert.equal(validRecordFn(valid),true);
+  assert.equal(validRecordFn({...valid,date:"2001-02-29"}),false);
+  assert.equal(validRecordFn({...valid,time:"25:00"}),false);
+  assert.equal(validRecordFn({...valid,lat:""}),false);
+  assert.equal(validRecordFn({...valid,lon:"  "}),false);
+  assert.equal(validRecordFn({...valid,lat:60.01}),false);
+  assert.equal(validRecordFn({...valid,lon:180.01}),false);
+  assert.equal(validRecordFn({...valid,timeZone:"Invalid/Zone"}),false);
+});
