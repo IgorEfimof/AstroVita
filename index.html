@@ -520,6 +520,16 @@ function symbolicLifeYears(ch,hyleg,life){
  return{...alc,years:alc.baseYears,
   method:'Планетарные годы алькокодена по его положению в доме; без дополнительных произвольных поправок.'};
 }
+function masculineSign(lon){return Math.floor(norm(lon)/30)%2===0;}
+function masculineQuadrant(house){return[4,5,6,10,11,12].includes(house);}
+function hylegSexQualified(planet,house,day){
+ const male=['SUN','MARS','JUP','SAT'],female=['MOON','VEN'];
+ let sex=male.includes(planet.k)?'male':female.includes(planet.k)?'female':
+  planet.k==='MERC'?(day?'male':'female'):null;
+ if(!sex)return true;
+ const signMale=masculineSign(planet.lon),quadrantMale=masculineQuadrant(house);
+ return sex==='male'?(signMale||quadrantMale):(!signMale||!quadrantMale);
+}
 function preliminaryHyleg(ch,life){
  const sun=ch.pos.find(p=>p.k==='SUN'),moon=ch.pos.find(p=>p.k==='MOON');
  if(!sun||!moon||!life)return null;
@@ -533,6 +543,7 @@ function preliminaryHyleg(ch,life){
   if(!c.planet)continue;
   const house=houseOf(c.planet.lon,ch.houses);
   if(![1,2,4,5,7,8,10,11].includes(house))continue;
+  if(!hylegSexQualified(c.planet,house,day))continue;
   const rulers=dignityRulersAt(c.planet.lon,day);
   const witnesses=rulers.map(i=>ch.pos.find(p=>p.k===PLANETS[i].k)).filter(p=>p&&p.k!==c.planet.k).map(p=>hylegAspect(c.planet,p)).filter(Boolean);
   if(witnesses.length){witnesses.sort((a,b)=>a.orb-b.orb);eligible.push({...c,house,witnesses});}
