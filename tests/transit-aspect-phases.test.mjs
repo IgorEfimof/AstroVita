@@ -139,3 +139,45 @@ test("transit advice uses a grounded fallback for an unmapped pair", () => {
   assert.match(advice, /сроки/);
   assert.match(advice, /обязанности/);
 });
+
+const natalConclusionFunction = extractFunction(html, "clientNatalConclusion");
+
+function runNatalConclusion(planets) {
+  const sandbox = {
+    clientHouse: p => p.house,
+    clientJoinAreas: items => [...new Set(items.filter(Boolean))].join(" и "),
+    CLIENT_LIFE_AREAS: [
+      "личные решения", "личный заработок и бюджет", "документы и обучение",
+      "дом и семья", "дети и творчество", "работа и обязанности",
+      "отношения и договоры", "общие деньги и долги", "образование и право",
+      "профессия и репутация", "коллективы и планы", "завершение дел и ограничения"
+    ],
+    clientSign: () => 0,
+    PLANETS: {},
+    MOD_SIGN_RULER: []
+  };
+  vm.runInNewContext(natalConclusionFunction, sandbox);
+  return sandbox.clientNatalConclusion({ pos: planets, ASC: 0 });
+}
+
+test("natal conclusion identifies the life area with the strongest planetary concentration", () => {
+  const result = runNatalConclusion([
+    { k: "SUN", house: 2 }, { k: "MOON", house: 2 },
+    { k: "MARS", house: 10 }, { k: "VEN", house: 7 }
+  ]);
+  assert.match(result, /личный заработок и бюджет/);
+  assert.match(result, /учёт доходов, расходов/);
+  assert.doesNotMatch(result, /профессия и репутация/);
+});
+
+test("natal conclusion changes when the chart's strongest house changes", () => {
+  const money = runNatalConclusion([
+    { k: "SUN", house: 2 }, { k: "MOON", house: 2 }, { k: "MARS", house: 10 }
+  ]);
+  const career = runNatalConclusion([
+    { k: "SUN", house: 10 }, { k: "MOON", house: 10 }, { k: "MARS", house: 2 }
+  ]);
+  assert.match(money, /личный заработок и бюджет/);
+  assert.match(career, /профессия и репутация/);
+  assert.notEqual(money, career);
+});
