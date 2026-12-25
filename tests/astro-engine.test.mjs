@@ -1207,9 +1207,14 @@ test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boun
   assert.equal(helpers.egyptianTermRuler(5.999),5,"Aries first Egyptian term is Jupiter");
   assert.equal(helpers.egyptianTermRuler(6),3,"Aries Venus term begins at 6°");
   assert.equal(helpers.egyptianTermRuler(12),1,"Aries Mercury term begins at 12°");
+  assert.equal(helpers.egyptianTermRuler(21),4,"Aries Mars term begins at 21°");
   assert.equal(helpers.egyptianTermRuler(359.999),6,"Pisces final Egyptian term is Saturn");
+  assert.equal(helpers.egyptianTermRuler(90),1,"Cancer begins with Mercury, not Mars");
+  assert.equal(helpers.egyptianTermRuler(130),4,"Leo 10° belongs to Mars");
+  assert.equal(helpers.egyptianTermRuler(250),5,"Sagittarius begins with Jupiter");
   assert.equal(helpers.chaldeanFaceRuler(0),4,"Aries first face is Mars");
   assert.equal(helpers.chaldeanFaceRuler(10),2,"Aries second face is Sun");
   assert.equal(helpers.chaldeanFaceRuler(20),3,"Aries third face is Venus");
+  assert.equal(helpers.chaldeanFaceRuler(30),1,"Taurus first face is Mercury");
   assert.equal(helpers.chaldeanFaceRuler(359.999),4,"Pisces third face is Mars");
 });
