@@ -181,3 +181,21 @@ test("natal conclusion changes when the chart's strongest house changes", () => 
   assert.match(career, /профессия и репутация/);
   assert.notEqual(money, career);
 });
+
+const natalHouseStepFunction = extractFunction(html, "clientNatalHouseStep");
+
+test("natal house guidance gives concrete actions for money, work and relationships", () => {
+  const sandbox = {};
+  vm.runInNewContext(natalHouseStepFunction, sandbox);
+  assert.match(sandbox.clientNatalHouseStep(2), /личный бюджет/);
+  assert.match(sandbox.clientNatalHouseStep(6), /объём задач/);
+  assert.match(sandbox.clientNatalHouseStep(7), /ожидания, границы/);
+});
+
+test("natal house guidance covers all twelve life areas", () => {
+  const sandbox = {};
+  vm.runInNewContext(natalHouseStepFunction, sandbox);
+  for (let house = 1; house <= 12; house++) {
+    assert.ok(sandbox.clientNatalHouseStep(house).length > 40, `missing practical guidance for house ${house}`);
+  }
+});
