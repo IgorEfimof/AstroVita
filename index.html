@@ -675,7 +675,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  // Символы и подписи поверх линий аспектов. Маркеры остаются на своих
  // фиксированных дорожках, подписи расходятся по соседним радиальным рядам.
  function paintPlanet(entry){
-  const{p,pp,lp,col,glyph,isNode,isTransit}=entry;
+  const{p,pp,lp,col,glyph,isNode,isTransit,degreeLabel}=entry;
   ctx.save();
   if(!isTransit&&p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
   if(isTransit){
@@ -689,6 +689,11 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(glyph,pp.x,pp.y);
   ctx.fillStyle=col;ctx.fillText(glyph,pp.x,pp.y);
+  if(degreeLabel){
+   ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.lineWidth=3;ctx.strokeStyle=v('--panel');ctx.strokeText(degreeLabel,lp.x,lp.y);
+   ctx.fillStyle=col;ctx.fillText(degreeLabel,lp.x,lp.y);
+  }
   ctx.restore();
   // Внутри колеса не дублируем зодиакальные знаки и градусы у каждой планеты.
   // Градусы домов остаются на отдельной дорожке куспидов.
