@@ -874,14 +874,17 @@ test("transit calendar has a real event engine and selectable forecast horizons"
   assert.match(html,/preciseEvents\(ch,r\.lat,r\.lon,r\.timeZone,eventHorizonDays\)/);
 });
 
-test("Lot of Death uses sect-reversed Mars and Saturn formula with Placidus house", async () => {
+test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  assert.match(html,/function lotOfDeath\(ch\)/);
-  assert.match(html,/sunHouse>=7/);
-  assert.match(html,/isDay\?mars\.lon-saturn\.lon:saturn\.lon-mars\.lon/);
-  assert.match(html,/house:houseOf\(lon,ch\.houses\)/);
-  assert.match(html,/ASC \+ Марс − Сатурн/);
-  assert.match(html,/ASC \+ Сатурн − Марс/);
+  assert.match(html,/function lotOfDeath\\(ch\\)/);
+  assert.match(html,/const moon=ch\\.pos\\.find\\(p=>p\\.k==='MOON'\\),cusp8=ch\\.houses\\[7\\]/);
+  assert.match(html,/norm\\(ch\\.ASC\\+cusp8-moon\\.lon\\)/);
+  assert.match(html,/house:houseOf\\(lon,ch\\.houses\\)/);
+  assert.match(html,/ASC \\+ куспид VIII дома − Луна/);
+  assert.match(html,/Куспид VIII дома:/);
+  assert.match(html,/Луна:/);
+  assert.match(html,/const p=point\\(deathLot\\.lon,R-82\\)/);
+  assert.match(html,/ctx\\.fillText\\("✧",p\\.x,p\\.y\\)/);
   assert.match(html,/Арабский жребий · Смерти/);
   assert.match(html,/не прогноз продолжительности жизни или даты смерти/);
   assert.match(html,/АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ/);
