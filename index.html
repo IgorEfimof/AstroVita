@@ -1327,7 +1327,9 @@ function currentTransit(){return{date:$('transitDate').value,time:$('transitTime
 function updateTransitCity(){const z=CITIES.find(x=>x[0].toLowerCase()===$('transitCity').value.trim().toLowerCase());
  if(z){$('transitLat').value=z[1];$('transitLon').value=z[2];$('transitTimeZone').value=resolvedZone(z[0],'');}
  else{$('transitLat').value='';$('transitLon').value='';$('transitTimeZone').value='';}}
-function setTransitNow(){const tr=currentTransit(),zone=resolvedZone(tr.city,tr.timeZone),local=localTimeAtJD(nowJD(),zone);
+function setTransitNow(){const tr=currentTransit(),zone=tr.timeZone||AstroTimeZone.cityTimeZoneForName(tr.city);
+ if(!zone){toast('Сначала укажите часовой пояс транзитного города (IANA).');return;}
+ const local=localTimeAtJD(nowJD(),zone);
  $('transitDate').value=local.date;$('transitTime').value=local.time;$('transitTimeZone').value=zone;}
 function buildTransitChart(tr){
  if(!tr.city.trim())return{error:'Укажите город транзита.'};
