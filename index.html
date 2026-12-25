@@ -1332,8 +1332,8 @@ function setTransitNow(){const tr=currentTransit(),zone=resolvedZone(tr.city,tr.
 function buildTransitChart(tr){
  if(!tr.city.trim())return{error:'Укажите город транзита.'};
  if(!tr.timeZone.trim())return{error:'Укажите часовой пояс транзита (IANA).'};
- if(typeof tr.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(tr.date))return{error:'Укажите дату транзита.'};
- if(typeof tr.time!=='string'||!/^\\d{2}:\\d{2}$/.test(tr.time))return{error:'Укажите время транзита.'};
+ if(typeof tr.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(tr.date))return{error:'Укажите дату транзита.'};
+ if(typeof tr.time!=='string'||!/^\d{2}:\d{2}$/.test(tr.time))return{error:'Укажите время транзита.'};
  if(!Number.isFinite(tr.lat)||tr.lat < -60||tr.lat > 60)return{error:'Широта транзита должна быть от −60° до +60° (ограничение Плацидуса).'};
  if(!Number.isFinite(tr.lon)||tr.lon < -180||tr.lon > 180)return{error:'Долгота транзита должна быть от −180° до +180°.'};
  const[ty,tm,td]=tr.date.split('-').map(Number),[th,tmin]=tr.time.split(':').map(Number);
