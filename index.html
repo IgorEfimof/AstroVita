@@ -1194,6 +1194,7 @@ function run(){
   <td class="position-cell"><span class="sign-tag">${SIGNS[sign]} ${SNAME[sign]}</span><b>${position.slice(2)}</b></td><td class="house-cell">${hs}</td><td>${PLANETS[MOD_SIGN_RULER[sc]].n.split(' ')[0]}</td></tr>`;});
  h+='</table>';
  const lifeContext=traditionalLifeContext(ch);
+ const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
   if(lifeContext){
    h+=`<hr><b>Традиционный анализ жизненной силы · подготовительные данные</b><div class="shp">
     Секта: <b>${lifeContext.sect}</b> · главное светило: ${lifeContext.sectLight}<br>
