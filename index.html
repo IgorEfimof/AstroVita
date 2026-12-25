@@ -158,6 +158,25 @@ svg{width:100%;height:130px;display:block}
   <div style="flex:1"><label>Долгота</label><input id="lon" type="number" step="0.00001" value="40.97665"></div>
  </div>
 
+ <div id="transitBox" style="display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
+  <b>Параметры транзита</b>
+  <div class="row">
+   <div style="flex:1"><label>Дата транзита</label><input id="transitDate" type="date"></div>
+   <div style="flex:1"><label>Местное время</label><input id="transitTime" type="time"></div>
+  </div>
+  <div class="row">
+   <div style="flex:2"><label>Город транзита</label><input id="transitCity" list="cities" placeholder="Например, Санкт-Петербург" value="Иваново"></div>
+   <div style="flex:1"><label>Часовой пояс (IANA)</label><input id="transitTimeZone" list="timeZones" value="Europe/Moscow"></div>
+  </div>
+  <div class="row">
+   <div style="flex:1"><label>Широта</label><input id="transitLat" type="number" step="0.00001" value="56.99658"></div>
+   <div style="flex:1"><label>Долгота</label><input id="transitLon" type="number" step="0.00001" value="40.97665"></div>
+  </div>
+  <button class="sec mini" id="transitUseBirthCity" type="button">Использовать город рождения</button>
+  <button class="sec mini" id="transitNow" type="button">Текущий момент</button>
+  <div class="sub" style="margin-top:5px">Город, дата и время транзита не изменяют натальные данные.</div>
+ </div>
+
  <!-- 🗂 БЛОК ВТОРОЙ КАРТЫ -->
  <div id="synBox" style="display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
   <label>Кверент Б (выбрать из базы или задать вручную)</label>
@@ -943,7 +962,10 @@ function updateCityA(){const z=CITIES.find(x=>x[0].toLowerCase()===citySearch.va
 function updateCityB(){const z=CITIES.find(x=>x[0].toLowerCase()===synCity.value.trim().toLowerCase());
  if(z){synLat.value=z[1];synLon.value=z[2];synTimeZone.value=resolvedZone(z[0],"");}}
 citySearch.oninput=updateCityA;citySearch.onchange=()=>{updateCityA();run();};synCity.onchange=updateCityB;
-updateCityA();updateCityB();
+$('transitCity').oninput=updateTransitCity;$('transitCity').onchange=()=>{updateTransitCity();if(mode==='transit')run();};
+$('transitUseBirthCity').onclick=()=>{$('transitCity').value=citySearch.value;$('transitLat').value=lat.value;$('transitLon').value=lon.value;$('transitTimeZone').value=timeZone.value;run();};
+$('transitNow').onclick=()=>{setTransitNow();if(mode==='transit')run();};
+updateCityA();updateCityB();setTransitNow();
 
 /* ================= ОРБЫ / АСПЕКТЫ ================= */
 function orbFor(a,b,deg){const k=[a,b].sort().join('|');
@@ -1293,7 +1315,19 @@ function fillB(r){synName.value=r.name||'';synDate.value=r.date;synTime.value=r.
  synTimeZone.value=resolvedZone(r.city,r.timeZone);}
 function current(){return{name:$('name').value.trim(),date:date.value,time:time.value,city:citySearch.value,
  timeZone:resolvedZone(citySearch.value,timeZone.value),lat:lat.value.trim()===''?NaN:Number(lat.value),lon:lon.value.trim()===''?NaN:Number(lon.value),
+ transitDate:$('transitDate').value,transitTime:$('transitTime').value,transitCity:$('transitCity').value,
+ transitTimeZone:resolvedZone($('transitCity').value,$('transitTimeZone').value),
+ transitLat:$('transitLat').value.trim()===''?NaN:Number($('transitLat').value),
+ transitLon:$('transitLon').value.trim()===''?NaN:Number($('transitLon').value),
  qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
+function currentTransit(){return{date:$('transitDate').value,time:$('transitTime').value,
+ city:$('transitCity').value,timeZone:resolvedZone($('transitCity').value,$('transitTimeZone').value),
+ lat:$('transitLat').value.trim()===''?NaN:Number($('transitLat').value),
+ lon:$('transitLon').value.trim()===''?NaN:Number($('transitLon').value)};}
+function updateTransitCity(){const z=CITIES.find(x=>x[0].toLowerCase()===$('transitCity').value.trim().toLowerCase());
+ if(z){$('transitLat').value=z[1];$('transitLon').value=z[2];$('transitTimeZone').value=resolvedZone(z[0],'');}}
+function setTransitNow(){const tr=currentTransit(),zone=resolvedZone(tr.city,tr.timeZone),local=localTimeAtJD(nowJD(),zone);
+ $('transitDate').value=local.date;$('transitTime').value=local.time;$('transitTimeZone').value=zone;}
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
  timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:synLat.value.trim()===''?NaN:Number(synLat.value),lon:synLon.value.trim()===''?NaN:Number(synLon.value)};}
 function validatedBirthJD(r,label='А'){
@@ -1564,8 +1598,17 @@ function run(){
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
  if(mode==='transit'){
-  ov=placidus(nowJD(),r.lat,r.lon);ov.timing='transit';
-  title='Транзит → Натальная';}
+  const tr=currentTransit();
+  if(!tr.city.trim()){toast('Укажите город транзита.');return;}
+  if(typeof tr.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(tr.date)){toast('Укажите дату транзита.');return;}
+  if(typeof tr.time!=='string'||!/^\d{2}:\d{2}$/.test(tr.time)){toast('Укажите время транзита.');return;}
+  if(!Number.isFinite(tr.lat)||tr.lat < -60||tr.lat > 60){toast('Широта транзита должна быть от −60° до +60° (ограничение Плацидуса).');return;}
+  if(!Number.isFinite(tr.lon)||tr.lon < -180||tr.lon > 180){toast('Долгота транзита должна быть от −180° до +180°.');return;}
+  const[ty,tm,td]=tr.date.split('-').map(Number),[th,tmin]=tr.time.split(':').map(Number);
+  try{tr.jd=localJD(ty,tm,td,th,tmin,tr.timeZone);}catch(e){toast('Проверьте дату, время и часовой пояс транзита: '+e.message);return;}
+  ov=placidus(tr.jd,tr.lat,tr.lon);ov.timing='transit';
+  title='Транзит → Натальная · '+tr.city+', '+tr.date+' '+tr.time;
+ }
  else if(mode==='horar'){title='Хорарная карта';
   if(r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
    hi=(r.sig==='auto')?PLANETS[MOD_SIGN_RULER[sc]].k:r.sig;
@@ -1590,7 +1633,7 @@ function run(){
   synAl=aspectsOf(ch,chB);
   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
  }
- last={ch,ov,sig,title,r,chB,rB,synAl,eventCache:{}};draw(ch,ov,hi,chB);
+ last={ch,ov,sig,title,r,chB,rB,synAl,transit:mode==='transit'?currentTransit():null,eventCache:{}};draw(ch,ov,hi,chB);
 
  /* Дома */
  let hb=`<table><tr><th>Дом</th><th>Кусп</th><th>Знак</th><th>Управитель</th></tr>`;
@@ -1750,12 +1793,13 @@ wheelViewport.addEventListener('pointercancel',finishWheelPointer);
 wheelViewport.addEventListener('lostpointercapture',finishWheelPointer);
 window.addEventListener('resize',()=>{if(wheelZoomed)applyWheelTransform();});
 $('build').onclick=run;
-$('now').onclick=()=>{const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
+$('now').onclick=()=>{if(mode==='transit'){setTransitNow();run();return;}
+ const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
  date.value=local.date;time.value=local.time;run();};
 $('clear').onclick=()=>{
  ['name','date','qText','noteBox'].forEach(k=>$(k).value='');time.value='12:00';
  mode='natal';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));mNatal.classList.add('active');
- horarBox.style.display='none';synBox.style.display='none';synResult.style.display='none';
+ horarBox.style.display='none';$('transitBox').style.display='none';synBox.style.display='none';synResult.style.display='none';
  last=null;reportStr='';$('reportCard').style.display='none';
  ctx.clearRect(0,0,920,920);housesBox.innerHTML='';result.innerHTML='';synOut.innerHTML='';calendar.innerHTML='';spark.innerHTML='';
  wheelScroll.classList.remove('zoomed');zoomWheel.textContent='Увеличить карту';zoomWheel.classList.remove('menu-active');zoomWheel.setAttribute('aria-expanded','false');
@@ -1768,6 +1812,7 @@ $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
  ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
  $(id).classList.add('active');mode=['natal','transit','horar','prog','solar','syn'][i];
  horarBox.style.display=(mode==='horar')?'block':'none';
+ $('transitBox').style.display=(mode==='transit')?'block':'none';
  synBox.style.display=(mode==='syn')?'block':'none';run();});
 search.oninput=renderDB;
 $('compareHistory').onclick=compareForecastSnapshots;
@@ -1775,6 +1820,7 @@ eventHorizon.onchange=()=>{eventHorizonDays=+eventHorizon.value;if(last){if($('c
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}}};
 
 date.value='1995-03-15';
+$('transitBox').style.display='none';
 renderOrbs();renderDB();renderForecastHistory();run();
 </script>
 </body>
