@@ -305,6 +305,6 @@ test("transit panel has independent date, time, city, timezone and coordinate fi
   for (const id of ["transitDate", "transitTime", "transitCity", "transitTimeZone", "transitLat", "transitLon"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.match(html, /ov=placidus\(tr\.jd,tr\.lat,tr\.lon\)/);
+  assert.match(html, /placidus\(jd,tr\.lat,tr\.lon\)/);
   assert.match(html, /chart\.timing='transit'/);
 });
