@@ -257,7 +257,9 @@ svg{width:100%;height:130px;display:block}
 
 <!-- КАЛЕНДАРЬ -->
 <div class="card">
- <details><summary>📅 Точные события 30 дней (местное время + станции ℞)</summary>
+ <details><summary>📅 Точные события · календарь транзитов</summary>
+ <label for="eventHorizon">Горизонт прогноза</label>
+ <select id="eventHorizon"><option value="30">30 дней</option><option value="90">90 дней</option><option value="180">180 дней</option></select>
  <div id="calendar"></div></details>
 </div>
 
@@ -660,6 +662,51 @@ function renderOrbs(){const box=orbEditor;box.innerHTML='',keys=new Set();
   z[inp.dataset.k]=+inp.value;localStorage.setItem("orb_v2",JSON.stringify(z));run();});}
 function resetOrbs(){localStorage.removeItem("orb_v2");renderOrbs();run();}
 
+/* ================= КАЛЕНДАРЬ ТОЧНЫХ СОБЫТИЙ ================= */
+let eventHorizonDays=30;
+function preciseEvents(ch,lat,lon,timeZone,days=eventHorizonDays){
+ const startJD=nowJD(),endJD=startJD+days,events=[];
+ for(const transit of PLANETS){
+  for(const natal of ch.pos){
+   const exact=AstroAspectEvents.findExactAspectEvents({
+    positionA:()=>({lon:natal.lon,spd:0}),
+    positionB:jd=>planetPos(transit.k,jd),
+    startJD,endJD,stepDays:1,timeToleranceDays:1e-7
+   });
+   for(const hit of exact){
+    const aspect=DEF_ASPECTS.find(a=>a.deg===hit.aspectDeg);if(!aspect)continue;
+    const local=localTimeAtJD(hit.jd,timeZone);
+    events.push({jd:hit.jd,when:local.date+' '+local.time,p:transit.k,to:natal.k,asp:aspect.sym,name:aspect.name});
+   }
+  }
+  let leftJD=startJD,left=planetPos(transit.k,leftJD);
+  for(let jd=Math.min(startJD+.5,endJD);jd<=endJD+1e-9;jd=Math.min(jd+.5,endJD)){
+   const right=planetPos(transit.k,jd);
+   if(left.spd*right.spd<0){
+    let lo=leftJD,hi=jd,flo=left.spd;
+    for(let i=0;i<60&&hi-lo>1e-7;i++){
+     const mid=(lo+hi)/2,speed=planetPos(transit.k,mid).spd;
+     if(flo*speed<=0)hi=mid;else{lo=mid;flo=speed;}
+    }
+    const station=(lo+hi)/2,local=localTimeAtJD(station,timeZone);
+    events.push({jd:station,when:local.date+' '+local.time,p:transit.k,to:null,asp:'℞',
+     name:right.spd<0?'Станция ретроградности':'Станция директности'});
+   }
+   if(jd>=endJD)break;leftJD=jd;left=right;
+  }
+ }
+ return events.sort((a,b)=>a.jd-b.jd);
+}
+function renderCalendar(ch,r){
+ const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone,eventHorizonDays);
+ calendar.innerHTML=ev.length?('<div class="shp">Найдено событий: '+ev.length+' · период '+eventHorizonDays+' дней · местное время '+r.timeZone+'</div>'+
+  '<table><tr><th>Местное время</th><th>Планета</th><th>Событие</th><th>Натальная точка</th></tr>'+
+  ev.map(e=>'<tr><td><b>'+e.when+'</b></td><td>'+PLANETS.find(p=>p.k===e.p).n.split(' ')[0]+'</td>'+
+   '<td class="'+(e.asp==='℞'?'st':'')+'">'+e.asp+' <small>'+e.name+'</small></td>'+
+   '<td>'+(e.to?ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]||'—':'—')+'</td></tr>').join('')+'</table>')
+  :'<small>Точных событий за выбранный период не найдено.</small>';
+}
+
 /* ================= ОТЧЁТ + 🖨 PDF ================= */
 let last=null,reportStr='',mode='natal';
 function buildReportText(){
@@ -689,8 +736,8 @@ function buildReportText(){
  L.push('');L.push(`Аспекты (${al.length}; от меньшего орба к большему):`);
  L.push(' Орб — расстояние до точного угла; меньший орб означает более точный аспект.');
  al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}; ${aspectMotionText(x)})`));
- const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone);
- L.push('');L.push('Ближайшие точные события (местное время · '+r.timeZone+'):');
+ const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone,eventHorizonDays);
+ L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+r.timeZone+'):');
  ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:''} ${e.name}`));
  if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
  return L.join('\n');
@@ -804,12 +851,7 @@ function run(){
  }else synResult.style.display='none';
 
  /* Календарь */
- const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone);
- calendar.innerHTML=ev.length?('<table><tr><th>Местное · '+r.timeZone+'</th><th>Событие</th><th>Аспект</th><th>К чему</th></tr>'+
-  ev.map(e=>`<tr><td><b>${e.when}</b></td><td>${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]}</td>
-  <td class="${e.asp==='℞'?'st':''}">${e.asp} <small>${e.name}</small></td>
-  <td>${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:'—'}</td></tr>`).join('')+'</table>')
-  :'<small>Событий за 30 дней нет.</small>';
+ renderCalendar(ch,r);
 
  drawSpark();
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}
@@ -836,6 +878,8 @@ $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
  horarBox.style.display=(mode==='horar')?'block':'none';
  synBox.style.display=(mode==='syn')?'block':'none';run();});
 search.oninput=renderDB;
+eventHorizon.onchange=()=>{eventHorizonDays=+eventHorizon.value;if(last){renderCalendar(last.ch,last.r);
+ if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}}};
 
 date.value='1995-03-15';
 renderOrbs();renderDB();run();
