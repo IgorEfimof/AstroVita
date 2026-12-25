@@ -1178,7 +1178,7 @@ test("transit wheel uses fixed natal and transit planet tracks, direct aspect en
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   for (const fragment of [
     'const SIGN_ELEMENTS=["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"]',
-    "const markerRadius=isTransit?R-170:R-100",
+    "const markerRadius=isTransit?R-34:R-15",
     "aspectPoints.set(p,pp)",
     "if(ov)placePlanetSet(ov.pos,'transit')",
     "ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y)",
