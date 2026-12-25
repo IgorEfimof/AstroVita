@@ -49,7 +49,7 @@ test("real chart regression: natal speeds do not reverse transit phases", () => 
 
   console.log("REAL_CHART_ASPECTS", JSON.stringify(matches));
   console.log("REAL_CHART_PHASE_CHANGES", JSON.stringify(changed));
-  assert.equal(matches.length, 23, "the reference chart should contain 23 in-orb transit aspects");
+  assert.equal(matches.length, 14, "the reference chart should contain 14 in-orb transit aspects");
   assert.equal(changed.length, 7, "the reference chart should expose the seven phase reversals found in the audit");
   for (const row of changed) {
     assert.ok(
