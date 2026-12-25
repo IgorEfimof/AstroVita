@@ -511,7 +511,7 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/ctx\.arc\(0,0,R-58,0,Math\.PI\*2\)/);
   assert.match(html,/const cuspLabelRows=Array\.from\(\{length:3\},\(\)=>\[\]\)/);
   assert.match(html,/const p=point\(lon,R-170-row\*17\)/);
-  assert.match(html,/const labelRows=Array\.from\(\{length:4\},\(\)=>\[\]\)/);
+  assert.match(html,/const labelRows=Array\.from\(\{length:isTransit\?3:4\},\(\)=>\[\]\)/);
   assert.match(html,/const labelRadius=labelBase-row\*17/);
   assert.match(html,/const tangent=diff\(item\.lon,p\.lon\)\*D2R\*\(\(item\.radius\+labelBase\)\/2\)/);
 
