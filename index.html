@@ -569,7 +569,8 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  const cuspLabelRows=Array.from({length:3},()=>[]);
  ctx.font="bold 12px sans-serif";
  [...ch.houses].map((lon,i)=>({lon,i})).sort((a,b)=>a.lon-b.lon).forEach(({lon})=>{
-  const label=fmt(lon),half=ctx.measureText(label).width/2+5;
+  const withinSign=norm(lon)%30,totalMinutes=Math.round(withinSign*60)%(30*60);
+  const label=`${String(Math.floor(totalMinutes/60)).padStart(2,'0')}°${String(totalMinutes%60).padStart(2,'0')}′`,half=ctx.measureText(label).width/2+5;
   let row=cuspLabelRows.findIndex(items=>items.every(item=>{
    const tangent=diff(item.lon,lon)*D2R*(R-170);
    return tangent>=item.half+half+4;
