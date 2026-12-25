@@ -852,7 +852,7 @@ function aspectOrbQuality(x){
 let nodeAspectsEnabled=localStorage.getItem('astrovita_node_aspects')!=='0';
 function aspectsOf(A,B=null){
  const left=A.pos,right=B?B.pos:A.pos,out=[];
- const transitOverlay=!!B&&mode==='transit';
+ const transitOverlay=!!B&&B.timing==='transit';
  left.forEach(p=>right.forEach(q=>{
   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE'||q.k==='NORTH_NODE'||q.k==='SOUTH_NODE';
   if(isNode&&!nodeAspectsEnabled)return;
@@ -1446,7 +1446,7 @@ function run(){
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
  if(mode==='transit'){
-  ov=placidus(nowJD(),r.lat,r.lon);
+  ov=placidus(nowJD(),r.lat,r.lon);ov.timing='transit';
   title='Транзит → Натальная';}
  else if(mode==='horar'){title='Хорарная карта';
   if(r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
