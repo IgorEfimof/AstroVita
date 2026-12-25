@@ -1245,6 +1245,25 @@ test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boun
 
 
 
+
+test("Mashallah hyleg candidates require matching planetary sex in sign or quadrant", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const start=html.indexOf("function masculineSign");
+  const end=html.indexOf("function preliminaryHyleg",start);
+  assert.ok(start>=0&&end>start,"sex and quadrant eligibility rules must exist");
+  const helpers=vm.runInNewContext(html.slice(start,end)+";({hylegSexQualified})",{
+    norm:value=>((value%360)+360)%360
+  });
+  assert.equal(helpers.hylegSexQualified({k:"SUN",lon:45},10,true),true,
+    "masculine Sun in feminine Taurus is admitted in a masculine quadrant");
+  assert.equal(helpers.hylegSexQualified({k:"SUN",lon:45},7,true),false,
+    "masculine Sun in feminine Taurus is rejected in a feminine quadrant");
+  assert.equal(helpers.hylegSexQualified({k:"MOON",lon:10},1,true),true,
+    "feminine Moon in masculine Aries is admitted in a feminine quadrant");
+  assert.equal(helpers.hylegSexQualified({k:"MOON",lon:10},10,true),false,
+    "feminine Moon in masculine Aries is rejected in a masculine quadrant");
+});
+
 test("Mashallah symbolic years use alcocoden planetary years and house class", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   const start=html.indexOf("const PLANETARY_YEARS=");
