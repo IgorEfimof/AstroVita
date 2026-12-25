@@ -234,7 +234,7 @@ svg{width:100%;height:130px;display:block}
 
 <!-- 📈 ГРАФИК ОРБОВ -->
 <div class="card">
- <details><summary>📈 График орба пары на 90 дней (точка входа ЧЧ:ММ)</summary>
+ <details id="sparkDetails"><summary>📈 График орба пары на 90 дней (точка входа ЧЧ:ММ)</summary>
  <div class="row">
   <div style="flex:1"><label>Транзит</label><select id="gT"></select></div>
   <div style="flex:1"><label>Натальная</label><select id="gN"></select></div>
@@ -274,7 +274,7 @@ svg{width:100%;height:130px;display:block}
 
 <!-- КАЛЕНДАРЬ -->
 <div class="card">
- <details><summary>📅 Точные события · календарь транзитов</summary>
+ <details id="calendarDetails"><summary>📅 Точные события · календарь транзитов</summary>
  <label for="eventHorizon">Горизонт прогноза</label>
  <select id="eventHorizon"><option value="30">30 дней</option><option value="90">90 дней</option><option value="180">180 дней</option></select>
  <div id="calendar"></div></details>
@@ -575,23 +575,9 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.restore();
  }
 
- // Аспекты: цвет и штрих одновременно кодируют тип аспекта.
- const list=aspectsOf(ch,ov).sort((a,b)=>Number(b.orb)-Number(a.orb));
- list.forEach(x=>{
-  const a=point(x.a.lon,178),b=point(x.b.lon,178),deg=x.asp.deg;
-  const col=deg===0?v('--aspect-conj'):(deg===60||deg===120?v('--aspect-good'):v('--aspect-bad'));
-  ctx.beginPath();
-  if(deg===0){ctx.arc(a.x,a.y,7,0,Math.PI*2);}
-  else{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
-  ctx.strokeStyle=col;ctx.lineWidth=deg===0?2.6:(Math.max(1.5,3.2-Number(x.orb)*.16));
-  ctx.globalAlpha=.78;
-  ctx.setLineDash(deg===60?[5,4]:deg===90?[8,3,2,3]:deg===180?[2,3,2,3]:[]);
-  ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
- });
-
- // Разводим не только подписи, но и сами символы: проверяем столкновения
- // всех четырёх пар (символ/подпись) между разными радиальными дорожками.
- const sorted=[...ch.pos].sort((a,b)=>a.lon-b.lon),laneItems=[[],[],[],[],[]];
+ // Сначала назначаем планетам радиальные дорожки: аспекты будут идти
+ // непосредственно от фактических положений символов, а не от общего кольца.
+ const sorted=[...ch.pos].sort((a,b)=>a.lon-b.lon),laneItems=[[],[],[],[],[]],placements=new Map();
  sorted.forEach(p=>{
   const label=fmt(p.lon)+(p.rx?' ℞':'');
   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
@@ -623,6 +609,27 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
    glyph:{radius:rad,half:glyphHalf,height:glyphHeight},
    label:{radius:rad-31,half:labelHalf,height:labelHeight}});
   const col=p.k===hi?v('--asc'):(isNode?v('--node'):(p.rx?v('--rx'):v('--planet')));
+  placements.set(p.k,{p,pp,lp,col,glyph,label,isNode});
+ });
+
+ // Линии аспектов соединяют центры реальных символов планет на их дорожках.
+ // Сами символы рисуются поверх линий, поэтому точки соединения выглядят аккуратно.
+ const list=aspectsOf(ch,ov).sort((a,b)=>Number(b.orb)-Number(a.orb));
+ list.forEach(x=>{
+  const pa=placements.get(x.a.k),pb=placements.get(x.b.k);
+  if(!pa||!pb)return;
+  const deg=x.asp.deg,col=deg===0?v('--aspect-conj'):(deg===60||deg===120?v('--aspect-good'):v('--aspect-bad'));
+  ctx.beginPath();
+  if(deg===0){ctx.arc(pa.pp.x,pa.pp.y,9,0,Math.PI*2);}
+  else{ctx.moveTo(pa.pp.x,pa.pp.y);ctx.lineTo(pb.pp.x,pb.pp.y);}
+  ctx.strokeStyle=col;ctx.lineWidth=deg===0?2.6:Math.max(1.5,3.2-Number(x.orb)*.16);
+  ctx.globalAlpha=.82;
+  ctx.setLineDash(deg===60?[5,4]:deg===90?[8,3,2,3]:deg===180?[2,3,2,3]:[]);
+  ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+ });
+
+ // Символы и подписи поверх линий аспектов.
+ placements.forEach(({p,pp,lp,col,glyph,isNode})=>{
   ctx.save();
   if(p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
   if(isNode){ctx.beginPath();ctx.arc(pp.x,pp.y,20,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.8;ctx.stroke();ctx.globalAlpha=1;}
@@ -630,6 +637,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(glyph,pp.x,pp.y);
   ctx.fillStyle=col;ctx.fillText(glyph,pp.x,pp.y);
   ctx.restore();
+  const label=fmt(p.lon)+(p.rx?' ℞':'');
   ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(label,lp.x,lp.y);
   ctx.fillStyle=col;ctx.fillText(label,lp.x,lp.y);
@@ -794,7 +802,7 @@ function writeForecastHistory(items){
 }
 function saveForecastSnapshot(){
  if(!last){toast('Сначала постройте прогноз');return;}
- const events=preciseEvents(last.ch,last.r.lat,last.r.lon,last.r.timeZone,eventHorizonDays);
+ const events=cachedPreciseEvents(last.ch,last.r,eventHorizonDays);
  const entry={id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),
   savedAt:new Date().toISOString(),name:last.r.name||'Без имени',birthDate:last.r.date,
   city:last.r.city||'',recordKey:recordKey(last.r),mode,title:last.title,
@@ -868,8 +876,16 @@ function compareForecastSnapshots(){
   '\n'+(lines.length?lines.join('\n'):'В обоих архивах нет точных событий.');
 }
 
+function cachedPreciseEvents(ch,r,days=eventHorizonDays){
+ if(last&&last.ch===ch&&last.r===r){
+  if(!last.eventCache)last.eventCache={};
+  if(!last.eventCache[days])last.eventCache[days]=preciseEvents(ch,r.lat,r.lon,r.timeZone,days);
+  return last.eventCache[days];
+ }
+ return preciseEvents(ch,r.lat,r.lon,r.timeZone,days);
+}
 function renderCalendar(ch,r){
- const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone,eventHorizonDays);
+ const ev=cachedPreciseEvents(ch,r,eventHorizonDays);
  calendar.innerHTML=ev.length?('<div class="shp">Найдено событий: '+ev.length+' · период '+eventHorizonDays+' дней · местное время '+r.timeZone+'</div>'+
   '<table><tr><th>Местное время</th><th>Планета</th><th>Событие</th><th>Натальная точка</th></tr>'+
   ev.map(e=>'<tr><td><b>'+e.when+'</b></td><td>'+PLANETS.find(p=>p.k===e.p).n.split(' ')[0]+'</td>'+
@@ -911,7 +927,7 @@ function buildReportText(){
  L.push('');L.push(`Аспекты (${al.length}; от меньшего орба к большему):`);
  L.push(' Орб — расстояние до точного угла; меньший орб означает более точный аспект.');
  al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}; ${aspectMotionText(x)})`));
- const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone,eventHorizonDays);
+ const ev=cachedPreciseEvents(ch,r,eventHorizonDays);
  L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+r.timeZone+'):');
  ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]||'—':''} ${e.name}`));
  if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
@@ -942,7 +958,9 @@ PLANETS.forEach(p=>{
 });
 DEF_ASPECTS.forEach(a=>gA.appendChild(new Option(`${a.sym} ${a.name}`,a.deg)));
 gT.value='SAT';gN.value='MOON';gA.value='180';
-[gT,gN,gA].forEach(el=>el.onchange=drawSpark);
+[gT,gN,gA].forEach(el=>el.onchange=()=>{if($('sparkDetails').open)drawSpark();});
+$('sparkDetails').addEventListener('toggle',()=>{if($('sparkDetails').open)drawSpark();});
+$('calendarDetails').addEventListener('toggle',()=>{if($('calendarDetails').open&&last)renderCalendar(last.ch,last.r);});
 synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]);run();};
 
 function run(){
@@ -979,7 +997,7 @@ function run(){
   synAl=aspectsOf(ch,chB);
   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
  }
- last={ch,ov,sig,title,r,chB,rB,synAl};draw(ch,ov,hi,chB);
+ last={ch,ov,sig,title,r,chB,rB,synAl,eventCache:{}};draw(ch,ov,hi,chB);
 
  /* Дома */
  let hb=`<table><tr><th>Дом</th><th>Кусп</th><th>Знак</th><th>Управитель</th></tr>`;
@@ -1035,10 +1053,8 @@ function run(){
   s+='</table><div class="shp">Сначала показаны наиболее точные аспекты. Направление движения отражает, приближается ли пара к точному углу или уже удаляется от него.</div>';synOut.innerHTML=s;
  }else synResult.style.display='none';
 
- /* Календарь */
- renderCalendar(ch,r);
-
- drawSpark();
+ /* Дополнительные вычисления не запускаются при построении карты.
+    Календарь и график рассчитаются только по запросу пользователя. */
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}
 }
 
@@ -1065,7 +1081,7 @@ $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
  synBox.style.display=(mode==='syn')?'block':'none';run();});
 search.oninput=renderDB;
 $('compareHistory').onclick=compareForecastSnapshots;
-eventHorizon.onchange=()=>{eventHorizonDays=+eventHorizon.value;if(last){renderCalendar(last.ch,last.r);
+eventHorizon.onchange=()=>{eventHorizonDays=+eventHorizon.value;if(last){if($('calendarDetails').open)renderCalendar(last.ch,last.r);
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}}};
 
 date.value='1995-03-15';
