@@ -1071,7 +1071,11 @@ function buildReportText(){
    L.push(`Секта: ${lifeContext.sect} · главное светило секты: ${lifeContext.sectLight}`);
    L.push(`Предшествующая сизигия: ${lifeContext.syzygy?lifeContext.syzygy.type+' · '+fmt(lifeContext.syzygy.longitude):'не определена'}`);
    L.push(`Жребий Фортуны: ${fmt(lifeContext.fortune)} · ${lifeContext.fortuneHouse} дом`);
-   L.push('Это исходные факторы для определения хилега по традиции Машаллы; годы жизни на этом этапе не рассчитываются.');
+   if(hylegCheck?.status==='candidate'){
+    L.push(`Предварительный хилег: ${hylegCheck.kind} — ${hylegCheck.planet.n} · ${fmt(hylegCheck.planet.lon)} · ${hylegCheck.house} дом`);
+    L.push('Планеты-свидетели: '+hylegCheck.witnesses.map(x=>x.planet.n+' ('+x.aspect.name+', орб '+x.orb.toFixed(1)+'°)').join('; '));
+   }else L.push('Хилег: подходящий кандидат пока не найден.');
+   L.push('Это предварительный отбор по правилам Машаллы; символические годы будут рассчитаны после проверки алькокодена.');
   }
   const deathLot=lotOfDeath(ch);
  if(deathLot){
