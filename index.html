@@ -486,8 +486,12 @@ function alcocodenFor(ch,hyleg,life){
  // или экзальтации может быть одновременно хилегом и алькокоденом.
  if((hp.k==='SUN'||hp.k==='MOON')&&
    (MOD_SIGN_RULER[hSign]===hpIndex||EXALTATION_RULER[hSign]===hpIndex)){
-  return{planet:hp,kind:'Хилег одновременно является алькокоденом',aspect:null,
-   house:houseOf(hp.lon,ch.houses),score:100};
+  const house=houseOf(hp.lon,ch.houses);
+  const yearClass=[1,4,7,10].includes(house)?'greater':
+   [2,5,8,11].includes(house)?'middle':'minor';
+  return{status:'calculated',planet:hp,kind:'Хилег одновременно является алькокоденом',
+   aspect:null,house,score:100,yearClass,baseYears:PLANETARY_YEARS[hp.k][yearClass],
+   candidates:[]};
  }
  const rulers=dignityRulersAt(hp.lon,day),candidates=[];
  for(const idx of rulers){
