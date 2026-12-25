@@ -882,12 +882,14 @@ test("client record identity does not collide when fields contain separators", a
 test("client database backup validates imports and reports storage failures", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
-  assert.match(html,/const setDB=d=>\{try\{/);
+  assert.match(html,/const setDB=d=>\{if\(dbReadFailed\)/);
   assert.match(html,/const recordKey=r=>JSON\.stringify\(\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\]\)/);
   assert.match(html,/arr\.some\(x=>!validRecord\(x\)\)/);
   assert.match(html,/new Map\(getDB\(\)\.map\(x=>\[recordKey\(x\),x\]\)\)/);
   assert.match(html,/x=>recordKey\(x\)===recordKey\(r\)/);
   assert.match(html,/if\(!setDB\(merged\)\)return/);
+  assert.match(html,/let dbReadFailed=false/);
+  assert.match(html,/dbReadFailed=true;toast\('Не удалось прочитать базу:/);
 });
 
 test("transit calendar has a real event engine and selectable forecast horizons", async () => {
