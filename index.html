@@ -587,11 +587,11 @@ function natalNarrative(ch){
  const sun=byKey('SUN'),moon=byKey('MOON');
  if(sun){
   const c=clientPlanetContext(sun,ch);
-  out.push('ЧТО ДАЁТ ВАМ ЧУВСТВО РЕАЛИЗАЦИИ. Для вас важно '+c.role.action+'; это раскрывается прежде всего через '+c.area+'. Вы склонны действовать '+c.style+'. Если эта часть жизни надолго остаётся без движения, может появляться ощущение, что вы не используете свои возможности.');
+  out.push('ЧТО ДАЁТ ВАМ ЧУВСТВО РЕАЛИЗАЦИИ. Для вас важно '+c.role.action+'; это раскрывается прежде всего через '+c.area+'. Вы склонны действовать '+c.style+'. '+clientNatalPlanetCondition(sun,ch)+'. Если эта часть жизни надолго остаётся без движения, может появляться ощущение, что вы не используете свои возможности.');
  }
  if(moon){
   const c=clientPlanetContext(moon,ch);
-  out.push('ЧТО ПОМОГАЕТ СОХРАНЯТЬ ВНУТРЕННЕЕ РАВНОВЕСИЕ. Эмоциональная устойчивость тесно связана с тем, как складываются '+c.area+'. Вам полезно '+c.role.action+'. Привычный способ реагировать — '+c.style+'.');
+  out.push('ЧТО ПОМОГАЕТ СОХРАНЯТЬ ВНУТРЕННЕЕ РАВНОВЕСИЕ. Эмоциональная устойчивость тесно связана с тем, как складываются '+c.area+'. Вам полезно '+c.role.action+'. Привычный способ реагировать — '+c.style+'. '+clientNatalPlanetCondition(moon,ch)+'.');
  }
  const positions=planets.filter(p=>!['SUN','MOON'].includes(p.k)).map(p=>({p,c:clientPlanetContext(p,ch)}));
  const grouped=new Map();
