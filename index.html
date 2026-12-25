@@ -632,6 +632,7 @@ function transitNarrative(natal,transit){
   return paragraphs;
  }
  const past=byPhase('separating'),exact=byPhase('exact'),future=byPhase('applying');
+ const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion));
  paragraphs.push('ЧТО УЖЕ ОСЛАБЕВАЕТ');
  if(past.length)past.slice(0,4).forEach(x=>paragraphs.push(explain(x)));
  else paragraphs.push('Среди найденных аспектов нет расходящихся: выраженные влияния ещё не прошли точный момент.');
@@ -641,6 +642,10 @@ function transitNarrative(natal,transit){
  paragraphs.push('ЧТО НАБИРАЕТ СИЛУ');
  if(future.length)future.slice(0,4).forEach(x=>paragraphs.push(explain(x)));
  else paragraphs.push('Среди найденных аспектов нет сходящихся: новых усиливающихся влияний этот расчёт не показывает.');
+ if(uncertain.length){
+  paragraphs.push('АСПЕКТЫ С НЕОДНОЗНАЧНЫМ ДВИЖЕНИЕМ');
+  uncertain.slice(0,4).forEach(x=>paragraphs.push(explain(x)+' Направление движения не позволяет уверенно отнести этот аспект к усиливающимся или ослабевающим; его не следует трактовать как точный пик или как уже прошедшее влияние.'));
+ }
  paragraphs.push('ИТОГ');
  paragraphs.push('В каждом разборе учитываются действующая планета, дом её прохождения, знак её проявления, дома под её управлением, натальная планета-участник, её дом и её собственные управляемые дома. Аспект показывает характер связи между этими сферами. Это астрологическая интерпретация символических показателей карты, а не гарантия конкретного события.');
  return paragraphs;
