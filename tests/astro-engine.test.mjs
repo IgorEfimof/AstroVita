@@ -937,7 +937,7 @@ test("client database backup validates imports and reports storage failures", as
 
 test("transit calendar has a real event engine and selectable forecast horizons", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  assert.match(html,/function preciseEvents\(ch,lat,lon,timeZone,days=eventHorizonDays\)/);
+  assert.match(html,/function preciseEvents\(ch,lat,lon,timeZone,days=eventHorizonDays,startJD=nowJD\(\)\)/);
   assert.match(html,/AstroAspectEvents\.findExactAspectEvents\(/);
   assert.match(html,/Станция ретроградности/);
   assert.match(html,/Станция директности/);
@@ -945,7 +945,7 @@ test("transit calendar has a real event engine and selectable forecast horizons"
   assert.match(html,/<option value="30">30 дней<\/option><option value="90">90 дней<\/option><option value="180">180 дней<\/option>/);
   assert.match(html,/function renderCalendar\(ch,r\)/);
   assert.match(html,/eventHorizon\.onchange=/);
-  assert.match(html,/preciseEvents\(ch,r\.lat,r\.lon,r\.timeZone,days\)/);
+  assert.match(html,/preciseEvents\(ch,r\.lat,r\.lon,last\.transit\?\.timeZone\|\|r\.timeZone,days,last\.transit\?\.jd\?\?nowJD\(\)\)/);
   assert.match(html,/cachedPreciseEvents\(ch,r,eventHorizonDays\)/);
 });
 
