@@ -641,9 +641,12 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   const{p,pp,lp,col,glyph,isNode,isTransit}=entry;
   ctx.save();
   if(!isTransit&&p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
-  if(isTransit||isNode){
-   ctx.beginPath();ctx.arc(pp.x,pp.y,isTransit?16:17,0,Math.PI*2);
+  if(isTransit){
+   ctx.beginPath();ctx.arc(pp.x,pp.y,16,0,Math.PI*2);
    ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.globalAlpha=.82;ctx.stroke();ctx.globalAlpha=1;
+  }else if(isNode){
+   ctx.beginPath();ctx.arc(pp.x,pp.y,20,0,Math.PI*2);
+   ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.8;ctx.stroke();ctx.globalAlpha=1;
   }
   ctx.font=isTransit?"bold 23px serif":"bold 28px serif";
   ctx.textAlign="center";ctx.textBaseline="middle";
