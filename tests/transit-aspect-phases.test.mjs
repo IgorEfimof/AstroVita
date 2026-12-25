@@ -18,6 +18,7 @@ function extractFunction(source, name) {
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const aspectFunction = extractFunction(html, "aspectsOf");
+const phaseGroupsFunction = extractFunction(html, "transitPhaseGroups");
 
 function runAspects(A, B, selectedMode = "transit") {
   B.timing = selectedMode;
@@ -63,4 +64,24 @@ test("natal chart still uses both natal planetary speeds", () => {
   const [actual] = runAspects(natal, second, "natal");
   assert.equal(actual.motion, aspectMotion(natal.pos[0], second.pos[0], 90).motion);
   assert.equal(actual.nearExact, false);
+});
+
+
+function runPhaseGroups(found) {
+  const context = {};
+  vm.runInNewContext(phaseGroupsFunction, context);
+  return context.transitPhaseGroups(found);
+}
+
+test("near-peak applying and separating aspects move into current attention without losing phase", () => {
+  const groups = runPhaseGroups([
+    { motion: "separating", nearExact: false, id: "past" },
+    { motion: "separating", nearExact: true, id: "peak-past" },
+    { motion: "exact", nearExact: false, id: "exact" },
+    { motion: "applying", nearExact: true, id: "peak-next" },
+    { motion: "applying", nearExact: false, id: "future" }
+  ]);
+  assert.deepEqual(groups.map(g => g.items.map(x => x.id)), [
+    ["past"], ["peak-past", "exact", "peak-next"], ["future"]
+  ]);
 });
