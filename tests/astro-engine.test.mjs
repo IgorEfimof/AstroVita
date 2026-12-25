@@ -842,6 +842,14 @@ test("offline VSOP87A browser bundle matches the source chart adapter", async ()
   assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
 });
 
+test("new chart reset clears stale output and save distinguishes same-name birth records", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/\['name','date','qText','noteBox'\]\.forEach/);
+  assert.match(html,/last=null;reportStr=''/);
+  assert.match(html,/ctx\.clearRect\(0,0,920,920\)/);
+  assert.match(html,/x\.name===r\.name&&x\.date===r\.date&&x\.time===r\.time&&x\.city===r\.city/);
+});
+
 test("aspect legend uses distinct line patterns matching the five supported aspects", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /class="legend-conj"/);
