@@ -676,19 +676,26 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');set
 function refreshSynPick(){const p=synPick,old=p.value;p.innerHTML='<option value="">— выбрать из базы —</option>';
  getDB().forEach((r,i)=>p.appendChild(new Option(`${r.name||'—'} · ${r.date}`,i)));p.value=old;}
 function renderDB(){const q=(search.value||"").toLowerCase(),all=getDB();
- const d=all.filter(r=>[r.name,r.city,r.note,r.qText].join(' ').toLowerCase().includes(q));
- cnt.textContent=all.length;dbList.innerHTML='';
- d.forEach(r=>{const i=all.indexOf(r),el=document.createElement('div');el.className='item';
-  el.innerHTML=`<b>${r.name||'Без имени'}</b> <span class="badge">${r.city||''}</span>
-   <small>${r.date} ${r.time} ${resolvedZone(r.city,r.timeZone)} ${r.note?'· '+r.note.slice(0,55):''}</small>
-   <div style="margin-top:4px"><button class="mini sec" data-o="${i}">Открыть</button>
-   <button class="mini sec" data-s="${i}">Как Б</button>
-   <button class="mini sec" data-d="${i}">✕</button></div>`;dbList.appendChild(el);});
- dbList.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>fill(getDB()[+b.dataset.o]));
- dbList.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{fillB(getDB()[+b.dataset.s]);
-  mode='syn';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
-  mSyn.classList.add('active');synBox.style.display='block';run();toast('Загружен как Кверент Б');});
- dbList.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const a=getDB();a.splice(+b.dataset.d,1);if(setDB(a)){renderDB();refreshSynPick();}});
+ const d=all.map((r,i)=>({r,i})).filter(({r})=>r&&typeof r==='object'&&
+  [r.name,r.city,r.note,r.qText].map(v=>String(v??'')).join(' ').toLowerCase().includes(q));
+ cnt.textContent=all.length;dbList.replaceChildren();
+ d.forEach(({r,i})=>{const el=document.createElement('div');el.className='item';
+  const heading=document.createElement('b');heading.textContent=String(r.name||'Без имени');
+  const cityBadge=document.createElement('span');cityBadge.className='badge';cityBadge.textContent=String(r.city||'');
+  const details=document.createElement('small');
+  const note=typeof r.note==='string'?r.note:'';
+  details.textContent=[r.date,r.time,resolvedZone(String(r.city||''),r.timeZone),note? '· '+note.slice(0,55):''].filter(Boolean).join(' ');
+  el.append(heading,document.createTextNode(' '),cityBadge,details);
+  const actions=document.createElement('div');actions.style.marginTop='4px';
+  const openButton=document.createElement('button');openButton.className='mini sec';openButton.textContent='Открыть';
+  openButton.onclick=()=>fill(getDB()[i]);
+  const synButton=document.createElement('button');synButton.className='mini sec';synButton.textContent='Как Б';
+  synButton.onclick=()=>{const record=getDB()[i];if(!record)return;fillB(record);
+   mode='syn';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
+   mSyn.classList.add('active');synBox.style.display='block';run();toast('Загружен как Кверент Б');};
+  const deleteButton=document.createElement('button');deleteButton.className='mini sec';deleteButton.textContent='✕';
+  deleteButton.onclick=()=>{const records=getDB();records.splice(i,1);if(setDB(records)){renderDB();refreshSynPick();}};
+  actions.append(openButton,synButton,deleteButton);el.append(actions);dbList.append(el);});
  refreshSynPick();}
 function fill(r){Object.keys(r).forEach(k=>{if($(k))$(k).value=r[k]??''});
  timeZone.value=resolvedZone(r.city,r.timeZone);run();}
@@ -717,6 +724,11 @@ function applyImport(txt){try{const o=JSON.parse(txt);if(o?.app&&o.app!=="astrov
  const m=new Map(getDB().map(x=>[recordKey(x),x]));arr.forEach(x=>m.set(recordKey(x),x));
  const merged=[...m.values()];if(!setDB(merged))return;renderDB();toast('Импортировано '+arr.length+'; в базе '+merged.length);}catch(e){toast('Импорт отменён: '+e.message);}}
 function importPaste(){const t=prompt('Вставьте JSON базы:');if(t)applyImport(t);}
+$('impFile').onchange=()=>{const file=$('impFile').files?.[0];if(!file)return;
+ const reader=new FileReader();reader.onload=()=>{try{applyImport(String(reader.result||''));}
+  finally{$('impFile').value='';}};
+ reader.onerror=()=>{toast('Не удалось прочитать файл резервной копии');$('impFile').value='';};
+ reader.readAsText(file);};
 
 /* ================= ОРБЫ ================= */
 function renderOrbs(){const box=orbEditor;box.innerHTML='',keys=new Set();
