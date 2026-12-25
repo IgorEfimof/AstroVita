@@ -308,3 +308,32 @@ test("transit panel has independent date, time, city, timezone and coordinate fi
   assert.match(html, /placidus\(jd,tr\.lat,tr\.lon\)/);
   assert.match(html, /chart\.timing='transit'/);
 });
+
+const clientPhaseFunction = extractFunction(html, "clientPhase");
+
+test("transit phase wording is relative to the selected date, not the current day", () => {
+  const sandbox = {};
+  vm.runInNewContext(clientPhaseFunction, sandbox);
+  assert.match(sandbox.clientPhase("applying"), /На выбранную дату/);
+  assert.match(sandbox.clientPhase("exact"), /В выбранный момент/);
+  assert.match(sandbox.clientPhase("separating"), /К выбранному моменту/);
+  assert.doesNotMatch(sandbox.clientPhase("applying"), /сейчас/i);
+});
+
+const preciseEventsFunction = extractFunction(html, "preciseEvents");
+
+test("transit event calendar starts at the selected transit Julian date", () => {
+  const calls = [];
+  const sandbox = {
+    PLANETS: [{ k: "SUN" }],
+    DEF_ASPECTS: [{ deg: 0, sym: "☌", name: "Соединение" }],
+    AstroAspectEvents: { findExactAspectEvents: args => { calls.push(args); return []; } },
+    planetPos: () => ({ lon: 12, spd: 0 }),
+    localTimeAtJD: () => ({ date: "2027-01-01", time: "12:00" })
+  };
+  vm.runInNewContext(preciseEventsFunction, sandbox);
+  sandbox.preciseEvents({ pos: [{ k: "MOON", lon: 12 }] }, 59.9, 30.3, "Europe/Moscow", 2, 2461400.25);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].startJD, 2461400.25);
+  assert.equal(calls[0].endJD, 2461402.25);
+});
