@@ -543,10 +543,10 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   const label=fmt(p.lon)+(p.rx?' ℞':'');
   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
   const glyph=(PLANETS.find(z=>z.k===p.k)?.n||p.n).split(' ')[0];
-  ctx.font="bold 17px sans-serif";
-  const labelHalf=ctx.measureText(label).width/2+5,labelHeight=11;
-  ctx.font="bold 30px serif";
-  const glyphHalf=Math.max(ctx.measureText(glyph).width/2+3,isNode?18:0),glyphHeight=isNode?19:18;
+  ctx.font="bold 18px sans-serif";
+  const labelHalf=ctx.measureText(label).width/2+6,labelHeight=13;
+  ctx.font="bold 32px serif";
+  const glyphHalf=Math.max(ctx.measureText(glyph).width/2+4,isNode?20:0),glyphHeight=isNode?21:20;
   let lane=0,bestScore=Infinity;
   for(let j=0;j<laneItems.length;j++){
    const glyphRadius=R-92-j*24,labelRadius=glyphRadius-31;
@@ -572,12 +572,14 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   const col=p.k===hi?v('--asc'):(isNode?v('--node'):(p.rx?v('--rx'):v('--planet')));
   ctx.save();
   if(p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
-  if(isNode){ctx.beginPath();ctx.arc(pp.x,pp.y,18,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.8;ctx.stroke();ctx.globalAlpha=1;}
-  ctx.fillStyle=col;ctx.font="bold 30px serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(glyph,pp.x,pp.y);
+  if(isNode){ctx.beginPath();ctx.arc(pp.x,pp.y,20,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.8;ctx.stroke();ctx.globalAlpha=1;}
+  ctx.font="bold 32px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(glyph,pp.x,pp.y);
+  ctx.fillStyle=col;ctx.fillText(glyph,pp.x,pp.y);
   ctx.restore();
-  ctx.fillStyle=col;ctx.font="bold 17px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(label,lp.x,lp.y);
+  ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(label,lp.x,lp.y);
+  ctx.fillStyle=col;ctx.fillText(label,lp.x,lp.y);
  });
  if(ov)ov.pos.forEach(p=>{
   const pp=point(p.lon,R-18);
