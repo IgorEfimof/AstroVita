@@ -463,11 +463,17 @@ function clientJoinAreas(items){
  if(unique.length===2)return unique[0]+' и '+unique[1];
  return unique.slice(0,-1).join(', ')+' и '+unique[unique.length-1];
 }
+function clientAreaFocus(context){
+ if(!context||!context.area)return'основная жизненная область не определена';
+ const secondary=(context.managed||[]).filter(area=>area&&area!==context.area);
+ return 'в первую очередь — '+context.area+
+  (secondary.length?'; дополнительно связаны '+clientJoinAreas(secondary)+'':'');
+}
 function clientTransitStory(x,natal){
  const moving=x.b,base=x.a,tc=clientPlanetContext(moving,natal),nc=clientPlanetContext(base,natal);
  if(!tc||!nc)return'Для этой связи недостаточно данных, чтобы составить надёжное жизненное объяснение.';
- const related=clientJoinAreas([tc.area,...tc.managed]);
- const natalRelated=clientJoinAreas([nc.area,...nc.managed]);
+ const related=clientAreaFocus(tc);
+ const natalRelated=clientAreaFocus(nc);
  const phase=clientPhase(x.motion);
  const link=clientAspectLink(x.asp.deg);
  const style='Действовать здесь лучше '+tc.style+'.';
@@ -478,8 +484,8 @@ function clientTransitStory(x,natal){
    :x.asp.deg===120
     ?' Практический смысл — опереться на уже работающий опыт и перенести удачное решение из одной области в другую.'
     :' Практический смысл — внимательно отследить, как одно решение меняет сразу несколько сторон жизни.';
- return phase+' '+tc.role.subject.charAt(0).toUpperCase()+tc.role.subject.slice(1)+' выходит на первый план в делах, связанных с '+related+'. '+tc.role.action.charAt(0).toUpperCase()+tc.role.action.slice(1)+'. '+
-  'Одновременно затрагивается ваша способность '+nc.role.action+' — она проявляется в вопросах '+natalRelated+'. В привычной манере вы решаете их '+nc.style+'. '+link+' '+style+bridge;
+ return phase+' '+tc.role.subject.charAt(0).toUpperCase()+tc.role.subject.slice(1)+' выходит на первый план: '+related+'. '+tc.role.action.charAt(0).toUpperCase()+tc.role.action.slice(1)+'. '+
+  'Одновременно затрагивается ваша способность '+nc.role.action+' — её жизненная область: '+natalRelated+'. В привычной манере вы решаете эти вопросы '+nc.style+'. '+link+' '+style+bridge;
 }
 function natalNarrative(ch){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
