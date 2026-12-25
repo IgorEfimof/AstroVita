@@ -1047,10 +1047,14 @@ test("chart runner validates both people and forecast target dates before calcul
 
 test("client database rejects impossible dates, blank or out-of-range coordinates and invalid zones", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  const validation=html.match(/function validatedBirthJD\\(r,label='А'\\)\\{[\\s\\S]*?\\n\\}/);
-  const record=html.match(/const validRecord=r=>\\{[\\s\\S]*?\\n\\};/);
-  assert.ok(validation,"birth validator must exist");
-  assert.ok(record,"database record validator must exist");
+  const validationStart=html.indexOf("function validatedBirthJD(");
+  const validationEnd=html.indexOf("\n}",validationStart)+2;
+  const recordStart=html.indexOf("const validRecord=");
+  const recordEnd=html.indexOf("\n};",recordStart)+3;
+  assert.ok(validationStart>=0&&validationEnd>validationStart,"birth validator must exist");
+  assert.ok(recordStart>=0&&recordEnd>recordStart,"database record validator must exist");
+  const validationSource=html.slice(validationStart,validationEnd);
+  const recordSource=html.slice(recordStart,recordEnd);
   const validRecordFn=vm.runInNewContext(`
     const resolvedZone=(city,zone)=>zone||"Europe/Moscow";
     const localJD=(y,m,d,hh,mm,zone)=>{
@@ -1060,8 +1064,8 @@ test("client database rejects impossible dates, blank or out-of-range coordinate
       new Intl.DateTimeFormat("en",{timeZone:zone}).format(date);
       return 2460000.5;
     };
-    ${validation[0]}
-    ${record[0]}
+    ${validationSource}
+    ${recordSource}
     validRecord;
   `);
   const valid={date:"2000-02-29",time:"12:00",lat:56.9,lon:40.9,city:"Иваново"};
