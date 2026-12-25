@@ -975,6 +975,7 @@ function theme(t){
   ['light','dark','grey'].forEach(name=>{const b=$('theme'+name[0].toUpperCase()+name.slice(1));if(!b)return;const active=name===t;b.classList.toggle('menu-active',active);b.setAttribute('aria-pressed',String(active));});
   if(last)draw(last.ch,last.ov,last.sig,last.chB);
  }
+theme(document.documentElement.dataset.theme||'light');
 function exportPNG(){const a=document.createElement('a');a.download=`vitasfera_${name.value||'chart'}.png`;a.href=cv.toDataURL('image/png');a.click();}
 
 PLANETS.forEach(p=>{
