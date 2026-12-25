@@ -20,9 +20,9 @@ const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const aspectFunction = extractFunction(html, "aspectsOf");
 
 function runAspects(A, B, selectedMode = "transit") {
+  B.timing = selectedMode;
   const context = {
     AstroAspects: { aspectMotion },
-    mode: selectedMode,
     nodeAspectsEnabled: true,
     DEF_ASPECTS: [{ deg: 90, sym: "□" }],
     orbFor: () => 10
@@ -33,7 +33,7 @@ function runAspects(A, B, selectedMode = "transit") {
 
 test("transit phase treats the natal point as stationary, regardless of birth speed", () => {
   const natal = { pos: [{ k: "MARS", lon: 0, spd: 13 }] };
-  const transit = { pos: [{ k: "SUN", lon: 87, spd: 1 }] };
+  const transit = { timing: "transit", pos: [{ k: "SUN", lon: 87, spd: 1 }] };
   const [actual] = runAspects(natal, transit);
   const expected = aspectMotion({ lon: 0, spd: 0 }, { lon: 87, spd: 1 }, 90);
   assert.equal(actual.motion, "applying");
@@ -43,7 +43,7 @@ test("transit phase treats the natal point as stationary, regardless of birth sp
 
 test("near-peak flag does not overwrite the applying phase or claim exactness", () => {
   const natal = { pos: [{ k: "MARS", lon: 0, spd: -9 }] };
-  const transit = { pos: [{ k: "SUN", lon: 89.2, spd: 1 }] };
+  const transit = { timing: "transit", pos: [{ k: "SUN", lon: 89.2, spd: 1 }] };
   const [actual] = runAspects(natal, transit);
   assert.equal(actual.motion, "applying");
   assert.equal(actual.nearExact, true);
@@ -51,7 +51,7 @@ test("near-peak flag does not overwrite the applying phase or claim exactness", 
 
 test("separating phase remains separating when the peak is close behind", () => {
   const natal = { pos: [{ k: "MARS", lon: 0, spd: 20 }] };
-  const transit = { pos: [{ k: "SUN", lon: 90.8, spd: 1 }] };
+  const transit = { timing: "transit", pos: [{ k: "SUN", lon: 90.8, spd: 1 }] };
   const [actual] = runAspects(natal, transit);
   assert.equal(actual.motion, "separating");
   assert.equal(actual.nearExact, true);
