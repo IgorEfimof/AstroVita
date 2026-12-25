@@ -1194,6 +1194,27 @@ test("transit wheel uses fixed natal and transit planet tracks, direct aspect en
 });
 
 
+
+test("transit aspects compare transit planets only against natal planets", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const match=html.match(/function aspectsOf\\(A,B=null\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match,"shared aspect calculation must exist");
+  const calculate=vm.runInNewContext("("+match[0]+")",{
+    DEF_ASPECTS:[{deg:0,sym:"☌",name:"Соединение"}],
+    nodeAspectsEnabled:true,
+    AstroAspects:{aspectMotion:()=>({orbDeg:0,applying:false,motion:"separating"})},
+    orbFor:()=>8
+  });
+  const natal=[{k:"SUN",lon:10,n:"Солнце"},{k:"MOON",lon:20,n:"Луна"}];
+  const transit=[{k:"MARS",lon:30,n:"Марс"},{k:"VENUS",lon:40,n:"Венера"}];
+  const result=calculate({pos:natal},{pos:transit});
+  assert.equal(result.length,4,"two natal and two transit planets produce four cross-chart aspects");
+  assert.ok(result.every(x=>natal.includes(x.a)&&transit.includes(x.b)),
+    "every transit aspect must connect a natal planet to a transit planet");
+  assert.ok(!result.some(x=>transit.includes(x.a)&&transit.includes(x.b)),
+    "transit-to-transit aspects must never be returned");
+});
+
 test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boundaries", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   const block=html.match(/const EGYPTIAN_BOUNDS=[\s\S]*?function dignityRulersAt\(lon,day\)\{[\s\S]*?\n\}/);
