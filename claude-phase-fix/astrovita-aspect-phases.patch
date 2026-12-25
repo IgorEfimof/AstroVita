@@ -1,0 +1,156 @@
+diff --git a/index.html b/index.html
+index 6f0f9d8..7bf3e96 100644
+--- a/index.html
++++ b/index.html
+@@ -833,12 +833,12 @@ function orbFor(a,b,deg){const k=[a,b].sort().join('|');
+  return c!=null?+c:DEF_ASPECTS.find(x=>x.deg===deg).orb;}
+ const aspectColor=deg=>deg===0?'var(--aspect-conj)':(deg===60||deg===120?'var(--aspect-good)':'var(--aspect-bad)');
+ function aspectMotionText(x){
+- return x.motion==='applying'?'сходящийся':x.motion==='separating'?'расходящийся':
++ return x.motion==='none'?'не оценивается':x.motion==='applying'?'сходящийся':x.motion==='separating'?'расходящийся':
+   x.motion==='exact'?'точный':x.motion==='ambiguous'?'направление неоднозначно':
+   x.motion==='stationary'?'без относительного движения':'не определено';
+ }
+ function aspectMotionHtml(x){
+- return x.motion==='applying'?'<span class="apply">→ Сходится</span>':
++ return x.motion==='none'?'—':x.motion==='applying'?'<span class="apply">→ Сходится</span>':
+   x.motion==='separating'?'<span class="sep">← Расходится</span>':
+   x.motion==='exact'?'<b>Точный</b>':
+   x.motion==='ambiguous'?'Неоднозначно':'Стационарный';
+@@ -848,14 +848,32 @@ function aspectOrbQuality(x){
+  return ratio<=.2?'очень точный':ratio<=.4?'точный':ratio<=.7?'умеренный':'широкий';
+ }
+ let nodeAspectsEnabled=localStorage.getItem('astrovita_node_aspects')!=='0';
++// Движение аспекта зависит от того, что именно наложено на натальную карту (B.timing).
+ function aspectsOf(A,B=null){
++ const timing=B?B.timing||'transit':'natal';
++ const SOLAR_ARC_DEG_PER_DAY=0.9856;
++ const EXACT_WINDOW_DAYS=1,EXACT_WINDOW_MAX_DEG=1;
++ function aspectState(p,q,deg,timing){
++  // Натальные точки неподвижны. В натальной карте учитываются обе скорости рождения.
++  const base=timing==='natal'?p:{lon:p.lon,spd:0};
++  // В солнечной дуге все точки движутся вперёд с одной скоростью.
++  const moving=timing==='solar'?{lon:q.lon,spd:SOLAR_ARC_DEG_PER_DAY}:q;
++  const state=AstroAspects.aspectMotion(base,moving,deg);
++  // Синастрия сравнивает две неподвижные карты.
++  if(timing==='synastry')return{orbDeg:state.orbDeg,applying:false,motion:'none'};
++  // Транзит считается точным за сутки до и после точного угла, но не дальше 1°.
++  if(timing==='transit'&&(state.motion==='applying'||state.motion==='separating')&&
++     state.orbDeg<=Math.min(Math.abs(q.spd)*EXACT_WINDOW_DAYS,EXACT_WINDOW_MAX_DEG))
++   return{orbDeg:state.orbDeg,applying:false,motion:'exact'};
++  return state;
++ }
+  const left=A.pos,right=B?B.pos:A.pos,out=[];
+  left.forEach(p=>right.forEach(q=>{
+   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE'||q.k==='NORTH_NODE'||q.k==='SOUTH_NODE';
+   if(isNode&&!nodeAspectsEnabled)return;
+   if(!B&&p.k>=q.k)return;
+   for(const asp of DEF_ASPECTS){
+-   const state=AstroAspects.aspectMotion(p,q,asp.deg);
++   const state=aspectState(p,q,asp.deg,timing);
+    const o=orbFor(p.k,q.k,asp.deg);
+    if(state.orbDeg<=o){
+     out.push({a:p,b:q,asp,orb:state.orbDeg.toFixed(1),
+@@ -1436,7 +1454,7 @@ function run(){
+  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
+ 
+  if(mode==='transit'){
+-  ov=placidus(nowJD(),r.lat,r.lon);
++  ov=placidus(nowJD(),r.lat,r.lon);ov.timing='transit';
+   title='Транзит → Натальная';}
+  else if(mode==='horar'){title='Хорарная карта';
+   if(r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
+@@ -1450,8 +1468,8 @@ function run(){
+   const[ty,tm,td]=tgt.split('-').map(Number);let tjd;
+   try{tjd=localJD(ty,tm,td,12,0,r.timeZone);}catch(e){toast('Проверьте дату прогноза: '+e.message);return;}
+   const years=(tjd-ch.jd)/365.2422;
+-  if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);title=`Прогрессия · ${years.toFixed(2)} лет`;}
+-  else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));
++  if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);ov.timing='progression';title=`Прогрессия · ${years.toFixed(2)} лет`;}
++  else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));ov.timing='solar';
+    ov.pos.forEach(p=>p.lon=norm(p.lon+arc));ov.ASC=norm(ch.ASC+arc);ov.DSC=norm(ov.ASC+180);
+    ov.MC=norm(ch.MC+arc);ov.IC=norm(ov.MC+180);ov.houses=ov.houses.map(x=>norm(x+arc));
+    title=`Солнечная дуга · ${arc.toFixed(2)}° (${years.toFixed(1)} лет)`;}}
+@@ -1459,7 +1477,7 @@ function run(){
+   rB=currentB();const validatedB=validatedBirthJD(rB,'Б');
+   if(validatedB.error){toast(validatedB.error);return;}
+   chB=placidus(validatedB.jd,rB.lat,rB.lon);
+-  synAl=aspectsOf(ch,chB);
++  synAl=aspectsOf(ch,{...chB,timing:'synastry'});
+   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
+  }
+  last={ch,ov,sig,title,r,chB,rB,synAl,eventCache:{}};draw(ch,ov,hi,chB);
+@@ -1529,7 +1547,7 @@ function run(){
+   synAl.sort((a,b)=>Number(a.orb)-Number(b.orb)).forEach(x=>s+=`<tr><td>${x.a.n.split(' ')[0]} → ${x.b.n.split(' ')[0]}</td>
+    <td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.asp.sym} <small>${x.asp.name}</small></td>
+    <td><b>${x.orb}°</b> <small>· ${aspectOrbQuality(x)}</small></td><td>${aspectMotionHtml(x)}</td></tr>`);
+-  s+='</table><div class="shp">Сначала показаны наиболее точные аспекты. Направление движения отражает, приближается ли пара к точному углу или уже удаляется от него.</div>';synOut.innerHTML=s;
++  s+='</table><div class="shp">Сначала показаны наиболее точные аспекты. В синастрии сравниваются две карты рождения, поэтому сходимость и расхождение не оцениваются.</div>';synOut.innerHTML=s;
+  }else synResult.style.display='none';
+ 
+  /* Дополнительные вычисления не запускаются при построении карты.
+diff --git a/tests/index-aspect-motion.test.mjs b/tests/index-aspect-motion.test.mjs
+new file mode 100644
+index 0000000..140ab73
+--- /dev/null
++++ b/tests/index-aspect-motion.test.mjs
+@@ -0,0 +1,59 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import vm from "node:vm";
++
++// Загружаем настоящие функции из index.html, чтобы проверять то, что видит пользователь.
++const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
++const html = read("../index.html");
++const between = (from, to) => {
++  const start = html.indexOf(from), end = html.indexOf(to, start);
++  assert.ok(start >= 0 && end > start, "не найден фрагмент: " + from);
++  return html.slice(start, end);
++};
++const context = { localStorage: { getItem: () => null, setItem() {} } };
++vm.createContext(context);
++vm.runInContext(read("../astro-engine/aspects-browser.js"), context);
++vm.runInContext(between("const DEF_ASPECTS=[", "const fmt="), context);
++vm.runInContext(between("function orbFor(", "const aspectColor="), context);
++vm.runInContext(between("let nodeAspectsEnabled=", "/* ================= 📈"), context);
++
++const natal = (lon, spd) => ({ pos: [{ k: "MARS", lon, spd }] });
++const overlay = (lon, spd, timing) => ({ timing, pos: [{ k: "SUN", lon, spd }] });
++const motion = (a, b) => context.aspectsOf(a, b)[0].motion;
++
++test("транзит: скорость натальной планеты не влияет на фазу", () => {
++  for (const birthSpeed of [13, 0.6, -0.4]) {
++    assert.equal(motion(natal(0, birthSpeed), overlay(87, 1, "transit")), "applying");
++    assert.equal(motion(natal(0, birthSpeed), overlay(93, 1, "transit")), "separating");
++    assert.equal(motion(natal(0, birthSpeed), overlay(93, -1, "transit")), "applying");
++  }
++});
++
++test("транзит: окно точной фазы — сутки, но не более 1 градуса", () => {
++  assert.equal(motion(natal(0, 1), overlay(89.2, 1, "transit")), "exact");
++  assert.equal(motion(natal(0, 1), overlay(90.8, 1, "transit")), "exact");
++  assert.equal(motion(natal(0, 1), overlay(88.5, 1, "transit")), "applying");
++  assert.equal(motion(natal(0, 1), overlay(88.5, 13, "transit")), "applying");
++  assert.equal(motion(natal(0, 1), overlay(89.5, 0.03, "transit")), "applying");
++});
++
++test("солнечная дуга движется вперёд независимо от скоростей рождения", () => {
++  assert.equal(motion(natal(0, 13), overlay(89, -0.4, "solar")), "applying");
++  assert.equal(motion(natal(0, 13), overlay(91, -0.4, "solar")), "separating");
++});
++
++test("синастрия не получает фазу", () => {
++  assert.equal(motion(natal(0, 1), overlay(87, 1, "synastry")), "none");
++});
++
++test("натальная карта по-прежнему учитывает обе скорости", () => {
++  const chart = { pos: [{ k: "MARS", lon: 0, spd: 0.6 }, { k: "SUN", lon: 87, spd: 1 }] };
++  assert.equal(context.aspectsOf(chart)[0].motion, "applying");
++});
++
++test("run() помечает тип каждой накладываемой карты", () => {
++  for (const timing of ["transit", "progression", "solar", "synastry"]) {
++    assert.match(html, new RegExp("timing[=:]'" + timing + "'"));
++  }
++});
