@@ -989,3 +989,22 @@ test("orb graph offers all five supported aspects exactly once", async () => {
   assert.match(init,/DEF_ASPECTS\.forEach\(a=>gA\.appendChild\(new Option\(\x60\$\{a\.sym\} \$\{a\.name\}\x60,a\.deg\)\)\);/);
   assert.doesNotMatch(init,/gA\.appendChild\(new Option\(\x60\$\{DEF_ASPECTS\[0\]/);
 });
+
+test("house assignment handles the 0-degree boundary for every Placidus house", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const match=html.match(/function houseOf\(l,h\)\{[\s\S]*?\n\}/);
+  assert.ok(match,"houseOf function must exist");
+  const houseOf=vm.runInNewContext(`(${match[0]})`,{norm:a=>((a%360)+360)%360});
+  const cusps=[350,20,50,80,110,140,170,200,230,260,290,320];
+  for(let i=0;i<12;i++) {
+    const start=cusps[i],end=cusps[(i+1)%12],span=((end-start+360)%360);
+    const middle=(start+span/2)%360;
+    assert.equal(houseOf(start,cusps),i+1,`cusp ${i+1} must begin its own house`);
+    assert.equal(houseOf(middle,cusps),i+1,`middle of house ${i+1} must remain in that house`);
+  }
+  assert.equal(houseOf(355,cusps),1,"longitude just before 0° belongs to house I");
+  assert.equal(houseOf(0,cusps),1,"0° belongs to house I when its cusp is 350°");
+  assert.equal(houseOf(10,cusps),1,"longitude just after 0° belongs to house I");
+  assert.equal(houseOf(20,cusps),2,"the next cusp begins house II");
+  assert.equal(houseOf(360,cusps),1,"360° is normalized to 0°");
+});
