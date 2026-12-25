@@ -1192,3 +1192,25 @@ test("transit wheel uses fixed natal and transit planet tracks, direct aspect en
     "Воздух</span><span><i class=\"water\"></i>Вода"
   ]) assert.ok(html.includes(fragment), `Missing transit wheel feature: ${fragment}`);
 });
+
+
+test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boundaries", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const block=html.match(/const EGYPTIAN_BOUNDS=[\\s\\S]*?function dignityRulersAt\\(lon,day\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(block,"traditional dignity tables and lookup functions must exist");
+  const helpers=vm.runInNewContext(block[0]+";
+    ({egyptianTermRuler,chaldeanFaceRuler})",{
+      norm:value=>((value%360)+360)%360,
+      SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
+      MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
+      PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}]
+    });
+  assert.equal(helpers.egyptianTermRuler(5.999),5,"Aries first Egyptian term is Jupiter");
+  assert.equal(helpers.egyptianTermRuler(6),3,"Aries Venus term begins at 6°");
+  assert.equal(helpers.egyptianTermRuler(12),1,"Aries Mercury term begins at 12°");
+  assert.equal(helpers.egyptianTermRuler(359.999),6,"Pisces final Egyptian term is Saturn");
+  assert.equal(helpers.chaldeanFaceRuler(0),4,"Aries first face is Mars");
+  assert.equal(helpers.chaldeanFaceRuler(10),2,"Aries second face is Sun");
+  assert.equal(helpers.chaldeanFaceRuler(20),3,"Aries third face is Venus");
+  assert.equal(helpers.chaldeanFaceRuler(359.999),4,"Pisces third face is Mars");
+});
