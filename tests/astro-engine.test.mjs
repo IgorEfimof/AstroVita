@@ -879,6 +879,48 @@ test("client record identity does not collide when fields contain separators", a
     key({name:"A",date:"B|C",time:"10:00",city:"X"}));
 });
 
+test("client database import is atomic, merges records, and preserves unreadable storage", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const dbStart=html.indexOf("let dbReadFailed=false;");
+  const keyStart=html.indexOf("const recordKey=",dbStart);
+  const keyEnd=html.indexOf("\n",keyStart);
+  const importStart=html.indexOf("function applyImport(txt)",keyEnd);
+  const importEnd=html.indexOf("\nfunction importPaste()",importStart);
+  assert.ok(dbStart>=0&&keyStart>dbStart&&keyEnd>keyStart&&importEnd>importStart);
+  const source=`
+    const KEY="test-db";
+    let writes=0;
+    const messages=[];
+    const storage={value:initial,getItem(){return this.value;},setItem(k,v){writes++;this.value=v;}};
+    const localStorage=storage;
+    const toast=value=>messages.push(value);
+    const renderDB=()=>{};
+    const validRecord=value=>!!value&&value.valid===true;
+    ${html.slice(dbStart,keyStart)}
+    ${html.slice(keyStart,keyEnd)}
+    ${html.slice(importStart,importEnd)}
+    ({applyImport,storage,get writes(){return writes;},messages});
+  `;
+  const createHarness=initial=>vm.runInNewContext(source,{initial});
+  const existing={name:"Иван",date:"2000-01-01",time:"12:00",city:"Иваново",valid:true,note:"старое"};
+  const update={...existing,note:"обновлено"};
+  const added={name:"Анна",date:"2001-02-03",time:"09:30",city:"Москва",valid:true};
+  const merged=createHarness(JSON.stringify([existing]));
+  merged.applyImport(JSON.stringify({app:"astrovita",db:[update,added]}));
+  assert.equal(merged.writes,1);
+  assert.deepEqual(JSON.parse(merged.storage.value).map(x=>x.note||x.name),["обновлено","Анна"]);
+  const invalid=createHarness(JSON.stringify([existing]));
+  const original=invalid.storage.value;
+  invalid.applyImport(JSON.stringify({app:"astrovita",db:[added,{valid:false}]}));
+  assert.equal(invalid.writes,0);
+  assert.equal(invalid.storage.value,original);
+  const damaged=createHarness("{not valid JSON");
+  const damagedOriginal=damaged.storage.value;
+  damaged.applyImport(JSON.stringify({app:"astrovita",db:[added]}));
+  assert.equal(damaged.writes,0);
+  assert.equal(damaged.storage.value,damagedOriginal);
+});
+
 test("client database backup validates imports and reports storage failures", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
