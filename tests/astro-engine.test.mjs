@@ -883,7 +883,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
   assert.match(html,/ASC \\+ куспид VIII дома − Луна/);
   assert.match(html,/Куспид VIII дома:/);
   assert.match(html,/Луна:/);
-  assert.match(html,/const p=point\\(deathLot\\.lon,R-82\\)/);
+  assert.match(html,/const p=point\\(deathLot\\.lon,140\\)/);
   assert.match(html,/ctx\\.fillText\\("✧",p\\.x,p\\.y\\)/);
   assert.match(html,/Арабский жребий · Смерти/);
   assert.match(html,/не прогноз продолжительности жизни или даты смерти/);
