@@ -454,7 +454,8 @@ function dignityRulersAt(lon,day){
 function hylegAspect(p,q){
  const d=Math.abs(signedAngle(p.lon-q.lon));
  const best=DEF_ASPECTS.map(a=>({aspect:a,orb:Math.abs(d-a.deg)})).sort((a,b)=>a.orb-b.orb)[0];
- return best&&best.orb<=8?{planet:q,aspect:best.aspect,orb:best.orb}:null;
+ const limit=best?orbFor(p.k,q.k,best.aspect.deg):0;
+ return best&&best.orb<=limit?{planet:q,aspect:best.aspect,orb:best.orb,limit}:null;
 }
 
 const PLANETARY_YEARS={
