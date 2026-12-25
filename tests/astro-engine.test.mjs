@@ -1196,7 +1196,7 @@ test("transit wheel uses fixed natal and transit planet tracks, direct aspect en
 
 test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boundaries", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  const block=html.match(/const EGYPTIAN_BOUNDS=[\\s\\S]*?function dignityRulersAt\\(lon,day\\)\\{[\\s\\S]*?\\n\\}/);
+  const block=html.match(/const EGYPTIAN_BOUNDS=[\s\S]*?function dignityRulersAt\(lon,day\)\{[\s\S]*?\n\}/);
   assert.ok(block,"traditional dignity tables and lookup functions must exist");
   const helpers=vm.runInNewContext(block[0]+";({egyptianTermRuler,chaldeanFaceRuler})",{
       norm:value=>((value%360)+360)%360,
