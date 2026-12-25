@@ -760,7 +760,7 @@ function fill(r){Object.keys(r).forEach(k=>{if($(k))$(k).value=r[k]??''});
 function fillB(r){synName.value=r.name||'';synDate.value=r.date;synTime.value=r.time;
  synCity.value=r.city||'Иваново';synLat.value=r.lat;synLon.value=r.lon;
  synTimeZone.value=resolvedZone(r.city,r.timeZone);}
-function current(){return{name:name.value,date:date.value,time:time.value,city:citySearch.value,
+function current(){return{name:$('name').value.trim(),date:date.value,time:time.value,city:citySearch.value,
  timeZone:resolvedZone(citySearch.value,timeZone.value),lat:lat.value.trim()===''?NaN:Number(lat.value),lon:lon.value.trim()===''?NaN:Number(lon.value),
  qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
@@ -1000,7 +1000,7 @@ function theme(t){
   if(last)draw(last.ch,last.ov,last.sig,last.chB);
  }
 theme(document.documentElement.dataset.theme||'light');
-function exportPNG(){const a=document.createElement('a');a.download=`vitasfera_${name.value||'chart'}.png`;a.href=cv.toDataURL('image/png');a.click();}
+function exportPNG(){const a=document.createElement('a');a.download=`vitasfera_${$('name').value.trim()||'chart'}.png`;a.href=cv.toDataURL('image/png');a.click();}
 
 PLANETS.forEach(p=>{
  gT.appendChild(new Option(p.n,p.k));gN.appendChild(new Option(p.n,p.k));
