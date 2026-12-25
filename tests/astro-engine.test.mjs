@@ -887,6 +887,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     "const p=point(deathLot.lon,140)",
     'ctx.fillText("✧",p.x,p.y)',
     "Арабский жребий · Смерти",
+    '<b class="legend-lot">✧</b> Жребий Смерти',
     "не прогноз продолжительности жизни или даты смерти",
     "АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ"
   ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
