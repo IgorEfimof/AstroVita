@@ -795,9 +795,6 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  }
 
  [ch.ASC,ch.DSC].forEach((L,k)=>{
-  const p=point(L,R-48);
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(p.x,p.y);
-  ctx.strokeStyle=v('--asc');ctx.lineWidth=3;ctx.stroke();
   const lab=point(L,R+22);
   ctx.fillStyle=v('--asc');ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(k?'DSC':'ASC',lab.x,lab.y);
