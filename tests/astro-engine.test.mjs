@@ -1033,7 +1033,7 @@ test("birth input validation rejects incomplete and unsupported chart data befor
   assert.match(validate({...valid,lat:60.01}).error,/широта/);
   assert.match(validate({...valid,lon:180.01}).error,/долгота/);
   assert.match(validate({...valid,timeZone:"Invalid/Zone"}).error,/часовой пояс/);
-  assert.match(validate({...valid},"Б").error,/Б/);
+  assert.match(validate({...valid},'Б').error,/Б/);
 });
 
 test("chart runner validates both people and forecast target dates before calculation", async () => {
