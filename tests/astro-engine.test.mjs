@@ -850,6 +850,17 @@ test("new chart reset clears stale output and save distinguishes same-name birth
   assert.match(html,/x\.name===r\.name&&x\.date===r\.date&&x\.time===r\.time&&x\.city===r\.city/);
 });
 
+test("client database backup validates imports and reports storage failures", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/const getDB=\(\)=>\{try\{/);
+  assert.match(html,/const setDB=d=>\{try\{/);
+  assert.match(html,/const recordKey=r=>\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\]/);
+  assert.match(html,/arr\.some\(x=>!validRecord\(x\)\)/);
+  assert.match(html,/new Map\(getDB\(\)\.map\(x=>\[recordKey\(x\),x\]\)\)/);
+  assert.match(html,/x=>recordKey\(x\)===recordKey\(r\)/);
+  assert.match(html,/if\(!setDB\(merged\)\)return/);
+});
+
 test("aspect legend uses distinct line patterns matching the five supported aspects", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /class="legend-conj"/);
