@@ -347,8 +347,15 @@ const DEF_ASPECTS=[
 ];
 const fmt=l=>{const totalMinutes=Math.round(norm(l)*60)%(360*60),s=Math.floor(totalMinutes/1800),withinSign=totalMinutes%1800,d=Math.floor(withinSign/60),m=withinSign%60;
  return`${SIGNS[s]} ${String(d).padStart(2,'0')}°${String(m).padStart(2,'0')}′`;};
-function houseOf(l,h){for(let i=0;i<12;i++){const a=h[i],b=h[(i+1)%12];
- if(i<9?(l>=a&&l<b):(l>=a||l<b))return i+1;}return 1;}
+function houseOf(l,h){
+ if(!Number.isFinite(l)||!Array.isArray(h)||h.length!==12||!h.every(x=>Number.isFinite(x)))return 1;
+ const longitude=norm(l);
+ for(let i=0;i<12;i++){
+  const start=h[i],span=norm(h[(i+1)%12]-start),offset=norm(longitude-start);
+  if(span>0&&offset<span)return i+1;
+ }
+ return 1;
+}
 
 /* ================= АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ =================
    Основной используемый метод: ASC + куспид VIII дома − Луна.
