@@ -441,6 +441,21 @@ function natalNarrative(ch){
   paragraphs.push('Где это проявляется: управитель находится в '+rh+' доме — сфере '+houseNames[rh-1]+'. Здесь это означает: '+rulerActivity+'. Следовательно, именно через эту область человек проявляет качества своего восходящего знака и решает личные задачи. Сам управитель расположен в знаке '+signNames[rs]+', поэтому действует так: '+signTraits[rs]+'.');
   paragraphs.push((c.score>=3?'Положение управителя имеет существенную поддержку по достоинствам.':c.angular?'Управитель находится в угловом доме, поэтому его темы заметно влияют на жизненный путь.':'Управитель расположен в неугловом доме: его темы проявляются через повседневные дела и конкретные обстоятельства.')+' Это описание не означает, что вся жизнь сводится к этому дому: он показывает одну из главных дорог проявления личности.');
  }
+
+ const ruledHouses=k=>ch.houses.reduce((out,cusp,i)=>{
+  if(PLANETS[MOD_SIGN_RULER[signOf(cusp)]]?.k===k)out.push(i+1);
+  return out;
+ },[]);
+ const planetLabel={SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'};
+ paragraphs.push('ПЛАНЕТЫ В ДОМАХ: КТО И ГДЕ ДЕЙСТВУЕТ');
+ planets.forEach(p=>{
+  const h=houseOfPlanet(p),sg=signOf(p.lon),managed=ruledHouses(p.k);
+  const management=managed.length
+   ?' Кроме того, эта планета управляет '+managed.map(n=>n+' домом ('+houseNames[n-1]+')').join(' и ')+', поэтому её положение связывает эти жизненные темы с '+houseNames[h-1]+'.'
+   :' Для этой планеты в используемой системе не определено управление натальными домами.';
+  paragraphs.push(planetLabel[p.k]+': '+planetRoles[p.k]+'. Планета расположена в '+h+' доме — '+houseNames[h-1]+', поэтому её естественная функция проявляется прежде всего в этой сфере. Знак '+signNames[sg]+' задаёт манеру проявления: '+signTraits[sg]+'.'+management);
+ });
+
  const sun=byKey('SUN'),moon=byKey('MOON');
  if(sun&&moon){
   paragraphs.push('Воля и жизненные цели. Вам особенно важно '+planetHouse.SUN[houseOfPlanet(sun)-1]+'. Эта потребность выражена через знак '+signNames[signOf(sun.lon)]+' и соответствующую сферу жизни.');
@@ -496,7 +511,11 @@ function natalNarrative(ch){
    }else{
     text+='Таким образом, аспект связывает две конкретные области жизни: '+houseNames[ah-1]+' и '+houseNames[bh-1]+'. ';
    }
-   text+='Характер связи: '+(aspectText[x.asp.deg]||'темы этих планет взаимодействуют')+'.';
+   const ruledA=ruledHouses(a.k),ruledB=ruledHouses(b.k);
+   const managedA=ruledA.length?' Дополнительно '+aName+' управляет '+ruledA.map(n=>n+' домом ('+houseNames[n-1]+')').join(' и ')+'.':'';
+   const managedB=ruledB.length?' '+bName+' управляет '+ruledB.map(n=>n+' домом ('+houseNames[n-1]+')').join(' и ')+'.':'';
+   text+=managedA+managedB;
+   text+='Характер связи: '+(aspectText[x.asp.deg]||'темы этих планет взаимодействуют')+'. Таким образом, в интерпретации участвуют не только дома расположения планет, но и все сферы, которыми они управляют.';
    paragraphs.push(text);
   });
  }
@@ -594,7 +613,8 @@ function transitNarrative(natal,transit){
    x.asp.deg===90?'эти темы входят в противоречие: решение в одной сфере осложняет дела в другой':
    x.asp.deg===120?'одна из этих сфер естественно поддерживает другую':
    x.asp.deg===180?'эти сферы требуют согласования противоположных интересов':'эти темы вступают во взаимодействие';
-  const synthesis=' Практический смысл связи: '+transSubjects[moving.k]+' (транзитная планета) затрагивают '+houses[th-1]+', а также темы '+houseList(transitRulers)+'. Одновременно '+natalSubjects[base.k]+' натальной планеты проявляются через '+houses[nh-1]+' и темы '+houseList(natalRulers)+'. Иными словами, '+bridge+'. Событийная область задаётся домами, а планеты показывают, какие люди, функции или обстоятельства включены в процесс.';
+  const transDomain=houses[th-1],natalDomain=houses[nh-1];
+  const synthesis=' Практический смысл связи: транзитный '+planetLabel[moving.k]+' приносит '+transSubjects[moving.k]+' в натальную сферу '+transDomain+'. Поскольку транзитный '+planetLabel[moving.k]+' управляет '+houseList(transitRulers)+', одновременно затрагиваются и эти темы. Натальное '+planetLabel[base.k]+' обозначает '+natalSubjects[base.k]+' в сфере '+natalDomain+'; его управление связывает ситуацию также с темами '+houseList(natalRulers)+'. '+bridge.charAt(0).toUpperCase()+bridge.slice(1)+'. Следовательно, трактовать этот транзит нужно как взаимодействие конкретных сфер: '+transDomain+' — '+natalDomain+(transitRulers.length||natalRulers.length?'; с дополнительным участием домов, которыми управляют обе планеты':'')+'.';
   return transitLabel[moving.k]+' проходит по '+th+' дому натальной карты — '+houses[th-1]+'. Его естественная тема: '+planetMeaning[moving.k]+'. В знаке '+signNames[ts]+' действует '+signStyle[ts]+'. '+rulershipText(moving.k)+
    ' Он образует '+x.asp.name.toLowerCase()+' с '+natalLabel[base.k]+' в '+nh+' доме — '+houses[nh-1]+'. Натальная планета находится в знаке '+signNames[ns]+' и действует '+signStyle[ns]+'. Её естественная тема: '+planetMeaning[base.k]+'. '+rulershipText(base.k)+
    aspect+' '+phase(x)+synthesis;
