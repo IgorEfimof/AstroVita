@@ -531,14 +531,8 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.strokeStyle=d%30===0?v('--ink'):v('--muted');
   ctx.globalAlpha=d%30===0?1:d%10===0?.85:d%5===0?.65:.42;
   ctx.lineWidth=d%30===0?2.4:d%10===0?1.8:d%5===0?1.3:.8;ctx.stroke();
-  if(d%10===0){
-   // Числовые отметки остаются внутри зодиакального пояса,
-   // не смешиваясь с номерами домов во внутреннем кольце.
-   const label=point(d,R-56);
-   ctx.fillStyle=v('--muted');ctx.font="bold 12px sans-serif";
-   ctx.textAlign="center";ctx.textBaseline="middle";
-   ctx.fillText((d%30)+"°",label.x,label.y);
-  }
+  // Числовые подписи не дублируют знаки внутри круга:
+  // градусы куспидов домов будут показаны на отдельном внутреннем кольце.
  }
  ctx.globalAlpha=1;
 
@@ -548,7 +542,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R-48,a,b,true);ctx.closePath();
   ctx.fillStyle=v('--house');ctx.globalAlpha=i%2?.5:.12;ctx.fill();ctx.globalAlpha=1;
   ctx.strokeStyle=v('--line');ctx.lineWidth=1.2;ctx.stroke();
-  const mid=norm(L1+norm(L2-L1)/2),p=point(mid,R-66);
+  const mid=norm(L1+norm(L2-L1)/2),p=point(mid,R-245);
   // Номер дома получает собственную спокойную метку, отделённую от шкалы градусов.
   ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);
   ctx.fillStyle=v('--panel');ctx.globalAlpha=.94;ctx.fill();
@@ -557,11 +551,36 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.fillText(i+1,p.x,p.y);
  }
 
- // Куспиды, ASC и DSC — в той же системе углов, что и шкала.
+ // Внутренний транзитный пояс: отдельная дорожка внутри домов,
+ // без повторения зодиакальных символов.
+ ctx.beginPath();ctx.arc(0,0,R-58,0,Math.PI*2);ctx.arc(0,0,R-120,0,Math.PI*2,true);
+ ctx.fillStyle=v('--panel');ctx.globalAlpha=.96;ctx.fill();ctx.globalAlpha=1;
+ ctx.strokeStyle=v('--line');ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.arc(0,0,R-58,0,Math.PI*2);ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,R-120,0,Math.PI*2);ctx.stroke();
+
+ // Куспиды пересекают транзитный пояс; градус каждого дома подписан
+ // на отдельной внутренней дорожке, а номер дома остаётся ещё ближе к центру.
  ch.houses.forEach((L,i)=>{
-  const p1=point(L,R-48),p2=point(L,R-82);
+  const p1=point(L,R-48),p2=point(L,R-215);
   ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);
-  ctx.strokeStyle=v('--line');ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=v('--line');ctx.lineWidth=1.25;ctx.stroke();
+ });
+ const cuspLabelRows=Array.from({length:3},()=>[]);
+ [...ch.houses].map((lon,i)=>({lon,i})).sort((a,b)=>a.lon-b.lon).forEach(({lon})=>{
+  const label=fmt(lon),half=ctx.measureText(label).width/2+5;
+  ctx.font="bold 12px sans-serif";
+  let row=cuspLabelRows.findIndex(items=>items.every(item=>{
+   const tangent=diff(item.lon,lon)*D2R*(R-170);
+   return tangent>=item.half+half+4;
+  }));
+  if(row<0)row=cuspLabelRows.length-1;
+  const p=point(lon,R-170-row*17);
+  cuspLabelRows[row].push({lon,half});
+  const sign=Math.floor(norm(lon)/30);
+  ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineWidth=3;ctx.strokeStyle=v('--panel');ctx.strokeText(label,p.x,p.y);
+  ctx.fillStyle=v('--'+SIGN_ELEMENTS[sign]);ctx.fillText(label,p.x,p.y);
  });
  // MC и IC — самостоятельные оси карты, выделены штриховой линией.
  for(const [label,L] of [['MC',ch.MC],['IC',ch.IC]]){
@@ -602,9 +621,9 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  const aspectPoints=new Map(),placements=[],transitPlacements=[];
  function placePlanetSet(items,kind){
   const isTransit=kind==='transit';
-  const markerRadius=isTransit?R-34:R-15;
-  const labelBase=isTransit?R-206:R-136;
-  const labelRows=Array.from({length:4},()=>[]);
+  const markerRadius=isTransit?R-82:R-15;
+  const labelBase=isTransit?R-110:R-136;
+  const labelRows=Array.from({length:isTransit?3:4},()=>[]);
   [...items].sort((a,b)=>a.lon-b.lon).forEach(p=>{
    const label=fmt(p.lon)+(p.rx?' ℞':'');
    const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
