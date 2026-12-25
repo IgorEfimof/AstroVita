@@ -348,6 +348,22 @@ const fmt=l=>{const totalMinutes=Math.round(norm(l)*60)%(360*60),s=Math.floor(to
 function houseOf(l,h){for(let i=0;i<12;i++){const a=h[i],b=h[(i+1)%12];
  if(i<9?(l>=a&&l<b):(l>=a||l<b))return i+1;}return 1;}
 
+/* ================= АРАБСКИЕ ЖРЕБИИ =================
+   Жребий Смерти: днём ASC + Марс − Сатурн,
+   ночью ASC + Сатурн − Марс. Источник формулы: Astrodienst.
+   Дневная карта: Солнце над горизонтом (дома 7–12).
+   Положение дома вычисляется по используемой в карте системе Плацидуса.
+*/
+function lotOfDeath(ch){
+ const sun=ch.pos.find(p=>p.k==='SUN'),mars=ch.pos.find(p=>p.k==='MARS'),saturn=ch.pos.find(p=>p.k==='SAT');
+ if(!sun||!mars||!saturn)return null;
+ const sunHouse=houseOf(sun.lon,ch.houses),isDay=sunHouse>=7;
+ const lon=norm(ch.ASC+(isDay?mars.lon-saturn.lon:saturn.lon-mars.lon));
+ return{lon,house:houseOf(lon,ch.houses),isDay,
+  formula:isDay?'ASC + Марс − Сатурн':'ASC + Сатурн − Марс',
+  sunHouse};
+}
+
 /* 🏙 ГОРОДА · Иваново базовый, точные координаты */
 const CITIES=[
 ["Иваново",56.99658,40.97665],["Москва",55.75583,37.61730],["Санкт-Петербург",59.93428,30.33510],
@@ -816,6 +832,12 @@ function buildReportText(){
  L.push(`Кверент А: ${r.name||'—'} | ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})`);
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
+ const deathLot=lotOfDeath(ch);
+ if(deathLot){L.push('АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ');
+  L.push(` ${fmt(deathLot.lon)} · ${deathLot.house} дом · ${deathLot.isDay?'дневная':'ночная'} карта`);
+  L.push(` Формула: ${deathLot.formula} (Плацидус; Солнце в ${deathLot.sunHouse} доме)`);
+  L.push(' Символическая традиционная точка; не предназначена для предсказания даты или факта смерти.');}
+
  L.push('ДОМА (Плацидус):');
  for(let i=0;i<12;i++){const s=Math.floor(ch.houses[i]/30);
   L.push(` ${String(i+1).padStart(2)} дом: ${fmt(ch.houses[i])} (${SNAME[s]}) — упр. ${PLANETS[MOD_SIGN_RULER[s]].n}`);}
@@ -923,6 +945,14 @@ function run(){
   h+=`<tr${p.k===hi?' class="planet-highlight"':''}><td class="planet-cell"><span class="${node?'node-glyph':'planet-glyph'}">${glyph}</span><span>${name}</span>${p.rx?' <span class="rx">℞</span>':''}</td>
   <td class="position-cell"><span class="sign-tag">${SIGNS[sign]} ${SNAME[sign]}</span><b>${position.slice(2)}</b></td><td class="house-cell">${hs}</td><td>${PLANETS[MOD_SIGN_RULER[sc]].n.split(' ')[0]}</td></tr>`;});
  h+='</table>';
+ const deathLot=lotOfDeath(ch);
+ if(deathLot){const sign=Math.floor(norm(deathLot.lon)/30);
+  h+=`<hr><b>✧ Арабский жребий · Смерти</b><div class="shp">
+   <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
+   ${deathLot.isDay?'Дневная':'Ночная'} карта · Солнце в ${deathLot.sunHouse} доме<br>
+   Формула: ${deathLot.formula}<br>
+   <small>Рассчитан по куспидам Плацидуса. Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.</small>
+  </div>`;}
  if(ov){h+='<hr><b>'+(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты')+'</b><table>';
   ov.pos.forEach(p=>h+=`<tr><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td><td>${fmt(p.lon)}</td></tr>`);h+='</table>';}
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
