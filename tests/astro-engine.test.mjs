@@ -505,14 +505,12 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/--node:#624b79/);
   assert.match(html,/const isNode=p\.k==='NORTH_NODE'\|\|p\.k==='SOUTH_NODE'/);
   assert.match(html,/ctx\.arc\(pp\.x,pp\.y,20,0,Math\.PI\*2\)/);
-  assert.match(html,/ctx\.font="bold 32px serif"/);
-  assert.match(html,/ctx\.font="bold 18px sans-serif"/);
-  assert.match(html,/labelHeight=20/);
-  assert.match(html,/glyphHeight=36/);
-  assert.match(html,/const candidate=\[\{radius:glyphRadius/);
-  assert.match(html,/for\(const a of candidate\)for\(const b of existing\)/);
-  assert.match(html,/const overlapX=a\.half\+b\.half-tangent,overlapY=/);
-  assert.match(html,/laneItems\.flat\(\)/);
+  assert.match(html,/ctx\.font=isTransit\?"bold 23px serif":"bold 28px serif"/);
+  assert.match(html,/const markerRadius=isTransit\?R-170:R-100/);
+  assert.match(html,/const labelBase=isTransit\?R-206:R-136/);
+  assert.match(html,/const labelRows=Array\.from\(\{length:4\},\(\)=>\[\]\)/);
+  assert.match(html,/const labelRadius=labelBase-row\*17/);
+  assert.match(html,/const tangent=diff\(item\.lon,p\.lon\)\*D2R\*\(\(item\.radius\+labelBase\)\/2\)/);
 
   assert.match(html,/ctx\.setLineDash\(\[7,4\]\)/);
   assert.match(html,/ctx\.fillText\(label,lab\.x,lab\.y\)/);
