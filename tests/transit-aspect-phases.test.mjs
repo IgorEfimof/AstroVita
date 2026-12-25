@@ -337,3 +337,42 @@ test("transit event calendar starts at the selected transit Julian date", () => 
   assert.equal(calls[0].startJD, 2461400.25);
   assert.equal(calls[0].endJD, 2461402.25);
 });
+
+const natalAspectStoryFunction = extractFunction(html, "clientNatalAspectStory");
+
+function runNatalAspectStory(degree, motion, dignityA, dignityB) {
+  const sandbox = {
+    clientPlanetContext: p => p.k === "MARS"
+      ? {area:"работа и повседневные обязанности",role:{subject:"инициатива и защита интересов",action:"отстаивать границы и решать отложенный вопрос"},style:"прямо и быстро"}
+      : {area:"личные деньги и имущество",role:{subject:"доходы и личные ценности",action:"проверить доходы, расходы и условия оплаты"},style:"основательно и осторожно"},
+    traditionalLifeContext: () => ({sect:"Дневная"}),
+    essentialDignityScore: p => p.k === "MARS" ? dignityA : dignityB
+  };
+  vm.runInNewContext(natalAspectStoryFunction, sandbox);
+  return sandbox.clientNatalAspectStory({
+    a:{k:"MARS"}, b:{k:"VEN"}, asp:{deg:degree}, motion
+  }, {});
+}
+
+test("natal aspect story connects concrete life areas, planet roles and actions", () => {
+  const text = runNatalAspectStory(90, "applying", 5, 0);
+  assert.match(text, /работа и повседневные обязанности/);
+  assert.match(text, /личные деньги и имущество/);
+  assert.match(text, /отстаивать границы и решать отложенный вопрос/);
+  assert.match(text, /проверить доходы, расходы и условия оплаты/);
+  assert.match(text, /больше выраженную опору имеет первая планета/);
+  assert.match(text, /сходящимся/);
+});
+
+test("natal aspect story distinguishes conjunction, opposition and supportive aspects", () => {
+  assert.match(runNatalAspectStory(0, "exact", 3, 3), /тесно переплетёнными/);
+  assert.match(runNatalAspectStory(180, "separating", 0, 0), /согласовать две стороны жизни/);
+  assert.match(runNatalAspectStory(120, "separating", 3, 3), /естественную поддержку/);
+  assert.match(runNatalAspectStory(60, "applying", 0, 2), /используете эту возможность/);
+});
+
+test("natal aspect story does not label unsupported planets as inherently strong", () => {
+  const text = runNatalAspectStory(90, "exact", 0, 0);
+  assert.match(text, /нельзя заранее объявить одну из тем сильной/);
+  assert.match(text, /реальные обстоятельства и ваши решения/);
+});
