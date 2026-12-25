@@ -248,10 +248,25 @@ svg{width:100%;height:130px;display:block}
  <pre class="report" id="reportText"></pre>
  <div class="row" style="margin-top:8px">
   <button class="mini" onclick="copyReport()">📋 Скопировать</button>
+  <button class="sec mini" onclick="saveForecastSnapshot()">🗃 В архив</button>
   <button class="sec mini" onclick="saveReportToNote()">💾 В заметку</button>
   <button class="sec mini" onclick="shareReport()">↗ Поделиться</button>
   <button class="sec mini" onclick="printPDF()">🖨 PDF</button>
  </div>
+ </details>
+</div>
+
+<!-- АРХИВ ПРОГНОЗОВ -->
+<div class="card">
+ <details open><summary>🗃 История прогнозов</summary>
+ <div class="row">
+  <div style="flex:1"><label for="historyA">Первый прогноз</label><select id="historyA"><option value="">— выбрать —</option></select></div>
+  <div style="flex:1"><label for="historyB">Второй прогноз</label><select id="historyB"><option value="">— выбрать —</option></select></div>
+ </div>
+ <button class="sec mini" id="compareHistory" style="margin-top:8px">Сравнить периоды</button>
+ <div id="historyCompare"></div>
+ <div id="historyList"></div>
+ <div id="historyOpened"></div>
  </details>
 </div>
 
@@ -697,6 +712,89 @@ function preciseEvents(ch,lat,lon,timeZone,days=eventHorizonDays){
  }
  return events.sort((a,b)=>a.jd-b.jd);
 }
+const HISTORY_KEY="astrovita_forecast_history",HISTORY_LIMIT=30;
+function readForecastHistory(){
+ try{const raw=localStorage.getItem(HISTORY_KEY);if(!raw)return[];const data=JSON.parse(raw);
+  if(!Array.isArray(data))throw new Error('Формат архива повреждён');return data;
+ }catch(e){toast('Не удалось прочитать архив прогнозов: '+e.message);return[];}
+}
+function writeForecastHistory(items){
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items));return true;}
+ catch(e){toast('Не удалось сохранить архив. Удалите старые прогнозы или освободите место: '+e.message);return false;}
+}
+function saveForecastSnapshot(){
+ if(!last){toast('Сначала постройте прогноз');return;}
+ const events=preciseEvents(last.ch,last.r.lat,last.r.lon,last.r.timeZone,eventHorizonDays);
+ const entry={id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),
+  savedAt:new Date().toISOString(),name:last.r.name||'Без имени',birthDate:last.r.date,
+  city:last.r.city||'',recordKey:recordKey(last.r),mode,title:last.title,
+  horizon:eventHorizonDays,events,report:buildReportText()};
+ const history=readForecastHistory().filter(x=>x.id!==entry.id);
+ history.unshift(entry);
+ if(writeForecastHistory(history.slice(0,HISTORY_LIMIT))){renderForecastHistory();toast('Прогноз сохранён в архив');}
+}
+function renderForecastHistory(){
+ const history=readForecastHistory(),a=$('historyA'),b=$('historyB');
+ const oldA=a.value,oldB=b.value;
+ [a,b].forEach((select,index)=>{select.innerHTML='<option value="">— выбрать —</option>';
+  history.forEach(x=>select.appendChild(new Option(
+   (x.name||'Без имени')+' · '+(x.savedAt||'').replace('T',' ').slice(0,16)+' · '+(x.horizon||'?')+' дн.',x.id)));
+  if(history.some(x=>x.id===(index?oldB:oldA)))select.value=index?oldB:oldA;});
+ const list=$('historyList');list.innerHTML='';
+ if(!history.length){list.textContent='Сохранённых прогнозов пока нет.';return;}
+ history.forEach(entry=>{
+  const row=document.createElement('div');row.className='item';
+  const heading=document.createElement('b');heading.textContent=entry.title||'Прогноз';
+  const meta=document.createElement('small');meta.textContent=(entry.name||'Без имени')+' · '+entry.birthDate+' · '+entry.city+' · сохранён '+new Date(entry.savedAt).toLocaleString('ru-RU')+' · горизонт '+entry.horizon+' дней · событий '+(entry.events||[]).length;
+  const actions=document.createElement('div');actions.style.marginTop='4px';
+  const open=document.createElement('button');open.className='mini sec';open.textContent='Открыть';open.onclick=()=>openForecastSnapshot(entry.id);
+  const del=document.createElement('button');del.className='mini sec';del.textContent='Удалить';del.onclick=()=>deleteForecastSnapshot(entry.id);
+  actions.append(open,del);row.append(heading,meta,actions);list.appendChild(row);
+ });
+}
+function openForecastSnapshot(id){
+ const entry=readForecastHistory().find(x=>x.id===id);if(!entry)return;
+ const box=$('historyOpened');box.innerHTML='';
+ const title=document.createElement('h3');title.textContent=(entry.title||'Прогноз')+' · архив';
+ const meta=document.createElement('small');meta.textContent='Сохранён '+new Date(entry.savedAt).toLocaleString('ru-RU')+' · '+entry.horizon+' дней · '+(entry.name||'Без имени')+' · '+entry.city;
+ const report=document.createElement('pre');report.className='report';report.textContent=entry.report||'Протокол отсутствует в этой записи.';
+ const eventTitle=document.createElement('b');eventTitle.textContent='Все сохранённые события ('+(entry.events||[]).length+'):';
+ const events=document.createElement('div');
+ (entry.events||[]).forEach(e=>{const line=document.createElement('div');line.className='shp';
+  const planet=PLANETS.find(p=>p.k===e.p)?.n.split(' ')[0]||e.p;
+  const target=e.to?(PLANETS.find(p=>p.k===e.to)?.n.split(' ')[0]||e.to):'';
+  line.textContent=e.when+' · '+planet+' '+e.asp+' '+target+' · '+e.name;events.appendChild(line);});
+ box.append(title,meta,report,eventTitle,events);
+}
+function deleteForecastSnapshot(id){
+ if(!confirm('Удалить сохранённый прогноз из архива?'))return;
+ const history=readForecastHistory().filter(x=>x.id!==id);
+ if(writeForecastHistory(history)){renderForecastHistory();$('historyOpened').innerHTML='';$('historyCompare').textContent='';toast('Прогноз удалён из архива');}
+}
+function compareForecastSnapshots(){
+ const history=readForecastHistory(),a=history.find(x=>x.id===$('historyA').value),b=history.find(x=>x.id===$('historyB').value);
+ const out=$('historyCompare');
+ if(!a||!b||a.id===b.id){out.textContent='Выберите два разных сохранённых прогноза.';return;}
+ const group=items=>{const map=new Map();(items||[]).forEach(e=>{
+  const key=[e.p,e.asp,e.to||'',e.name].join('|');if(!map.has(key))map.set(key,[]);map.get(key).push(e);
+ });return map;};
+ const left=group(a.events),right=group(b.events),keys=new Set([...left.keys(),...right.keys()]),lines=[];
+ keys.forEach(key=>{
+  const x=left.get(key)||[],y=right.get(key)||[],count=Math.max(x.length,y.length);
+  for(let i=0;i<count;i++){
+   const one=x[i],two=y[i],sample=one||two,planet=PLANETS.find(p=>p.k===sample.p)?.n.split(' ')[0]||sample.p,
+    target=sample.to?(PLANETS.find(p=>p.k===sample.to)?.n.split(' ')[0]||sample.to):'';
+   if(one&&two){const delta=Math.round((Date.parse(two.when.replace(' ','T')+'Z')-Date.parse(one.when.replace(' ','T')+'Z'))/86400000);
+    lines.push('Совпадает: '+planet+' '+sample.asp+' '+target+' — '+one.when+' → '+two.when+' (сдвиг около '+delta+' дн.)');}
+   else if(one)lines.push('Было только в первом: '+one.when+' · '+planet+' '+sample.asp+' '+target+' · '+sample.name);
+   else lines.push('Появилось во втором: '+two.when+' · '+planet+' '+sample.asp+' '+target+' · '+sample.name);
+  }
+ });
+ out.textContent='Сравнение: '+a.name+' ('+a.horizon+' дн.) и '+b.name+' ('+b.horizon+' дн.).'+
+  (a.recordKey!==b.recordKey?' Внимание: сохранены разные исходные данные кверента.':'')+
+  '\n'+(lines.length?lines.join('\n'):'В обоих архивах нет точных событий.');
+}
+
 function renderCalendar(ch,r){
  const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone,eventHorizonDays);
  calendar.innerHTML=ev.length?('<div class="shp">Найдено событий: '+ev.length+' · период '+eventHorizonDays+' дней · местное время '+r.timeZone+'</div>'+
@@ -878,11 +976,12 @@ $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
  horarBox.style.display=(mode==='horar')?'block':'none';
  synBox.style.display=(mode==='syn')?'block':'none';run();});
 search.oninput=renderDB;
+$('compareHistory').onclick=compareForecastSnapshots;
 eventHorizon.onchange=()=>{eventHorizonDays=+eventHorizon.value;if(last){renderCalendar(last.ch,last.r);
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}}};
 
 date.value='1995-03-15';
-renderOrbs();renderDB();run();
+renderOrbs();renderDB();renderForecastHistory();run();
 </script>
 </body>
 </html>
