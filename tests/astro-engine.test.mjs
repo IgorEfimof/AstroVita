@@ -874,6 +874,19 @@ test("transit calendar has a real event engine and selectable forecast horizons"
   assert.match(html,/preciseEvents\(ch,r\.lat,r\.lon,r\.timeZone,eventHorizonDays\)/);
 });
 
+test("Lot of Death uses sect-reversed Mars and Saturn formula with Placidus house", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/function lotOfDeath\(ch\)/);
+  assert.match(html,/sunHouse>=7/);
+  assert.match(html,/isDay\?mars\.lon-saturn\.lon:saturn\.lon-mars\.lon/);
+  assert.match(html,/house:houseOf\(lon,ch\.houses\)/);
+  assert.match(html,/ASC \+ Марс − Сатурн/);
+  assert.match(html,/ASC \+ Сатурн − Марс/);
+  assert.match(html,/Арабский жребий · Смерти/);
+  assert.match(html,/не прогноз продолжительности жизни или даты смерти/);
+  assert.match(html,/АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ/);
+});
+
 test("forecast archive saves immutable protocols and compares event dates", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/const HISTORY_KEY="astrovita_forecast_history",HISTORY_LIMIT=30/);
