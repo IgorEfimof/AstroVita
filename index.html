@@ -815,10 +815,17 @@ $('zoomWheel').onclick=()=>{const z=$('wheelScroll').classList.toggle('zoomed');
 $('build').onclick=run;
 $('now').onclick=()=>{const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
  date.value=local.date;time.value=local.time;run();};
-$('clear').onclick=()=>{['name','date','time','qText','note'].forEach(k=>$(k).value='');
- $('reportCard').style.display='none';run();};
+$('clear').onclick=()=>{
+ ['name','date','qText','noteBox'].forEach(k=>$(k).value='');time.value='12:00';
+ mode='natal';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));mNatal.classList.add('active');
+ horarBox.style.display='none';synBox.style.display='none';synResult.style.display='none';
+ last=null;reportStr='';$('reportCard').style.display='none';
+ ctx.clearRect(0,0,920,920);housesBox.innerHTML='';result.innerHTML='';synOut.innerHTML='';calendar.innerHTML='';spark.innerHTML='';
+ wheelScroll.classList.remove('zoomed');zoomWheel.textContent='Увеличить карту';zoomWheel.setAttribute('aria-expanded','false');
+};
 $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
- const d=getDB(),i=d.findIndex(x=>x.name===r.name);i>=0?d[i]=r:d.push(r);setDB(d);renderDB();toast('Сохранено в базу');};
+ const d=getDB(),i=d.findIndex(x=>x.name===r.name&&x.date===r.date&&x.time===r.time&&x.city===r.city);
+ i>=0?d[i]=r:d.push(r);setDB(d);renderDB();toast('Сохранено в базу');};
 ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach((id,i)=>$(id).onclick=()=>{
  ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
  $(id).classList.add('active');mode=['natal','transit','horar','prog','solar','syn'][i];
