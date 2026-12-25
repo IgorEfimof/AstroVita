@@ -409,7 +409,7 @@ function traditionalLifeContext(ch){
   fortune,fortuneHouse:houseOf(fortune,ch.houses),syzygy};
 }
 
-const EXALTATION_RULER=[2,null,3,null,0,1,null,4,null,6,null,5];
+const EXALTATION_RULER=[2,0,null,5,null,1,null,6,null,4,null,3];
 const TRIPLICITY_RULERS={fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]};
 function dignityRulersAt(lon,day){
  const sign=Math.floor(norm(lon)/30),element=SIGN_ELEMENTS[sign],ids=[MOD_SIGN_RULER[sign]];
