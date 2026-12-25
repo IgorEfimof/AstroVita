@@ -1473,10 +1473,6 @@ function run(){
   const narrative=natalNarrative(ch);
   h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+narrative.map(x=>'<p>'+x+'</p>').join('')+'</div>';
  }
- if(mode==='transit'&&ov){
-  const narrative=transitNarrative(ch,ov);
-  h+='<hr><b>Ваш текущий период · текстовое описание транзитов</b><div class="shp">'+narrative.map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
- }
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
@@ -1501,7 +1497,11 @@ function run(){
  h+=`<hr><b>Аспекты (${al.length})</b><table><tr><th>Аспект</th><th>Орб / точность</th><th>Движение</th></tr>`;
  al.forEach(x=>h+=`<tr><td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} <small>${x.asp.name}</small></td>
   <td><b>${x.orb}°</b> <small>· ${aspectOrbQuality(x)}</small></td><td>${aspectMotionHtml(x)}</td></tr>`);
- h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
+ h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';
+ if(mode==='transit'&&ov){
+  const narrative=transitNarrative(ch,ov);
+  h+='<hr><b>Ваш текущий период · текстовое описание транзитов</b><div class="shp">'+narrative.map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
+ }result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
 
  /* 🗂 Синастрия вывод */
  if(mode==='syn'&&chB){
