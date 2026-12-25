@@ -135,6 +135,7 @@ test("transit advice uses a grounded fallback for an unmapped pair", () => {
   const sandbox = {};
   vm.runInNewContext(transitAdviceFunction, sandbox);
   const advice = sandbox.clientTransitAdvice({ house: 1 }, { house: 11 }, 90);
-  assert.match(advice, /ближайшее решение/);
-  assert.match(advice, /последствия/);
+  assert.match(advice, /приоритетно/);
+  assert.match(advice, /сроки/);
+  assert.match(advice, /обязанности/);
 });
