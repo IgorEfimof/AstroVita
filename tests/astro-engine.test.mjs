@@ -977,3 +977,15 @@ test("opening a forecast snapshot safely handles a damaged archive", async () =>
   assert.ok(fn.includes("const history=readForecastHistory();if(!history)return;"));
   assert.ok(fn.includes("const entry=history.find(x=>x.id===id);if(!entry)return;"));
 });
+
+
+test("orb graph offers all five supported aspects exactly once", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const start=html.indexOf("PLANETS.forEach(p=>{",html.indexOf("/* ================= ЗАПУСК"));
+  const end=html.indexOf("gT.value='SAT'",start);
+  assert.ok(start>=0 && end>start,"graph selectors must be initialized");
+  const init=html.slice(start,end);
+  assert.match(init,/PLANETS\.forEach\(p=>\{\s*gT\.appendChild\(new Option\(p\.n,p\.k\)\);gN\.appendChild\(new Option\(p\.n,p\.k\)\);\s*\}\);/);
+  assert.match(init,/DEF_ASPECTS\.forEach\(a=>gA\.appendChild\(new Option\(\x60\$\{a\.sym\} \$\{a\.name\}\x60,a\.deg\)\)\);/);
+  assert.doesNotMatch(init,/gA\.appendChild\(new Option\(\x60\$\{DEF_ASPECTS\[0\]/);
+});
