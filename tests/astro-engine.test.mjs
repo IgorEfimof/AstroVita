@@ -506,8 +506,11 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/const isNode=p\.k==='NORTH_NODE'\|\|p\.k==='SOUTH_NODE'/);
   assert.match(html,/ctx\.arc\(pp\.x,pp\.y,13,0,Math\.PI\*2\)/);
   assert.match(html,/ctx\.font=isTransit\?"bold 23px serif":"bold 28px serif"/);
-  assert.match(html,/const markerRadius=isTransit\?R-34:R-15/);
-  assert.match(html,/const labelBase=isTransit\?R-206:R-136/);
+  assert.match(html,/const markerRadius=isTransit\?R-82:R-15/);
+  assert.match(html,/const labelBase=isTransit\?R-110:R-136/);
+  assert.match(html,/ctx\.arc\(0,0,R-58,0,Math\.PI\*2\)/);
+  assert.match(html,/const cuspLabelRows=Array\.from\(\{length:3\},\(\)=>\[\]\)/);
+  assert.match(html,/const p=point\(lon,R-170-row\*17\)/);
   assert.match(html,/const labelRows=Array\.from\(\{length:4\},\(\)=>\[\]\)/);
   assert.match(html,/const labelRadius=labelBase-row\*17/);
   assert.match(html,/const tangent=diff\(item\.lon,p\.lon\)\*D2R\*\(\(item\.radius\+labelBase\)\/2\)/);
@@ -515,13 +518,13 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/ctx\.setLineDash\(\[7,4\]\)/);
   assert.match(html,/ctx\.fillText\(label,lab\.x,lab\.y\)/);
   assert.match(html,/for\(let d=0;d<360;d\+\+\)/);
-  assert.match(html,/const label=point\(d,R-56\)/);
+  assert.match(html,/Числовые подписи не дублируют знаки внутри круга/);
   assert.match(html,/ctx\.arc\(p\.x,p\.y,13,0,Math\.PI\*2\)/);
   assert.match(html,/ctx\.fillStyle=v\('--panel'\);ctx\.globalAlpha=\.94/);
   assert.match(html,/ctx\.font="bold 14px sans-serif"/);
-  assert.match(html,/Числовые отметки остаются внутри зодиакального пояса/);
+  assert.match(html,/Градус каждого дома подписан/);
   assert.match(html,/d%30===0\?23:d%10===0\?17:d%5===0\?12:6/);
-  assert.match(html,/const markerRadius=isTransit\?R-34:R-15/);
+  assert.match(html,/const markerRadius=isTransit\?R-82:R-15/);
   assert.match(html,/ctx\.measureText\(label\)\.width/);
   assert.match(html,/const label=fmt\(p\.lon\)\+\(p\.rx\?' ℞':''\)/);
   assert.match(html,/deg===60\?\[5,4\]:deg===90\?\[8,3,2,3\]:deg===180\?\[2,3,2,3\]:\[\]/);
@@ -1178,7 +1181,7 @@ test("transit wheel uses fixed natal and transit planet tracks, direct aspect en
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   for (const fragment of [
     'const SIGN_ELEMENTS=["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"]',
-    "const markerRadius=isTransit?R-34:R-15",
+    "const markerRadius=isTransit?R-82:R-15",
     "aspectPoints.set(p,pp)",
     "if(ov)placePlanetSet(ov.pos,'transit')",
     "ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y)",
