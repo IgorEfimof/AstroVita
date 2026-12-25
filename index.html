@@ -1328,6 +1328,17 @@ function updateTransitCity(){const z=CITIES.find(x=>x[0].toLowerCase()===$('tran
  if(z){$('transitLat').value=z[1];$('transitLon').value=z[2];$('transitTimeZone').value=resolvedZone(z[0],'');}}
 function setTransitNow(){const tr=currentTransit(),zone=resolvedZone(tr.city,tr.timeZone),local=localTimeAtJD(nowJD(),zone);
  $('transitDate').value=local.date;$('transitTime').value=local.time;$('transitTimeZone').value=zone;}
+function buildTransitChart(tr){
+ if(!tr.city.trim())return{error:'Укажите город транзита.'};
+ if(typeof tr.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(tr.date))return{error:'Укажите дату транзита.'};
+ if(typeof tr.time!=='string'||!/^\\d{2}:\\d{2}$/.test(tr.time))return{error:'Укажите время транзита.'};
+ if(!Number.isFinite(tr.lat)||tr.lat < -60||tr.lat > 60)return{error:'Широта транзита должна быть от −60° до +60° (ограничение Плацидуса).'};
+ if(!Number.isFinite(tr.lon)||tr.lon < -180||tr.lon > 180)return{error:'Долгота транзита должна быть от −180° до +180°.'};
+ const[ty,tm,td]=tr.date.split('-').map(Number),[th,tmin]=tr.time.split(':').map(Number);
+ let jd;try{jd=localJD(ty,tm,td,th,tmin,tr.timeZone);}catch(e){return{error:'Проверьте дату, время и часовой пояс транзита: '+e.message};}
+ const chart=placidus(jd,tr.lat,tr.lon);chart.timing='transit';
+ return{chart,jd};
+}
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
  timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:synLat.value.trim()===''?NaN:Number(synLat.value),lon:synLon.value.trim()===''?NaN:Number(synLon.value)};}
 function validatedBirthJD(r,label='А'){
@@ -1598,15 +1609,9 @@ function run(){
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
  if(mode==='transit'){
-  const tr=currentTransit();
-  if(!tr.city.trim()){toast('Укажите город транзита.');return;}
-  if(typeof tr.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(tr.date)){toast('Укажите дату транзита.');return;}
-  if(typeof tr.time!=='string'||!/^\d{2}:\d{2}$/.test(tr.time)){toast('Укажите время транзита.');return;}
-  if(!Number.isFinite(tr.lat)||tr.lat < -60||tr.lat > 60){toast('Широта транзита должна быть от −60° до +60° (ограничение Плацидуса).');return;}
-  if(!Number.isFinite(tr.lon)||tr.lon < -180||tr.lon > 180){toast('Долгота транзита должна быть от −180° до +180°.');return;}
-  const[ty,tm,td]=tr.date.split('-').map(Number),[th,tmin]=tr.time.split(':').map(Number);
-  try{tr.jd=localJD(ty,tm,td,th,tmin,tr.timeZone);}catch(e){toast('Проверьте дату, время и часовой пояс транзита: '+e.message);return;}
-  ov=placidus(tr.jd,tr.lat,tr.lon);ov.timing='transit';
+  const tr=currentTransit(),built=buildTransitChart(tr);
+  if(built.error){toast(built.error);return;}
+  tr.jd=built.jd;ov=built.chart;
   title='Транзит → Натальная · '+tr.city+', '+tr.date+' '+tr.time;
  }
  else if(mode==='horar'){title='Хорарная карта';
