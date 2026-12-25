@@ -944,7 +944,8 @@ test("transit calendar has a real event engine and selectable forecast horizons"
   assert.match(html,/<option value="30">30 дней<\/option><option value="90">90 дней<\/option><option value="180">180 дней<\/option>/);
   assert.match(html,/function renderCalendar\(ch,r\)/);
   assert.match(html,/eventHorizon\.onchange=/);
-  assert.match(html,/preciseEvents\(ch,r\.lat,r\.lon,r\.timeZone,eventHorizonDays\)/);
+  assert.match(html,/preciseEvents\(ch,r\.lat,r\.lon,r\.timeZone,days\)/);
+  assert.match(html,/cachedPreciseEvents\(ch,r,eventHorizonDays\)/);
 });
 
 test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", async () => {
@@ -1174,4 +1175,19 @@ test("client database export refuses to create an empty backup when storage is u
   assert.equal(blobCreations,0);
   assert.equal(messages.length,1);
   assert.match(messages[0],/Экспорт невозможен/);
+});
+
+test("transit wheel uses fixed natal and transit planet tracks, direct aspect endpoints and elemental zodiac colors", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  for (const fragment of [
+    'const SIGN_ELEMENTS=["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"]',
+    "const markerRadius=isTransit?R-170:R-100",
+    "aspectPoints.set(p,pp)",
+    "if(ov)placePlanetSet(ov.pos,'transit')",
+    "ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y)",
+    "v('--'+SIGN_ELEMENTS[i])",
+    'aria-label="Стихии знаков зодиака"',
+    "Огонь</span><span><i class=\"earth\"></i>Земля",
+    "Воздух</span><span><i class=\"water\"></i>Вода"
+  ]) assert.ok(html.includes(fragment), `Missing transit wheel feature: ${fragment}`);
 });

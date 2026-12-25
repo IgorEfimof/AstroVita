@@ -11,19 +11,19 @@
  --bg:#f5f2ec;--panel:#fffdf9;--ink:#24211d;--line:#cfc6b8;
  --zod:#eee5d5;--house:#e2d7c3;--accent:#8a5a36;--asc:#b23a48;
  --planet:#263746;--node:#75519a;--aspect:#6f8796;--aspect-conj:#2868a8;--aspect-good:#23864f;--aspect-bad:#c03935;--good:#2f7d57;--bad:#a33b3b;--muted:#7c7468;--rx:#c46a2b;
- --b:#3b6ea5;
+ --b:#3b6ea5;--fire:#d65a35;--earth:#4c8b58;--air:#c18a24;--water:#347eb5;
 }
 [data-theme="dark"]{
  --bg:#101216;--panel:#191d23;--ink:#eee8dd;--line:#363c45;
  --zod:#222830;--house:#1d232a;--accent:#d6a774;--asc:#e87d89;
  --planet:#f2e8d5;--node:#c59bea;--aspect:#93a9b8;--aspect-conj:#75b5f0;--aspect-good:#65d69a;--aspect-bad:#ff7777;--good:#5fc08f;--bad:#e06b6b;--muted:#9aa0a8;--rx:#e6a35c;
- --b:#7fb2ea;
+ --b:#7fb2ea;--fire:#ff9878;--earth:#83c98e;--air:#e8c36c;--water:#83c5f0;
 }
 [data-theme="grey"]{
  --bg:#d6d7d8;--panel:#e7e8e9;--ink:#26282a;--line:#a6a9ac;
  --zod:#d0d2d4;--house:#c5c8ca;--accent:#565b60;--asc:#8f3c47;
  --planet:#2f3235;--node:#624b79;--aspect:#697178;--aspect-conj:#356fa8;--aspect-good:#287548;--aspect-bad:#ad3434;--good:#3b7356;--bad:#8f3c3c;--muted:#6b7075;--rx:#a05a26;
- --b:#456b8f;
+ --b:#456b8f;--fire:#a84937;--earth:#47744d;--air:#9a762e;--water:#426f91;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -75,6 +75,10 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent
 .badge{font-size:10px;padding:1px 5px;border-radius:6px;background:var(--zod)}
 .shp{font-size:11px;line-height:1.7;background:var(--zod);padding:7px;border-radius:10px;margin-top:6px}
 .aspect-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 12px;margin:9px auto 2px;font-size:11px;color:var(--ink)}
+.element-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 13px;margin:8px auto 2px;font-size:11px;color:var(--ink)}
+.element-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.element-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.element-legend .fire{background:var(--fire)}.element-legend .earth{background:var(--earth)}.element-legend .air{background:var(--air)}.element-legend .water{background:var(--water)}
 .aspect-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .aspect-legend i{display:inline-block;width:22px;height:0;border-top:3px solid currentColor;border-radius:2px;flex:none}
 .aspect-legend .legend-conj{width:10px;height:10px;border:2px solid var(--aspect-conj);border-radius:50%}
@@ -215,6 +219,10 @@ svg{width:100%;height:130px;display:block}
   <span><i class="legend-opposition"></i>☍ Оппозиция</span>
   <span><b class="legend-lot">✧</b> Жребий Смерти</span>
  </div>
+ <div class="element-legend" aria-label="Стихии знаков зодиака">
+  <span><i class="fire"></i>Огонь</span><span><i class="earth"></i>Земля</span>
+  <span><i class="air"></i>Воздух</span><span><i class="water"></i>Вода</span>
+ </div>
 </div>
 
 <!-- ДОМА -->
@@ -335,6 +343,8 @@ function placidus(jd,lat,lon){
 /* ================= СПРАВОЧНИКИ ================= */
 const SIGNS=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
 const SNAME=["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"];
+// Стихии знаков: огонь, земля, воздух, вода — в порядке зодиакального круга.
+const SIGN_ELEMENTS=["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"];
 const PLANETS=[
  {k:"MOON",n:"☽ Луна"},{k:"MERC",n:"☿ Меркурий"},{k:"SUN",n:"☉ Солнце"},
  {k:"VEN",n:"♀ Венера"},{k:"MARS",n:"♂ Марс"},{k:"JUP",n:"♃ Юпитер"},{k:"SAT",n:"♄ Сатурн"}
@@ -496,9 +506,10 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  for(let i=0;i<12;i++){
   const L1=i*30,L2=(i+1)*30,a=angle(L1),b=angle(L2);
   ctx.beginPath();ctx.arc(0,0,R,a,b,true);ctx.arc(0,0,R-46,b,a,false);ctx.closePath();
-  ctx.fillStyle=v('--zod');ctx.fill();ctx.strokeStyle=v('--line');ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=v('--'+SIGN_ELEMENTS[i]);ctx.globalAlpha=.14;ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=v('--line');ctx.lineWidth=1;ctx.stroke();
   const mid=norm(L1+15),p=point(mid,R-23);
-  ctx.fillStyle=v('--ink');ctx.font="28px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle=v('--'+SIGN_ELEMENTS[i]);ctx.font="bold 28px serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(SIGNS[i],p.x,p.y);
  }
 
@@ -513,7 +524,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   if(d%10===0){
    // Числовые отметки остаются внутри зодиакального пояса,
    // не смешиваясь с номерами домов во внутреннем кольце.
-   const label=point(d,R-40);
+   const label=point(d,R-56);
    ctx.fillStyle=v('--muted');ctx.font="bold 12px sans-serif";
    ctx.textAlign="center";ctx.textBaseline="middle";
    ctx.fillText((d%30)+"°",label.x,label.y);
@@ -575,46 +586,37 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.restore();
  }
 
- // Сначала назначаем планетам радиальные дорожки: аспекты будут идти
- // непосредственно от фактических положений символов, а не от общего кольца.
- const sorted=[...ch.pos].sort((a,b)=>a.lon-b.lon),laneItems=[[],[],[],[],[]],placements=new Map(),aspectPoints=new Map();
- sorted.forEach(p=>{
-  const label=fmt(p.lon)+(p.rx?' ℞':'');
-  const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
-  const glyph=(PLANETS.find(z=>z.k===p.k)?.n||p.n).split(' ')[0];
-  ctx.font="bold 18px sans-serif";
-  const labelHalf=ctx.measureText(label).width/2+6,labelHeight=20;
-  ctx.font="bold 32px serif";
-  const glyphHalf=Math.max(ctx.measureText(glyph).width/2+4,isNode?20:0),glyphHeight=36;
-  let lane=0,bestScore=Infinity;
-  for(let j=0;j<laneItems.length;j++){
-   const glyphRadius=R-92-j*24,labelRadius=glyphRadius-31;
-   const candidate=[{radius:glyphRadius,half:glyphHalf,height:glyphHeight},
-    {radius:labelRadius,half:labelHalf,height:labelHeight}];
-   let score=0;
-   for(const item of laneItems.flat()){
-    const existing=[item.glyph,item.label];
-    for(const a of candidate)for(const b of existing){
-     const radial=Math.abs(a.radius-b.radius);
-     const tangent=diff(item.lon,p.lon)*Math.PI/180*((a.radius+b.radius)/2);
-     const overlapX=a.half+b.half-tangent,overlapY=(a.height+b.height)/2-radial;
-     if(overlapX>0&&overlapY>0)score+=overlapX*overlapY;
-    }
-   }
-   if(score<bestScore){bestScore=score;lane=j;}
-   if(score===0)break;
-  }
-  const rad=R-92-lane*24,pp=point(p.lon,rad),lp=point(p.lon,rad-31);
-  laneItems[lane].push({lon:p.lon,
-   glyph:{radius:rad,half:glyphHalf,height:glyphHeight},
-   label:{radius:rad-31,half:labelHalf,height:labelHeight}});
-  const col=p.k===hi?v('--asc'):(isNode?v('--node'):(p.rx?v('--rx'):v('--planet')));
-  placements.set(p.k,{p,pp,lp,col,glyph,label,isNode});aspectPoints.set(p,pp);
- });
+ // Натальные и транзитные планеты занимают две отдельные концентрические
+ // дорожки. Угловое положение не смещается ради подписей: аспекты привязаны
+ // к точным координатам самих планет.
+ const aspectPoints=new Map(),placements=[],transitPlacements=[];
+ function placePlanetSet(items,kind){
+  const isTransit=kind==='transit';
+  const markerRadius=isTransit?R-170:R-100;
+  const labelBase=isTransit?R-206:R-136;
+  const labelRows=Array.from({length:4},()=>[]);
+  [...items].sort((a,b)=>a.lon-b.lon).forEach(p=>{
+   const label=fmt(p.lon)+(p.rx?' ℞':'');
+   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
+   const glyph=(PLANETS.find(z=>z.k===p.k)?.n||p.n).split(' ')[0];
+   ctx.font="bold 15px sans-serif";
+   const labelHalf=ctx.measureText(label).width/2+5;
+   let row=labelRows.findIndex(items=>items.every(item=>{
+    const tangent=diff(item.lon,p.lon)*D2R*((item.radius+labelBase)/2);
+    return tangent>=item.half+labelHalf+5;
+   }));
+   if(row<0)row=labelRows.length-1;
+   const labelRadius=labelBase-row*17,lp=point(p.lon,labelRadius),pp=point(p.lon,markerRadius);
+   labelRows[row].push({lon:p.lon,radius:labelRadius,half:labelHalf});
+   const col=isTransit?v('--asc'):(p.k===hi?v('--asc'):(isNode?v('--node'):(p.rx?v('--rx'):v('--planet'))));
+   const entry={p,pp,lp,col,glyph,isNode,isTransit};
+   (isTransit?transitPlacements:placements).push(entry);
+   aspectPoints.set(p,pp);
+  });
+ }
+ placePlanetSet(ch.pos,'natal');
+ if(ov)placePlanetSet(ov.pos,'transit');
 
- // В транзитном режиме вторые концы аспектов привязываются к внешним
- // маркерам транзитных планет; объектные ключи различают одноимённые планеты.
- if(ov)ov.pos.forEach(p=>aspectPoints.set(p,point(p.lon,R-18)));
  // Линии аспектов соединяют реальные символы, а не условное внутреннее кольцо.
  const list=aspectsOf(ch,ov).sort((a,b)=>Number(b.orb)-Number(a.orb));
  list.forEach(x=>{
@@ -633,28 +635,28 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.globalAlpha=1;
  });
 
- // Символы и подписи поверх линий аспектов.
- placements.forEach(({p,pp,lp,col,glyph,isNode})=>{
+ // Символы и подписи поверх линий аспектов. Маркеры остаются на своих
+ // фиксированных дорожках, подписи расходятся по соседним радиальным рядам.
+ function paintPlanet(entry){
+  const{p,pp,lp,col,glyph,isNode,isTransit}=entry;
   ctx.save();
-  if(p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
-  if(isNode){ctx.beginPath();ctx.arc(pp.x,pp.y,20,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.8;ctx.stroke();ctx.globalAlpha=1;}
-  ctx.font="bold 32px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  if(!isTransit&&p.k===hi){ctx.shadowColor=v('--asc');ctx.shadowBlur=14;}
+  if(isTransit||isNode){
+   ctx.beginPath();ctx.arc(pp.x,pp.y,isTransit?16:17,0,Math.PI*2);
+   ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.globalAlpha=.82;ctx.stroke();ctx.globalAlpha=1;
+  }
+  ctx.font=isTransit?"bold 23px serif":"bold 28px serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(glyph,pp.x,pp.y);
   ctx.fillStyle=col;ctx.fillText(glyph,pp.x,pp.y);
   ctx.restore();
   const label=fmt(p.lon)+(p.rx?' ℞':'');
-  ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(label,lp.x,lp.y);
   ctx.fillStyle=col;ctx.fillText(label,lp.x,lp.y);
- });
- if(ov)ov.pos.forEach(p=>{
-  const pp=point(p.lon,R-18);
-  ctx.beginPath();ctx.arc(pp.x,pp.y,17,0,Math.PI*2);
-  ctx.fillStyle=v('--asc');ctx.globalAlpha=.16;ctx.fill();ctx.globalAlpha=1;
-  ctx.fillStyle=v('--asc');ctx.font="bold 22px serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  const glyph=(PLANETS.find(z=>z.k===p.k)?.n||p.n).split(' ')[0];
-  ctx.fillText(glyph+(p.rx?' ℞':''),pp.x,pp.y);
- });
+ }
+ placements.forEach(paintPlanet);
+ transitPlacements.forEach(paintPlanet);
  ctx.restore();
 }
 function draw(ch,ov,hi=null,chB=null){
