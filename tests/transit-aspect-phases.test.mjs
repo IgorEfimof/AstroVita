@@ -271,3 +271,40 @@ test("natal aspect story describes supportive aspects as usable opportunities", 
   assert.match(story, /Обе планеты имеют собственную астрологическую опору/);
   assert.match(story, /близок к точному/);
 });
+
+const transitChartBuilder = extractFunction(html, "buildTransitChart");
+
+test("transit chart is calculated for the selected date, local time and city coordinates", () => {
+  const calls = [];
+  const sandbox = {
+    localJD: (...args) => { calls.push({type: "time", args}); return 2461400.25; },
+    placidus: (...args) => { calls.push({type: "houses", args}); return { jd: args[0], lat: args[1], lon: args[2], houses: [] }; }
+  };
+  vm.runInNewContext(transitChartBuilder, sandbox);
+  const result = sandbox.buildTransitChart({
+    city: "Санкт-Петербург", date: "2027-03-15", time: "18:45",
+    timeZone: "Europe/Moscow", lat: 59.93428, lon: 30.33510
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.jd, 2461400.25);
+  assert.deepEqual(calls[0], {type: "time", args: [2027, 3, 15, 18, 45, "Europe/Moscow"]});
+  assert.deepEqual(calls[1], {type: "houses", args: [2461400.25, 59.93428, 30.33510]});
+  assert.equal(result.chart.timing, "transit");
+});
+
+test("transit chart rejects missing city and invalid coordinates before calculation", () => {
+  const sandbox = { localJD: () => { throw new Error("should not calculate"); }, placidus: () => { throw new Error("should not calculate"); } };
+  vm.runInNewContext(transitChartBuilder, sandbox);
+  const base = { city: "Иваново", date: "2027-03-15", time: "12:00", timeZone: "Europe/Moscow", lat: 56.9, lon: 40.9 };
+  assert.match(sandbox.buildTransitChart({...base, city: ""}).error, /город транзита/);
+  assert.match(sandbox.buildTransitChart({...base, lat: 91}).error, /Широта транзита/);
+  assert.match(sandbox.buildTransitChart({...base, lon: 181}).error, /Долгота транзита/);
+});
+
+test("transit panel has independent date, time, city, timezone and coordinate fields", () => {
+  for (const id of ["transitDate", "transitTime", "transitCity", "transitTimeZone", "transitLat", "transitLon"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /ov=placidus\(tr\.jd,tr\.lat,tr\.lon\)/);
+  assert.match(html, /chart\.timing='transit'/);
+});
