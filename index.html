@@ -687,10 +687,8 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(glyph,pp.x,pp.y);
   ctx.fillStyle=col;ctx.fillText(glyph,pp.x,pp.y);
   ctx.restore();
-  const label=fmt(p.lon)+(p.rx?' ℞':'');
-  ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeStyle=v('--panel');ctx.strokeText(label,lp.x,lp.y);
-  ctx.fillStyle=col;ctx.fillText(label,lp.x,lp.y);
+  // Внутри колеса не дублируем зодиакальные знаки и градусы у каждой планеты.
+  // Градусы домов остаются на отдельной дорожке куспидов.
  }
  placements.forEach(paintPlanet);
  transitPlacements.forEach(paintPlanet);
