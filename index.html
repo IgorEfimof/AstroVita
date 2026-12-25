@@ -1083,8 +1083,9 @@ function run(){
    Куспид VIII дома: ${fmt(deathLot.cusp8)} · Луна: ${fmt(deathLot.moon)}<br>
    <small>Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.</small>
   </div>`;}
- if(ov){h+='<hr><b>'+(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты')+'</b><table>';
-  ov.pos.forEach(p=>h+=`<tr><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td><td>${fmt(p.lon)}</td></tr>`);h+='</table>';}
+ if(ov){const transitTitle=mode==='solar'?'Положения по солнечной дуге':mode==='prog'?'Положения прогрессии':'Транзитные положения относительно натальной карты';
+  h+='<hr><details><summary>'+transitTitle+'</summary><table>';
+  ov.pos.forEach(p=>h+=`<tr><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td><td>${fmt(p.lon)}</td></tr>`);h+='</table></details>';}
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
   h+=`<hr><b>Хорар · ${r.qHouse} дом</b><br>Кусп: ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]}) →
   управитель <b>${PLANETS[MOD_SIGN_RULER[sc]].n}</b><br>Сигнификатор: <b>${PLANETS.find(p=>p.k===hi)?.n||'—'}</b> ·
