@@ -109,3 +109,32 @@ test("transit narrative does not invent a secondary life area when none is ruled
     "в первую очередь — отношения и договоры"
   );
 });
+
+const transitAdviceFunction = extractFunction(html, "clientTransitAdvice");
+
+test("transit advice gives concrete steps for money and career", () => {
+  const sandbox = {};
+  vm.runInNewContext(transitAdviceFunction, sandbox);
+  const advice = sandbox.clientTransitAdvice({ house: 2 }, { house: 10 }, 90);
+  assert.match(advice, /ожидаемый доход/);
+  assert.match(advice, /оплату/);
+  assert.match(advice, /полномочия/);
+  assert.match(advice, /сроки/);
+});
+
+test("transit advice gives concrete steps for work and home", () => {
+  const sandbox = {};
+  vm.runInNewContext(transitAdviceFunction, sandbox);
+  const advice = sandbox.clientTransitAdvice({ house: 6 }, { house: 4 }, 180);
+  assert.match(advice, /рабочий график/);
+  assert.match(advice, /домашними обязанностями/);
+  assert.match(advice, /нагрузку/);
+});
+
+test("transit advice uses a grounded fallback for an unmapped pair", () => {
+  const sandbox = {};
+  vm.runInNewContext(transitAdviceFunction, sandbox);
+  const advice = sandbox.clientTransitAdvice({ house: 1 }, { house: 11 }, 90);
+  assert.match(advice, /ближайшее решение/);
+  assert.match(advice, /последствия/);
+});
