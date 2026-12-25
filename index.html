@@ -555,7 +555,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  // Жребий Смерти: отдельный знак на собственном кольце карты.
  const deathLot=lotOfDeath(ch);
  if(deathLot){
-  const p=point(deathLot.lon,R-82);
+  const p=point(deathLot.lon,140);
   ctx.save();
   ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);
   ctx.fillStyle=v('--panel');ctx.globalAlpha=.96;ctx.fill();
