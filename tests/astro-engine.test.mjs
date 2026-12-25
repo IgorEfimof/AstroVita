@@ -1323,6 +1323,22 @@ test("Mashallah alcocoden year class reflects dignity, angularity, motion and co
     "retrogradation prevents the greater-years classification");
   assert.equal(helpers.alcocodenYearAssessment(chart,{k:"MARS",lon:103,rx:false},10,true).yearClass,"middle",
     "combustion prevents the greater-years classification");
+  assert.equal(helpers.alcocodenYearAssessment(chart,{k:"MERC",lon:12,rx:false},6,true).yearClass,"middle",
+    "a cadent planet with a minor essential dignity may receive middle years");
+  const succedent={pos:[sun,{k:"SAT",lon:340,rx:false}]};
+  const afflictedHelpers=vm.runInNewContext(source+";({alcocodenYearAssessment})",{
+    norm:value=>((value%360)+360)%360,
+    PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}],
+    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
+    EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
+    TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
+    SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
+    egyptianTermRuler:()=>0,chaldeanFaceRuler:()=>0,
+    signedAngle:a=>((a+180)%360+360)%360-180,
+    hylegAspect:(p,q)=>p.k==="JUP"&&q.k==="SAT"?{planet:q,aspect:{deg:90},orb:0}:null
+  });
+  assert.equal(afflictedHelpers.alcocodenYearAssessment(succedent,{k:"JUP",lon:250,rx:false},2,true).yearClass,"minor",
+    "a succedent alcocoden afflicted by a malefic does not receive middle years");
 });
 
 test("hyleg result is calculated in the chart renderer and included in the text report", async () => {
