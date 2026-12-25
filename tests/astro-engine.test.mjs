@@ -1217,4 +1217,5 @@ test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boun
   assert.equal(helpers.chaldeanFaceRuler(20),3,"Aries third face is Venus");
   assert.equal(helpers.chaldeanFaceRuler(30),1,"Taurus first face is Mercury");
   assert.equal(helpers.chaldeanFaceRuler(359.999),4,"Pisces third face is Mars");
+  assert.deepEqual(Array.from(helpers.dignityRulersAt(7,true)),[4,3,2,5],"Mashallah dignity priority is domicile, bound, exaltation, triplicity, face");
 });
