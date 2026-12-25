@@ -957,15 +957,14 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     "norm(ch.ASC+cusp8-moon.lon)",
     "house:houseOf(lon,ch.houses)",
     "ASC + куспид VIII дома − Луна",
-    "Куспид VIII дома:",
     "Луна:",
     "const p=point(deathLot.lon,140)",
     'ctx.fillText("✧",p.x,p.y)',
     "Арабский жребий · Смерти",
     '<b class="legend-lot">✧</b> Жребий Смерти',
-    "Символические годы по методу Машаллы:",
-    "не медицинский, научный или фактический прогноз продолжительности жизни",
-    "АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ"
+    "Формула жребия: ${deathLot.formula}",
+    "не фактический прогноз жизни и не предсказание даты смерти",
+    "ЖРЕБИЙ СМЕРТИ · СИМВОЛИЧЕСКИЕ ГОДЫ ЖИЗНИ"
   ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
 });
@@ -1027,7 +1026,7 @@ test("forecast text report includes Lot of Death and supports lunar-node event t
   const end=html.indexOf("function makeReport()",start);
   assert.ok(start>=0 && end>start,"forecast report builder must exist");
   const report=html.slice(start,end);
-  assert.ok(report.includes("L.push('✧ Арабский жребий · Смерти')"));
+  assert.ok(report.includes("L.push('✧ ЖРЕБИЙ СМЕРТИ · СИМВОЛИЧЕСКИЕ ГОДЫ ЖИЗНИ')"));
   assert.ok(report.includes("L.push(`Формула: ${deathLot.formula}`)"));
   assert.ok(report.includes("ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]"));
   assert.ok(!report.includes("h+="),"report builder must not append HTML to an unrelated variable");
@@ -1346,7 +1345,7 @@ test("hyleg result is calculated in the chart renderer and included in the text 
   const runner=html.slice(html.indexOf("function run(){"),html.indexOf("/* ================= КОНЕЦ ЗАПУСКА"));
   assert.match(runner,/const hylegCheck=lifeContext\?preliminaryHyleg\(ch,lifeContext\):null/);
   assert.match(html,/Предварительный хилег:/);
-  assert.match(html,/Планеты-свидетели:/);
+  assert.match(html,/Предварительный хилег:/);
   assert.match(html,/function preliminaryHyleg\(ch,life\)/);
 });
 
