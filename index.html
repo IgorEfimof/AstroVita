@@ -661,8 +661,14 @@ function draw(ch,ov,hi=null,chB=null){
 
 /* ================= БАЗА + JSON ================= */
 const KEY="vitasfera_pro_db",$=id=>document.getElementById(id);
-const getDB=()=>{try{const raw=localStorage.getItem(KEY);if(!raw)return[];const data=JSON.parse(raw);if(!Array.isArray(data))throw new Error('Формат базы не является списком');return data;}catch(e){toast('Не удалось прочитать базу: '+e.message);return[];}};
-const setDB=d=>{try{localStorage.setItem(KEY,JSON.stringify(d));return true;}catch(e){toast('Не удалось сохранить базу. Экспортируйте резервную копию и освободите место: '+e.message);return false;}};
+let dbReadFailed=false;
+const getDB=()=>{try{const raw=localStorage.getItem(KEY);if(!raw){dbReadFailed=false;return[];}
+ const data=JSON.parse(raw);if(!Array.isArray(data))throw new Error('Формат базы не является списком');
+ dbReadFailed=false;return data;
+ }catch(e){dbReadFailed=true;toast('Не удалось прочитать базу: '+e.message);return[];}};
+const setDB=d=>{if(dbReadFailed){toast('База не изменена: сначала восстановите данные из резервной копии');return false;}
+ try{localStorage.setItem(KEY,JSON.stringify(d));return true;}
+ catch(e){toast('Не удалось сохранить базу. Экспортируйте резервную копию и освободите место: '+e.message);return false;}};
 const recordKey=r=>JSON.stringify([r.name||'',r.date||'',r.time||'',r.city||'']);
 const validRecord=r=>{
  if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.date!=='string'||typeof r.time!=='string'||
