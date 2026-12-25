@@ -1008,3 +1008,38 @@ test("house assignment handles the 0-degree boundary for every Placidus house", 
   assert.equal(houseOf(20,cusps),2,"the next cusp begins house II");
   assert.equal(houseOf(360,cusps),1,"360° is normalized to 0°");
 });
+
+
+test("birth input validation rejects incomplete and unsupported chart data before calculation", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const match=html.match(/function validatedBirthJD\\(r,label='А'\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match,"validatedBirthJD must exist");
+  const validate=vm.runInNewContext(`(${match[0]})`,{
+    localJD:(y,m,d,hh,mm,zone)=>{
+      const date=new Date(Date.UTC(y,m-1,d,hh,mm));
+      if(date.getUTCFullYear()!==y||date.getUTCMonth()+1!==m||date.getUTCDate()!==d||
+        hh<0||hh>23||mm<0||mm>59)throw new RangeError("Invalid calendar date or time");
+      if(!zone||zone==="Invalid/Zone")throw new RangeError("Invalid time zone");
+      return 2460000.5;
+    }
+  });
+  const valid={date:"2000-02-29",time:"12:30",lat:56.9,lon:40.9,timeZone:"Europe/Moscow"};
+  assert.deepEqual({...validate(valid)},{jd:2460000.5});
+  assert.match(validate({...valid,date:""}) .error,/укажите дату/);
+  assert.match(validate({...valid,date:"2001-02-29"}).error,/календарную дату/);
+  assert.match(validate({...valid,time:""}).error,/время/);
+  assert.match(validate({...valid,time:"25:61"}).error,/календарную дату/);
+  assert.match(validate({...valid,lat:NaN}).error,/широта/);
+  assert.match(validate({...valid,lat:60.01}).error,/широта/);
+  assert.match(validate({...valid,lon:180.01}).error,/долгота/);
+  assert.match(validate({...valid,timeZone:"Invalid/Zone"}).error,/часовой пояс/);
+  assert.match(validate({...valid},"Б").error,/Б/);
+});
+
+test("chart runner validates both people and forecast target dates before calculation", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/const r=current\(\),validatedA=validatedBirthJD\(r,'А'\)/);
+  assert.match(html,/rB=currentB\(\);const validatedB=validatedBirthJD\(rB,'Б'\)/);
+  assert.match(html,/if\(!\^\\\\d\{4\}-\\\\d\{2\}-\\\\d\{2\}\$\.test\(tgt\)\)/);
+  assert.match(html,/try\{tjd=localJD\(ty,tm,td,12,0,r\.timeZone\);\}catch\(e\)/);
+});
