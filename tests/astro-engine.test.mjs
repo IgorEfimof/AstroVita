@@ -1198,7 +1198,7 @@ test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boun
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   const block=html.match(/const EGYPTIAN_BOUNDS=[\s\S]*?function dignityRulersAt\(lon,day\)\{[\s\S]*?\n\}/);
   assert.ok(block,"traditional dignity tables and lookup functions must exist");
-  const helpers=vm.runInNewContext(block[0]+";({egyptianTermRuler,chaldeanFaceRuler})",{
+  const helpers=vm.runInNewContext(block[0]+";({egyptianTermRuler,chaldeanFaceRuler,dignityRulersAt})",{
       norm:value=>((value%360)+360)%360,
       SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
       MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
