@@ -1397,7 +1397,7 @@ test("Mashallah hyleg selection follows candidate priority and witness requireme
   const sun={k:"SUN",n:"Sun",lon:10,house:10};
   const moon={k:"MOON",n:"Moon",lon:40,house:7};
   const venus={k:"VEN",n:"Venus",lon:185,house:5};
-  const chart={ASC:5,houses:[],pos:[sun,moon,venus]};
+  const chart={ASC:5,houses:[sun,moon,venus],pos:[sun,moon,venus]};
   const result=helpers.preliminaryHyleg(chart,{sect:"Дневная",syzygy:null,fortune:150});
   assert.equal(result.status,"candidate");
   assert.equal(result.kind,"Второе светило");
@@ -1467,7 +1467,7 @@ test("Mashallah alcocoden selection ranks actual dignity, house strength and asp
   const sun={k:"SUN",n:"Sun",lon:90,rx:false,house:4};
   const venus={k:"VEN",n:"Venus",lon:190,rx:false,house:10};
   const jupiter={k:"JUP",n:"Jupiter",lon:65,rx:false,house:2};
-  const chart={pos:[sun,mercury,venus,jupiter]};
+  const chart={pos:[sun,mercury,venus,jupiter],houses:[{lon:venus.lon,house:10},{lon:jupiter.lon,house:2}]};
   const result=helpers.symbolicLifeYears(chart,{status:"candidate",planet:mercury},{sect:"Дневная"});
   assert.equal(result.status,"calculated");
   assert.equal(result.planet.k,"VEN",
@@ -1509,9 +1509,9 @@ test("life-years result and disclaimer are included in both chart output and cli
   const reportStart=html.indexOf("function buildReportText()");
   const reportEnd=html.indexOf("function makeReport()",reportStart);
   const report=html.slice(reportStart,reportEnd);
-  assert.match(runner,/const lifeYears=lifeContext\\?symbolicLifeYears\\(ch,hylegCheck,lifeContext\\):null/);
+  assert.match(runner,/const lifeYears=lifeContext\?symbolicLifeYears\(ch,hylegCheck,lifeContext\):null/);
   assert.match(runner,/Символические годы:/);
-  assert.match(report,/символическое значение \\$\\{lifeYears\\.years\\} лет/);
+  assert.match(report,/символическое значение \$\{lifeYears\.years\} лет/);
   assert.match(report,/не является медицинским, научным или фактическим прогнозом/);
   assert.match(runner,/не является медицинским, научным или фактическим прогнозом/);
 });
