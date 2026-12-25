@@ -492,17 +492,28 @@ function natalNarrative(ch){
  if(focus.length)paragraphs.push('Дополнительные точки роста — '+focus.map(x=>housePhrase(x.n)).join('; ')+'. Здесь могут появляться полезные возможности, особенно если действовать последовательно и не пытаться охватить всё сразу.');
  const rulerLinks=[];
  const aspects=aspectsOf(ch);
+ const motionPhrase=x=>{
+  if(x.motion==='applying')return 'Это влияние сейчас нарастает: тема становится заметнее, а взаимодействие качеств — сильнее.';
+  if(x.motion==='separating')return 'Самый напряжённый или яркий момент этого взаимодействия уже позади: его непосредственное влияние постепенно ослабевает, но приобретённый опыт и привычный способ реагирования сохраняются.';
+  if(x.motion==='exact')return 'Сейчас взаимодействие близко к точному моменту и проявляется особенно отчётливо.';
+  if(x.motion==='stationary')return 'Влияние не меняется быстро и может ощущаться устойчиво.';
+  return 'Сила и направление этого взаимодействия сейчас меняются неочевидно, поэтому не стоит делать категоричный вывод о его нарастании или ослаблении.';
+ };
+ const aspectStory=x=>{
+  const supportive=[60,120].includes(x.asp.deg);
+  const tense=[90,180].includes(x.asp.deg);
+  if(supportive)return 'Эти качества способны поддерживать друг друга и работать в связке. '+motionPhrase(x);
+  if(tense)return 'Между этими качествами может возникать противоречие, которое требует осознанного согласования. '+motionPhrase(x);
+  return 'Эти качества тесно взаимодействуют и заметно влияют друг на друга. '+motionPhrase(x);
+ };
  for(const p of planets){
-  const links=aspects.filter(a=>a.a.k===p.k||a.b.k===p.k).filter(a=>[0,60,90,120,180].includes(a.asp.deg));
-  const supportive=links.filter(a=>[60,120].includes(a.asp.deg));
-  const tense=links.filter(a=>[90,180].includes(a.asp.deg));
-  if(supportive.length&&rulerLinks.length<2){
-   const q=supportive[0].a.k===p.k?supportive[0].b:supportive[0].a;
-   rulerLinks.push('Ваши '+planetGifts[p.k]+' хорошо сочетаются с '+planetGifts[q.k]+'. Это помогает соединять разные способности и использовать их вместе.');
-  }
-  if(tense.length&&rulerLinks.length<3){
-   const q=tense[0].a.k===p.k?tense[0].b:tense[0].a;
-   rulerLinks.push('Иногда между '+planetGifts[p.k]+' и '+planetGifts[q.k]+' возникает внутреннее противоречие. Не обязательно выбирать что-то одно: важно найти подходящий ритм и распределить роли.');
+  const links=aspects.filter(x=>x.a.k===p.k||x.b.k===p.k)
+   .filter(x=>[0,60,90,120,180].includes(x.asp.deg))
+   .sort((x,y)=>Number(x.orb)-Number(y.orb));
+  for(const x of links){
+   const q=x.a.k===p.k?x.b:x.a;
+   const line='Ваши '+planetGifts[p.k]+' взаимодействуют с такими качествами, как '+planetGifts[q.k]+'. '+aspectStory(x);
+   if(rulerLinks.length<4&&!rulerLinks.includes(line))rulerLinks.push(line);
   }
  }
  if(rulerLinks.length)paragraphs.push('КАК СОЕДИНЯТЬ СВОИ СПОСОБНОСТИ\n'+rulerLinks.join(' '));
