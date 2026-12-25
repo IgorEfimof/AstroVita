@@ -505,6 +505,9 @@ function transitNarrative(natal,transit){
   'друзья, коллективы, покровители и планы на будущее',
   'уединение, тайные обстоятельства, ограничения и завершение дел'
  ];
+ const planetLabel={SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'};
+ const transitLabel={SUN:'Транзитное Солнце',MOON:'Транзитная Луна',MERC:'Транзитный Меркурий',VEN:'Транзитная Венера',MARS:'Транзитный Марс',JUP:'Транзитный Юпитер',SAT:'Транзитный Сатурн'};
+ const natalLabel={SUN:'натальным Солнцем',MOON:'натальной Луной',MERC:'натальным Меркурием',VEN:'натальной Венерой',MARS:'натальным Марсом',JUP:'натальным Юпитером',SAT:'натальным Сатурном'};
  const planetMeaning={
   SUN:'воля, самостоятельность, авторитет и важные решения',
   MOON:'повседневные перемены, привычки, настроение и семейные потребности',
@@ -530,9 +533,9 @@ function transitNarrative(natal,transit){
     :'Движение аспекта не выделяет явного усиления или ослабления.';
  const explain=x=>{
   const moving=x.b,base=x.a,th=houseOf(moving.lon,natal.houses),nh=houseOf(base.lon,natal.houses);
-  const transitName=moving.n.split(' ')[0],natalName=base.n.split(' ')[0];
+  const transitName=transitLabel[moving.k],natalName=natalLabel[base.k];
   const aspect=aspectMeaning[x.asp.deg]||'Аспект связывает две жизненные темы.';
-  return 'Транзитный '+transitName+' проходит по '+th+' дому натальной карты — '+houses[th-1]+'. В эту сферу он приносит темы '+planetMeaning[moving.k]+'. Он образует '+x.asp.name.toLowerCase()+' с натальным '+natalName+' в доме №'+nh+' — сфере '+houses[nh-1]+'. Натальный '+natalName+' связан с темами '+planetMeaning[base.k]+'. '+aspect+' '+phase(x);
+  return transitName+' проходит по '+th+' дому натальной карты — '+houses[th-1]+'. В эту сферу он приносит темы '+planetMeaning[moving.k]+'. Он образует '+x.asp.name.toLowerCase()+' с '+natalName+' в доме №'+nh+' — сфере '+houses[nh-1]+'. Эта натальная планета связана с темами '+planetMeaning[base.k]+'. '+aspect+' '+phase(x);
  };
  const byPhase=key=>found.filter(x=>x.motion===key);
  const paragraphs=['ТРАНЗИТЫ К НАТАЛЬНЫМ ПЛАНЕТАМ'];
