@@ -1524,7 +1524,10 @@ function buildReportText(){
  L.push('ASTROVITA · ПРОТОКОЛ ПРОГНОЗА');
  L.push(`Кверент А: ${r.name||'—'} | ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})`);
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
- L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
+ L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);
+ if(last.transit&&ov){const tr=last.transit;L.push(`Место и время транзита: ${tr.city} · ${tr.date} ${tr.time} · ${tr.timeZone}`);
+  L.push(`Транзитные углы: ASC ${fmt(ov.ASC)} · DSC ${fmt(ov.DSC)} · MC ${fmt(ov.MC)} · IC ${fmt(ov.IC)}`);}
+ L.push('');
  if(title==='Натальная карта'){L.push('ВАША ВИТАСФЕРА · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...natalNarrative(ch));L.push('');}
  if(title.startsWith('Транзит')){L.push('ВАШ ТЕКУЩИЙ ПЕРИОД · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
  const lifeContext=traditionalLifeContext(ch);
@@ -1654,6 +1657,14 @@ function run(){
  let h=`<b>${title}</b> · ${r.name||''} · ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})<br>`;
  h+=`<span class="pill">ASC ${fmt(ch.ASC)}</span><span class="pill">DSC ${fmt(ch.DSC)}</span>
      <span class="pill">MC ${fmt(ch.MC)}</span><span class="pill">IC ${fmt(ch.IC)}</span><br>`;
+ if(mode==='transit'&&ov&&last.transit){
+  const tr=last.transit;
+  h+=`<div class="shp"><b>Место и время транзита:</b> ${tr.city} · ${tr.date} ${tr.time} · ${tr.timeZone}<br>
+   <b>Транзитные углы:</b> ASC ${fmt(ov.ASC)} · DSC ${fmt(ov.DSC)} · MC ${fmt(ov.MC)} · IC ${fmt(ov.IC)}</div>`;
+  h+='<details><summary>Куспиды домов на момент транзита</summary><table><tr><th>Дом</th><th>Куспид</th><th>Знак</th></tr>';
+  ov.houses.forEach((c,i)=>{const sign=Math.floor(c/30);h+=`<tr><td>${i+1}</td><td>${fmt(c)}</td><td>${SIGNS[sign]} ${SNAME[sign]}</td></tr>`;});
+  h+='</table></details>';
+ }
  h+='<table class="planet-table"><tr><th>Планета</th><th>Положение</th><th>Дом</th><th>Упр.</th></tr>';
  ch.pos.forEach(p=>{const hs=houseOf(p.lon,ch.houses),sc=Math.floor(ch.houses[hs-1]/30),sign=Math.floor(norm(p.lon)/30),position=fmt(p.lon);
   const glyph=p.n.split(' ')[0],name=p.n.slice(glyph.length).trim();
