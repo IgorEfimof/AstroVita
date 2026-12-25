@@ -722,7 +722,7 @@ function validatedBirthJD(r,label='А'){
  try{return{jd:localJD(y,m,d,hh,mm,r.timeZone)};}
  catch(e){return{error:`${label}: проверьте календарную дату, местное время и часовой пояс: ${e.message}`};}
 }
-function exportJSON(){try{const data=getDB(),blob=new Blob([JSON.stringify({app:"astrovita",ver:"2.2",exported:new Date().toISOString(),db:data},null,2)],{type:"application/json"});
+function exportJSON(){try{const data=getDB();if(dbReadFailed){toast("Экспорт невозможен: база не прочитана. Сначала восстановите данные из резервной копии.");return;}const blob=new Blob([JSON.stringify({app:"astrovita",ver:"2.2",exported:new Date().toISOString(),db:data},null,2)],{type:"application/json"});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
  a.download='astrovita_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Резервная копия: '+data.length+' записей');}catch(e){toast('Ошибка экспорта: '+e.message);}}
 function applyImport(txt){try{const o=JSON.parse(txt);if(o?.app&&o.app!=="astrovita")throw new Error('Файл создан не AstroVita');const arr=Array.isArray(o)?o:o?.db;if(!Array.isArray(arr))throw new Error('В файле нет списка записей');
