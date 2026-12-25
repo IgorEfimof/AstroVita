@@ -689,10 +689,19 @@ function fillB(r){synName.value=r.name||'';synDate.value=r.date;synTime.value=r.
  synCity.value=r.city||'Иваново';synLat.value=r.lat;synLon.value=r.lon;
  synTimeZone.value=resolvedZone(r.city,r.timeZone);}
 function current(){return{name:name.value,date:date.value,time:time.value,city:citySearch.value,
- timeZone:resolvedZone(citySearch.value,timeZone.value),lat:+lat.value,lon:+lon.value,
+ timeZone:resolvedZone(citySearch.value,timeZone.value),lat:lat.value.trim()===''?NaN:Number(lat.value),lon:lon.value.trim()===''?NaN:Number(lon.value),
  qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
- timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:+synLat.value,lon:+synLon.value};}
+ timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:synLat.value.trim()===''?NaN:Number(synLat.value),lon:synLon.value.trim()===''?NaN:Number(synLon.value)};}
+function validatedBirthJD(r,label='А'){
+ if(typeof r.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date))return{error:`${label}: укажите дату рождения.`};
+ if(typeof r.time!=='string'||!/^\\d{2}:\\d{2}$/.test(r.time))return{error:`${label}: укажите время в формате ЧЧ:ММ.`};
+ if(!Number.isFinite(r.lat)||r.lat < -60||r.lat > 60)return{error:`${label}: широта должна быть числом от −60° до +60° (ограничение расчёта Плацидуса).`};
+ if(!Number.isFinite(r.lon)||r.lon < -180||r.lon > 180)return{error:`${label}: долгота должна быть числом от −180° до +180°.`};
+ const[y,m,d]=r.date.split('-').map(Number),[hh,mm]=r.time.split(':').map(Number);
+ try{return{jd:localJD(y,m,d,hh,mm,r.timeZone)};}
+ catch(e){return{error:`${label}: проверьте календарную дату, местное время и часовой пояс: ${e.message}`};}
+}
 function exportJSON(){try{const data=getDB(),blob=new Blob([JSON.stringify({app:"astrovita",ver:"2.2",exported:new Date().toISOString(),db:data},null,2)],{type:"application/json"});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
  a.download='astrovita_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Резервная копия: '+data.length+' записей');}catch(e){toast('Ошибка экспорта: '+e.message);}}
@@ -912,9 +921,9 @@ gT.value='SAT';gN.value='MOON';gA.value='180';
 synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]);run();};
 
 function run(){
- const r=current();if(!r.date)return;
- const[y,m,d]=r.date.split('-').map(Number),[hh,mm]=r.time.split(':').map(Number);
- let birthJD;try{birthJD=localJD(y,m,d,hh,mm,r.timeZone);}catch(e){toast("Проверьте часовой пояс и время: "+e.message);return;}
+ const r=current(),validatedA=validatedBirthJD(r,'А');
+ if(validatedA.error){toast(validatedA.error);return;}
+ const birthJD=validatedA.jd;
  let ch;try{ch=placidus(birthJD,r.lat,r.lon);}catch(e){toast("Не удалось рассчитать дома Плацидуса: "+e.message);return;}ch.birth=r.date;
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
@@ -929,17 +938,19 @@ function run(){
  else if(mode==='prog'||mode==='solar'){
   const tgt=prompt(mode==='prog'?'Дата прогноза (ГГГГ-ММ-ДД) · 1 день = 1 год':'Дата прогноза (ГГГГ-ММ-ДД) · Солнечная дуга',
    localTimeAtJD(nowJD(),r.timeZone).date);if(!tgt)return;
-  const[ty,tm,td]=tgt.split('-').map(Number),tjd=localJD(ty,tm,td,12,0,r.timeZone),years=(tjd-ch.jd)/365.2422;
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(tgt)){toast('Укажите дату прогноза в формате ГГГГ-ММ-ДД.');return;}
+  const[ty,tm,td]=tgt.split('-').map(Number);let tjd;
+  try{tjd=localJD(ty,tm,td,12,0,r.timeZone);}catch(e){toast('Проверьте дату прогноза: '+e.message);return;}
+  const years=(tjd-ch.jd)/365.2422;
   if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);title=`Прогрессия · ${years.toFixed(2)} лет`;}
   else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));
    ov.pos.forEach(p=>p.lon=norm(p.lon+arc));ov.ASC=norm(ch.ASC+arc);ov.DSC=norm(ov.ASC+180);
    ov.MC=norm(ch.MC+arc);ov.IC=norm(ov.MC+180);ov.houses=ov.houses.map(x=>norm(x+arc));
    title=`Солнечная дуга · ${arc.toFixed(2)}° (${years.toFixed(1)} лет)`;}}
  else if(mode==='syn'){
-  rB=currentB();if(!rB.date){toast('Задайте дату Б');return;}
-  const[y2,m2,d2]=rB.date.split('-').map(Number),[h2,mi2]=rB.time.split(':').map(Number);
-  let birthBJD;try{birthBJD=localJD(y2,m2,d2,h2,mi2,rB.timeZone);}catch(e){toast("Проверьте часовой пояс Б: "+e.message);return;}
-  chB=placidus(birthBJD,rB.lat,rB.lon);
+  rB=currentB();const validatedB=validatedBirthJD(rB,'Б');
+  if(validatedB.error){toast(validatedB.error);return;}
+  chB=placidus(validatedB.jd,rB.lat,rB.lon);
   synAl=aspectsOf(ch,chB);
   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
  }
