@@ -19,6 +19,7 @@ function extractFunction(source, name) {
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const aspectFunction = extractFunction(html, "aspectsOf");
 const phaseGroupsFunction = extractFunction(html, "transitPhaseGroups");
+const areaFocusFunction = extractFunction(html, "clientAreaFocus");
 
 function runAspects(A, B, selectedMode = "transit") {
   B.timing = selectedMode;
@@ -84,4 +85,27 @@ test("near-peak applying and separating aspects move into current attention with
   assert.deepEqual(groups.map(g => g.items.map(x => x.id)), [
     ["past"], ["peak-past", "exact", "peak-next"], ["future"]
   ]);
+});
+
+
+test("transit narrative separates the occupied life area from additionally ruled areas", () => {
+  const context = {
+    area: "личный заработок и бюджет",
+    managed: ["профессия и репутация", "личный заработок и бюджет"]
+  };
+  const sandbox = { clientJoinAreas: items => [...new Set(items.filter(Boolean))].join(" и ") };
+  vm.runInNewContext(areaFocusFunction, sandbox);
+  const result = sandbox.clientAreaFocus(context);
+  assert.match(result, /в первую очередь — личный заработок и бюджет/);
+  assert.match(result, /дополнительно связаны профессия и репутация/);
+  assert.equal((result.match(/личный заработок и бюджет/g) || []).length, 1);
+});
+
+test("transit narrative does not invent a secondary life area when none is ruled", () => {
+  const sandbox = { clientJoinAreas: items => items.join(" и ") };
+  vm.runInNewContext(areaFocusFunction, sandbox);
+  assert.equal(
+    sandbox.clientAreaFocus({ area: "отношения и договоры", managed: [] }),
+    "в первую очередь — отношения и договоры"
+  );
 });
