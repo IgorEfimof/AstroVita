@@ -898,8 +898,8 @@ function exportPNG(){const a=document.createElement('a');a.download=`vitasfera_$
 
 PLANETS.forEach(p=>{
  gT.appendChild(new Option(p.n,p.k));gN.appendChild(new Option(p.n,p.k));
- gA.appendChild(new Option(`${DEF_ASPECTS[0].sym} ${DEF_ASPECTS[0].name}`,0));
 });
+DEF_ASPECTS.forEach(a=>gA.appendChild(new Option(`${a.sym} ${a.name}`,a.deg)));
 gT.value='SAT';gN.value='MOON';gA.value='180';
 [gT,gN,gA].forEach(el=>el.onchange=drawSpark);
 synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]);run();};
