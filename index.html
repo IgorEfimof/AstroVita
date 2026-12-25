@@ -497,13 +497,6 @@ function clientTransitStory(x,natal){
  const link=clientAspectLink(x.asp.deg);
  const style='Действовать здесь лучше '+tc.style+'.';
  const practical=clientTransitAdvice(tc,nc,x.asp.deg);
- const bridge=x.asp.deg===90||x.asp.deg===180
-  ?' Практический смысл — не разрывать связь между этими вопросами, а заранее обсудить условия, сроки и распределение ответственности.'
-  :x.asp.deg===60
-   ?' Практический смысл — не ждать, что вопрос решится сам: инициатива, разговор или конкретное предложение помогут использовать открывающуюся возможность.'
-   :x.asp.deg===120
-    ?' Практический смысл — опереться на уже работающий опыт и перенести удачное решение из одной области в другую.'
-    :' Практический смысл — внимательно отследить, как одно решение меняет сразу несколько сторон жизни.';
  return phase+' '+tc.role.subject.charAt(0).toUpperCase()+tc.role.subject.slice(1)+' выходит на первый план: '+related+'. '+tc.role.action.charAt(0).toUpperCase()+tc.role.action.slice(1)+'. '+
   'Одновременно затрагивается ваша способность '+nc.role.action+' — её жизненная область: '+natalRelated+'. В привычной манере вы решаете эти вопросы '+nc.style+'. '+link+' '+style+' '+practical;
 }
