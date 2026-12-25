@@ -874,6 +874,21 @@ test("transit calendar has a real event engine and selectable forecast horizons"
   assert.match(html,/preciseEvents\(ch,r\.lat,r\.lon,r\.timeZone,eventHorizonDays\)/);
 });
 
+test("forecast archive saves immutable protocols and compares event dates", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/const HISTORY_KEY="astrovita_forecast_history",HISTORY_LIMIT=30/);
+  assert.match(html,/function saveForecastSnapshot\(\)/);
+  assert.match(html,/events,report:buildReportText\(\)/);
+  assert.match(html,/function openForecastSnapshot\(id\)/);
+  assert.match(html,/function compareForecastSnapshots\(\)/);
+  assert.match(html,/Number\(two\.jd\)-Number\(one\.jd\)/);
+  assert.match(html,/function deleteForecastSnapshot\(id\)/);
+  assert.match(html,/id="historyA"/);
+  assert.match(html,/id="historyB"/);
+  assert.match(html,/id="historyOpened"/);
+  assert.match(html,/saveForecastSnapshot\(\)/);
+});
+
 test("aspect legend uses distinct line patterns matching the five supported aspects", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /class="legend-conj"/);
