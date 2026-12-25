@@ -850,6 +850,11 @@ test("new chart reset clears stale output and save distinguishes same-name birth
   assert.match(html,/x\.name===r\.name&&x\.date===r\.date&&x\.time===r\.time&&x\.city===r\.city/);
 });
 
+test("saving a client record validates birth data before writing to local storage", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/\$\('save'\)\.onclick=\(\)=>\{const r=current\(\);if\(!r\.name&&!r\.date\)return;\s*const validation=validatedBirthJD\(r,'А'\);if\(validation\.error\)\{toast\(validation\.error\);return;\}/);
+});
+
 test("client database backup validates imports and reports storage failures", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
