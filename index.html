@@ -465,10 +465,13 @@ function natalNarrative(ch){
   const planetsHere=planets.filter(p=>houseOfPlanet(p)===h);
   const ruler=houseRuler(h),rp=rulerPos(h),rh=rp?houseOfPlanet(rp):null;
   const label=({2:'Деньги и заработок',6:'Работа и повседневные обязанности',7:'Партнёрство и брак',10:'Профессия и призвание',4:'Дом и семья',5:'Дети и творчество',9:'Образование и мировоззрение',11:'Друзья и планы'})[h];
-  let line=label+'. Главная особенность этой сферы связана с тем, как вы проявляете '+({SUN:'самостоятельность и волю',MOON:'эмоциональную отзывчивость',MERC:'умение думать и договариваться',VEN:'чувство меры и способность к сотрудничеству',MARS:'инициативу и решительность',JUP:'стремление развиваться и видеть перспективу',SAT:'ответственность и последовательность'}[ruler.k])+'. ';
-  if(planetsHere.length)line+='В этой области есть дополнительные указания, поэтому тема непосредственно включена в жизнь.';
-  else line+='Здесь нет отдельного акцента; большее значение имеют обстоятельства и связи с другими жизненными областями.';
-  if(rp)line+=' Поэтому вопросы этой области тесно переплетаются со сферой '+houseNames[rh-1]+'.';
+  const rulerName=({SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'}[ruler.k]);
+  let line=label+'. Управитель этого дома — '+rulerName+'. Его естественная функция: '+planetRoles[ruler.k]+'.';
+  if(planetsHere.length){
+   line+=' В самом доме находятся '+planetsHere.map(p=>({SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'}[p.k])+' в '+signNames[signOf(p.lon)]).join(', ')+'. Поэтому тема '+label.toLowerCase()+' проявляется непосредственно через '+planetsHere.map(p=>planetRoles[p.k]).join('; ')+'.';
+  }else line+=' Планет в этом доме нет: это не означает отсутствия соответствующих событий; судить о сфере следует прежде всего по управителю и его связям.';
+  if(rp)line+=' Управитель расположен в '+rh+' доме ('+houseNames[rh-1]+'), поэтому дела сферы «'+label.toLowerCase()+'» получают развитие через '+planetHouse[ruler.k][rh-1]+'.';
+  line+=' Сам управитель находится в знаке '+(rp?signNames[signOf(rp.lon)]:'—')+(rp?', поэтому действует '+signTraits[signOf(rp.lon)]+'.':'.');
   paragraphs.push(line);
  });
  const aspects=aspectsOf(ch).filter(x=>['SUN','MOON','MERC','VEN','MARS','JUP','SAT'].includes(x.a.k)&&['SUN','MOON','MERC','VEN','MARS','JUP','SAT'].includes(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb));
@@ -486,7 +489,7 @@ function natalNarrative(ch){
    const aName=({SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'}[a.k]);
    const bName=({SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'}[b.k]);
    const aInFirst=ah===1,bInFirst=bh===1;
-   let text=aName+' — '+planetRoles[a.k]+' — находится в '+ah+' доме ('+houseNames[ah-1]+'), а '+bName+' — '+planetRoles[b.k]+' — находится в '+bh+' доме ('+houseNames[bh-1]+'). ';
+   let text=aName+' ('+planetRoles[a.k]+') находится в '+ah+' доме — '+houseNames[ah-1]+' — в знаке '+signNames[signOf(a.lon)]+', где проявляется '+signTraits[signOf(a.lon)]+'. '+bName+' ('+planetRoles[b.k]+') находится в '+bh+' доме — '+houseNames[bh-1]+' — в знаке '+signNames[signOf(b.lon)]+', где проявляется '+signTraits[signOf(b.lon)]+'. ';
    if(aInFirst||bInFirst){
     const first=aInFirst?{name:aName,role:planetRoles[a.k],other:bName,otherRole:planetRoles[b.k],otherHouse:bh,otherHouseName:houseNames[bh-1]}:{name:bName,role:planetRoles[b.k],other:aName,otherRole:planetRoles[a.k],otherHouse:ah,otherHouseName:houseNames[ah-1]};
     text+=first.name+' стоит в I доме и непосредственно участвует в формировании личности, внешнего поведения и личной инициативы. Связь с '+first.other+' показывает, через что эта сторона личности получает поддержку или сталкивается с трудностью: через '+first.otherRole+', проявляющиеся в '+first.otherHouse+' доме — '+first.otherHouseName+'. ';
@@ -574,9 +577,27 @@ function transitNarrative(natal,transit){
   const ts=signOf(moving.lon),ns=signOf(base.lon);
   const transitRulers=ruledHouses(moving.k),natalRulers=ruledHouses(base.k);
   const aspect=aspectMeaning[x.asp.deg]||'Аспект связывает две планетные темы.';
-  return transitLabel[moving.k]+' проходит по '+th+' дому натальной карты — '+houses[th-1]+'. Его естественная тема: '+planetMeaning[moving.k]+'. В знаке '+signNames[ts]+' действует '+signStyle[ts]+'. '+rulershipText(moving.k)+' Поэтому транзит затрагивает не только '+th+' дом, но и темы домов, которыми эта планета управляет. '+
-   'Он образует '+x.asp.name.toLowerCase()+' с '+natalLabel[base.k]+' в '+nh+' доме — '+houses[nh-1]+'. Натальная планета проявляется в знаке '+signNames[ns]+' — '+signStyle[ns]+'. Её естественная тема: '+planetMeaning[base.k]+'. '+rulershipText(base.k)+' Следовательно, в связи участвуют также управляемые ею дома: '+houseList(natalRulers)+'. '+
-   aspect+' '+phase(x);
+  const transSubjects={
+   SUN:'личные решения, воля и проявление авторитета',MOON:'повседневные обстоятельства, привычки и семейные потребности',
+   MERC:'разговоры, переговоры, документы, расчёты и обмен информацией',VEN:'симпатии, отношения, удовольствия, деньги и соглашения',
+   MARS:'активные действия, борьба, конкуренция и отстаивание интересов',JUP:'обучение, покровительство, правовые вопросы и расширение возможностей',
+   SAT:'обязательства, ограничения, сроки и необходимость отвечать за результат'
+  };
+  const natalSubjects={
+   SUN:'воля и самоопределение',MOON:'эмоциональные реакции и чувство безопасности',
+   MERC:'мышление, речь и решения',VEN:'отношения, симпатии и ценности',
+   MARS:'инициатива, конфликт и способность действовать',JUP:'убеждения, знания и поиск перспективы',
+   SAT:'долг, ответственность и устойчивые обязательства'
+  };
+  const bridge=x.asp.deg===0?'эти темы сливаются и запускают одну общую ситуацию':
+   x.asp.deg===60?'между этими темами появляется рабочая возможность сотрудничества':
+   x.asp.deg===90?'эти темы входят в противоречие: решение в одной сфере осложняет дела в другой':
+   x.asp.deg===120?'одна из этих сфер естественно поддерживает другую':
+   x.asp.deg===180?'эти сферы требуют согласования противоположных интересов':'эти темы вступают во взаимодействие';
+  const synthesis=' Практический смысл связи: '+transSubjects[moving.k]+' (транзитная планета) затрагивают '+houses[th-1]+', а также темы '+houseList(transitRulers)+'. Одновременно '+natalSubjects[base.k]+' натальной планеты проявляются через '+houses[nh-1]+' и темы '+houseList(natalRulers)+'. Иными словами, '+bridge+'. Событийная область задаётся домами, а планеты показывают, какие люди, функции или обстоятельства включены в процесс.';
+  return transitLabel[moving.k]+' проходит по '+th+' дому натальной карты — '+houses[th-1]+'. Его естественная тема: '+planetMeaning[moving.k]+'. В знаке '+signNames[ts]+' действует '+signStyle[ts]+'. '+rulershipText(moving.k)+
+   ' Он образует '+x.asp.name.toLowerCase()+' с '+natalLabel[base.k]+' в '+nh+' доме — '+houses[nh-1]+'. Натальная планета находится в знаке '+signNames[ns]+' и действует '+signStyle[ns]+'. Её естественная тема: '+planetMeaning[base.k]+'. '+rulershipText(base.k)+
+   aspect+' '+phase(x)+synthesis;
  };
  const byPhase=key=>found.filter(x=>x.motion===key);
  const movingPlanets=transit.pos.filter(p=>classical.has(p.k));
