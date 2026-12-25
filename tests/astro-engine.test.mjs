@@ -1294,6 +1294,37 @@ test("Mashallah symbolic years use alcocoden planetary years and house class", a
   assert.equal(result.aspect,null);
 });
 
+
+test("Mashallah alcocoden year class reflects dignity, angularity, motion and combustion", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const start=html.indexOf("const PLANETARY_YEARS=");
+  const end=html.indexOf("function preliminaryHyleg",start);
+  const source=html.slice(start,end);
+  const helpers=vm.runInNewContext(source+";({alcocodenYearAssessment})",{
+    norm:value=>((value%360)+360)%360,
+    PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}],
+    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
+    EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
+    TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
+    SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
+    egyptianTermRuler:()=>0,chaldeanFaceRuler:()=>0,
+    signedAngle:a=>((a+180)%360+360)%360-180,
+    hylegAspect:()=>null
+  });
+  const sun={k:"SUN",lon:100};
+  const chart={pos:[sun]};
+  const jupiter={k:"JUP",lon:250,rx:false};
+  assert.equal(helpers.alcocodenYearAssessment(chart,jupiter,10,true).yearClass,"greater",
+    "a direct dignified planet in an angle can give greater years");
+  const saturn={k:"SAT",lon:0,rx:false};
+  assert.equal(helpers.alcocodenYearAssessment(chart,saturn,6,true).yearClass,"minor",
+    "an undignified cadent planet gives minor years");
+  assert.equal(helpers.alcocodenYearAssessment(chart,{...saturn,rx:true},10,true).yearClass,"middle",
+    "retrogradation prevents the greater-years classification");
+  assert.equal(helpers.alcocodenYearAssessment(chart,{k:"MARS",lon:103,rx:false},10,true).yearClass,"middle",
+    "combustion prevents the greater-years classification");
+});
+
 test("hyleg result is calculated in the chart renderer and included in the text report", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   const runner=html.slice(html.indexOf("function run(){"),html.indexOf("/* ================= КОНЕЦ ЗАПУСКА"));
