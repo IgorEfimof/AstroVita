@@ -1223,6 +1223,8 @@ test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boun
       norm:value=>((value%360)+360)%360,
       SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
       MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
+      EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
+      TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
       PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}]
     });
   assert.equal(helpers.egyptianTermRuler(5.999),5,"Aries first Egyptian term is Jupiter");
