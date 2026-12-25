@@ -409,6 +409,39 @@ function traditionalLifeContext(ch){
   fortune,fortuneHouse:houseOf(fortune,ch.houses),syzygy};
 }
 
+const EXALTATION_RULER=[2,null,3,null,0,1,null,4,null,6,null,5];
+const TRIPLICITY_RULERS={fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]};
+function dignityRulersAt(lon,day){
+ const sign=Math.floor(norm(lon)/30),element=SIGN_ELEMENTS[sign],ids=[MOD_SIGN_RULER[sign]];
+ const ex=EXALTATION_RULER[sign];if(Number.isInteger(ex))ids.push(ex);
+ const trip=TRIPLICITY_RULERS[element];if(trip)ids.push(trip[day?0:1]);
+ return [...new Set(ids)];
+}
+function hylegAspect(p,q){
+ const d=Math.abs(signedAngle(p.lon-q.lon));
+ const best=DEF_ASPECTS.map(a=>({aspect:a,orb:Math.abs(d-a.deg)})).sort((a,b)=>a.orb-b.orb)[0];
+ return best&&best.orb<=8?{planet:q,aspect:best.aspect,orb:best.orb}:null;
+}
+function preliminaryHyleg(ch,life){
+ const sun=ch.pos.find(p=>p.k==='SUN'),moon=ch.pos.find(p=>p.k==='MOON');
+ if(!sun||!moon||!life)return null;
+ const day=life.sect==='Дневная',syzygy=life.syzygy;
+ const candidates=[{kind:'Светило секты',planet:day?sun:moon},{kind:'Второе светило',planet:day?moon:sun}];
+ if(syzygy){const ix=MOD_SIGN_RULER[syzygy.sign];candidates.push({kind:'Управитель предшествующей сизигии',planet:ch.pos.find(p=>p.k===PLANETS[ix].k)});}
+ const fi=MOD_SIGN_RULER[Math.floor(life.fortune/30)];
+ candidates.push({kind:'Управитель Жребия Фортуны',planet:ch.pos.find(p=>p.k===PLANETS[fi].k)});
+ const eligible=[];
+ for(const c of candidates){
+  if(!c.planet)continue;
+  const house=houseOf(c.planet.lon,ch.houses);
+  if(![1,2,4,5,7,8,10,11].includes(house))continue;
+  const rulers=dignityRulersAt(c.planet.lon,day);
+  const witnesses=rulers.map(i=>ch.pos.find(p=>p.k===PLANETS[i].k)).filter(Boolean).map(p=>hylegAspect(c.planet,p)).filter(Boolean);
+  if(witnesses.length){witnesses.sort((a,b)=>a.orb-b.orb);eligible.push({...c,house,witnesses});}
+ }
+ return eligible.length?{status:'candidate',...eligible[0]}:{status:'none'};
+}
+
 /* ================= АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ =================
    Основной используемый метод: ASC + куспид VIII дома − Луна.
    Дневная/ночная инверсия к этой формуле не применяется.
@@ -991,6 +1024,7 @@ function buildReportText(){
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
  const lifeContext=traditionalLifeContext(ch);
   if(lifeContext){
+   const hylegCheck=preliminaryHyleg(ch,lifeContext);
    L.push('');
    L.push('ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ · ПОДГОТОВИТЕЛЬНЫЕ ДАННЫЕ');
    L.push(`Секта: ${lifeContext.sect} · главное светило секты: ${lifeContext.sectLight}`);
@@ -1124,7 +1158,8 @@ function run(){
     Секта: <b>${lifeContext.sect}</b> · главное светило: ${lifeContext.sectLight}<br>
     Предшествующая сизигия: ${lifeContext.syzygy?lifeContext.syzygy.type+' · '+fmt(lifeContext.syzygy.longitude):'не определена'}<br>
     Жребий Фортуны: ${fmt(lifeContext.fortune)} · ${lifeContext.fortuneHouse} дом<br>
-    <small>Подготовительные факторы метода Машаллы. Хилег, алькокоден и символические годы пока не определяются.</small>
+    ${hylegCheck.status==='candidate'?'Предварительный кандидат в хилеги: '+hylegCheck.kind+' — '+hylegCheck.planet.n+' · '+fmt(hylegCheck.planet.lon)+' · '+hylegCheck.house+' дом<br>Свидетельства: '+hylegCheck.witnesses.map(x=>x.planet.n+' ('+x.aspect.sym+', орб '+x.orb.toFixed(1)+'°)').join('; ')+'<br>':'Подходящий кандидат пока не найден по основным достоинствам.<br>'}
+    <small>Предварительный отбор по обители, экзальтации и триплицитету. Термы, деканы и условие пола знака/квадранта ещё не учтены; годы не рассчитываются.</small>
    </div>`;
   }
   const deathLot=lotOfDeath(ch);
