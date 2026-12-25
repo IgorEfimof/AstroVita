@@ -503,7 +503,7 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/--node:#c59bea/);
   assert.match(html,/--node:#624b79/);
   assert.match(html,/const isNode=p\.k==='NORTH_NODE'\|\|p\.k==='SOUTH_NODE'/);
-  assert.match(html,/ctx\.arc\(pp\.x,pp\.y,18,0,Math\.PI\*2\)/);
+  assert.match(html,/ctx\.arc\(pp\.x,pp\.y,20,0,Math\.PI\*2\)/);
   assert.match(html,/ctx\.font="bold 32px serif"/);
   assert.match(html,/ctx\.font="bold 18px sans-serif"/);
   assert.match(html,/const candidate=\[\{radius:glyphRadius/);
