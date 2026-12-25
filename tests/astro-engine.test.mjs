@@ -959,7 +959,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     "ASC + куспид VIII дома − Луна",
     "const p=point(deathLot.lon,140)",
     'ctx.fillText("✧",p.x,p.y)',
-    "Арабский жребий · Смерти",
+    "✧ Жребий Смерти · символические годы жизни",
     '<b class="legend-lot">✧</b> Жребий Смерти',
     "Формула жребия: ${deathLot.formula}",
     "не фактический прогноз жизни и не предсказание даты смерти",
