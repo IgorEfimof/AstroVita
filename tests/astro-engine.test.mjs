@@ -1512,6 +1512,6 @@ test("life-years result and disclaimer are included in both chart output and cli
   assert.match(runner,/const lifeYears=lifeContext\?symbolicLifeYears\(ch,hylegCheck,lifeContext\):null/);
   assert.match(runner,/Символические годы:/);
   assert.match(report,/символическое значение \$\{lifeYears\.years\} лет/);
-  assert.match(report,/не является медицинским, научным или фактическим прогнозом/);
+  assert.match(report,/не медицинским, научным или фактическим прогнозом/);
   assert.match(runner,/не является медицинским, научным или фактическим прогнозом/);
 });
