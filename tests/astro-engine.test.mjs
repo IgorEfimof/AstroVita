@@ -1219,3 +1219,13 @@ test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boun
   assert.equal(helpers.chaldeanFaceRuler(359.999),4,"Pisces third face is Mars");
   assert.deepEqual(Array.from(helpers.dignityRulersAt(7,true)),[4,3,2,5],"Mashallah dignity priority is domicile, bound, exaltation, triplicity, face");
 });
+
+
+test("hyleg result is calculated in the chart renderer and included in the text report", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const runner=html.slice(html.indexOf("function run(){"),html.indexOf("/* ================= КОНЕЦ ЗАПУСКА"));
+  assert.match(runner,/const hylegCheck=lifeContext\?preliminaryHyleg\(ch,lifeContext\):null/);
+  assert.match(html,/Предварительный хилег:/);
+  assert.match(html,/Планеты-свидетели:/);
+  assert.match(html,/function preliminaryHyleg\(ch,life\)/);
+});
