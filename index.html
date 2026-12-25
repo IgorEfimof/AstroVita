@@ -783,7 +783,8 @@ function renderForecastHistory(){
  });
 }
 function openForecastSnapshot(id){
- const entry=readForecastHistory().find(x=>x.id===id);if(!entry)return;
+ const history=readForecastHistory();if(!history)return;
+ const entry=history.find(x=>x.id===id);if(!entry)return;
  const box=$('historyOpened');box.innerHTML='';
  const title=document.createElement('h3');title.textContent=(entry.title||'Прогноз')+' · архив';
  const meta=document.createElement('small');meta.textContent='Сохранён '+new Date(entry.savedAt).toLocaleString('ru-RU')+' · '+entry.horizon+' дней · '+(entry.name||'Без имени')+' · '+entry.city;
@@ -880,7 +881,7 @@ function makeReport(){if(!last){toast('Сначала постройте кар�
 function copyReport(){if(!reportStr)makeReport();
  if(navigator.clipboard)navigator.clipboard.writeText(reportStr).then(()=>toast('Скопировано ✓'));
  else{const t=document.createElement('textarea');t.value=reportStr;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('Скопировано ✓');}}
-function saveReportToNote(){if(!reportStr)makeReport();if(!reportStr)return;noteBox.value=(noteBox.value?'\\n\\n':'')+reportStr;
+function saveReportToNote(){if(!reportStr)makeReport();if(!reportStr)return;noteBox.value=(noteBox.value?'\n\n':'')+reportStr;
  const r=current(),d=getDB(),i=d.findIndex(x=>recordKey(x)===recordKey(r));if(i>=0){d[i].note=noteBox.value;if(setDB(d))renderDB();toast('Отчёт добавлен в заметку');}
  else toast('Отчёт добавлен в поле заметки. Сохраните кверента, чтобы записать его в базу.');}
 function shareReport(){if(!reportStr)makeReport();

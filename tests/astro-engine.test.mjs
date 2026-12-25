@@ -957,3 +957,23 @@ test("forecast text report includes Lot of Death and supports lunar-node event t
   assert.ok(!report.includes("h+="),"report builder must not append HTML to an unrelated variable");
   assert.ok(!report.includes("PLANETS.find(p=>p.k===e.to)"),"event targets include lunar nodes, not only planets");
 });
+
+test("saving a report to the client note uses real line breaks", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const start=html.indexOf("function saveReportToNote()");
+  const end=html.indexOf("function shareReport()",start);
+  assert.ok(start>=0 && end>start,"save-to-note function must exist");
+  const fn=html.slice(start,end);
+  assert.ok(fn.includes("noteBox.value?'\\n\\n':''"),"existing notes must be separated by actual newline characters");
+  assert.ok(!fn.includes("noteBox.value?'\\\\n\\\\n':''"),"do not store literal backslash-n text");
+});
+
+test("opening a forecast snapshot safely handles a damaged archive", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const start=html.indexOf("function openForecastSnapshot(id)");
+  const end=html.indexOf("function deleteForecastSnapshot(id)",start);
+  assert.ok(start>=0 && end>start,"snapshot opener must exist");
+  const fn=html.slice(start,end);
+  assert.ok(fn.includes("const history=readForecastHistory();if(!history)return;"));
+  assert.ok(fn.includes("const entry=history.find(x=>x.id===id);if(!entry)return;"));
+});
