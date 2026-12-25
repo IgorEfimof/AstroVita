@@ -784,8 +784,8 @@ function compareForecastSnapshots(){
   for(let i=0;i<count;i++){
    const one=x[i],two=y[i],sample=one||two,planet=PLANETS.find(p=>p.k===sample.p)?.n.split(' ')[0]||sample.p,
     target=sample.to?(PLANETS.find(p=>p.k===sample.to)?.n.split(' ')[0]||sample.to):'';
-   if(one&&two){const delta=Math.round((Date.parse(two.when.replace(' ','T')+'Z')-Date.parse(one.when.replace(' ','T')+'Z'))/86400000);
-    lines.push('Совпадает: '+planet+' '+sample.asp+' '+target+' — '+one.when+' → '+two.when+' (сдвиг около '+delta+' дн.)');}
+   if(one&&two){const delta=Math.round((Number(two.jd)-Number(one.jd))*100)/100;
+    lines.push('Совпадает: '+planet+' '+sample.asp+' '+target+' — '+one.when+' → '+two.when+' (сдвиг '+(delta>0?'+':'')+delta+' дн.)');}
    else if(one)lines.push('Было только в первом: '+one.when+' · '+planet+' '+sample.asp+' '+target+' · '+sample.name);
    else lines.push('Появилось во втором: '+two.when+' · '+planet+' '+sample.asp+' '+target+' · '+sample.name);
   }
