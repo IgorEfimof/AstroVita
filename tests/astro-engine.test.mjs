@@ -1333,3 +1333,26 @@ test("hyleg result is calculated in the chart renderer and included in the text 
   assert.match(html,/Планеты-свидетели:/);
   assert.match(html,/function preliminaryHyleg\(ch,life\)/);
 });
+
+
+test("hyleg aspect lookup checks every traditional aspect within its own orb", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const match=html.match(/function hylegAspect\(p,q\)\{[\s\S]*?\n\}/);
+  assert.ok(match,"hyleg aspect lookup must exist");
+  const calculate=vm.runInNewContext("("+match[0]+")",{
+    signedAngle:a=>((a+180)%360+360)%360-180,
+    DEF_ASPECTS:[
+      {deg:0,name:"Соединение"},
+      {deg:60,name:"Секстиль"}
+    ],
+    orbFor:(a,b,deg)=>deg===0?8:60
+  });
+  const point={k:"SUN",lon:0};
+  const witness={k:"JUP",lon:8.5};
+  const result=calculate(point,witness);
+  assert.equal(result.aspect.deg,60,
+    "a valid sextile must be found when the nearest conjunction is outside its orb");
+  assert.equal(result.planet,witness);
+  assert.equal(result.orb,51.5);
+  assert.equal(result.limit,60);
+});
