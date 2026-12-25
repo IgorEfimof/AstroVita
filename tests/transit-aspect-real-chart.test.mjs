@@ -35,6 +35,8 @@ test("real chart regression: natal speeds do not reverse transit phases", () => 
           natal: natalKey,
           transit: transitKey,
           aspect: aspect.deg,
+          natalLon: natal[natalKey].lon,
+          currentOrb: correctedState.orbDeg,
           orb: Number(correctedState.orbDeg.toFixed(2)),
           old: oldState.motion,
           corrected: correctedState.motion,
@@ -61,18 +63,18 @@ test("real chart regression: natal speeds do not reverse transit phases", () => 
 
     // Independent check: recompute the transit position 0.01 day later.
     // The real future longitude must confirm the applying/separating label.
-    const laterTransit = adapter.chartBodyAtUTC(transitKey, transitJD + 0.01);
+    const laterTransit = adapter.chartBodyAtUTC(row.transit, transitJD + 0.01);
     const laterState = aspectMotion(
-      { lon: natal[natalKey].lon, spd: 0 }, laterTransit, aspect.deg
+      { lon: row.natalLon, spd: 0 }, laterTransit, row.aspect
     );
     if (row.corrected === "applying") {
       assert.ok(
-        laterState.orbDeg < correctedState.orbDeg,
+        laterState.orbDeg < row.currentOrb,
         "applying orb must shrink at a later ephemeris position: " + JSON.stringify(row)
       );
     } else {
       assert.ok(
-        laterState.orbDeg > correctedState.orbDeg,
+        laterState.orbDeg > row.currentOrb,
         "separating orb must grow at a later ephemeris position: " + JSON.stringify(row)
       );
     }
