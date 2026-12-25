@@ -532,7 +532,7 @@ function transitNarrative(natal,transit){
   const moving=x.b,base=x.a,th=houseOf(moving.lon,natal.houses),nh=houseOf(base.lon,natal.houses);
   const transitName=moving.n.split(' ')[0],natalName=base.n.split(' ')[0];
   const aspect=aspectMeaning[x.asp.deg]||'Аспект связывает две жизненные темы.';
-  return 'Транзитный '+transitName+' находится в '+th+' доме натальной карты — '+houses[th-1]+'. Он образует '+x.asp.name.toLowerCase()+' с натальным '+natalName+' во '+(nh===2||nh===8?' '+nh:' '+nh)+' доме — сфере '+houses[nh-1]+'. Натальный '+natalName+' связан с темами '+planetMeaning[base.k]+'. '+aspect+' '+phase(x);
+  return 'Транзитный '+transitName+' проходит по '+th+' дому натальной карты — '+houses[th-1]+'. В эту сферу он приносит темы '+planetMeaning[moving.k]+'. Он образует '+x.asp.name.toLowerCase()+' с натальным '+natalName+' в доме №'+nh+' — сфере '+houses[nh-1]+'. Натальный '+natalName+' связан с темами '+planetMeaning[base.k]+'. '+aspect+' '+phase(x);
  };
  const byPhase=key=>found.filter(x=>x.motion===key);
  const paragraphs=['ТРАНЗИТЫ К НАТАЛЬНЫМ ПЛАНЕТАМ'];
