@@ -1510,8 +1510,8 @@ test("life-years result and disclaimer are included in both chart output and cli
   const reportEnd=html.indexOf("function makeReport()",reportStart);
   const report=html.slice(reportStart,reportEnd);
   assert.match(runner,/const lifeYears=lifeContext\?symbolicLifeYears\(ch,hylegCheck,lifeContext\):null/);
-  assert.match(runner,/Символические годы:/);
+  assert.match(runner,/Символический результат:/);
   assert.match(report,/символическое значение \$\{lifeYears\.years\} лет/);
-  assert.match(report,/не медицинский, научный или фактический прогноз/);
-  assert.match(runner,/не является медицинским, научным или фактическим прогнозом/);
+  assert.match(report,/не фактический прогноз продолжительности жизни и не предсказание даты смерти/);
+  assert.match(runner,/не фактический прогноз жизни и не предсказание даты смерти/);
 });
