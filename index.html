@@ -444,9 +444,11 @@ function chaldeanFaceRuler(lon){
 }
 function dignityRulersAt(lon,day){
  const sign=Math.floor(norm(lon)/30),element=SIGN_ELEMENTS[sign],ids=[MOD_SIGN_RULER[sign]];
+ // Порядок приоритета Машаллы: обитель, терм, экзальтация, триплицитет, лицо.
+ ids.push(egyptianTermRuler(lon));
  const ex=EXALTATION_RULER[sign];if(Number.isInteger(ex))ids.push(ex);
  const trip=TRIPLICITY_RULERS[element];if(trip)ids.push(trip[day?0:1]);
- ids.push(egyptianTermRuler(lon),chaldeanFaceRuler(lon));
+ ids.push(chaldeanFaceRuler(lon));
  return [...new Set(ids)];
 }
 function hylegAspect(p,q){
