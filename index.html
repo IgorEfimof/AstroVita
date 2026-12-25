@@ -563,9 +563,15 @@ function transitNarrative(natal,transit){
    aspect+' '+phase(x);
  };
  const byPhase=key=>found.filter(x=>x.motion===key);
- const paragraphs=['ТРАНЗИТЫ К НАТАЛЬНЫМ ПЛАНЕТАМ'];
+ const movingPlanets=transit.pos.filter(p=>classical.has(p.k));
+ const paragraphs=['ПРОХОЖДЕНИЕ ТРАНЗИТНЫХ ПЛАНЕТ ПО ДОМАМ'];
+ movingPlanets.forEach(p=>{
+  const h=houseOf(p.lon,natal.houses),sg=signOf(p.lon);
+  paragraphs.push(transitLabel[p.k]+' находится в знаке '+signNames[sg]+' и проходит по '+h+' дому натальной карты — '+houses[h-1]+'. Планета приносит сюда темы '+planetMeaning[p.k]+'. В знаке '+signNames[sg]+' она действует '+signStyle[sg]+'. '+rulershipText(p.k));
+ });
+ paragraphs.push('АСПЕКТЫ ТРАНЗИТНЫХ ПЛАНЕТ К НАТАЛЬНЫМ');
  if(!found.length){
-  paragraphs.push('На выбранную дату нет аспектов транзитных планет к натальным планетам в пределах заданных орбов. Поэтому программа не выделяет конкретных аспектных взаимодействий. Само прохождение транзитных планет по домам и их управление домами при этом остаются отдельными факторами и должны учитываться в общем разборе транзитов.');
+  paragraphs.push('На выбранную дату нет аспектов транзитных планет к натальным планетам в пределах заданных орбов. Положения транзитных планет по домам и их управление домами, указанные выше, продолжают описывать активированные сферы карты.');
   return paragraphs;
  }
  const past=byPhase('separating'),exact=byPhase('exact'),future=byPhase('applying');
