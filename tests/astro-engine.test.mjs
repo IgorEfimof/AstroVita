@@ -393,7 +393,7 @@ test("AstroVita standalone HTML loads the offline time-zone bundle and removes f
   assert.match(html,/id="timeZone"/);
   assert.match(html,/id="synTimeZone"/);
   assert.match(html,/localJD\(y,m,d,hh,mm,r\.timeZone\)/);
-  assert.match(html,/localJD\(y2,m2,d2,h2,mi2,rB\.timeZone\)/);
+  assert.match(html,/rB=currentB\(\);const validatedB=validatedBirthJD\(rB,'Б'\)/);
   assert.doesNotMatch(html,/function mskJD\(|function jdMSK\(/);
   assert.doesNotMatch(html,/МСК UTC\+3|МСК \+3/);
   const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).filter(x=>x.trim());
@@ -1038,7 +1038,7 @@ test("birth input validation rejects incomplete and unsupported chart data befor
   assert.match(validate({...valid,lat:60.01}).error,/широта/);
   assert.match(validate({...valid,lon:180.01}).error,/долгота/);
   assert.match(validate({...valid,timeZone:"Invalid/Zone"}).error,/часовой пояс/);
-  assert.match(validate({...valid},'Б').error,/Б/);
+  assert.match(validate({...valid,date:''},'Б').error,/Б/);
 });
 
 test("chart runner validates both people and forecast target dates before calculation", async () => {
