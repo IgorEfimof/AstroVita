@@ -1151,3 +1151,27 @@ test("client database rejects impossible dates, blank or out-of-range coordinate
   assert.equal(validRecordFn({...valid,lon:180.01}),false);
   assert.equal(validRecordFn({...valid,timeZone:"Invalid/Zone"}),false);
 });
+
+test("client database export refuses to create an empty backup when storage is unreadable", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const start=html.indexOf("function exportJSON()");
+  const end=html.indexOf("\\nfunction applyImport(",start);
+  assert.ok(start>=0&&end>start,"database export function must exist");
+  const source=html.slice(start,end);
+  let blobCreations=0;
+  const messages=[];
+  const harness=vm.runInNewContext(`
+    let dbReadFailed=false;
+    const getDB=()=>{dbReadFailed=true;return[];};
+    const toast=value=>messages.push(value);
+    const Blob=class {constructor(){blobCreations++;}};
+    const URL={createObjectURL(){throw new Error("must not create a download");}};
+    const document={createElement(){throw new Error("must not create a download");}};
+    ${source}
+    exportJSON;
+  `,{messages,get blobCreations(){return blobCreations;}});
+  harness();
+  assert.equal(blobCreations,0);
+  assert.equal(messages.length,1);
+  assert.match(messages[0],/Экспорт невозможен/);
+});
