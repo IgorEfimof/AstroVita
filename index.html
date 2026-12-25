@@ -375,65 +375,6 @@ function houseOf(l,h){
  return 1;
 }
 
-function natalStructure(ch){
- const rulers=ch.houses.map((c,i)=>({house:i+1,cusp:c,sign:Math.floor(norm(c)/30),
-  ruler:PLANETS[MOD_SIGN_RULER[Math.floor(norm(c)/30)]]}));
- const planets=ch.pos.filter(p=>PLANETS.some(x=>x.k===p.k));
- const byHouse=Array.from({length:12},(_,i)=>planets.filter(p=>houseOf(p.lon,ch.houses)===i+1));
- const intercepted=[];
- for(let s=0;s<12;s++){
-  const start=s*30,mid=start+15,house=houseOf(mid,ch.houses);
-  const cuspSigns=rulers.map(x=>x.sign);
-  const endHouse=houseOf(norm(start+29.999),ch.houses);
-  if(!cuspSigns.includes(s)&&house===endHouse)intercepted.push({sign:s,house});
- }
- const rulerAspects=[];
- rulers.forEach(item=>{
-  const rp=ch.pos.find(p=>p.k===item.ruler.k);if(!rp)return;
-  const houseAspects=[];
-  rulers.forEach(target=>{
-   const d=Math.abs(signedAngle(rp.lon-target.cusp));
-   DEF_ASPECTS.forEach(a=>{const orb=Math.abs(d-a.deg);if(orb<=5)houseAspects.push({label:'куспид '+target.house+' дома',asp:a,orb});});
-  });
-  const planetHits=[];
-  planets.forEach(p=>{
-   if(p.k===rp.k)return;
-   const d=Math.abs(signedAngle(rp.lon-p.lon));
-   DEF_ASPECTS.forEach(a=>{const orb=Math.abs(d-a.deg),limit=orbFor(rp.k,p.k,a.deg);
-    if(orb<=limit)planetHits.push({planet:p,asp:a,orb});});
-  });
-  rulerAspects.push({house:item.house,ruler:item.ruler,position:houseOf(rp.lon,ch.houses),houseAspects,planetHits});
- });
- const active=byHouse.map((ps,i)=>ps.length?i+1:null).filter(Boolean);
- const lines=[];
- lines.push('АКТИВНЫЕ ДОМА: '+(active.length?active.map(n=>n+' дом').join(', '):'планет в домах нет')+'.');
- lines.push('ВКЛЮЧЁННЫЕ ЗНАКИ: '+(intercepted.length?intercepted.map(x=>SNAME[x.sign]+' в '+x.house+' доме').join('; '):'не обнаружены')+'.');
- rulers.forEach((item,i)=>{
-  const ps=byHouse[i],rp=ch.pos.find(p=>p.k===item.ruler.k);
-  lines.push(item.house+' дом ('+SNAME[item.sign]+'): '+item.ruler.n+'; управитель в '+(rp?houseOf(rp.lon,ch.houses):'—')+' доме'+
-   (ps.length?'; планеты: '+ps.map(p=>p.n.split(' ')[0]).join(', '):'; планет нет')+'.');
- });
- rulerAspects.forEach(x=>{
-  const hits=[...x.houseAspects.map(h=>x.ruler.n.split(' ')[0]+' '+h.asp.sym+' '+h.label+' (орб '+h.orb.toFixed(1)+'°)'),
-   ...x.planetHits.map(h=>x.ruler.n.split(' ')[0]+' '+h.asp.sym+' '+h.planet.n.split(' ')[0]+' (орб '+h.orb.toFixed(1)+'°)')];
-  if(hits.length)lines.push('Аспекты управителя '+x.house+' дома: '+hits.join('; ')+'.');
- });
- let html='<hr><b>Краткое описание натальной карты</b><div class="shp">';
- html+='<b>Активные дома:</b> '+(active.length?active.map(n=>n+' дом').join(', '):'нет')+'<br>';
- html+='<b>Включённые знаки:</b> '+(intercepted.length?intercepted.map(x=>SNAME[x.sign]+' — '+x.house+' дом').join('; '):'нет')+'<br>';
- html+='Включённый знак — знак, целиком находящийся внутри дома и не стоящий на его куспиде.</div>';
- html+='<table><tr><th>Дом</th><th>Планеты</th><th>Управитель и его положение</th></tr>';
- rulers.forEach((item,i)=>{const rp=ch.pos.find(p=>p.k===item.ruler.k);
-  html+='<tr><td>'+item.house+' · '+SNAME[item.sign]+'</td><td>'+(byHouse[i].length?byHouse[i].map(p=>p.n.split(' ')[0]).join(', '):'—')+'</td><td>'+item.ruler.n.split(' ')[0]+' → '+(rp?houseOf(rp.lon,ch.houses)+' дом':'—')+'</td></tr>';});
- html+='</table>';
- const aspectRows=rulerAspects.map(x=>{const hits=[...x.houseAspects.map(h=>h.asp.sym+' куспид '+h.label.replace('куспид ','')+' ('+h.orb.toFixed(1)+'°)'),
-  ...x.planetHits.map(h=>h.asp.sym+' '+h.planet.n.split(' ')[0]+' ('+h.orb.toFixed(1)+'°)')];
-  return hits.length?'<div>'+x.house+' дом · '+x.ruler.n.split(' ')[0]+': '+hits.join('; ')+'</div>':'';}).filter(Boolean);
- html+='<div class="shp"><b>Аспекты управителей:</b> '+(aspectRows.length?aspectRows.join(''):'значимых аспектов к куспидам и планетам в заданных орбах нет')+
-  '<small>К куспидам применяется орб 5°; к планетам — индивидуальный орб аспектов AstroVita.</small></div>';
- return{html,lines,active,intercepted};
-}
-
 /* ============== ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ ==============
    Контекст метода Машаллы: секта, предшествующая сизигия и Жребий Фортуны.
    Символические годы рассчитываются отдельно через хилег и алькокоден.
@@ -1211,7 +1152,6 @@ function buildReportText(){
  L.push(`Кверент А: ${r.name||'—'} | ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})`);
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
- if(title==='Натальная карта'){L.push('КРАТКОЕ ОПИСАНИЕ НАТАЛЬНОЙ КАРТЫ');L.push(...natalStructure(ch).lines);L.push('');}
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
@@ -1343,7 +1283,6 @@ function run(){
   h+=`<tr${p.k===hi?' class="planet-highlight"':''}><td class="planet-cell"><span class="${node?'node-glyph':'planet-glyph'}">${glyph}</span><span>${name}</span>${p.rx?' <span class="rx">℞</span>':''}</td>
   <td class="position-cell"><span class="sign-tag">${SIGNS[sign]} ${SNAME[sign]}</span><b>${position.slice(2)}</b></td><td class="house-cell">${hs}</td><td>${PLANETS[MOD_SIGN_RULER[sc]].n.split(' ')[0]}</td></tr>`;});
  h+='</table>';
- h+=natalStructure(ch).html;
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
