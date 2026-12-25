@@ -456,10 +456,10 @@ function clientAreasForPlanet(k,chart){
  return clientRuledHouses(k,chart).map(h=>CLIENT_LIFE_AREAS[h-1]);
 }
 function clientPhase(motion){
- if(motion==='applying')return'Эта тема сейчас усиливается: обстоятельства постепенно подводят к главному решению или разговору.';
- if(motion==='exact')return'Сейчас тема проявлена особенно отчётливо: вопрос требует непосредственного внимания.';
- if(motion==='separating')return'Самый острый момент уже позади. Сейчас можно разбирать последствия и закреплять выводы.';
- return'Динамика пока не позволяет уверенно сказать, усиливается эта тема или ослабевает.';
+ if(motion==='applying')return'На выбранную дату эта тема усиливается: обстоятельства постепенно подводят к главному решению или разговору.';
+ if(motion==='exact')return'В выбранный момент тема проявлена особенно отчётливо: вопрос требует непосредственного внимания.';
+ if(motion==='separating')return'К выбранному моменту самый острый этап уже позади. Теперь можно разбирать последствия и закреплять выводы.';
+ return'Динамика на выбранную дату пока не позволяет уверенно сказать, усиливается эта тема или ослабевает.';
 }
 function clientAspectLink(deg){
  if(deg===0)return'Обе темы сходятся в одном сюжете: решение в одной области сразу затрагивает другую.';
@@ -685,7 +685,7 @@ function transitNarrative(natal,transit){
  const activated=movers.map(p=>({p,c:clientPlanetContext(p,natal)})).filter(x=>x.c);
  const distinctAreas=[...new Set(activated.map(x=>x.c.area))];
  if(distinctAreas.length){
-  out.push('ОБСТАНОВКА ТЕКУЩЕГО ПЕРИОДА. Сейчас больше внимания могут требовать '+clientJoinAreas(distinctAreas)+'. Это не перечень гарантированных событий, а области, в которых текущие обстоятельства чаще требуют решений, разговоров или пересмотра привычного порядка.');
+  out.push('ОБСТАНОВКА ВЫБРАННОГО ПЕРИОДА. На выбранную дату больше внимания могут требовать '+clientJoinAreas(distinctAreas)+'. Это не перечень гарантированных событий, а области, в которых обстоятельства этого периода требуют решений, разговоров или пересмотра привычного порядка.');
  }
  if(!found.length){
   out.push('На выбранную дату нет достаточно близких связей между текущими положениями и планетами рождения. Поэтому программа не будет придумывать конкретный сюжет. Можно отдельно рассматривать активные жизненные темы периода, перечисленные выше.');
@@ -1022,7 +1022,7 @@ function drawSpark(){
  const ch=last&&last.ch;if(!ch)return;
  const tK=gT.value,nK=gN.value,asp=DEF_ASPECTS.find(x=>x.deg===+gA.value);
  const nat=ch.pos.find(p=>p.k===nK).lon;
- const jd0=nowJD(),N=90,vals=[];
+ const jd0=last?.transit?.jd??nowJD(),N=90,vals=[];
  for(let i=0;i<=N;i++){
   const p=planetPos(tK,jd0+i);
   vals.push(AstroAspects.aspectMotion({lon:nat,spd:0},p,asp.deg).errorDeg);
@@ -1037,7 +1037,7 @@ function drawSpark(){
  });
  let zeroHit='';
  if(events.length){
-  const tm=localTimeAtJD(events[0].jd,last.r.timeZone);
+  const tm=localTimeAtJD(events[0].jd,last?.transit?.timeZone||last.r.timeZone);
   zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} ·
    ${PLANETS.find(p=>p.k===tK).n} ${asp.sym} ${PLANETS.find(p=>p.k===nK).n} (${asp.name})</div>`;
  }
@@ -1379,8 +1379,8 @@ function resetOrbs(){localStorage.removeItem("orb_v2");renderOrbs();run();}
 
 /* ================= КАЛЕНДАРЬ ТОЧНЫХ СОБЫТИЙ ================= */
 let eventHorizonDays=30;
-function preciseEvents(ch,lat,lon,timeZone,days=eventHorizonDays){
- const startJD=nowJD(),endJD=startJD+days,events=[];
+function preciseEvents(ch,lat,lon,timeZone,days=eventHorizonDays,startJD=nowJD()){
+ const endJD=startJD+days,events=[];
  for(const transit of PLANETS){
   for(const natal of ch.pos){
    const exact=AstroAspectEvents.findExactAspectEvents({
@@ -1501,14 +1501,15 @@ function compareForecastSnapshots(){
 function cachedPreciseEvents(ch,r,days=eventHorizonDays){
  if(last&&last.ch===ch&&last.r===r){
   if(!last.eventCache)last.eventCache={};
-  if(!last.eventCache[days])last.eventCache[days]=preciseEvents(ch,r.lat,r.lon,r.timeZone,days);
+  if(!last.eventCache[days])last.eventCache[days]=preciseEvents(ch,r.lat,r.lon,last.transit?.timeZone||r.timeZone,days,last.transit?.jd??nowJD());
   return last.eventCache[days];
  }
  return preciseEvents(ch,r.lat,r.lon,r.timeZone,days);
 }
 function renderCalendar(ch,r){
- const ev=cachedPreciseEvents(ch,r,eventHorizonDays);
- calendar.innerHTML=ev.length?('<div class="shp">Найдено событий: '+ev.length+' · период '+eventHorizonDays+' дней · местное время '+r.timeZone+'</div>'+
+ const ev=cachedPreciseEvents(ch,r,eventHorizonDays),zone=last?.transit?.timeZone||r.timeZone,
+  start=last?.transit?.date||localTimeAtJD(nowJD(),zone).date;
+ calendar.innerHTML=ev.length?('<div class="shp">Найдено событий: '+ev.length+' · с '+start+' на '+eventHorizonDays+' дней · местное время '+zone+'</div>'+
   '<table><tr><th>Местное время</th><th>Планета</th><th>Событие</th><th>Натальная точка</th></tr>'+
   ev.map(e=>'<tr><td><b>'+e.when+'</b></td><td>'+PLANETS.find(p=>p.k===e.p).n.split(' ')[0]+'</td>'+
    '<td class="'+(e.asp==='℞'?'st':'')+'">'+e.asp+' <small>'+e.name+'</small></td>'+
@@ -1529,7 +1530,7 @@ function buildReportText(){
   L.push(`Транзитные углы: ASC ${fmt(ov.ASC)} · DSC ${fmt(ov.DSC)} · MC ${fmt(ov.MC)} · IC ${fmt(ov.IC)}`);}
  L.push('');
  if(title==='Натальная карта'){L.push('ВАША ВИТАСФЕРА · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...natalNarrative(ch));L.push('');}
- if(title.startsWith('Транзит')){L.push('ВАШ ТЕКУЩИЙ ПЕРИОД · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
+ if(title.startsWith('Транзит')){L.push('ПЕРИОД НА ВЫБРАННУЮ ДАТУ · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
@@ -1566,7 +1567,7 @@ function buildReportText(){
  L.push(' Орб — расстояние до точного угла; меньший орб означает более точный аспект.');
  al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}; ${aspectMotionText(x)})`));
  const ev=cachedPreciseEvents(ch,r,eventHorizonDays);
- L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+r.timeZone+'):');
+ L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+(last.transit?.timeZone||r.timeZone)+'):');
  ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]||'—':''} ${e.name}`));
  if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
  return L.join('\n');
@@ -1643,7 +1644,7 @@ function run(){
   synAl=aspectsOf(ch,chB);
   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
  }
- last={ch,ov,sig,title,r,chB,rB,synAl,transit:mode==='transit'?currentTransit():null,eventCache:{}};draw(ch,ov,hi,chB);
+ last={ch,ov,sig,title,r,chB,rB,synAl,transit:mode==='transit'?{...currentTransit(),jd:ov.jd}:null,eventCache:{}};draw(ch,ov,hi,chB);
 
  /* Дома */
  let hb=`<table><tr><th>Дом</th><th>Кусп</th><th>Знак</th><th>Управитель</th></tr>`;
@@ -1703,7 +1704,7 @@ function run(){
  h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';
  if(mode==='transit'&&ov){
   const narrative=transitNarrative(ch,ov);
-  h+='<hr><b>Ваш текущий период · текстовое описание транзитов</b><div class="shp">'+narrative.map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
+  h+='<hr><b>Период на выбранную дату · текстовое описание транзитов</b><div class="shp">'+narrative.map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
  }result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
 
  /* 🗂 Синастрия вывод */
