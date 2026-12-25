@@ -491,7 +491,7 @@ function alcocodenYearAssessment(ch,planet,house,day){
  const direct=!planet.rx;
  let yearClass='minor';
  if((angular||dignity>=3)&&direct&&!combust&&!afflicted)yearClass='greater';
- else if(!cadent||dignity>0||!afflicted)yearClass='middle';
+ else if(!(cadent&&dignity===0)&&!(combust&&cadent))yearClass='middle';
  return{yearClass,dignity,angular,succedent,cadent,direct,combust,solarDistance,
   maleficAspects:maleficAspects.map(x=>({planet:x.planet,aspect:x.aspect,orb:x.orb}))};
 }
