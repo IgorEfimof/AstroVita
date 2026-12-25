@@ -846,13 +846,15 @@ function buildReportText(){
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
  const deathLot=lotOfDeath(ch);
- if(deathLot){const sign=Math.floor(norm(deathLot.lon)/30);
-  h+=`<hr><b>✧ Арабский жребий · Смерти</b><div class="shp">
-   <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
-   Формула: ${deathLot.formula}<br>
-   Куспид VIII дома: ${fmt(deathLot.cusp8)} · Луна: ${fmt(deathLot.moon)}<br>
-   <small>Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.</small>
-  </div>`;}
+ if(deathLot){
+  const sign=Math.floor(norm(deathLot.lon)/30);
+  L.push('');
+  L.push('✧ Арабский жребий · Смерти');
+  L.push(`Положение: ${fmt(deathLot.lon)} · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом`);
+  L.push(`Формула: ${deathLot.formula}`);
+  L.push(`Куспид VIII дома: ${fmt(deathLot.cusp8)} · Луна: ${fmt(deathLot.moon)}`);
+  L.push('Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.');
+ }
  if(ov){L.push('');L.push(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты:');
   ov.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)}`));}
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
@@ -869,7 +871,7 @@ function buildReportText(){
  al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}; ${aspectMotionText(x)})`));
  const ev=preciseEvents(ch,r.lat,r.lon,r.timeZone,eventHorizonDays);
  L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+r.timeZone+'):');
- ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?PLANETS.find(p=>p.k===e.to).n.split(' ')[0]:''} ${e.name}`));
+ ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]||'—':''} ${e.name}`));
  if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
  return L.join('\n');
 }
