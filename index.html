@@ -51,11 +51,12 @@ button.node-aspects-on{background:var(--good);border:1px solid var(--good);color
 .theme{display:flex;gap:5px}.theme button{flex:1;font-size:11px;padding:7px}
 canvas{width:100%;max-width:460px;display:block;margin:auto;touch-action:none}
 canvas.dual{max-width:920px}
-.wheel-scroll{width:100%;overflow:auto;overscroll-behavior:contain}
-.wheel-scroll.zoomed{max-height:72vh;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.wheel-scroll.zoomed canvas{width:920px;max-width:none}
-.wheel-scroll.zoomed canvas.dual{width:1840px}
+.wheel-scroll{width:100%;overflow:hidden;overscroll-behavior:contain;position:relative}
+.wheel-scroll.zoomed{height:72vh;min-height:320px;border:1px solid var(--line);border-radius:10px;background:var(--bg);touch-action:none}
+.wheel-scroll.zoomed canvas{width:100%;max-width:none;margin:0;transform-origin:0 0;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none}
 .zoom-toggle{display:block;width:100%;margin-top:8px;font-size:12px;padding:8px}
+.wheel-scroll.zoomed{cursor:grab}
+.wheel-scroll.zoomed:active{cursor:grabbing}
 .list{max-height:190px;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
 .item{padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
 .item small{color:var(--muted);display:block}
@@ -707,6 +708,7 @@ function draw(ch,ov,hi=null,chB=null){
   cv.width=920;cv.height=920;cv.classList.remove('dual');
   ctx.clearRect(0,0,920,920);drawOne(ch,ov,hi);
  }
+ applyWheelTransform();
 }
 
 /* ================= БАЗА + JSON ================= */
@@ -1119,7 +1121,74 @@ $('toggleNodeAspects').onclick=()=>{
  syncNodeAspectToggle();
  run();
 };
-$('zoomWheel').onclick=()=>{const z=$('wheelScroll').classList.toggle('zoomed');$('zoomWheel').textContent=z?'Уменьшить карту':'Увеличить карту';$('zoomWheel').classList.toggle('menu-active',z);$('zoomWheel').setAttribute('aria-expanded',String(z));if(z)toast('Крупная карта: прокручивайте круг');};
+/* Сенсорное управление картой: pinch-to-zoom и свободная панорама. */
+const wheelViewport=$('wheelScroll');
+let wheelZoomed=false,wheelScale=1,wheelX=0,wheelY=0;
+const wheelPointers=new Map();
+let pinchStart=null,panStart=null;
+function clampWheelPosition(){
+ const vw=wheelViewport.clientWidth,vh=wheelViewport.clientHeight,cw=cv.offsetWidth,ch=cv.offsetHeight;
+ const sw=cw*wheelScale,sh=ch*wheelScale;
+ wheelX=sw<=vw?(vw-sw)/2:Math.min(0,Math.max(vw-sw,wheelX));
+ wheelY=sh<=vh?(vh-sh)/2:Math.min(0,Math.max(vh-sh,wheelY));
+}
+function applyWheelTransform(){
+ if(!cv||!wheelViewport)return;
+ if(!wheelZoomed){cv.style.transform='';return;}
+ clampWheelPosition();
+ cv.style.transform='translate3d('+wheelX+'px,'+wheelY+'px,0) scale('+wheelScale+')';
+}
+function setWheelZoom(enabled){
+ wheelZoomed=enabled;wheelViewport.classList.toggle('zoomed',enabled);
+ $('zoomWheel').textContent=enabled?'Сбросить увеличение':'Увеличить карту';
+ $('zoomWheel').classList.toggle('menu-active',enabled);
+ $('zoomWheel').setAttribute('aria-expanded',String(enabled));
+ wheelPointers.clear();pinchStart=null;panStart=null;
+ if(enabled){
+  wheelScale=1.5;wheelX=0;wheelY=0;
+  requestAnimationFrame(()=>{clampWheelPosition();applyWheelTransform();});
+  toast('Увеличивайте двумя пальцами, перемещайте одним');
+ }else{wheelScale=1;wheelX=0;wheelY=0;applyWheelTransform();}
+}
+$('zoomWheel').onclick=()=>setWheelZoom(!wheelZoomed);
+wheelViewport.addEventListener('pointerdown',e=>{
+ if(!wheelZoomed||e.target!==cv)return;
+ e.preventDefault();try{wheelViewport.setPointerCapture(e.pointerId);}catch(_){}
+ wheelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(wheelPointers.size===1)panStart={x:e.clientX,y:e.clientY,tx:wheelX,ty:wheelY};
+ if(wheelPointers.size===2){
+  const pts=[...wheelPointers.values()],dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
+  pinchStart={distance:Math.max(1,Math.hypot(dx,dy)),scale:wheelScale,
+   mid:{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},tx:wheelX,ty:wheelY};
+  panStart=null;
+ }
+});
+wheelViewport.addEventListener('pointermove',e=>{
+ if(!wheelPointers.has(e.pointerId))return;
+ e.preventDefault();wheelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(wheelPointers.size>=2&&pinchStart){
+  const pts=[...wheelPointers.values()],dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
+  const mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+  const next=Math.min(4,Math.max(1,pinchStart.scale*Math.hypot(dx,dy)/pinchStart.distance));
+  const rect=wheelViewport.getBoundingClientRect(),factor=next/pinchStart.scale;
+  wheelX=mid.x-rect.left-(pinchStart.mid.x-rect.left-pinchStart.tx)*factor;
+  wheelY=mid.y-rect.top-(pinchStart.mid.y-rect.top-pinchStart.ty)*factor;
+  wheelScale=next;applyWheelTransform();
+ }else if(wheelPointers.size===1&&panStart){
+  wheelX=panStart.tx+e.clientX-panStart.x;wheelY=panStart.ty+e.clientY-panStart.y;
+  applyWheelTransform();
+ }
+});
+function finishWheelPointer(e){
+ wheelPointers.delete(e.pointerId);
+ if(wheelPointers.size===1){const p=[...wheelPointers.values()][0];
+  panStart={x:p.x,y:p.y,tx:wheelX,ty:wheelY};pinchStart=null;
+ }else{panStart=null;pinchStart=null;}
+}
+wheelViewport.addEventListener('pointerup',finishWheelPointer);
+wheelViewport.addEventListener('pointercancel',finishWheelPointer);
+wheelViewport.addEventListener('lostpointercapture',finishWheelPointer);
+window.addEventListener('resize',()=>{if(wheelZoomed)applyWheelTransform();});
 $('build').onclick=run;
 $('now').onclick=()=>{const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
  date.value=local.date;time.value=local.time;run();};
