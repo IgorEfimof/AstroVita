@@ -500,6 +500,21 @@ function clientTransitStory(x,natal){
  return phase+' '+tc.role.subject.charAt(0).toUpperCase()+tc.role.subject.slice(1)+' выходит на первый план: '+related+'. '+tc.role.action.charAt(0).toUpperCase()+tc.role.action.slice(1)+'. '+
   'Одновременно затрагивается ваша способность '+nc.role.action+' — её жизненная область: '+natalRelated+'. В привычной манере вы решаете эти вопросы '+nc.style+'. '+link+' '+style+' '+practical;
 }
+function clientNatalPlanetCondition(p,ch){
+ const life=traditionalLifeContext(ch),day=life?life.sect==='Дневная':true;
+ const dignity=essentialDignityScore(p,day);
+ const dignityText=dignity===5?'в обители: у этой планеты есть собственная опора, поэтому её задачи обычно проще организовать самостоятельно':
+  dignity===4?'в экзальтации: качества планеты получают сильное выражение, но важно не завышать ожидания и меру':
+  dignity===3?'в триплицитете: у планеты есть поддержка по стихии, особенно когда человек действует в согласии со своими устойчивыми навыками':
+  dignity===2?'в терме: есть ограниченная, но конкретная опора; результат легче получать через опыт и отработанный навык':
+  dignity===1?'в лице: поддержка невелика, поэтому важны точность, последовательность и умение использовать подходящий момент':
+  'без основных эссенциальных достоинств: качества планеты не стоит считать автоматически сильными или слабыми — многое зависит от обстоятельств, дома и аспектов';
+ const h=clientHouse(p,ch),houseText=[1,4,7,10].includes(h)?'Положение в угловом доме делает эту тему заметной и требующей прямого участия.':
+  [2,5,8,11].includes(h)?'Положение в последующем доме показывает, что результат в этой теме обычно накапливается постепенно.':
+  'Положение в падающем доме делает важными подготовку, обучение, посредников или работу за кулисами.';
+ const motion=p.rx?' Планета ретроградна: её темы могут требовать возврата к прежним решениям, пересмотра и повторной проверки.':'';
+ return dignityText+'. '+houseText+motion;
+}
 function clientNatalHouseStep(h){
  const steps={
   1:'Принимайте решения от собственного имени: сформулируйте личную цель, обозначьте свою позицию и выберите первый самостоятельный шаг.',
@@ -591,7 +606,8 @@ function natalNarrative(ch){
   const actions=items.map(({c})=>c.role.action);
   const roles=items.map(({c})=>c.role.subject);
   const managed=items.flatMap(({p})=>clientAreasForPlanet(p.k,ch));
-  practical.push('В повседневных делах это особенно заметно в вопросах '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+'. Вы можете '+clientJoinAreas(actions)+'. '+clientNatalHouseStep(h)+(managed.length?' Дополнительно эта область связана с '+clientJoinAreas(managed)+'.':''));
+  const conditions=items.map(({p})=>clientNatalPlanetCondition(p,ch));
+  practical.push('В повседневных делах это особенно заметно в вопросах '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+'. Вы можете '+clientJoinAreas(actions)+'. '+clientNatalHouseStep(h)+' Особенности проявления этих качеств: '+conditions.join(' ') +(managed.length?' Дополнительно эта область связана с '+clientJoinAreas(managed)+'.':''));
  });
  if(practical.length)out.push('ГДЕ ВАШИ КАЧЕСТВА ПРОЯВЛЯЮТСЯ НА ПРАКТИКЕ. '+practical.join(' '));
  const aspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k))
