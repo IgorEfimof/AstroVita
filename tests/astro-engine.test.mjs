@@ -855,6 +855,30 @@ test("saving a client record validates birth data before writing to local storag
   assert.match(html,/\$\('save'\)\.onclick=\(\)=>\{const r=current\(\);if\(!r\.name&&!r\.date\)return;\s*const validation=validatedBirthJD\(r,'А'\);if\(validation\.error\)\{toast\(validation\.error\);return;\}/);
 });
 
+test("client database file import is wired and record rendering treats imported text as text", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(html,/\$\('impFile'\)\.onchange=\(\)=>\{/);
+  assert.match(html,/reader\.readAsText\(file\)/);
+  assert.match(html,/applyImport\(String\(reader\.result\|\|'\'\)\)/);
+  const start=html.indexOf("function renderDB()");
+  const end=html.indexOf("\\nfunction fill(",start);
+  assert.ok(start>=0&&end>start,"renderDB function must exist");
+  const renderSource=html.slice(start,end);
+  assert.doesNotMatch(renderSource,/innerHTML/);
+  assert.match(renderSource,/textContent/);
+  assert.match(renderSource,/replaceChildren\(\)/);
+});
+
+test("client record identity does not collide when fields contain separators", async () => {
+  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const start=html.indexOf("const recordKey=");
+  const end=html.indexOf(";",start)+1;
+  assert.ok(start>=0&&end>start,"recordKey helper must exist");
+  const key=vm.runInNewContext(html.slice(start,end)+"\\nrecordKey;");
+  assert.notEqual(key({name:"A|B",date:"C",time:"10:00",city:"X"}),
+    key({name:"A",date:"B|C",time:"10:00",city:"X"}));
+});
+
 test("client database backup validates imports and reports storage failures", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
