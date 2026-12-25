@@ -861,7 +861,7 @@ test("client database file import is wired and record rendering treats imported 
   assert.match(html,/reader\.readAsText\(file\)/);
   assert.match(html,/applyImport\(String\(reader\.result\|\|'\'\)\)/);
   const start=html.indexOf("function renderDB()");
-  const end=html.indexOf("\\nfunction fill(",start);
+  const end=html.indexOf("\nfunction fill(",start);
   assert.ok(start>=0&&end>start,"renderDB function must exist");
   const renderSource=html.slice(start,end);
   assert.doesNotMatch(renderSource,/innerHTML/);
@@ -874,7 +874,7 @@ test("client record identity does not collide when fields contain separators", a
   const start=html.indexOf("const recordKey=");
   const end=html.indexOf(";",start)+1;
   assert.ok(start>=0&&end>start,"recordKey helper must exist");
-  const key=vm.runInNewContext(html.slice(start,end)+"\\nrecordKey;");
+  const key=vm.runInNewContext(html.slice(start,end)+"\nrecordKey;");
   assert.notEqual(key({name:"A|B",date:"C",time:"10:00",city:"X"}),
     key({name:"A",date:"B|C",time:"10:00",city:"X"}));
 });
@@ -883,7 +883,7 @@ test("client database backup validates imports and reports storage failures", as
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
   assert.match(html,/const setDB=d=>\{try\{/);
-  assert.match(html,/const recordKey=r=>\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\]/);
+  assert.match(html,/const recordKey=r=>JSON\.stringify\(\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\]\)/);
   assert.match(html,/arr\.some\(x=>!validRecord\(x\)\)/);
   assert.match(html,/new Map\(getDB\(\)\.map\(x=>\[recordKey\(x\),x\]\)\)/);
   assert.match(html,/x=>recordKey\(x\)===recordKey\(r\)/);
