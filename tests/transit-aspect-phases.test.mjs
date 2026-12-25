@@ -199,3 +199,31 @@ test("natal house guidance covers all twelve life areas", () => {
     assert.ok(sandbox.clientNatalHouseStep(house).length > 40, `missing practical guidance for house ${house}`);
   }
 });
+
+const natalPlanetConditionFunction = extractFunction(html, "clientNatalPlanetCondition");
+
+test("natal planet condition explains both essential dignity and house strength", () => {
+  const sandbox = {
+    traditionalLifeContext: () => ({ sect: "Дневная" }),
+    essentialDignityScore: () => 5,
+    clientHouse: () => 10
+  };
+  vm.runInNewContext(natalPlanetConditionFunction, sandbox);
+  const text = sandbox.clientNatalPlanetCondition({ k: "SUN", rx: false }, {});
+  assert.match(text, /в обители/);
+  assert.match(text, /угловом доме/);
+  assert.doesNotMatch(text, /ретроградна/);
+});
+
+test("natal planet condition describes retrograde motion as a need to review", () => {
+  const sandbox = {
+    traditionalLifeContext: () => ({ sect: "Ночная" }),
+    essentialDignityScore: () => 0,
+    clientHouse: () => 6
+  };
+  vm.runInNewContext(natalPlanetConditionFunction, sandbox);
+  const text = sandbox.clientNatalPlanetCondition({ k: "MERC", rx: true }, {});
+  assert.match(text, /не стоит считать автоматически сильными или слабыми/);
+  assert.match(text, /падающем доме/);
+  assert.match(text, /пересмотра/);
+});
