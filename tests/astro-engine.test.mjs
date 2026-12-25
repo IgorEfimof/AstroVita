@@ -876,18 +876,21 @@ test("transit calendar has a real event engine and selectable forecast horizons"
 
 test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  assert.match(html,/function lotOfDeath\\(ch\\)/);
-  assert.match(html,/const moon=ch\\.pos\\.find\\(p=>p\\.k==='MOON'\\),cusp8=ch\\.houses\\[7\\]/);
-  assert.match(html,/norm\\(ch\\.ASC\\+cusp8-moon\\.lon\\)/);
-  assert.match(html,/house:houseOf\\(lon,ch\\.houses\\)/);
-  assert.match(html,/ASC \\+ куспид VIII дома − Луна/);
-  assert.match(html,/Куспид VIII дома:/);
-  assert.match(html,/Луна:/);
-  assert.match(html,/const p=point\\(deathLot\\.lon,140\\)/);
-  assert.match(html,/ctx\\.fillText\\("✧",p\\.x,p\\.y\\)/);
-  assert.match(html,/Арабский жребий · Смерти/);
-  assert.match(html,/не прогноз продолжительности жизни или даты смерти/);
-  assert.match(html,/АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ/);
+  for (const fragment of [
+    "function lotOfDeath(ch)",
+    "const moon=ch.pos.find(p=>p.k==='MOON'),cusp8=ch.houses[7]",
+    "norm(ch.ASC+cusp8-moon.lon)",
+    "house:houseOf(lon,ch.houses)",
+    "ASC + куспид VIII дома − Луна",
+    "Куспид VIII дома:",
+    "Луна:",
+    "const p=point(deathLot.lon,140)",
+    'ctx.fillText("✧",p.x,p.y)',
+    "Арабский жребий · Смерти",
+    "не прогноз продолжительности жизни или даты смерти",
+    "АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ"
+  ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
+  assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
 });
 
 test("forecast archive saves immutable protocols and compares event dates", async () => {
