@@ -1307,7 +1307,7 @@ function run(){
  h+=`<hr><b>Аспекты (${al.length})</b><table><tr><th>Аспект</th><th>Орб / точность</th><th>Движение</th></tr>`;
  al.forEach(x=>h+=`<tr><td style="color:${aspectColor(x.asp.deg)};font-weight:700">${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} <small>${x.asp.name}</small></td>
   <td><b>${x.orb}°</b> <small>· ${aspectOrbQuality(x)}</small></td><td>${aspectMotionHtml(x)}</td></tr>`);
- h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';result.innerHTML=h;
+ h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
 
  /* 🗂 Синастрия вывод */
  if(mode==='syn'&&chB){
