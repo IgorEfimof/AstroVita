@@ -649,6 +649,10 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
  // Линии аспектов соединяют реальные символы, а не условное внутреннее кольцо.
  const list=aspectsOf(ch,ov).sort((a,b)=>Number(b.orb)-Number(a.orb));
  list.forEach(x=>{
+  // Защита на уровне отрисовки: ни натальные, ни транзитные аспекты
+  // не должны соединяться с лунным узлом при выключенном переключателе.
+  const hasLunarNode=[x.a.k,x.b.k].some(k=>k==='NORTH_NODE'||k==='SOUTH_NODE');
+  if(hasLunarNode&&!nodeAspectsEnabled)return;
   const pa=aspectPoints.get(x.a),pb=aspectPoints.get(x.b);
   if(!pa||!pb)return;
   const deg=x.asp.deg,col=deg===0?v('--aspect-conj'):(deg===60||deg===120?v('--aspect-good'):v('--aspect-bad'));
