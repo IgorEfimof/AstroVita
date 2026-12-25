@@ -453,9 +453,11 @@ function dignityRulersAt(lon,day){
 }
 function hylegAspect(p,q){
  const d=Math.abs(signedAngle(p.lon-q.lon));
- const best=DEF_ASPECTS.map(a=>({aspect:a,orb:Math.abs(d-a.deg)})).sort((a,b)=>a.orb-b.orb)[0];
- const limit=best?orbFor(p.k,q.k,best.aspect.deg):0;
- return best&&best.orb<=limit?{planet:q,aspect:best.aspect,orb:best.orb,limit}:null;
+ const valid=DEF_ASPECTS.map(aspect=>({
+  aspect,orb:Math.abs(d-aspect.deg),limit:orbFor(p.k,q.k,aspect.deg)
+ })).filter(x=>x.orb<=x.limit).sort((a,b)=>a.orb-b.orb);
+ const best=valid[0];
+ return best?{planet:q,aspect:best.aspect,orb:best.orb,limit:best.limit}:null;
 }
 
 const PLANETARY_YEARS={
