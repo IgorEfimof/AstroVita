@@ -1307,7 +1307,7 @@ test("Mashallah alcocoden year class reflects dignity, angularity, motion and co
     EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
     TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
     SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
-    egyptianTermRuler:()=>0,chaldeanFaceRuler:()=>0,
+    egyptianTermRuler:lon=>lon===12?1:0,chaldeanFaceRuler:()=>0,
     signedAngle:a=>((a+180)%360+360)%360-180,
     hylegAspect:()=>null
   });
