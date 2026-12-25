@@ -478,6 +478,7 @@ function natalNarrative(ch){
  }else{
   paragraphs.push('ЧТО МОЖЕТ МЕШАТЬ\nВ этой карте нет оснований объявлять какую-либо способность «плохой» или бесполезной. Ваши трудности скорее будут зависеть от обстоятельств, привычек и выбранной среды, чем от одного отдельного показателя.');
  }
+ const byHouse=Array.from({length:12},(_,i)=>planets.filter(p=>houseOfPlanet(p)===i+1));
  const focusHouses=[10,2,6,7,3,5,9,11];
  const focus=focusHouses.map(n=>({n,score:byHouse[n-1].length+(houseOfPlanet(byKey(PLANETS[MOD_SIGN_RULER[signOf(ch.houses[n-1])]].k)||{lon:ch.houses[n-1]},ch.houses)===1?0.5:0)}))
   .sort((a,b)=>b.score-a.score).slice(0,3).filter(x=>x.score>0);
