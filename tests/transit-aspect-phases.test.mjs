@@ -251,10 +251,10 @@ function runNatalAspectStory({ degree = 90, motion = "applying", dignityA = 5, d
 
 test("natal aspect story explains concrete tension between money and work", () => {
   const story = runNatalAspectStory({ degree: 90 });
-  assert.match(story, /личный заработок и бюджет с работа и обязанности/);
+  assert.match(story, /«личный заработок и бюджет» и «работа и обязанности»/);
   assert.match(story, /нехватка времени, сил или ресурсов/);
   assert.match(story, /распределение обязанностей/);
-  assert.match(story, /более надёжную опору даёт воля и решения/);
+  assert.match(story, /более выраженную опору имеет первая планета/);
   assert.match(story, /аспект был сходящимся/);
 });
 
