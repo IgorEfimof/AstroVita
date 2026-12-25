@@ -436,7 +436,10 @@ function natalNarrative(ch){
  paragraphs.push('Восходящий знак — '+signNames[ascSign]+'. В обычной жизни это чаще проявляется так: '+signTraits[ascSign]+'. Это первое впечатление и привычный способ начинать дела, а не описание всей личности.');
  if(ascPos){
   const c=condition(ascPos),rh=c.h,rs=signOf(ascPos.lon);
-  paragraphs.push('Ваш способ действовать и строить жизнь особенно связан со сферой '+houseNames[rh-1]+'. Здесь полезно '+signTraits[rs]+'. '+(c.score>=3?'У этой жизненной темы есть заметная внутренняя опора.':c.angular?'Эта тема занимает заметное место и требует личного участия.':'Результат здесь обычно приходит через опыт и последовательную работу.'));
+  const rulerActivity=planetHouse[ascPos.k][rh-1];
+  paragraphs.push('Управитель вашего Асцендента — '+({SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'}[ascPos.k])+'. Поэтому личность, поведение и способ проявлять инициативу выражаются через '+planetRoles[ascPos.k]+'.');
+  paragraphs.push('Где это проявляется: управитель находится в '+rh+' доме — сфере '+houseNames[rh-1]+'. Здесь это означает: '+rulerActivity+'. Следовательно, именно через эту область человек проявляет качества своего восходящего знака и решает личные задачи. Сам управитель расположен в знаке '+signNames[rs]+', поэтому действует так: '+signTraits[rs]+'.');
+  paragraphs.push((c.score>=3?'Положение управителя имеет существенную поддержку по достоинствам.':c.angular?'Управитель находится в угловом доме, поэтому его темы заметно влияют на жизненный путь.':'Управитель расположен в неугловом доме: его темы проявляются через повседневные дела и конкретные обстоятельства.')+' Это описание не означает, что вся жизнь сводится к этому дому: он показывает одну из главных дорог проявления личности.');
  }
  const sun=byKey('SUN'),moon=byKey('MOON');
  if(sun&&moon){
@@ -470,14 +473,27 @@ function natalNarrative(ch){
  });
  const aspects=aspectsOf(ch).filter(x=>['SUN','MOON','MERC','VEN','MARS','JUP','SAT'].includes(x.a.k)&&['SUN','MOON','MERC','VEN','MARS','JUP','SAT'].includes(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb));
  if(aspects.length){
-  paragraphs.push('КАК ВАШИ КАЧЕСТВА ВЛИЯЮТ ДРУГ НА ДРУГА');
+  paragraphs.push('КАК ПЛАНЕТЫ СВЯЗЫВАЮТ ЖИЗНЕННЫЕ СФЕРЫ');
+  const aspectText={
+   0:'их темы соединяются и действуют в одной ситуации',
+   60:'между их темами есть возможность сотрудничества, если человек сам ею пользуется',
+   90:'их темы сталкиваются и создают противоречие или необходимость выбора',
+   120:'их темы поддерживают друг друга и легче действуют согласованно',
+   180:'их темы оказываются по разные стороны ситуации и требуют поиска равновесия'
+  };
   aspects.slice(0,4).forEach(x=>{
-   const a=x.a,b=x.b,soft=[60,120].includes(x.asp.deg),hard=[90,180].includes(x.asp.deg);
-   let text='Две важные стороны вашей жизни — '+planetRoles[a.k]+' и '+planetRoles[b.k]+' — связаны между собой. ';
-   text+=soft?'Эти способности легче использовать совместно; одна может помогать другой.':hard?'Иногда между ними возникает внутреннее противоречие: например, желание действовать может спорить с потребностью в безопасности или порядке. Здесь помогает заранее определить приоритет.':'Обе способности сильно влияют друг на друга, поэтому решение в одной области часто отражается на другой.';
-   if(x.motion==='applying')text+=' В момент рождения эта сторона характера ещё формировалась и могла проявляться особенно заметно.';
-   else if(x.motion==='separating')text+=' К моменту рождения эта связь уже успела проявиться; она могла стать привычным способом реагирования.';
-   else if(x.motion==='exact')text+=' В момент рождения эта связь была особенно выраженной.';
+   const a=x.a,b=x.b,ah=houseOfPlanet(a),bh=houseOfPlanet(b);
+   const aName=({SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'}[a.k]);
+   const bName=({SUN:'Солнце',MOON:'Луна',MERC:'Меркурий',VEN:'Венера',MARS:'Марс',JUP:'Юпитер',SAT:'Сатурн'}[b.k]);
+   const aInFirst=ah===1,bInFirst=bh===1;
+   let text=aName+' — '+planetRoles[a.k]+' — находится в '+ah+' доме ('+houseNames[ah-1]+'), а '+bName+' — '+planetRoles[b.k]+' — находится в '+bh+' доме ('+houseNames[bh-1]+'). ';
+   if(aInFirst||bInFirst){
+    const first=aInFirst?{name:aName,role:planetRoles[a.k],other:bName,otherRole:planetRoles[b.k],otherHouse:bh,otherHouseName:houseNames[bh-1]}:{name:bName,role:planetRoles[b.k],other:aName,otherRole:planetRoles[a.k],otherHouse:ah,otherHouseName:houseNames[ah-1]};
+    text+=first.name+' стоит в I доме и непосредственно участвует в формировании личности, внешнего поведения и личной инициативы. Связь с '+first.other+' показывает, через что эта сторона личности получает поддержку или сталкивается с трудностью: через '+first.otherRole+', проявляющиеся в '+first.otherHouse+' доме — '+first.otherHouseName+'. ';
+   }else{
+    text+='Таким образом, аспект связывает две конкретные области жизни: '+houseNames[ah-1]+' и '+houseNames[bh-1]+'. ';
+   }
+   text+='Характер связи: '+(aspectText[x.asp.deg]||'темы этих планет взаимодействуют')+'.';
    paragraphs.push(text);
   });
  }
