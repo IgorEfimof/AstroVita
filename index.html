@@ -956,9 +956,9 @@ function run(){
  if(deathLot){const sign=Math.floor(norm(deathLot.lon)/30);
   h+=`<hr><b>✧ Арабский жребий · Смерти</b><div class="shp">
    <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
-   ${deathLot.isDay?'Дневная':'Ночная'} карта · Солнце в ${deathLot.sunHouse} доме<br>
    Формула: ${deathLot.formula}<br>
-   <small>Рассчитан по куспидам Плацидуса. Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.</small>
+   Куспид VIII дома: ${fmt(deathLot.cusp8)} · Луна: ${fmt(deathLot.moon)}<br>
+   <small>Символическая астрологическая точка, не прогноз продолжительности жизни или даты смерти.</small>
   </div>`;}
  if(ov){h+='<hr><b>'+(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты')+'</b><table>';
   ov.pos.forEach(p=>h+=`<tr><td>${p.n}${p.rx?' <span class="rx">℞</span>':''}</td><td>${fmt(p.lon)}</td></tr>`);h+='</table>';}
