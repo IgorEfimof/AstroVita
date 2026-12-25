@@ -963,7 +963,8 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     'ctx.fillText("✧",p.x,p.y)',
     "Арабский жребий · Смерти",
     '<b class="legend-lot">✧</b> Жребий Смерти',
-    "не прогноз продолжительности жизни или даты смерти",
+    "Символические годы по методу Машаллы:",
+    "не медицинский, научный или фактический прогноз продолжительности жизни",
     "АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ"
   ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
