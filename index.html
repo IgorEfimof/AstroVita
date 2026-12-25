@@ -1037,6 +1037,7 @@ $('clear').onclick=()=>{
  wheelScroll.classList.remove('zoomed');zoomWheel.textContent='Увеличить карту';zoomWheel.setAttribute('aria-expanded','false');
 };
 $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
+ const validation=validatedBirthJD(r,'А');if(validation.error){toast(validation.error);return;}
  const d=getDB(),i=d.findIndex(x=>x.name===r.name&&x.date===r.date&&x.time===r.time&&x.city===r.city);
  i>=0?d[i]=r:d.push(r);if(setDB(d)){renderDB();toast('Сохранено в базу');}};
 ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach((id,i)=>$(id).onclick=()=>{
