@@ -1012,7 +1012,7 @@ test("house assignment handles the 0-degree boundary for every Placidus house", 
 
 test("birth input validation rejects incomplete and unsupported chart data before calculation", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  const match=html.match(/function validatedBirthJD\\(r,label='А'\\)\\{[\\s\\S]*?\\n\\}/);
+  const match=html.match(/function validatedBirthJD\(r,label='А'\)\{[\s\S]*?\n\}/);
   assert.ok(match,"validatedBirthJD must exist");
   const validate=vm.runInNewContext(`(${match[0]})`,{
     localJD:(y,m,d,hh,mm,zone)=>{
@@ -1040,6 +1040,6 @@ test("chart runner validates both people and forecast target dates before calcul
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/const r=current\(\),validatedA=validatedBirthJD\(r,'А'\)/);
   assert.match(html,/rB=currentB\(\);const validatedB=validatedBirthJD\(rB,'Б'\)/);
-  assert.match(html,/if\(!\^\\\\d\{4\}-\\\\d\{2\}-\\\\d\{2\}\$\.test\(tgt\)\)/);
+  assert.ok(html.includes("if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(tgt))"));
   assert.match(html,/try\{tjd=localJD\(ty,tm,td,12,0,r\.timeZone\);\}catch\(e\)/);
 });
