@@ -70,7 +70,7 @@ test("natal chart still uses both natal planetary speeds", () => {
 function runPhaseGroups(found) {
   const context = {};
   vm.runInNewContext(phaseGroupsFunction, context);
-  return context.transitPhaseGroups(found);
+  return JSON.parse(JSON.stringify(context.transitPhaseGroups(found)));
 }
 
 test("near-peak applying and separating aspects move into current attention without losing phase", () => {
