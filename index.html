@@ -572,6 +572,33 @@ function clientNatalConclusion(ch){
  const steps=focus.map(h=>actions[h]).filter(Boolean);
  return 'ОБЩИЙ ВЫВОД. Наиболее заметные жизненные темы вашей карты — '+clientJoinAreas(areas)+'. Практический ориентир: '+clientJoinAreas(steps)+'. Это не предопределённые события, а области, где ваши решения и последовательные действия особенно важны.';
 }
+function clientNatalAspectStory(x,ch){
+ const a=clientPlanetContext(x.a,ch),b=clientPlanetContext(x.b,ch);
+ if(!a||!b)return'';
+ const life=traditionalLifeContext(ch),day=life?life.sect==='Дневная':true;
+ const da=essentialDignityScore(x.a,day),db=essentialDignityScore(x.b,day);
+ let support='';
+ if(da>=3&&da-db>=2){
+  support=' В этой паре более надёжную опору даёт '+a.role.subject+': её качества легче использовать осознанно. Это может помочь выстроить дела и во второй области.';
+ }else if(db>=3&&db-da>=2){
+  support=' В этой паре более надёжную опору даёт '+b.role.subject+': её качества легче использовать осознанно. Это может помочь выстроить дела и в первой области.';
+ }else if(da>=3&&db>=3){
+  support=' Обе планеты имеют собственную астрологическую опору: важно не противопоставлять эти темы, а согласовать их задачи.';
+ }else if(da===0&&db===0){
+  support=' Ни одна из планет не получает основных эссенциальных достоинств, поэтому нельзя заранее объявить одну из тем сильной. Здесь особенно важно учитывать реальные обстоятельства и ваши решения.';
+ }
+ const aspect=x.asp.deg===0?' Соединение делает эти темы тесно переплетёнными: решение по одной почти сразу отражается на другой.':
+  x.asp.deg===90?' Квадрат показывает напряжение между этими задачами: нехватка времени, сил или ресурсов в одной области может мешать другой. Нужны приоритет и конкретное распределение обязанностей.':
+  x.asp.deg===180?' Оппозиция показывает необходимость согласовать две стороны жизни: если всё внимание уходит одной, другая напоминает о своих потребностях.':
+  x.asp.deg===120?' Трин указывает на естественную поддержку между этими темами: навык или результат в одной области может облегчать продвижение в другой.':
+  x.asp.deg===60?' Секстиль даёт возможность наладить сотрудничество между этими областями, но результат появляется, когда вы сами используете эту возможность.':
+  ' Эти жизненные темы взаимно влияют друг на друга.';
+ const phase=x.motion==='applying'?' При рождении аспект был сходящимся: связь между темами ещё усиливалась.':
+  x.motion==='separating'?' При рождении аспект был расходящимся: точный момент связи уже проходил, но сама взаимосвязь остаётся частью натальной карты.':
+  x.motion==='exact'?' При рождении аспект был близок к точному, поэтому связь выражена особенно отчётливо.':
+  ' Динамика аспекта при рождении не определяется однозначно.';
+ return clientAspectLink(x.asp.deg)+' В вашей жизни это связывает '+a.area+' с '+b.area+'. Здесь взаимодействуют '+a.role.subject+' и '+b.role.subject+': в первой области вы склонны действовать '+a.style+', во второй — '+b.style+'.'+aspect+' Практически это означает: '+a.role.action+' — и одновременно не упускать из виду, что '+b.role.action+'.'+support+phase;
+}
 function natalNarrative(ch){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
  const planets=ch.pos.filter(p=>classical.has(p.k));
@@ -613,11 +640,7 @@ function natalNarrative(ch){
  const aspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k))
   .sort((a,b)=>Number(a.orb)-Number(b.orb)).slice(0,5);
  if(aspects.length){
-  const stories=aspects.map(x=>{
-   const a=clientPlanetContext(x.a,ch),b=clientPlanetContext(x.b,ch);
-   if(!a||!b)return'';
-   return clientAspectLink(x.asp.deg)+' В вашей жизни это связывает '+a.area+' с '+b.area+'. Здесь взаимодействуют '+a.role.subject+' и '+b.role.subject+'. В одной из этих тем вы действуете '+a.style+', в другой — '+b.style+'. '+(x.motion==='applying'?'В момент рождения эта связь формировалась и усиливалась.':x.motion==='separating'?'В момент рождения точный момент этой связи уже проходил.':x.motion==='exact'?'В момент рождения связь была близка к точной.':'Фаза этой связи при рождении не выражена однозначно.');
-  }).filter(Boolean);
+  const stories=aspects.map(x=>clientNatalAspectStory(x,ch)).filter(Boolean);
   if(stories.length)out.push('КАК РАЗНЫЕ СТОРОНЫ ЖИЗНИ ВЛИЯЮТ ДРУГ НА ДРУГА. '+stories.join(' '));
  }
  out.push(clientNatalConclusion(ch));
