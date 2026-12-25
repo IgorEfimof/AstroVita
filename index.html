@@ -664,7 +664,14 @@ const KEY="vitasfera_pro_db",$=id=>document.getElementById(id);
 const getDB=()=>{try{const raw=localStorage.getItem(KEY);if(!raw)return[];const data=JSON.parse(raw);if(!Array.isArray(data))throw new Error('Формат базы не является списком');return data;}catch(e){toast('Не удалось прочитать базу: '+e.message);return[];}};
 const setDB=d=>{try{localStorage.setItem(KEY,JSON.stringify(d));return true;}catch(e){toast('Не удалось сохранить базу. Экспортируйте резервную копию и освободите место: '+e.message);return false;}};
 const recordKey=r=>[r.name||'',r.date||'',r.time||'',r.city||''].join('|');
-const validRecord=r=>r&&typeof r==='object'&&!Array.isArray(r)&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&typeof r.time==='string'&&/^\d{2}:\d{2}$/.test(r.time)&&Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lon));
+const validRecord=r=>{
+ if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.date!=='string'||typeof r.time!=='string'||
+  r.lat==null||r.lon==null||String(r.lat).trim()===''||String(r.lon).trim()==='')return false;
+ const lat=Number(r.lat),lon=Number(r.lon);
+ if(!Number.isFinite(lat)||!Number.isFinite(lon))return false;
+ return !validatedBirthJD({date:r.date,time:r.time,lat,lon,
+  timeZone:resolvedZone(r.city,r.timeZone)},'').error;
+};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1900);}
 function refreshSynPick(){const p=synPick,old=p.value;p.innerHTML='<option value="">— выбрать из базы —</option>';
  getDB().forEach((r,i)=>p.appendChild(new Option(`${r.name||'—'} · ${r.date}`,i)));p.value=old;}
