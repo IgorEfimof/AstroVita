@@ -227,3 +227,47 @@ test("natal planet condition describes retrograde motion as a need to review", (
   assert.match(text, /падающем доме/);
   assert.match(text, /пересмотра/);
 });
+
+
+const natalAspectStoryFunction = extractFunction(html, "clientNatalAspectStory");
+
+function runNatalAspectStory({ degree = 90, motion = "applying", dignityA = 5, dignityB = 0 } = {}) {
+  const contexts = {
+    SUN: { area: "личный заработок и бюджет", role: { subject: "воля и решения", action: "определять личные цели" }, style: "последовательно" },
+    MARS: { area: "работа и обязанности", role: { subject: "способ действовать", action: "выполнять конкретные задачи" }, style: "быстро и прямо" }
+  };
+  const sandbox = {
+    clientPlanetContext: p => contexts[p.k],
+    traditionalLifeContext: () => ({ sect: "Дневная" }),
+    essentialDignityScore: p => p.k === "SUN" ? dignityA : dignityB,
+    clientAspectLink: () => "Аспект связывает две темы.",
+  };
+  vm.runInNewContext(natalAspectStoryFunction, sandbox);
+  return sandbox.clientNatalAspectStory(
+    { a: { k: "SUN" }, b: { k: "MARS" }, asp: { deg: degree }, motion },
+    {}
+  );
+}
+
+test("natal aspect story explains concrete tension between money and work", () => {
+  const story = runNatalAspectStory({ degree: 90 });
+  assert.match(story, /личный заработок и бюджет с работа и обязанности/);
+  assert.match(story, /нехватка времени, сил или ресурсов/);
+  assert.match(story, /распределение обязанностей/);
+  assert.match(story, /более надёжную опору даёт воля и решения/);
+  assert.match(story, /аспект был сходящимся/);
+});
+
+test("natal aspect story does not invent a stronger planet when neither has dignity", () => {
+  const story = runNatalAspectStory({ degree: 180, dignityA: 0, dignityB: 0, motion: "separating" });
+  assert.match(story, /нельзя заранее объявить одну из тем сильной/);
+  assert.match(story, /аспект был расходящимся/);
+  assert.match(story, /необходимость согласовать две стороны жизни/);
+});
+
+test("natal aspect story describes supportive aspects as usable opportunities", () => {
+  const story = runNatalAspectStory({ degree: 60, dignityA: 3, dignityB: 3, motion: "exact" });
+  assert.match(story, /возможность наладить сотрудничество/);
+  assert.match(story, /Обе планеты имеют собственную астрологическую опору/);
+  assert.match(story, /близок к точному/);
+});
