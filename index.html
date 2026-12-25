@@ -577,7 +577,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
 
  // Сначала назначаем планетам радиальные дорожки: аспекты будут идти
  // непосредственно от фактических положений символов, а не от общего кольца.
- const sorted=[...ch.pos].sort((a,b)=>a.lon-b.lon),laneItems=[[],[],[],[],[]],placements=new Map();
+ const sorted=[...ch.pos].sort((a,b)=>a.lon-b.lon),laneItems=[[],[],[],[],[]],placements=new Map(),aspectPoints=new Map();
  sorted.forEach(p=>{
   const label=fmt(p.lon)+(p.rx?' ℞':'');
   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
@@ -609,19 +609,21 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
    glyph:{radius:rad,half:glyphHalf,height:glyphHeight},
    label:{radius:rad-31,half:labelHalf,height:labelHeight}});
   const col=p.k===hi?v('--asc'):(isNode?v('--node'):(p.rx?v('--rx'):v('--planet')));
-  placements.set(p.k,{p,pp,lp,col,glyph,label,isNode});
+  placements.set(p.k,{p,pp,lp,col,glyph,label,isNode});aspectPoints.set(p,pp);
  });
 
- // Линии аспектов соединяют центры реальных символов планет на их дорожках.
- // Сами символы рисуются поверх линий, поэтому точки соединения выглядят аккуратно.
+ // В транзитном режиме вторые концы аспектов привязываются к внешним
+ // маркерам транзитных планет; объектные ключи различают одноимённые планеты.
+ if(ov)ov.pos.forEach(p=>aspectPoints.set(p,point(p.lon,R-18)));
+ // Линии аспектов соединяют реальные символы, а не условное внутреннее кольцо.
  const list=aspectsOf(ch,ov).sort((a,b)=>Number(b.orb)-Number(a.orb));
  list.forEach(x=>{
-  const pa=placements.get(x.a.k),pb=placements.get(x.b.k);
+  const pa=aspectPoints.get(x.a),pb=aspectPoints.get(x.b);
   if(!pa||!pb)return;
   const deg=x.asp.deg,col=deg===0?v('--aspect-conj'):(deg===60||deg===120?v('--aspect-good'):v('--aspect-bad'));
   ctx.beginPath();
-  if(deg===0){ctx.arc(pa.pp.x,pa.pp.y,9,0,Math.PI*2);}
-  else{ctx.moveTo(pa.pp.x,pa.pp.y);ctx.lineTo(pb.pp.x,pb.pp.y);}
+  if(deg===0){ctx.arc(pa.x,pa.y,9,0,Math.PI*2);}
+  else{ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);}
   ctx.strokeStyle=col;ctx.lineWidth=deg===0?2.6:Math.max(1.5,3.2-Number(x.orb)*.16);
   ctx.globalAlpha=.82;
   ctx.setLineDash(deg===60?[5,4]:deg===90?[8,3,2,3]:deg===180?[2,3,2,3]:[]);
