@@ -694,8 +694,8 @@ function current(){return{name:name.value,date:date.value,time:time.value,city:c
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
  timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:synLat.value.trim()===''?NaN:Number(synLat.value),lon:synLon.value.trim()===''?NaN:Number(synLon.value)};}
 function validatedBirthJD(r,label='А'){
- if(typeof r.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date))return{error:`${label}: укажите дату рождения.`};
- if(typeof r.time!=='string'||!/^\\d{2}:\\d{2}$/.test(r.time))return{error:`${label}: укажите время в формате ЧЧ:ММ.`};
+ if(typeof r.date!=='string'||!/^\d{4}-\\d{2}-\\d{2}$/.test(r.date))return{error:`${label}: укажите дату рождения.`};
+ if(typeof r.time!=='string'||!/^\d{2}:\\d{2}$/.test(r.time))return{error:`${label}: укажите время в формате ЧЧ:ММ.`};
  if(!Number.isFinite(r.lat)||r.lat < -60||r.lat > 60)return{error:`${label}: широта должна быть числом от −60° до +60° (ограничение расчёта Плацидуса).`};
  if(!Number.isFinite(r.lon)||r.lon < -180||r.lon > 180)return{error:`${label}: долгота должна быть числом от −180° до +180°.`};
  const[y,m,d]=r.date.split('-').map(Number),[hh,mm]=r.time.split(':').map(Number);
@@ -938,7 +938,7 @@ function run(){
  else if(mode==='prog'||mode==='solar'){
   const tgt=prompt(mode==='prog'?'Дата прогноза (ГГГГ-ММ-ДД) · 1 день = 1 год':'Дата прогноза (ГГГГ-ММ-ДД) · Солнечная дуга',
    localTimeAtJD(nowJD(),r.timeZone).date);if(!tgt)return;
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(tgt)){toast('Укажите дату прогноза в формате ГГГГ-ММ-ДД.');return;}
+  if(!/^\d{4}-\\d{2}-\\d{2}$/.test(tgt)){toast('Укажите дату прогноза в формате ГГГГ-ММ-ДД.');return;}
   const[ty,tm,td]=tgt.split('-').map(Number);let tjd;
   try{tjd=localJD(ty,tm,td,12,0,r.timeZone);}catch(e){toast('Проверьте дату прогноза: '+e.message);return;}
   const years=(tjd-ch.jd)/365.2422;
