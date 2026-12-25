@@ -3,6 +3,7 @@ name: AstroVita validation
 on:
   push:
     branches:
+      - main
       - feature/astro-engine-accuracy
     paths:
       - "index.html"
