@@ -42,6 +42,9 @@ button{background:var(--accent);color:#fff;border:none;font-weight:600;cursor:po
 button.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 button.mini{width:auto;padding:6px 9px;font-size:12px}
 button.active{background:var(--accent);color:#fff}
+button.node-aspects-on{background:var(--good);border:1px solid var(--good);color:#fff}
+.aspect-options{margin-top:7px}
+.aspect-options button{width:100%;font-size:12px;padding:8px}
 .tabs{display:flex;gap:5px;margin-bottom:8px}
 .tabs button{flex:1;padding:8px 2px;font-size:10.5px}
 .theme{display:flex;gap:5px}.theme button{flex:1;font-size:11px;padding:7px}
@@ -125,6 +128,9 @@ svg{width:100%;height:130px;display:block}
   <button onclick="exportPNG()">📸 Фото</button>
   <button onclick="makeReport()">📊 Отчёт</button>
   <button onclick="printPDF()">🖨 PDF</button>
+ </div>
+ <div class="theme aspect-options" aria-label="Настройки аспектов">
+  <button id="toggleNodeAspects" class="sec mini" type="button" aria-pressed="true">Аспекты лунных узлов: ВКЛ</button>
  </div>
 </div>
 
@@ -441,9 +447,12 @@ function aspectOrbQuality(x){
  const limit=orbFor(x.a.k,x.b.k,x.asp.deg),ratio=limit>0?Number(x.orb)/limit:0;
  return ratio<=.2?'очень точный':ratio<=.4?'точный':ratio<=.7?'умеренный':'широкий';
 }
+let nodeAspectsEnabled=localStorage.getItem('astrovita_node_aspects')!=='0';
 function aspectsOf(A,B=null){
  const left=A.pos,right=B?B.pos:A.pos,out=[];
  left.forEach(p=>right.forEach(q=>{
+  const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE'||q.k==='NORTH_NODE'||q.k==='SOUTH_NODE';
+  if(isNode&&!nodeAspectsEnabled)return;
   if(!B&&p.k>=q.k)return;
   for(const asp of DEF_ASPECTS){
    const state=AstroAspects.aspectMotion(p,q,asp.deg);
@@ -1068,6 +1077,20 @@ function run(){
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}
 }
 
+function syncNodeAspectToggle(){
+ const button=$('toggleNodeAspects');
+ button.textContent='Аспекты лунных узлов: '+(nodeAspectsEnabled?'ВКЛ':'ВЫКЛ');
+ button.classList.toggle('node-aspects-on',nodeAspectsEnabled);
+ button.classList.toggle('sec',!nodeAspectsEnabled);
+ button.setAttribute('aria-pressed',String(nodeAspectsEnabled));
+}
+syncNodeAspectToggle();
+$('toggleNodeAspects').onclick=()=>{
+ nodeAspectsEnabled=!nodeAspectsEnabled;
+ localStorage.setItem('astrovita_node_aspects',nodeAspectsEnabled?'1':'0');
+ syncNodeAspectToggle();
+ run();
+};
 $('zoomWheel').onclick=()=>{const z=$('wheelScroll').classList.toggle('zoomed');$('zoomWheel').textContent=z?'Уменьшить карту':'Увеличить карту';$('zoomWheel').setAttribute('aria-expanded',String(z));if(z)toast('Крупная карта: прокручивайте круг');};
 $('build').onclick=run;
 $('now').onclick=()=>{const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
