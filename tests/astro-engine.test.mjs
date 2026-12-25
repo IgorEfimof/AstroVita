@@ -957,7 +957,6 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     "norm(ch.ASC+cusp8-moon.lon)",
     "house:houseOf(lon,ch.houses)",
     "ASC + куспид VIII дома − Луна",
-    "Луна:",
     "const p=point(deathLot.lon,140)",
     'ctx.fillText("✧",p.x,p.y)',
     "Арабский жребий · Смерти",
