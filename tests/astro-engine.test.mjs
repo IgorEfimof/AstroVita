@@ -883,6 +883,8 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
   assert.match(html,/function compareForecastSnapshots\(\)/);
   assert.match(html,/Number\(two\.jd\)-Number\(one\.jd\)/);
   assert.match(html,/function deleteForecastSnapshot\(id\)/);
+  assert.match(html,/Не удалось прочитать архив прогнозов: .+return null/);
+  assert.match(html,/const stored=readForecastHistory\(\);if\(!stored\)return/);
   assert.match(html,/id="historyA"/);
   assert.match(html,/id="historyB"/);
   assert.match(html,/id="historyOpened"/);
