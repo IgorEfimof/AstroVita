@@ -1145,8 +1145,10 @@ function setWheelZoom(enabled){
  $('zoomWheel').setAttribute('aria-expanded',String(enabled));
  wheelPointers.clear();pinchStart=null;panStart=null;
  if(enabled){
-  wheelScale=1.5;wheelX=0;wheelY=0;
-  requestAnimationFrame(()=>{clampWheelPosition();applyWheelTransform();});
+  wheelScale=1.5;
+  wheelX=(wheelViewport.clientWidth-cv.offsetWidth*wheelScale)/2;
+  wheelY=(wheelViewport.clientHeight-cv.offsetHeight*wheelScale)/2;
+  requestAnimationFrame(()=>applyWheelTransform());
   toast('Увеличивайте двумя пальцами, перемещайте одним');
  }else{wheelScale=1;wheelX=0;wheelY=0;applyWheelTransform();}
 }
