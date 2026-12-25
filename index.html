@@ -375,6 +375,65 @@ function houseOf(l,h){
  return 1;
 }
 
+
+/* ============== ТЕКСТОВОЕ ОПИСАНИЕ ВИТАСФЕРЫ ============== */
+function natalNarrative(ch){
+ const day=houseOf(ch.pos.find(p=>p.k==='SUN').lon,ch.houses)>=7;
+ const planets=ch.pos.filter(p=>PLANETS.some(x=>x.k===p.k));
+ const byHouse=Array.from({length:12},(_,i)=>planets.filter(p=>houseOf(p.lon,ch.houses)===i+1));
+ const houseTopics=['личность, тело и жизненный путь','деньги, имущество и личные ресурсы','мышление, обучение, общение и ближнее окружение','семья, корни, дом и внутреннее основание','творчество, дети, радость и самовыражение','труд, повседневные обязанности и здоровье','партнёрство, брак и открытые союзы','общие средства, долги, кризисы и трансформация','мировоззрение, вера, высшее обучение и дальние путешествия','призвание, карьера, статус и общественная роль','друзья, единомышленники, покровители и планы','уединение, скрытые процессы и завершение циклов'];
+ const elementNames={fire:'огня',earth:'земли',air:'воздуха',water:'воды'};
+ const signTone=['инициативный, прямой и деятельный','устойчивый, практичный и чувственный','подвижный, любознательный и общительный','восприимчивый, заботливый и эмоциональный',
+  'яркий, творческий и стремящийся проявить себя','внимательный, аналитичный и практичный','ориентированный на равновесие и сотрудничество','глубокий, интенсивный и проницательный',
+  'открытый, ищущий смысл и расширение горизонтов','сдержанный, целеустремлённый и организованный','независимый, оригинальный и идейный','чуткий, воображающий и восприимчивый'];
+ const aspectMeaning={0:'соединение усиливает взаимодействие двух начал',60:'секстиль указывает на возможность сотрудничества и развития',90:'квадратура показывает напряжение, требующее усилий и осознанного решения',120:'тригон обозначает естественную поддержку и лёгкость взаимодействия',180:'оппозиция подчёркивает полярность и необходимость искать равновесие'};
+ const pName=p=>p.n.replace(/^\S+\s*/,'');
+ const signOf=lon=>Math.floor(norm(lon)/30);
+ const houseRuler=i=>PLANETS[MOD_SIGN_RULER[signOf(ch.houses[i])]];
+ const rulerPosition=r=>planets.find(p=>p.k===r.k);
+ const paragraphs=[];
+ const ascSign=signOf(ch.ASC),ascRuler=houseRuler(0),ascRulerPos=rulerPosition(ascRuler);
+ paragraphs.push('Ваша витасфера — это карта основных жизненных склонностей, ресурсов и задач. Она описывает потенциал и вероятные способы проявления характера, а не устанавливает неизменную судьбу.');
+ paragraphs.push('Восходящий знак — '+SNAME[ascSign]+'. Он задаёт общий стиль поведения: '+signTone[ascSign]+'. Управитель Асцендента — '+pName(ascRuler)+(ascRulerPos?' находится в '+SNAME[signOf(ascRulerPos.lon)]+' и '+houseOf(ascRulerPos.lon,ch.houses)+' доме, поэтому тема '+houseTopics[houseOf(ascRulerPos.lon,ch.houses)-1]+' особенно связана с самореализацией и личным жизненным направлением.':'. Его положение требует отдельной проверки.')); 
+ const counts={fire:0,earth:0,air:0,water:0};
+ planets.forEach(p=>counts[SIGN_ELEMENTS[signOf(p.lon)]]++);
+ const dominant=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ if(dominant[0][1])paragraphs.push('В распределении планет заметнее всего стихия '+elementNames[dominant[0][0]]+'. Это подчёркивает '+({fire:'инициативу, волю и потребность действовать',earth:'практичность, устойчивость и ориентацию на конкретный результат',air:'интеллект, обмен идеями и социальные связи',water:'эмоциональную восприимчивость, интуицию и глубину переживаний'}[dominant[0][0]])+'.');
+ const active=byHouse.map((a,i)=>a.length?i+1:null).filter(Boolean);
+ paragraphs.push(active.length?'Наиболее активны '+active.map(n=>n+' дом').join(', ')+'. Именно в этих сферах карта показывает повышенную включённость и необходимость личного участия.':'Планеты не выделяют отдельные дома по своему присутствию; тогда особенно важно оценивать управителей домов и связи между ними.');
+ for(let i=0;i<12;i++){
+  const sign=signOf(ch.houses[i]),r=houseRuler(i),rp=rulerPosition(r),ps=byHouse[i];
+  let sentence=(i+1)+' дом отвечает за '+houseTopics[i]+'. На его куспиде '+SNAME[sign]+', поэтому эта сфера окрашена качествами знака: '+signTone[sign]+'. Управитель дома — '+pName(r);
+  if(rp)sentence+='; он расположен в '+SNAME[signOf(rp.lon)]+' в '+houseOf(rp.lon,ch.houses)+' доме. Это связывает темы '+houseTopics[i]+' с темами '+houseTopics[houseOf(rp.lon,ch.houses)-1]+'.';
+  if(ps.length)sentence+=' В самом доме находятся '+ps.map(p=>pName(p)+' в '+SNAME[signOf(p.lon)]).join(', ')+', что делает эту область особенно заметной в жизни.';
+  else sentence+=' Планет в доме нет, поэтому его трактовка в первую очередь раскрывается через положение и состояние управителя.';
+  paragraphs.push(sentence);
+ }
+ const strengths=[],challenges=[];
+ planets.forEach(p=>{
+  const h=houseOf(p.lon,ch.houses),score=essentialDignityScore(p,day),sun=planets.find(x=>x.k==='SUN');
+  const solar=p.k==='SUN'?180:Math.abs(signedAngle(p.lon-sun.lon));
+  const combust=p.k!=='SUN'&&solar<=8.5;
+  const afflict=planets.filter(x=>['MARS','SAT'].includes(x.k)&&x.k!==p.k).map(x=>hylegAspect(p,x)).filter(x=>x&&[0,90,180].includes(x.aspect.deg));
+  const angular=[1,4,7,10].includes(h),retro=!!p.rx;
+  if(score>=3&&!retro&&!combust)strengths.push(pName(p)+' — выраженная опора карты благодаря достоинству в знаке'+(angular?' и угловому положению':'')+'.');
+  else if(score===0||retro||combust||afflict.length)challenges.push(pName(p)+' требует внимания: '+[score===0?'нет основных эссенциальных достоинств':null,retro?'ретроградное движение':null,combust?'сожжение Солнцем':null,afflict.length?'напряжённая связь с Марсом или Сатурном':null].filter(Boolean).join(', ')+'.');
+ });
+ if(strengths.length)paragraphs.push('Сильные стороны карты: '+strengths.slice(0,5).join(' '));
+ if(challenges.length)paragraphs.push('Зоны развития: '+challenges.slice(0,5).join(' '));
+ const links=[];
+ const aspects=aspectsOf(ch);
+ for(let i=0;i<12;i++){
+  const r=houseRuler(i);
+  aspects.filter(a=>a.a.k===r.k||a.b.k===r.k).forEach(a=>{
+   const other=a.a.k===r.k?a.b:a.a;
+   links.push('Управитель '+(i+1)+' дома, '+pName(r)+', образует '+a.asp.name.toLowerCase()+' с '+pName(other)+': '+aspectMeaning[a.asp.deg]+'.');
+  });
+ }
+ if(links.length)paragraphs.push('Связи управителей и планет: '+[...new Set(links)].slice(0,14).join(' '));
+ paragraphs.push('Итог: сильные качества показывают, на что можно опираться, а напряжённые положения — где требуется больше осознанности, опыта и работы над собой. Окончательный смысл каждого показателя раскрывается только в сочетании со всей картой.');
+ return paragraphs;
+}
 /* ============== ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ ==============
    Контекст метода Машаллы: секта, предшествующая сизигия и Жребий Фортуны.
    Символические годы рассчитываются отдельно через хилег и алькокоден.
