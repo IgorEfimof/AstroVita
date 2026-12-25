@@ -1197,7 +1197,7 @@ test("transit wheel uses fixed natal and transit planet tracks, direct aspect en
 
 test("transit aspects compare transit planets only against natal planets", async () => {
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  const match=html.match(/function aspectsOf\\(A,B=null\\)\\{[\\s\\S]*?\\n\\}/);
+  const match=html.match(/function aspectsOf\(A,B=null\)\{[\s\S]*?\n\}/);
   assert.ok(match,"shared aspect calculation must exist");
   const calculate=vm.runInNewContext("("+match[0]+")",{
     DEF_ASPECTS:[{deg:0,sym:"☌",name:"Соединение"}],
