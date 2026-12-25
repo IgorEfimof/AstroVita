@@ -473,7 +473,14 @@ function preliminaryHyleg(ch,life){
   const witnesses=rulers.map(i=>ch.pos.find(p=>p.k===PLANETS[i].k)).filter(p=>p&&p.k!==c.planet.k).map(p=>hylegAspect(c.planet,p)).filter(Boolean);
   if(witnesses.length){witnesses.sort((a,b)=>a.orb-b.orb);eligible.push({...c,house,witnesses});}
  }
- return eligible.length?{status:'candidate',...eligible[0]}:{status:'none'};
+ if(eligible.length)return{status:'candidate',...eligible[0]};
+ // Последний вариант по Машалле: градус ASC, если его управитель аспектирует восходящий знак.
+ const ascRulerIndex=MOD_SIGN_RULER[Math.floor(norm(ch.ASC)/30)];
+ const ascRuler=ch.pos.find(p=>p.k===PLANETS[ascRulerIndex].k);
+ const ascPoint={k:'ASC',n:'Асцендент',lon:ch.ASC};
+ const ascWitness=ascRuler?hylegAspect(ascPoint,ascRuler):null;
+ if(ascWitness)return{status:'candidate',kind:'Асцендент',planet:ascPoint,house:1,witnesses:[ascWitness]};
+ return{status:'none'};
 }
 
 /* ================= АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ =================
