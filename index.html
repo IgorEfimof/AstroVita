@@ -716,7 +716,7 @@ const HISTORY_KEY="astrovita_forecast_history",HISTORY_LIMIT=30;
 function readForecastHistory(){
  try{const raw=localStorage.getItem(HISTORY_KEY);if(!raw)return[];const data=JSON.parse(raw);
   if(!Array.isArray(data))throw new Error('Формат архива повреждён');return data;
- }catch(e){toast('Не удалось прочитать архив прогнозов: '+e.message);return[];}
+ }catch(e){toast('Не удалось прочитать архив прогнозов: '+e.message);return null;}
 }
 function writeForecastHistory(items){
  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items));return true;}
@@ -729,12 +729,13 @@ function saveForecastSnapshot(){
   savedAt:new Date().toISOString(),name:last.r.name||'Без имени',birthDate:last.r.date,
   city:last.r.city||'',recordKey:recordKey(last.r),mode,title:last.title,
   horizon:eventHorizonDays,events,report:buildReportText()};
- const history=readForecastHistory().filter(x=>x.id!==entry.id);
+ const stored=readForecastHistory();if(!stored)return;
+ const history=stored.filter(x=>x.id!==entry.id);
  history.unshift(entry);
  if(writeForecastHistory(history.slice(0,HISTORY_LIMIT))){renderForecastHistory();toast('Прогноз сохранён в архив');}
 }
 function renderForecastHistory(){
- const history=readForecastHistory(),a=$('historyA'),b=$('historyB');
+ const history=readForecastHistory()||[],a=$('historyA'),b=$('historyB');
  const oldA=a.value,oldB=b.value;
  [a,b].forEach((select,index)=>{select.innerHTML='<option value="">— выбрать —</option>';
   history.forEach(x=>select.appendChild(new Option(
@@ -768,11 +769,12 @@ function openForecastSnapshot(id){
 }
 function deleteForecastSnapshot(id){
  if(!confirm('Удалить сохранённый прогноз из архива?'))return;
- const history=readForecastHistory().filter(x=>x.id!==id);
+ const stored=readForecastHistory();if(!stored)return;
+ const history=stored.filter(x=>x.id!==id);
  if(writeForecastHistory(history)){renderForecastHistory();$('historyOpened').innerHTML='';$('historyCompare').textContent='';toast('Прогноз удалён из архива');}
 }
 function compareForecastSnapshots(){
- const history=readForecastHistory(),a=history.find(x=>x.id===$('historyA').value),b=history.find(x=>x.id===$('historyB').value);
+ const history=readForecastHistory()||[],a=history.find(x=>x.id===$('historyA').value),b=history.find(x=>x.id===$('historyB').value);
  const out=$('historyCompare');
  if(!a||!b||a.id===b.id){out.textContent='Выберите два разных сохранённых прогноза.';return;}
  const group=items=>{const map=new Map();(items||[]).forEach(e=>{
