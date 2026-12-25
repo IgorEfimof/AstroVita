@@ -533,6 +533,16 @@ function natalNarrative(ch){
  out.push('ОБЩИЙ ВЫВОД. Ваша карта описывает не набор отдельных качеств, а взаимосвязь личных решений, повседневных обязанностей, отношений и долгосрочных целей. Практически полезно начинать с тех конкретных дел, где вы можете влиять на результат, и не принимать важные решения, не учитывая их последствия для связанных областей жизни.');
  return out;
 }
+function transitPhaseGroups(found){
+ return [
+  {title:'ЧТО ПОСТЕПЕННО ОСТАЁТСЯ ПОЗАДИ',
+   items:found.filter(x=>x.motion==='separating'&&!x.nearExact)},
+  {title:'ЧТО ТРЕБУЕТ ВНИМАНИЯ СЕЙЧАС',
+   items:found.filter(x=>x.motion==='exact'||x.nearExact)},
+  {title:'ЧТО ПОСТЕПЕННО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН',
+   items:found.filter(x=>x.motion==='applying'&&!x.nearExact)}
+ ];
+}
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
  const found=aspectsOf(natal,transit)
@@ -549,13 +559,8 @@ function transitNarrative(natal,transit){
   out.push('На выбранную дату нет достаточно близких связей между текущими положениями и планетами рождения. Поэтому программа не будет придумывать конкретный сюжет. Можно отдельно рассматривать активные жизненные темы периода, перечисленные выше.');
   return out;
  }
- const buckets=[
-  {key:'separating',title:'ЧТО ПОСТЕПЕННО ОСТАЁТСЯ ПОЗАДИ'},
-  {key:'exact',title:'ЧТО ТРЕБУЕТ ВНИМАНИЯ СЕЙЧАС'},
-  {key:'applying',title:'ЧТО ПОСТЕПЕННО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН'}
- ];
- buckets.forEach(bucket=>{
-  const items=found.filter(x=>x.motion===bucket.key).slice(0,4);
+ transitPhaseGroups(found).forEach(bucket=>{
+  const items=bucket.items.slice(0,4);
   if(!items.length)return;
   out.push(bucket.title);
   items.forEach(x=>out.push(clientTransitStory(x,natal)));
