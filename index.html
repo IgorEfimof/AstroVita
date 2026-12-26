@@ -34,6 +34,11 @@ h1{font:600 17px/1.2 -apple-system;text-align:center;margin:8px 0;letter-spacing
 .off{font-size:10px;color:var(--good);text-align:center;margin:0 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .row{display:flex;gap:7px;flex-wrap:wrap;align-items:end}
+/* Равные колонки для основных данных рождения: не дают полям с длинными подписями разъезжаться на телефоне. */
+.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end}
+.data-grid>div{min-width:0}
+.data-grid label{min-height:2.45em;display:flex;align-items:flex-end}
+.data-grid input{display:block;width:100%;min-width:0;max-width:100%;font-size:14px}
 label{font-size:11px;color:var(--muted);display:block;margin:5px 0 2px}
 input,select,button,textarea{
  font-size:14px;padding:9px;border-radius:10px;border:1px solid var(--line);
@@ -142,11 +147,13 @@ svg{width:100%;height:130px;display:block}
 
 <!-- ДАННЫЕ -->
 <div class="card">
- <div class="row"><div style="flex:2"><label>Кверент А</label><input id="name" placeholder="Имя / запрос"></div>
- <div style="flex:1"><label>Дата</label><input id="date" type="date"></div></div>
- <div class="row">
-  <div style="flex:1"><label>Время рождения (местное)</label><input id="time" type="time" value="12:00"></div>
-  <div style="flex:2"><label>Город (точные координаты)</label>
+ <div class="data-grid">
+  <div><label>Кверент А</label><input id="name" placeholder="Имя / запрос"></div>
+  <div><label>Дата</label><input id="date" type="date"></div>
+ </div>
+ <div class="data-grid">
+  <div><label>Время рождения (местное)</label><input id="time" type="time" value="12:00"></div>
+  <div><label>Город (точные координаты)</label>
    <input id="citySearch" list="cities" placeholder="Иваново…" value="Иваново">
    <datalist id="cities"></datalist><datalist id="timeZones"></datalist></div>
  </div>
