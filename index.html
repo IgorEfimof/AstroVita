@@ -849,7 +849,7 @@ function buildTransitChart(tr){if(!tr.city.trim())return{error:'Укажите �
 $('transitCity').oninput=updateTransitCity;$('transitCity').onchange=()=>{updateTransitCity();if(mode==='transit')run();};
 $('transitUseBirthCity').onclick=()=>{$('transitCity').value=citySearch.value;$('transitLat').value=lat.value;$('transitLon').value=lon.value;$('transitTimeZone').value=timeZone.value;if(mode==='transit')run();};
 $('transitNow').onclick=()=>{setTransitNow();if(mode==='transit')run();};
-updateCityA();updateCityB();$('transitCity').value=citySearch.value;$('transitLat').value=lat.value;$('transitLon').value=lon.value;$('transitTimeZone').value=timeZone.value;setTransitNow();
+updateCityA();updateCityB();$('transitCity').value=citySearch.value;$('transitLat').value=lat.value;$('transitLon').value=lon.value;$('transitTimeZone').value=timeZone.value;
 
 /* ================= ОРБЫ / АСПЕКТЫ ================= */
 function orbFor(a,b,deg){const k=[a,b].sort().join('|');
