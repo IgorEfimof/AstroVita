@@ -1856,7 +1856,87 @@ eventHorizon.onchange=()=>{eventHorizonDays=+eventHorizon.value;if(last){if($('c
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}}};
 
 date.value='1995-03-15';
+
+/* ================= СОХРАНЕНИЕ СОСТОЯНИЯ ПРОГРАММЫ =================
+   Восстанавливаем поля, режимы, раскрытые разделы и вид карты.
+   База кверентов и история прогнозов уже хранятся отдельно. */
+const APP_STATE_KEY='astrovita_app_state_v1';
+let appStateSaveTimer=0;
+function collectAppState(){
+ const fields={};
+ document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{
+  if(el.type==='file')return;
+  fields[el.id]=el.type==='checkbox'?el.checked:el.value;
+ });
+ const details={};
+ document.querySelectorAll('details[id]').forEach(el=>details[el.id]=el.open);
+ return{
+  fields,details,mode,
+  theme:document.documentElement.dataset.theme||'light',
+  nodeAspectsEnabled,
+  wheelZoomed,
+  wheelScale:wheelZoomed?wheelScale:1,
+  wheelX:wheelZoomed?wheelX:0,
+  wheelY:wheelZoomed?wheelY:0,
+  scrollY:window.scrollY||0
+ };
+}
+function saveAppState(){
+ try{localStorage.setItem(APP_STATE_KEY,JSON.stringify(collectAppState()));}
+ catch(e){console.warn('AstroVita: не удалось сохранить настройки',e);}
+}
+function scheduleAppStateSave(){
+ clearTimeout(appStateSaveTimer);
+ appStateSaveTimer=setTimeout(saveAppState,180);
+}
+function restoreAppState(){
+ let state=null;
+ try{state=JSON.parse(localStorage.getItem(APP_STATE_KEY)||'null');}
+ catch(e){console.warn('AstroVita: сохранённые настройки повреждены',e);}
+ if(!state||typeof state!=='object')return false;
+ Object.entries(state.fields||{}).forEach(([id,value])=>{
+  const el=$(id);if(!el||el.type==='file')return;
+  if(el.type==='checkbox')el.checked=!!value;
+  else if(typeof value==='string'||typeof value==='number')el.value=String(value);
+ });
+ Object.entries(state.details||{}).forEach(([id,open])=>{
+  const el=$(id);if(el&&el.tagName==='DETAILS')el.open=!!open;
+ });
+ if(['natal','transit','horar','prog','solar','syn'].includes(state.mode)){
+  mode=state.mode;
+  ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(id=>$(id).classList.toggle('active',id===({natal:'mNatal',transit:'mTransit',horar:'mHorar',prog:'mProg',solar:'mSolar',syn:'mSyn'})[mode]));
+  horarBox.style.display=mode==='horar'?'block':'none';
+  synBox.style.display=mode==='syn'?'block':'none';
+  transitBox.style.display=mode==='transit'?'block':'none';
+ }
+ if(['light','dark','grey'].includes(state.theme))theme(state.theme);
+ if(typeof state.nodeAspectsEnabled==='boolean')nodeAspectsEnabled=state.nodeAspectsEnabled;
+ syncNodeAspectToggle();
+ if(state.fields&&Object.prototype.hasOwnProperty.call(state.fields,'forecastPeriod')){
+  const monthly=$('forecastPeriod').value==='month';
+  $('forecastMonthWrap').style.display=monthly?'block':'none';
+  $('forecastYearWrap').style.display=monthly?'none':'block';
+ }
+ if(Number.isFinite(state.wheelScale)&&state.wheelScale>=1&&state.wheelScale<=4)wheelScale=state.wheelScale;
+ if(Number.isFinite(state.wheelX))wheelX=state.wheelX;
+ if(Number.isFinite(state.wheelY))wheelY=state.wheelY;
+ return true;
+}
+const hadSavedAppState=restoreAppState();
+document.addEventListener('input',scheduleAppStateSave,true);
+document.addEventListener('change',scheduleAppStateSave,true);
+document.addEventListener('click',scheduleAppStateSave,true);
+document.querySelectorAll('details').forEach(el=>el.addEventListener('toggle',scheduleAppStateSave));
+window.addEventListener('pagehide',saveAppState);
+window.addEventListener('beforeunload',saveAppState);
 renderOrbs();renderDB();renderForecastHistory();run();
+if(hadSavedAppState){
+ if(wheelZoomed){wheelViewport.classList.add('zoomed');$('zoomWheel').textContent='Сбросить увеличение';
+  $('zoomWheel').classList.add('menu-active');$('zoomWheel').setAttribute('aria-expanded','true');
+  requestAnimationFrame(()=>applyWheelTransform());}
+ requestAnimationFrame(()=>{window.scrollTo(0,Number.isFinite(JSON.parse(localStorage.getItem(APP_STATE_KEY)||'{}').scrollY)?JSON.parse(localStorage.getItem(APP_STATE_KEY)||'{}').scrollY:0);});
+}
+
 </script>
 </body>
 </html>
