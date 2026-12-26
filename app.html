@@ -307,9 +307,18 @@ svg{width:100%;height:130px;display:block}
 
  <div id="transitBox" style="display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
   <b>Параметры транзита</b>
-  <div class="row"><div style="flex:1"><label>Дата транзита</label><input id="transitDate" type="date"></div><div style="flex:1"><label>Местное время</label><input id="transitTime" type="time"></div></div>
-  <div class="row"><div style="flex:2"><label>Город транзита</label><input id="transitCity" list="cities" placeholder="Например, Санкт-Петербург" value="Иваново"></div><div style="flex:1"><label>Часовой пояс (IANA)</label><input id="transitTimeZone" list="timeZones" value="Europe/Moscow"></div></div>
-  <div class="row"><div style="flex:1"><label>Широта</label><input id="transitLat" type="number" step="0.00001" value="56.99658"></div><div style="flex:1"><label>Долгота</label><input id="transitLon" type="number" step="0.00001" value="40.97665"></div></div>
+  <div class="data-grid">
+   <div><label>Дата транзита</label><input id="transitDate" type="date"></div>
+   <div><label>Местное время</label><input id="transitTime" type="time"></div>
+  </div>
+  <div class="data-grid">
+   <div><label>Город транзита</label><input id="transitCity" list="cities" placeholder="Например, Санкт-Петербург" value="Иваново"></div>
+   <div><label>Часовой пояс (IANA)</label><input id="transitTimeZone" list="timeZones" value="Europe/Moscow"></div>
+  </div>
+  <div class="data-grid">
+   <div><label>Широта</label><input id="transitLat" type="number" step="0.00001" value="56.99658"></div>
+   <div><label>Долгота</label><input id="transitLon" type="number" step="0.00001" value="40.97665"></div>
+  </div>
   <button class="sec mini" id="transitUseBirthCity" type="button">Использовать город рождения</button>
   <button class="sec mini" id="transitNow" type="button">Текущий момент</button>
   <div class="sub" style="margin-top:5px">Параметры транзита независимы от данных рождения и не изменяют натальную карту.</div>
