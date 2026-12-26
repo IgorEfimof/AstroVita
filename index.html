@@ -490,7 +490,7 @@ function clientTransitStory(x,natal){
  if(!tc||!nc)return'Для этой связи пока недостаточно данных.';
  const movingName=CLIENT_PLANET_NAMES[moving.k]||moving.n;
  const natalName=CLIENT_PLANET_NAMES[base.k]||base.n;
- const movingArea=tc.area, natalArea=nc.area;
+ const movingArea='«'+tc.area+'»', natalArea='«'+nc.area+'»';
  const situations={
   SUN:'На первый план могут выйти личная инициатива, необходимость заявить о себе, принять самостоятельное решение или определить дальнейшее направление.',
   MOON:'Могут потребовать внимания домашние дела, семейные договорённости, привычный распорядок и вопрос о том, где человеку сейчас нужна поддержка.',
@@ -523,7 +523,7 @@ function clientTransitStory(x,natal){
   120:'Посмотрите, какой уже имеющийся ресурс — опыт, навык, контакт или договорённость — поможет продвинуть вторую задачу.',
   180:'Сопоставьте свои желания с договорённостями и обязанностями перед другими людьми. Зафиксируйте, на что вы действительно готовы согласиться.'
  }[x.asp.deg]||'Уточните факты и оцените последствия решения для обеих областей.';
- return phase+' '+situations[moving.k]+' В это время особенно затрагивается '+movingArea+'. Одновременно ситуация касается '+natalArea+'. '+link+' Практически это может проявиться через '+(nc.role.subject)+'. '+action;
+ return phase+' '+situations[moving.k]+' В это время особенно заметны вопросы: '+movingArea+'. Одновременно ситуация затрагивает темы: '+natalArea+'. '+link+' Практически это может проявиться через '+(nc.role.subject)+'. '+action;
 }
 function natalNarrative(ch){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
@@ -549,7 +549,7 @@ function natalNarrative(ch){
   const planetsText=items.map(({p})=>CLIENT_PLANET_NAMES[p.k]||p.n).join(', ');
   const actions=[...new Set(items.map(({c})=>c.role.action))];
   const managed=[...new Set(items.flatMap(({p})=>clientAreasForPlanet(p.k,ch)))].filter(x=>x!==area);
-  practical.push('В сфере '+area+' сосредоточено сразу несколько важных показателей — '+planetsText+'. Поэтому здесь могут одновременно переплетаться такие вопросы, как '+clientJoinAreas(items.map(({c})=>c.role.subject))+'. В практической жизни это означает необходимость '+clientJoinAreas(actions)+'.'+(managed.length?' Решения в этой области также могут отражаться на '+clientJoinAreas(managed)+'.':''));
+  practical.push('В сфере «'+area+'» сосредоточено сразу несколько важных показателей — '+planetsText+'. Поэтому здесь могут одновременно переплетаться такие вопросы, как '+clientJoinAreas(items.map(({c})=>c.role.subject))+'. В практической жизни это означает необходимость '+clientJoinAreas(actions)+'.'+(managed.length?' Решения в этой области также могут отражаться на '+clientJoinAreas(managed)+'.':''));
  });
  if(practical.length)out.push('РАБОТА, ДЕНЬГИ, ОТНОШЕНИЯ И ДРУГИЕ ЖИЗНЕННЫЕ ВОПРОСЫ. '+practical.join(' '));
  const aspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb)).slice(0,4);
