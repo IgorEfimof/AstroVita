@@ -34,11 +34,12 @@ h1{font:600 17px/1.2 -apple-system;text-align:center;margin:8px 0;letter-spacing
 .off{font-size:10px;color:var(--good);text-align:center;margin:0 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .row{display:flex;gap:7px;flex-wrap:wrap;align-items:end}
-/* Основные поля рождения: две одинаковые колонки на мобильных экранах. */
-.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end}
-.data-grid>div{min-width:0}
-.data-grid label{min-height:2.45em;display:flex;align-items:flex-end}
-.data-grid input{display:block;width:100%;min-width:0;max-width:100%;font-size:14px}
+/* Основные поля рождения: строго одинаковые колонки и высота контролов на iPhone. */
+.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch;width:100%;min-width:0}
+.data-grid>div{display:flex;flex-direction:column;min-width:0;width:100%;overflow:hidden}
+.data-grid label{height:2.6em;min-height:2.6em;max-height:2.6em;display:flex;align-items:flex-end;flex:none}
+.data-grid input{display:block;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:54px;min-height:54px;max-height:54px;flex:none;font-size:14px}
+.data-grid input[type="date"],.data-grid input[type="time"]{-webkit-appearance:none;appearance:none;inline-size:100%;min-inline-size:0}
 label{font-size:11px;color:var(--muted);display:block;margin:5px 0 2px}
 input,select,button,textarea{
  font-size:14px;padding:9px;border-radius:10px;border:1px solid var(--line);
