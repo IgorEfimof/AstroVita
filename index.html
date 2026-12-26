@@ -456,17 +456,17 @@ function clientAreasForPlanet(k,chart){
  return clientRuledHouses(k,chart).map(h=>CLIENT_LIFE_AREAS[h-1]);
 }
 function clientPhase(motion){
- if(motion==='applying')return'Эта тема сейчас усиливается: обстоятельства постепенно подводят к главному решению или разговору.';
- if(motion==='exact')return'Сейчас тема проявлена особенно отчётливо: вопрос требует непосредственного внимания.';
- if(motion==='separating')return'Самый острый момент уже позади. Сейчас можно разбирать последствия и закреплять выводы.';
- return'Динамика пока не позволяет уверенно сказать, усиливается эта тема или ослабевает.';
+ if(motion==='applying')return'Аспект сходится: влияние постепенно нарастает, и связанная с ним тема становится заметнее.';
+ if(motion==='exact')return'Аспект близок к точному: сейчас его тема выражена наиболее сильно.';
+ if(motion==='separating')return'Аспект расходится: пик напряжения или возможностей уже пройден, начинается постепенное ослабление влияния.';
+ return'По текущим данным нельзя надёжно определить, усиливается влияние или ослабевает.';
 }
 function clientAspectLink(deg){
- if(deg===0)return'Обе темы сходятся в одном сюжете: решение в одной области сразу затрагивает другую.';
- if(deg===60)return'Между этими делами есть возможность договориться и найти рабочее решение, но возможность важно использовать.';
- if(deg===90)return'Здесь возникает противоречие: попытка продвинуть одно дело может осложнить другое. Потребуется расставить приоритеты.';
- if(deg===120)return'Эти дела могут поддержать друг друга: удачное решение в одной области облегчает продвижение в другой.';
- if(deg===180)return'Здесь сталкиваются разные интересы или обязательства. Важно не выбирать сторону автоматически, а согласовать условия.';
+ if(deg===0)return'Две жизненные темы соединяются: происходящее в одной непосредственно вовлекает другую.';
+ if(deg===60)return'Между этими сферами есть возможность сотрудничества и практической договорённости; результат зависит от того, воспользуется ли человек этой возможностью.';
+ if(deg===90)return'Возникает противоречие интересов: продвижение в одной сфере может потребовать времени, денег или сил, которые нужны в другой.';
+ if(deg===120)return'Эти сферы способны поддерживать друг друга: опыт или помощь из одной области можно использовать для продвижения в другой.';
+ if(deg===180)return'Приходится учитывать две стороны ситуации: интересы, желания или обязательства в этих сферах могут расходиться.';
  return'Эти жизненные темы взаимно влияют друг на друга.';
 }
 function clientHouseLabel(h){
@@ -478,7 +478,6 @@ function clientPlanetContext(p,chart){
  const h=clientHouse(p,chart),sg=clientSign(p.lon),managed=clientAreasForPlanet(p.k,chart);
  return {role,house:h,houseLabel:clientHouseLabel(h),area:CLIENT_LIFE_AREAS[h-1],sign:sg,style:CLIENT_SIGN_STYLES[sg],managed};
 }
-
 function clientJoinAreas(items){
  const unique=[...new Set(items.filter(Boolean))];
  if(!unique.length)return'дополнительные жизненные обстоятельства';
@@ -489,23 +488,24 @@ function clientJoinAreas(items){
 function clientTransitStory(x,natal){
  const moving=x.b,base=x.a,tc=clientPlanetContext(moving,natal),nc=clientPlanetContext(base,natal);
  if(!tc||!nc)return'Для этой связи недостаточно данных, чтобы составить надёжное жизненное объяснение.';
- const related=clientJoinAreas([tc.area,...tc.managed]);
- const natalRelated=clientJoinAreas([nc.area,...nc.managed]);
- const phase=clientPhase(x.motion);
- const link=clientAspectLink(x.asp.deg);
- const bridge=x.asp.deg===90||x.asp.deg===180
-  ?' Практически это означает: заранее согласовать сроки, деньги и распределение ответственности, не принимая решение за другого человека.'
+ const movingName=CLIENT_PLANET_NAMES[moving.k]||moving.n;
+ const natalName=CLIENT_PLANET_NAMES[base.k]||base.n;
+ const movingAreas=clientJoinAreas([tc.area,...tc.managed]);
+ const natalAreas=clientJoinAreas([nc.area,...nc.managed]);
+ const aspect=clientAspectLink(x.asp.deg);
+ const practical=x.asp.deg===90||x.asp.deg===180
+  ?'Полезно проверить, не расходятся ли здесь личные интересы и реальные обязательства: отдельно зафиксировать сроки, деньги и ответственность.'
   :x.asp.deg===60
-   ?' Практически полезно самому начать разговор, отправить предложение или оформить договорённость, пока возможность открыта.'
+   ?'Практический шаг — самому выйти на связь, задать конкретный вопрос или предложить понятные условия сотрудничества.'
    :x.asp.deg===120
-    ?' Практически полезно использовать уже работающий опыт и поддержку, чтобы продвинуть это дело.'
-    :' Практически важно соединить оба вопроса в одном плане действий и проверить последствия решения.';
- return phase+' Транзитный '+(CLIENT_PLANET_NAMES[moving.k]||moving.n)+' проходит по '+tc.houseLabel+
-  ' натальной карты: это конкретно затрагивает '+related+'. Здесь на первый план выходит тема «'+tc.role.subject+'»: '+tc.role.action+'. '+
-  'Аспект к натальному '+(CLIENT_PLANET_NAMES[base.k]||base.n)+' связывает эту ситуацию со сферой «'+natalRelated+'» и её повседневными вопросами.'+
-  ' — '+nc.role.subject+'. '+link+bridge;
+    ?'Практический шаг — опереться на уже имеющийся опыт, полезные знакомства или работающий порядок действий и применить их к этому вопросу.'
+    :x.asp.deg===0
+     ?'Лучше не рассматривать эти вопросы по отдельности: решение по одному из них сразу отразится на другом.'
+     :'Важно сопоставить оба вопроса и проверить последствия выбранного решения.';
+ return clientPhase(x.motion)+' Транзитный '+movingName+' активизирует '+tc.houseLabel+'. В повседневности это касается '+movingAreas+'. Его роль в этой ситуации — '+tc.role.subject+'; поэтому сейчас особенно заметны вопросы, связанные с тем, чтобы '+tc.role.action+'. '+
+  'Аспект к натальной планете '+natalName+' переносит акцент и на '+nc.houseLabel+', то есть на '+natalAreas+'. Натальная '+natalName+' описывает здесь '+nc.role.subject+'. '+
+  aspect+' '+practical;
 }
-
 function natalNarrative(ch){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
  const planets=ch.pos.filter(p=>classical.has(p.k));
@@ -517,14 +517,11 @@ function natalNarrative(ch){
  const sun=byKey('SUN'),moon=byKey('MOON');
  if(sun){
   const c=clientPlanetContext(sun,ch);
-  out.push('САМОРЕАЛИЗАЦИЯ И ЛИЧНЫЕ ЦЕЛИ. Солнце находится в '+c.houseLabel+(ruler?.k==='SUN'?' и одновременно управляет Асцендентом':'')+'. Главная тема этого положения — '+c.area+
-   '. Вы стремитесь '+c.role.action+'. Лучше всего ощущаете собственную состоятельность, когда можете действовать '+c.style+'.');
+  out.push('ЛИЧНОСТЬ И САМОРЕАЛИЗАЦИЯ. Солнце показывает, в чём человеку важно проявить себя и чувствовать, что он сам определяет направление жизни. Эта потребность особенно раскрывается через '+c.area+'. Здесь вы стремитесь '+c.role.action+'. Ваш естественный способ действовать — '+c.style+(ruler?.k==='SUN'?'; Солнце также является управителем Асцендента, поэтому эта тема особенно тесно связана с вашим способом проявлять себя':'')+'.');
  }
  if(moon){
   const c=clientPlanetContext(moon,ch);
-  out.push('ПОВСЕДНЕВНЫЕ ПОТРЕБНОСТИ И ЧУВСТВО БЕЗОПАСНОСТИ. Луна находится в '+c.houseLabel+(ruler?.k==='MOON'?' и одновременно управляет Асцендентом':'')+
-   '. Эмоциональное равновесие особенно зависит от того, как складываются '+c.area+
-   '. Вам помогает '+c.role.action+'. В привычных ситуациях вы реагируете '+c.style+'.');
+  out.push('ПОВСЕДНЕВНАЯ ЖИЗНЬ И ВНУТРЕННЯЯ ОПОРА. Эмоциональное состояние во многом зависит от того, как устроены '+c.area+'. Для ощущения устойчивости важно '+c.role.action+'. В привычных обстоятельствах вы склонны действовать '+c.style+(ruler?.k==='MOON'?'; Луна также управляет Асцендентом, поэтому потребность в безопасности заметно влияет на ваши решения':'')+'.');
  }
  const positions=planets.filter(p=>!['SUN','MOON'].includes(p.k)).map(p=>({p,c:clientPlanetContext(p,ch)}));
  const grouped=new Map();
@@ -534,36 +531,36 @@ function natalNarrative(ch){
   grouped.get(key).push({p,c});
  });
  const practical=[];
- grouped.forEach((items,h)=>{
-  const areas=CLIENT_LIFE_AREAS[h-1];
-  const roles=items.map(({c})=>c.role.subject);
-  const actions=items.map(({c})=>c.role.action);
-  const managed=[...new Set(items.flatMap(({p})=>clientAreasForPlanet(p.k,ch)))];
-  practical.push('В сфере жизни «'+areas+'» находятся '+items.map(({p})=>p.n+(ruler?.k===p.k?' (управитель Асцендента)':'')).join(', ')+
-   '. Здесь соединяются темы '+clientJoinAreas(roles)+
-   '. В практической жизни это может выражаться в необходимости '+clientJoinAreas(actions)+
-   (managed.length?'. Управители этих планет дополнительно связывают эту сферу с темами '+clientJoinAreas(managed):'')+'.');
+ grouped.forEach(items=>{
+  const area=items[0].c.area;
+  const roles=[...new Set(items.map(({c})=>c.role.subject))];
+  const actions=[...new Set(items.map(({c})=>c.role.action))];
+  const managed=[...new Set(items.flatMap(({p})=>clientAreasForPlanet(p.k,ch)))].filter(x=>x!==area);
+  practical.push('В сфере «'+area+'» особенно заметны '+items.map(({p})=>(CLIENT_PLANET_NAMES[p.k]||p.n)+(ruler?.k===p.k?' — управитель Асцендента':'')).join(', ')+'. Это объединяет темы '+clientJoinAreas(roles)+'. В реальных делах это может проявляться через следующие задачи: '+clientJoinAreas(actions)+'.'+
+   (managed.length?' Дополнительно эта область связана с '+clientJoinAreas(managed)+'.':''));
  });
- if(practical.length)out.push('ГДЕ ПРОЯВЛЯЮТСЯ ВАШИ СПОСОБНОСТИ И ЗАДАЧИ. '+practical.join(' '));
+ if(practical.length)out.push('РАБОТА, ДЕНЬГИ, ОТНОШЕНИЯ И ДРУГИЕ ПРАКТИЧЕСКИЕ СФЕРЫ. '+practical.join(' '));
  const aspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k))
-  .sort((a,b)=>Number(a.orb)-Number(b.orb)).slice(0,5);
+  .sort((a,b)=>Number(a.orb)-Number(b.orb)).slice(0,4);
  if(aspects.length){
   const stories=aspects.map(x=>{
    const a=clientPlanetContext(x.a,ch),b=clientPlanetContext(x.b,ch);
    if(!a||!b)return'';
-   const phase=x.motion==='applying'?'Аспект сходящийся: взаимодействие качеств нарастает.':
-    x.motion==='separating'?'Аспект расходящийся: наиболее точная фаза уже позади.':
-    x.motion==='exact'?'Аспект близок к точному.':'Фаза аспекта выражена неоднозначно.';
-   return x.a.n+' и '+x.b.n+' связывают две сферы жизни: «'+a.area+'» и «'+b.area+'». '+
-    clientAspectLink(x.asp.deg)+' С одной стороны действует тема '+a.role.subject+
-    ', с другой — '+b.role.subject+'. '+phase;
+   const phase=x.motion==='applying'?'Связь нарастает.':
+    x.motion==='separating'?'Самая сильная фаза этой связи уже позади.':
+    x.motion==='exact'?'Связь сейчас близка к точному проявлению.':'Динамика этой связи пока неясна.';
+   return (CLIENT_PLANET_NAMES[x.a.k]||x.a.n)+' и '+(CLIENT_PLANET_NAMES[x.b.k]||x.b.n)+' связывают '+a.area+' с темой «'+b.area+'». '+
+    clientAspectLink(x.asp.deg)+' Содержание этой связи: '+a.role.subject+' с одной стороны и '+b.role.subject+' с другой. '+phase;
   }).filter(Boolean);
-  if(stories.length)out.push('КАК СВЯЗАНЫ РАЗНЫЕ СФЕРЫ ЖИЗНИ. '+stories.join(' '));
+  if(stories.length)out.push('КАК ОДНА СФЕРА ЖИЗНИ ВЛИЯЕТ НА ДРУГУЮ. '+stories.join(' '));
  }
- out.push('ИТОГ. В первую очередь стоит обратить внимание на дома, где находятся несколько планет: именно там сосредоточено больше личной активности. Затем учитывайте связи между домами, указанные в аспектах: решение в одной сфере может отражаться на другой.');
+ const concentration=[...grouped.values()].map(items=>({area:items[0].c.area,count:items.length}))
+  .sort((a,b)=>b.count-a.count).filter((x,i,a)=>i===0||x.count===a[0].count).map(x=>x.area);
+ if(concentration.length){
+  out.push('ГЛАВНЫЙ АКЦЕНТ КАРТЫ. Больше всего планетарного внимания сосредоточено на темах '+clientJoinAreas(concentration)+'. Это не означает, что остальные стороны жизни не важны: скорее, именно здесь чаще приходится принимать решения, вкладывать силы и получать заметный жизненный опыт.');
+ }
  return out;
 }
-
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
  const found=aspectsOf(natal,transit)
@@ -571,17 +568,17 @@ function transitNarrative(natal,transit){
   .sort((a,b)=>Number(a.orb)-Number(b.orb));
  const out=[];
  if(!found.length){
-  out.push('На выбранную дату программа не обнаружила достаточно точных аспектов транзитных планет к натальным планетам в заданных орбах. Поэтому конкретные события не приписываются: для содержательного прогноза нужны реальные связи с натальной картой.');
+  out.push('На выбранную дату программа не обнаружила достаточно точных аспектов транзитных планет к натальным планетам в заданных орбах. Поэтому уверенно описывать конкретные перемены оснований нет. Это не означает, что в жизни ничего не происходит: просто на эту дату расчёт не выделил достаточно точных астрологических связей.');
   return out;
  }
  const buckets=[
-  {key:'separating',title:'ЧТО УЖЕ ПРОХОДИТ И ОСТАЁТСЯ ПОЗАДИ'},
-  {key:'exact',title:'ЧТО ПРОЯВЛЕНО СЕЙЧАС'},
-  {key:'applying',title:'ЧТО УСИЛИВАЕТСЯ И ПРИБЛИЖАЕТСЯ'}
+  {key:'separating',title:'ЧТО УЖЕ ОСЛАБЕВАЕТ'},
+  {key:'exact',title:'ЧТО НАИБОЛЕЕ ЗАМЕТНО СЕЙЧАС'},
+  {key:'applying',title:'ЧТО ПОСТЕПЕННО УСИЛИВАЕТСЯ'}
  ];
  const used=new Set();
  buckets.forEach(bucket=>{
-  const items=found.filter(x=>x.motion===bucket.key).slice(0,4);
+  const items=found.filter(x=>x.motion===bucket.key).slice(0,3);
   if(!items.length)return;
   out.push(bucket.title);
   items.forEach(x=>{
@@ -591,9 +588,9 @@ function transitNarrative(natal,transit){
    out.push(clientTransitStory(x,natal));
   });
  });
- const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion)).slice(0,3);
+ const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion)).slice(0,2);
  if(uncertain.length){
-  out.push('АСПЕКТЫ С НЕОПРЕДЕЛЁННОЙ ДИНАМИКОЙ');
+  out.push('СВЯЗИ, ДИНАМИКУ КОТОРЫХ НЕЛЬЗЯ ОПРЕДЕЛИТЬ УВЕРЕННО');
   uncertain.forEach(x=>{
    const key=[x.b.k,x.a.k,x.asp.deg].join(':');
    if(used.has(key))return;
