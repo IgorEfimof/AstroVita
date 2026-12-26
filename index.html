@@ -113,9 +113,19 @@ pre.report{white-space:pre-wrap;font:12px/1.55 -apple-system;background:var(--zo
 }
 svg{width:100%;height:130px;display:block}
 
-/* Увеличен только шрифт консультационного описания карты. */
-.chart-result-content .shp{font-size:19px;line-height:1.85}
-.chart-result-content .shp p{margin:0 0 1.1em}
+/* Современная типографика консультационного текста; без внешних шрифтов. */
+.chart-result-content .shp{
+ font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-size:15px;line-height:1.6;font-weight:400;text-align:justify;
+ text-align-last:auto;hyphens:auto;-webkit-hyphens:auto;
+ letter-spacing:0;word-spacing:normal;
+}
+.chart-result-content .shp p{margin:0 0 .9em;text-indent:0}
+.chart-result-content .shp p:last-child{margin-bottom:0}
+.chart-result-content .shp .narrative-heading{
+ text-align:left;font-weight:700;margin:1.15em 0 .45em;
+}
+.chart-result-content .shp p strong{font-weight:750}
 </style>
 </head>
 
@@ -525,6 +535,25 @@ function clientTransitStory(x,natal){
  }[x.asp.deg]||'Уточните факты и оцените последствия решения для обеих областей.';
  return phase+' '+situations[moving.k]+' В это время особенно заметны вопросы: '+movingArea+'. Одновременно ситуация затрагивает темы: '+natalArea+'. '+link+' Практически это может проявиться через '+(nc.role.subject)+'. '+action;
 }
+function clientNarrativeHtml(lines){
+ const headings=[
+  'ЛИЧНОСТЬ И САМОРЕАЛИЗАЦИЯ',
+  'ЭМОЦИОНАЛЬНЫЕ ПОТРЕБНОСТИ И ПОВСЕДНЕВНАЯ ОПОРА',
+  'РАБОТА, ДЕНЬГИ, ОТНОШЕНИЯ И ДРУГИЕ ЖИЗНЕННЫЕ ВОПРОСЫ',
+  'КАК РАЗНЫЕ СТОРОНЫ ЖИЗНИ ВЛИЯЮТ ДРУГ НА ДРУГА',
+  'ГЛАВНЫЕ ЖИЗНЕННЫЕ АКЦЕНТЫ',
+  'ЧТО УЖЕ ОСЛАБЕВАЕТ',
+  'ЧТО НАИБОЛЕЕ ЗАМЕТНО СЕЙЧАС',
+  'ЧТО ПОСТЕПЕННО УСИЛИВАЕТСЯ',
+  'СВЯЗИ, ДИНАМИКУ КОТОРЫХ НЕЛЬЗЯ ОПРЕДЕЛИТЬ УВЕРЕННО'
+ ];
+ return lines.map(line=>{
+  const heading=headings.find(item=>line===item||line.startsWith(item+'. '));
+  if(!heading)return '<p>'+line.replace(/\n/g,'<br>')+'</p>';
+  const rest=line===heading?'':'<br>'+line.slice(heading.length+1).trim();
+  return '<p class="narrative-heading"><strong>'+heading+'</strong>'+rest+'</p>';
+ }).join('');
+}
 function natalNarrative(ch){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
  const planets=ch.pos.filter(p=>classical.has(p.k));
@@ -551,7 +580,7 @@ function natalNarrative(ch){
   const managed=[...new Set(items.flatMap(({p})=>clientAreasForPlanet(p.k,ch)))].filter(x=>x!==area);
   practical.push('В сфере «'+area+'» сосредоточено сразу несколько важных показателей — '+planetsText+'. Поэтому здесь могут одновременно переплетаться такие вопросы, как '+clientJoinAreas(items.map(({c})=>c.role.subject))+'. В практической жизни это означает необходимость '+clientJoinAreas(actions)+'.'+(managed.length?' Решения в этой области также могут отражаться на '+clientJoinAreas(managed)+'.':''));
  });
- if(practical.length)out.push('РАБОТА, ДЕНЬГИ, ОТНОШЕНИЯ И ДРУГИЕ ЖИЗНЕННЫЕ ВОПРОСЫ. '+practical.join(' '));
+ if(practical.length){out.push('РАБОТА, ДЕНЬГИ, ОТНОШЕНИЯ И ДРУГИЕ ЖИЗНЕННЫЕ ВОПРОСЫ');practical.forEach(item=>out.push(item));}
  const aspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb)).slice(0,4);
  if(aspects.length){
   const stories=aspects.map(x=>{
@@ -1526,7 +1555,7 @@ function run(){
  h+='</table>';
  if(title==='Натальная карта'){
   const narrative=natalNarrative(ch);
-  h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+narrative.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
  }
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
@@ -1554,7 +1583,7 @@ function run(){
  h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';
  if(mode==='transit'&&ov){
   const narrative=transitNarrative(ch,ov);
-  h+='<hr><b>Период на выбранную дату · текстовое описание транзитов</b><div class="shp">'+narrative.map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
+  h+='<hr><b>Период на выбранную дату · текстовое описание транзитов</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
  }result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
 
  /* 🗂 Синастрия вывод */
