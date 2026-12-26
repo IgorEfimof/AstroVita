@@ -147,17 +147,38 @@ svg{width:100%;height:130px;display:block}
 #forecastSummary .forecast-good{color:var(--aspect-good);font-weight:700}
 #forecastSummary .forecast-bad{color:var(--aspect-bad);font-weight:700}
 
+/* Компактная шапка и лёгкая навигация AstroVita */
+.app-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 3px 7px}
+.app-heading h1{margin:0;text-align:left;font-size:18px;letter-spacing:.15px}
+.app-heading .off{margin:0;font-size:9px;letter-spacing:.7px;padding:4px 7px;border:1px solid var(--line);border-radius:99px;background:var(--panel)}
+.nav-card{padding:8px 9px;margin-bottom:8px;border-radius:14px;box-shadow:0 2px 9px #173f3b0a}
+.nav-card .tabs{gap:4px;margin:0 0 6px;padding:0 0 3px}
+.nav-card .tabs button{padding:7px 10px;border-radius:9px;font-size:11px;font-weight:600;background:transparent;color:var(--muted);border:1px solid transparent;box-shadow:none}
+.nav-card .tabs button.active{background:var(--zod);color:var(--accent);border-color:var(--line);font-weight:750;box-shadow:inset 0 -2px 0 var(--accent)}
+.nav-card .toolbar{margin:0;padding-top:5px;border-top:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+.nav-card .theme-icons{gap:5px}
+.nav-card .theme-icon{width:32px;height:31px;border:0;border-radius:10px;font-size:18px;opacity:.72}
+.nav-card .theme-icon[aria-pressed="true"]{opacity:1;background:var(--zod);border:1px solid var(--line);box-shadow:none}
+.nav-card .quick-tools>summary{width:32px;height:31px;border:0;border-radius:10px;background:var(--zod);font-size:17px;letter-spacing:1px}
+.nav-card .quick-tools-panel{top:36px}
+@media(max-width:390px){
+ .app-heading{padding:2px 2px 6px}
+ .app-heading h1{font-size:17px}
+ .nav-card{padding:7px;margin-bottom:7px}
+ .nav-card .tabs button{padding:7px 9px;font-size:10.5px}
+}
 /* История прогнозов временно скрыта, функциональность сохранена. */
 #historyList,#historyOpened,#historyCompare{display:none}
 </style>
 </head>
 
-<h1>🜂 AstroVita</h1>
-<div class="sub">Плацидус · 7 планет · 1970–2030 · местное время по часовому поясу города</div>
-<div class="off">● 100% OFFLINE · без сети · без CDN · данные только на устройстве</div>
+<header class="app-heading">
+ <h1>🜂 AstroVita</h1>
+ <span class="off" title="Работа без подключения к сети">● OFFLINE</span>
+</header>
 
 <!-- РЕЖИМЫ -->
-<div class="card">
+<div class="card nav-card">
  <div class="tabs">
   <button id="mNatal" class="active">Натальная</button>
   <button id="mTransit">Транзит</button>
