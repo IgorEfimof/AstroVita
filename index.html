@@ -167,43 +167,72 @@ svg{width:100%;height:130px;display:block}
  .nav-card{padding:7px;margin-bottom:7px}
  .nav-card .tabs button{padding:7px 9px;font-size:10.5px}
 }
+/* Единая компактная шапка и раскрывающееся главное меню */
+.app-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 3px 9px}
+.app-heading h1{margin:0;text-align:left;font-size:19px;letter-spacing:.1px;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:9px;min-width:0}
+.header-actions .theme-icons{gap:3px}
+.header-actions .theme-icon{width:29px;height:29px;padding:0;border:0;border-radius:9px;background:transparent;font-size:17px;opacity:.78}
+.header-actions .theme-icon[aria-pressed="true"]{opacity:1;background:var(--zod);box-shadow:inset 0 0 0 1px var(--line)}
+.main-menu{position:relative;flex:none}
+.main-menu>summary{list-style:none;cursor:pointer;width:35px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--zod);color:var(--accent);font-size:19px;font-weight:800;letter-spacing:1px}
+.main-menu>summary::-webkit-details-marker{display:none}
+.main-menu[open]>summary{background:var(--accent);color:#fff}
+.main-menu-panel{position:absolute;z-index:50;right:0;top:40px;width:min(280px,calc(100vw - 32px));max-height: min(72vh,620px);overflow-y:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 34px #0003}
+.main-menu-panel .menu-caption{font-size:9px;letter-spacing:1.2px;font-weight:750;color:var(--muted);padding:1px 3px 7px}
+.main-menu-panel .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;padding:0;overflow:visible}
+.main-menu-panel .tabs button{width:100%;min-width:0;white-space:normal;text-align:left;padding:10px 9px;border-radius:10px;font-size:12px;font-weight:600;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.main-menu-panel .tabs button.active{background:var(--zod);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);font-weight:750}
+.main-menu-panel .menu-tools-caption{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.main-menu-panel .menu-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.main-menu-panel .menu-tools button{width:100%;min-height:36px;text-align:left;padding:7px 8px;font-size:11px}
+.main-menu-panel .menu-offline{font-size:10px;color:var(--good);padding:10px 3px 0}
+@media(max-width:390px){
+ .app-heading{padding:3px 2px 8px;gap:5px}
+ .app-heading h1{font-size:18px}
+ .header-actions{gap:5px}
+ .header-actions .theme-icon{width:26px;height:28px;font-size:16px}
+ .main-menu>summary{width:32px;height:30px}
+ .main-menu-panel{top:37px;width:min(270px,calc(100vw - 28px))}
+}
+
 /* История прогнозов временно скрыта, функциональность сохранена. */
 #historyList,#historyOpened,#historyCompare{display:none}
 </style>
 </head>
 
 <header class="app-heading">
- <h1>🜂 AstroVita</h1>
- <span class="off" title="Работа без подключения к сети">● OFFLINE</span>
-</header>
-
-<!-- РЕЖИМЫ -->
-<div class="card nav-card">
- <div class="tabs">
-  <button id="mNatal" class="active">Натальная</button>
-  <button id="mTransit">Транзит</button>
-  <button id="mHorar">Хорар</button>
-  <button id="mProg">Прогрессия</button>
-  <button id="mSolar">Солн.дуга</button>
-  <button id="mSyn">🗂 Синастрия</button>
- </div>
- <div class="toolbar">
+ <h1>△ AstroVita</h1>
+ <div class="header-actions">
   <div class="theme-icons" role="group" aria-label="Цветовая тема">
    <button class="theme-icon" id="themeLight" onclick="theme('light')" aria-label="Светлая тема" title="Светлая тема" aria-pressed="true">☀️</button>
    <button class="theme-icon" id="themeDark" onclick="theme('dark')" aria-label="Тёмная тема" title="Тёмная тема" aria-pressed="false">🌙</button>
    <button class="theme-icon" id="themeTurquoise" onclick="theme('turquoise')" aria-label="Бирюзовая тема" title="Бирюзовая тема" aria-pressed="false">☁️</button>
   </div>
-  <details class="quick-tools">
-   <summary aria-label="Дополнительные инструменты" title="Инструменты">•••</summary>
-   <div class="quick-tools-panel">
-    <button class="sec mini" onclick="exportPNG()">📸 Фото карты</button>
-    <button class="sec mini" onclick="makeReport()">📊 Отчёт</button>
-    <button class="sec mini" onclick="printPDF()">🖨 PDF</button>
-    <button id="toggleNodeAspects" class="sec mini" type="button" aria-pressed="true">Аспекты лунных узлов: ВКЛ</button>
+  <details class="main-menu">
+   <summary aria-label="Открыть главное меню" title="Главное меню">•••</summary>
+   <div class="main-menu-panel">
+    <div class="menu-caption">РЕЖИМЫ РАБОТЫ</div>
+    <div class="tabs">
+     <button id="mNatal" class="active">Натальная</button>
+     <button id="mTransit">Транзит</button>
+     <button id="mHorar">Хорар</button>
+     <button id="mProg">Прогрессия</button>
+     <button id="mSolar">Солн.дуга</button>
+     <button id="mSyn">🗂 Синастрия</button>
+    </div>
+    <div class="menu-caption menu-tools-caption">ИНСТРУМЕНТЫ</div>
+    <div class="menu-tools">
+     <button class="sec mini" onclick="exportPNG()">📸 Фото карты</button>
+     <button class="sec mini" onclick="makeReport()">📊 Отчёт</button>
+     <button class="sec mini" onclick="printPDF()">🖨 PDF</button>
+     <button id="toggleNodeAspects" class="sec mini" type="button" aria-pressed="true">Аспекты лунных узлов: ВКЛ</button>
+    </div>
+    <div class="menu-offline">● Работа без подключения к сети</div>
    </div>
   </details>
  </div>
-</div>
+</header>
 
 <!-- ДАННЫЕ -->
 <div class="card">
@@ -1889,6 +1918,7 @@ $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
 ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach((id,i)=>$(id).onclick=()=>{
  ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
  $(id).classList.add('active');mode=['natal','transit','horar','prog','solar','syn'][i];
+ const mainMenu=document.querySelector('.main-menu');if(mainMenu)mainMenu.open=false;
  horarBox.style.display=(mode==='horar')?'block':'none';synBox.style.display=(mode==='syn')?'block':'none';
  if(mode==='transit'&&!$('transitDate').value)setTransitNow();run();});
 search.oninput=renderDB;
