@@ -19,11 +19,11 @@
  --planet:#f2e8d5;--node:#c59bea;--aspect:#93a9b8;--aspect-conj:#75b5f0;--aspect-good:#65d69a;--aspect-bad:#ff7777;--good:#5fc08f;--bad:#e06b6b;--muted:#9aa0a8;--rx:#e6a35c;
  --b:#7fb2ea;--fire:#ff9878;--earth:#83c98e;--air:#e8c36c;--water:#83c5f0;
 }
-[data-theme="grey"]{
- --bg:#d6d7d8;--panel:#e7e8e9;--ink:#26282a;--line:#a6a9ac;
- --zod:#d0d2d4;--house:#c5c8ca;--accent:#565b60;--asc:#8f3c47;
- --planet:#2f3235;--node:#624b79;--aspect:#697178;--aspect-conj:#356fa8;--aspect-good:#287548;--aspect-bad:#ad3434;--good:#3b7356;--bad:#8f3c3c;--muted:#6b7075;--rx:#a05a26;
- --b:#456b8f;--fire:#a84937;--earth:#47744d;--air:#9a762e;--water:#426f91;
+[data-theme="turquoise"]{
+ --bg:#dff2ef;--panel:#f7fcfa;--ink:#203b3a;--line:#a9cbc5;
+ --zod:#d4e9e4;--house:#c5dfd8;--accent:#28796f;--asc:#b34e58;
+ --planet:#244c52;--node:#76569a;--aspect:#527f82;--aspect-conj:#3479a5;--aspect-good:#21845b;--aspect-bad:#bf4b4b;--good:#267b59;--bad:#ad4545;--muted:#58736e;--rx:#b36b32;
+ --b:#367b9b;--fire:#c65c43;--earth:#43845b;--air:#b58a35;--water:#347fa1;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -52,9 +52,19 @@ button.active,button.menu-active{background:var(--good);color:#fff;border:1px so
 button.node-aspects-on{background:var(--good);border:1px solid var(--good);color:#fff}
 .aspect-options{margin-top:7px}
 .aspect-options button{width:100%;font-size:12px;padding:8px}
-.tabs{display:flex;gap:5px;margin-bottom:8px}
-.tabs button{flex:1;padding:8px 2px;font-size:10.5px}
-.theme{display:flex;gap:5px}.theme button{flex:1;font-size:11px;padding:7px}
+.tabs{display:flex;gap:5px;margin-bottom:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;width:auto;min-width:max-content;padding:8px 11px;font-size:11px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+.theme-icons{display:flex;align-items:center;gap:7px}
+.theme-icon{width:38px;height:36px;padding:0;display:grid;place-items:center;font-size:19px;border-radius:12px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.theme-icon[aria-pressed="true"]{background:var(--zod);border:1.5px solid var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 12%,transparent)}
+.quick-tools{position:relative;margin-left:auto}
+.quick-tools>summary{list-style:none;cursor:pointer;width:38px;height:36px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--accent);font-weight:800;letter-spacing:2px}
+.quick-tools>summary::-webkit-details-marker{display:none}
+.quick-tools-panel{position:absolute;z-index:30;right:0;top:42px;width:min(230px,78vw);padding:9px;display:grid;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0002}
+.quick-tools-panel button{width:100%;text-align:left}
+@media(max-width:390px){.tabs button{padding:8px 9px;font-size:10.5px}}
 canvas{width:100%;max-width:460px;display:block;margin:auto;touch-action:none}
 canvas.dual{max-width:920px}
 .wheel-scroll{width:100%;overflow:hidden;overscroll-behavior:contain;position:relative}
@@ -156,16 +166,21 @@ svg{width:100%;height:130px;display:block}
   <button id="mSolar">Солн.дуга</button>
   <button id="mSyn">🗂 Синастрия</button>
  </div>
- <div class="theme">
-  <button id="themeLight" onclick="theme('light')" aria-pressed="true">☀ Светлый</button>
-  <button id="themeDark" onclick="theme('dark')" aria-pressed="false">🌙 Тёмный</button>
-  <button id="themeGrey" onclick="theme('grey')" aria-pressed="false">◐ Серый</button>
-  <button onclick="exportPNG()">📸 Фото</button>
-  <button onclick="makeReport()">📊 Отчёт</button>
-  <button onclick="printPDF()">🖨 PDF</button>
- </div>
- <div class="theme aspect-options" aria-label="Настройки аспектов">
-  <button id="toggleNodeAspects" class="sec mini" type="button" aria-pressed="true">Аспекты лунных узлов: ВКЛ</button>
+ <div class="toolbar">
+  <div class="theme-icons" role="group" aria-label="Цветовая тема">
+   <button class="theme-icon" id="themeLight" onclick="theme('light')" aria-label="Светлая тема" title="Светлая тема" aria-pressed="true">☀️</button>
+   <button class="theme-icon" id="themeDark" onclick="theme('dark')" aria-label="Тёмная тема" title="Тёмная тема" aria-pressed="false">🌙</button>
+   <button class="theme-icon" id="themeTurquoise" onclick="theme('turquoise')" aria-label="Бирюзовая тема" title="Бирюзовая тема" aria-pressed="false">☁️</button>
+  </div>
+  <details class="quick-tools">
+   <summary aria-label="Дополнительные инструменты" title="Инструменты">•••</summary>
+   <div class="quick-tools-panel">
+    <button class="sec mini" onclick="exportPNG()">📸 Фото карты</button>
+    <button class="sec mini" onclick="makeReport()">📊 Отчёт</button>
+    <button class="sec mini" onclick="printPDF()">🖨 PDF</button>
+    <button id="toggleNodeAspects" class="sec mini" type="button" aria-pressed="true">Аспекты лунных узлов: ВКЛ</button>
+   </div>
+  </details>
  </div>
 </div>
 
@@ -1607,8 +1622,13 @@ window.addEventListener('afterprint',()=>toast('PDF готов (Сохранит
 
 /* ================= ЗАПУСК ================= */
 function theme(t){
+  if(t==='grey')t='turquoise';
+  if(!['light','dark','turquoise'].includes(t))t='light';
   document.documentElement.dataset.theme=t;
-  ['light','dark','grey'].forEach(name=>{const b=$('theme'+name[0].toUpperCase()+name.slice(1));if(!b)return;const active=name===t;b.classList.toggle('menu-active',active);b.setAttribute('aria-pressed',String(active));});
+  ['light','dark','turquoise'].forEach(name=>{
+   const b=$('theme'+name[0].toUpperCase()+name.slice(1));if(!b)return;
+   b.setAttribute('aria-pressed',String(name===t));
+  });
   if(last)draw(last.ch,last.ov,last.sig,last.chB);
  }
 theme(document.documentElement.dataset.theme||'light');
@@ -1908,7 +1928,7 @@ function restoreAppState(){
   synBox.style.display=mode==='syn'?'block':'none';
   transitBox.style.display=mode==='transit'?'block':'none';
  }
- if(['light','dark','grey'].includes(state.theme))theme(state.theme);
+ if(['light','dark','grey','turquoise'].includes(state.theme))theme(state.theme);
  if(typeof state.nodeAspectsEnabled==='boolean')nodeAspectsEnabled=state.nodeAspectsEnabled;
  syncNodeAspectToggle();
  if(state.fields&&Object.prototype.hasOwnProperty.call(state.fields,'forecastPeriod')){
