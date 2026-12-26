@@ -470,7 +470,7 @@ function clientAspectLink(deg){
  return'Эти жизненные темы взаимно влияют друг на друга.';
 }
 function clientHouseLabel(h){
- return h+'-й дом — '+CLIENT_LIFE_AREAS[h-1];
+ return 'сферу жизни «'+CLIENT_LIFE_AREAS[h-1]+'»';
 }
 function clientPlanetContext(p,chart){
  const role=CLIENT_PLANET_ROLES[p.k];
@@ -502,7 +502,7 @@ function clientTransitStory(x,natal){
     :' Практически важно соединить оба вопроса в одном плане действий и проверить последствия решения.';
  return phase+' Транзитный '+(CLIENT_PLANET_NAMES[moving.k]||moving.n)+' проходит по '+tc.houseLabel+
   ' натальной карты: это конкретно затрагивает '+related+'. Здесь на первый план выходит тема «'+tc.role.subject+'»: '+tc.role.action+'. '+
-  'Аспект к натальному '+(CLIENT_PLANET_NAMES[base.k]||base.n)+' в '+nc.house+'-м доме связывает эту ситуацию с темой '+natalRelated+
+  'Аспект к натальному '+(CLIENT_PLANET_NAMES[base.k]||base.n)+' связывает эту ситуацию со сферой «'+natalRelated+'» и её повседневными вопросами.'+
   ' — '+nc.role.subject+'. '+link+bridge;
 }
 
@@ -539,8 +539,8 @@ function natalNarrative(ch){
   const roles=items.map(({c})=>c.role.subject);
   const actions=items.map(({c})=>c.role.action);
   const managed=[...new Set(items.flatMap(({p})=>clientAreasForPlanet(p.k,ch)))];
-  practical.push('В '+h+'-м доме сосредоточены '+items.map(({p})=>p.n+(ruler?.k===p.k?' (управитель Асцендента)':'')).join(', ')+
-   '. Это дом '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+
+  practical.push('В сфере жизни «'+areas+'» находятся '+items.map(({p})=>p.n+(ruler?.k===p.k?' (управитель Асцендента)':'')).join(', ')+
+   '. Здесь соединяются темы '+clientJoinAreas(roles)+
    '. В практической жизни это может выражаться в необходимости '+clientJoinAreas(actions)+
    (managed.length?'. Управители этих планет дополнительно связывают эту сферу с темами '+clientJoinAreas(managed):'')+'.');
  });
@@ -554,7 +554,7 @@ function natalNarrative(ch){
    const phase=x.motion==='applying'?'Аспект сходящийся: взаимодействие качеств нарастает.':
     x.motion==='separating'?'Аспект расходящийся: наиболее точная фаза уже позади.':
     x.motion==='exact'?'Аспект близок к точному.':'Фаза аспекта выражена неоднозначно.';
-   return x.a.n+' и '+x.b.n+' связывают '+a.house+'-й дом ('+a.area+') и '+b.house+'-й дом ('+b.area+'). '+
+   return x.a.n+' и '+x.b.n+' связывают две сферы жизни: «'+a.area+'» и «'+b.area+'». '+
     clientAspectLink(x.asp.deg)+' С одной стороны действует тема '+a.role.subject+
     ', с другой — '+b.role.subject+'. '+phase;
   }).filter(Boolean);
