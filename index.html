@@ -1868,8 +1868,7 @@ function collectAppState(){
   if(el.type==='file')return;
   fields[el.id]=el.type==='checkbox'?el.checked:el.value;
  });
- const details={};
- document.querySelectorAll('details[id]').forEach(el=>details[el.id]=el.open);
+ const details=Array.from(document.querySelectorAll('details')).map(el=>({id:el.id||'',open:el.open}));
  return{
   fields,details,mode,
   theme:document.documentElement.dataset.theme||'light',
@@ -1899,8 +1898,8 @@ function restoreAppState(){
   if(el.type==='checkbox')el.checked=!!value;
   else if(typeof value==='string'||typeof value==='number')el.value=String(value);
  });
- Object.entries(state.details||{}).forEach(([id,open])=>{
-  const el=$(id);if(el&&el.tagName==='DETAILS')el.open=!!open;
+ if(Array.isArray(state.details))Array.from(document.querySelectorAll('details')).forEach((el,index)=>{
+  const saved=state.details[index];if(saved&&(!saved.id||saved.id===el.id))el.open=!!saved.open;
  });
  if(['natal','transit','horar','prog','solar','syn'].includes(state.mode)){
   mode=state.mode;
@@ -1917,6 +1916,7 @@ function restoreAppState(){
   $('forecastMonthWrap').style.display=monthly?'block':'none';
   $('forecastYearWrap').style.display=monthly?'none':'block';
  }
+ wheelZoomed=!!state.wheelZoomed;
  if(Number.isFinite(state.wheelScale)&&state.wheelScale>=1&&state.wheelScale<=4)wheelScale=state.wheelScale;
  if(Number.isFinite(state.wheelX))wheelX=state.wheelX;
  if(Number.isFinite(state.wheelY))wheelY=state.wheelY;
