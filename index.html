@@ -339,6 +339,7 @@ svg{width:100%;height:130px;display:block}
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
    ===================================================================== */
+const $=id=>document.getElementById(id);
 const D2R=Math.PI/180,R2D=180/Math.PI,J2000=2451545.0;
 const norm=a=>((a%360)+360)%360;
 const diff=(a,b)=>{let d=Math.abs(norm(a)-norm(b));return d>180?360-d:d;};
@@ -1138,7 +1139,7 @@ function draw(ch,ov,hi=null,chB=null){
 }
 
 /* ================= БАЗА + JSON ================= */
-const KEY="vitasfera_pro_db",$=id=>document.getElementById(id);
+const KEY="vitasfera_pro_db";
 let dbReadFailed=false;
 const getDB=()=>{try{const raw=localStorage.getItem(KEY);if(!raw){dbReadFailed=false;return[];}
  const data=JSON.parse(raw);if(!Array.isArray(data))throw new Error('Формат базы не является списком');
