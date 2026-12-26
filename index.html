@@ -167,6 +167,19 @@ svg{width:100%;height:130px;display:block}
  .nav-card{padding:7px;margin-bottom:7px}
  .nav-card .tabs button{padding:7px 9px;font-size:10.5px}
 }
+/* VibeFeedback — отдельное окно обратной связи */
+.feedback-launch{flex:none;width:29px;height:29px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--accent);font-size:17px;display:grid;place-items:center;cursor:pointer;opacity:.86}
+.feedback-launch:active{transform:scale(.94)}
+.vf-feedback-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(20,25,30,.56);backdrop-filter:blur(3px);padding:12px;align-items:center;justify-content:center}
+.vf-feedback-modal.is-open{display:flex}
+.vf-feedback-dialog{width:min(620px,100%);height:min(740px,90dvh);display:flex;flex-direction:column;overflow:hidden;background:var(--panel,#fff);border:1px solid var(--line,#d5cec2);border-radius:18px;box-shadow:0 20px 60px #0004}
+.vf-feedback-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line,#d5cec2);color:var(--ink,#302b25)}
+.vf-feedback-head strong{display:block;font-size:14px}
+.vf-feedback-head span{display:block;margin-top:2px;font-size:11px;opacity:.7}
+.vf-feedback-close{width:32px;height:32px;flex:none;border:0;border-radius:9px;background:var(--zod,#eee6d7);color:var(--accent,#865e3e);font-size:23px;line-height:1;cursor:pointer}
+#vf-feedback-frame{display:block;flex:1;width:100%;height:100%;min-height:0;border:0;background:#fff}
+@media(max-width:520px){.vf-feedback-modal{padding:7px}.vf-feedback-dialog{height:92dvh;border-radius:14px}.vf-feedback-head{padding:9px 11px}.feedback-launch{width:26px;height:28px;font-size:16px}}
+
 /* Единая компактная шапка и раскрывающееся главное меню */
 .app-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 3px 9px}
 .app-heading h1{margin:0;text-align:left;font-size:19px;letter-spacing:.1px;white-space:nowrap}
@@ -1671,6 +1684,23 @@ function printPDF(){if(!last){toast('Сначала постройте карт�
 window.addEventListener('afterprint',()=>toast('PDF готов (Сохранить в Файлы)'));
 
 /* ================= ЗАПУСК ================= */
+function openAstroFeedback(){
+ const modal=document.getElementById('vf-feedback-modal');
+ if(!modal)return;
+ modal.classList.add('is-open');
+ modal.setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';
+}
+function closeAstroFeedback(){
+ const modal=document.getElementById('vf-feedback-modal');
+ if(!modal)return;
+ modal.classList.remove('is-open');
+ modal.setAttribute('aria-hidden','true');
+ document.body.style.overflow='';
+}
+document.addEventListener('keydown',function(event){if(event.key==='Escape')closeAstroFeedback()});
+document.getElementById('vf-feedback-modal')?.addEventListener('click',function(event){if(event.target===this)closeAstroFeedback()});
+
 function theme(t){
   if(t==='grey')t='turquoise';
   if(!['light','dark','turquoise'].includes(t))t='light';
