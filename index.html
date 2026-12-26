@@ -514,21 +514,15 @@ function natalNarrative(ch){
  const ascRuler=PLANETS[MOD_SIGN_RULER[ascSign]];
  const ruler=ascRuler?byKey(ascRuler.k):null;
  const out=[];
- if(ruler){
-  const c=clientPlanetContext(ruler,ch);
-  out.push('КАК ВЫ ДЕЙСТВУЕТЕ И С ЧЕГО НАЧИНАЕТЕ. Асцендент в '+CLIENT_SIGN_NAMES[ascSign]+'. Его управитель '+ruler.n+
-   ' находится в '+c.houseLabel+'. Поэтому привычный способ действовать особенно заметен в конкретных делах этой сферы: '+c.area+
-   '. Ваш рабочий подход — '+c.style+'. Здесь важно '+c.role.action+'.');
- }
  const sun=byKey('SUN'),moon=byKey('MOON');
  if(sun){
   const c=clientPlanetContext(sun,ch);
-  out.push('САМОРЕАЛИЗАЦИЯ И ЛИЧНЫЕ ЦЕЛИ. Солнце находится в '+c.houseLabel+'. Главная тема этого положения — '+c.area+
+  out.push('САМОРЕАЛИЗАЦИЯ И ЛИЧНЫЕ ЦЕЛИ. Солнце находится в '+c.houseLabel+(ruler?.k==='SUN'?' и одновременно управляет Асцендентом':'')+'. Главная тема этого положения — '+c.area+
    '. Вы стремитесь '+c.role.action+'. Лучше всего ощущаете собственную состоятельность, когда можете действовать '+c.style+'.');
  }
  if(moon){
   const c=clientPlanetContext(moon,ch);
-  out.push('ПОВСЕДНЕВНЫЕ ПОТРЕБНОСТИ И ЧУВСТВО БЕЗОПАСНОСТИ. Луна находится в '+c.houseLabel+
+  out.push('ПОВСЕДНЕВНЫЕ ПОТРЕБНОСТИ И ЧУВСТВО БЕЗОПАСНОСТИ. Луна находится в '+c.houseLabel+(ruler?.k==='MOON'?' и одновременно управляет Асцендентом':'')+
    '. Эмоциональное равновесие особенно зависит от того, как складываются '+c.area+
    '. Вам помогает '+c.role.action+'. В привычных ситуациях вы реагируете '+c.style+'.');
  }
@@ -545,7 +539,7 @@ function natalNarrative(ch){
   const roles=items.map(({c})=>c.role.subject);
   const actions=items.map(({c})=>c.role.action);
   const managed=[...new Set(items.flatMap(({p})=>clientAreasForPlanet(p.k,ch)))];
-  practical.push('В '+h+'-м доме сосредоточены '+items.map(({p})=>p.n).join(', ')+
+  practical.push('В '+h+'-м доме сосредоточены '+items.map(({p})=>p.n+(ruler?.k===p.k?' (управитель Асцендента)':'')).join(', ')+
    '. Это дом '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+
    '. В практической жизни это может выражаться в необходимости '+clientJoinAreas(actions)+
    (managed.length?'. Управители этих планет дополнительно связывают эту сферу с темами '+clientJoinAreas(managed):'')+'.');
@@ -609,8 +603,6 @@ function transitNarrative(natal,transit){
  }
  return out;
 }
-
-/* ============== ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ
 
 /* ============== ТРАДИЦИОННЫЙ АНАЛИЗ ЖИЗНЕННОЙ СИЛЫ ==============
    Контекст метода Машаллы: секта, предшествующая сизигия и Жребий Фортуны.
