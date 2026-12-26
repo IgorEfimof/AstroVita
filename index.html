@@ -34,6 +34,11 @@ h1{font:600 17px/1.2 -apple-system;text-align:center;margin:8px 0;letter-spacing
 .off{font-size:10px;color:var(--good);text-align:center;margin:0 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .row{display:flex;gap:7px;flex-wrap:wrap;align-items:end}
+/* Равные колонки для основных данных рождения: не дают полям с длинными подписями разъезжаться на телефоне. */
+.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end}
+.data-grid>div{min-width:0}
+.data-grid label{min-height:2.45em;display:flex;align-items:flex-end}
+.data-grid input{display:block;width:100%;min-width:0;max-width:100%;font-size:14px}
 label{font-size:11px;color:var(--muted);display:block;margin:5px 0 2px}
 input,select,button,textarea{
  font-size:14px;padding:9px;border-radius:10px;border:1px solid var(--line);
@@ -142,11 +147,13 @@ svg{width:100%;height:130px;display:block}
 
 <!-- ДАННЫЕ -->
 <div class="card">
- <div class="row"><div style="flex:2"><label>Кверент А</label><input id="name" placeholder="Имя / запрос"></div>
- <div style="flex:1"><label>Дата</label><input id="date" type="date"></div></div>
- <div class="row">
-  <div style="flex:1"><label>Время рождения (местное)</label><input id="time" type="time" value="12:00"></div>
-  <div style="flex:2"><label>Город (точные координаты)</label>
+ <div class="data-grid">
+  <div><label>Кверент А</label><input id="name" placeholder="Имя / запрос"></div>
+  <div><label>Дата</label><input id="date" type="date"></div>
+ </div>
+ <div class="data-grid">
+  <div><label>Время рождения (местное)</label><input id="time" type="time" value="12:00"></div>
+  <div><label>Город (точные координаты)</label>
    <input id="citySearch" list="cities" placeholder="Иваново…" value="Иваново">
    <datalist id="cities"></datalist><datalist id="timeZones"></datalist></div>
  </div>
@@ -156,6 +163,25 @@ svg{width:100%;height:130px;display:block}
  <div class="row">
    <div style="flex:1"><label>Широта</label><input id="lat" type="number" step="0.00001" value="56.99658"></div>
   <div style="flex:1"><label>Долгота</label><input id="lon" type="number" step="0.00001" value="40.97665"></div>
+ </div>
+
+ <div id="transitBox" style="display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
+  <b>Параметры транзита</b>
+  <div class="row">
+   <div style="flex:1"><label>Дата транзита</label><input id="transitDate" type="date"></div>
+   <div style="flex:1"><label>Местное время</label><input id="transitTime" type="time"></div>
+  </div>
+  <div class="row">
+   <div style="flex:2"><label>Город транзита</label><input id="transitCity" list="cities" placeholder="Например, Санкт-Петербург" value="Иваново"></div>
+   <div style="flex:1"><label>Часовой пояс (IANA)</label><input id="transitTimeZone" list="timeZones" value="Europe/Moscow"></div>
+  </div>
+  <div class="row">
+   <div style="flex:1"><label>Широта</label><input id="transitLat" type="number" step="0.00001" value="56.99658"></div>
+   <div style="flex:1"><label>Долгота</label><input id="transitLon" type="number" step="0.00001" value="40.97665"></div>
+  </div>
+  <button class="sec mini" id="transitUseBirthCity" type="button">Использовать город рождения</button>
+  <button class="sec mini" id="transitNow" type="button">Текущий момент</button>
+  <div class="sub" style="margin-top:5px">Город, дата и время транзита не изменяют натальные данные.</div>
  </div>
 
  <!-- 🗂 БЛОК ВТОРОЙ КАРТЫ -->
@@ -437,10 +463,10 @@ function clientAreasForPlanet(k,chart){
  return clientRuledHouses(k,chart).map(h=>CLIENT_LIFE_AREAS[h-1]);
 }
 function clientPhase(motion){
- if(motion==='applying')return'Эта тема сейчас усиливается: обстоятельства постепенно подводят к главному решению или разговору.';
- if(motion==='exact')return'Сейчас тема проявлена особенно отчётливо: вопрос требует непосредственного внимания.';
- if(motion==='separating')return'Самый острый момент уже позади. Сейчас можно разбирать последствия и закреплять выводы.';
- return'Динамика пока не позволяет уверенно сказать, усиливается эта тема или ослабевает.';
+ if(motion==='applying')return'На выбранную дату эта тема усиливается: обстоятельства постепенно подводят к главному решению или разговору.';
+ if(motion==='exact')return'В выбранный момент тема проявлена особенно отчётливо: вопрос требует непосредственного внимания.';
+ if(motion==='separating')return'К выбранному моменту самый острый этап уже позади. Теперь можно разбирать последствия и закреплять выводы.';
+ return'Динамика на выбранную дату пока не позволяет уверенно сказать, усиливается эта тема или ослабевает.';
 }
 function clientAspectLink(deg){
  if(deg===0)return'Обе темы сходятся в одном сюжете: решение в одной области сразу затрагивает другую.';
@@ -463,23 +489,141 @@ function clientJoinAreas(items){
  if(unique.length===2)return unique[0]+' и '+unique[1];
  return unique.slice(0,-1).join(', ')+' и '+unique[unique.length-1];
 }
+function clientAreaFocus(context){
+ if(!context||!context.area)return'основная жизненная область не определена';
+ const secondary=(context.managed||[]).filter(area=>area&&area!==context.area);
+ return 'в первую очередь — '+context.area+
+  (secondary.length?'; дополнительно связаны '+clientJoinAreas(secondary)+'':'');
+}
+function clientTransitAdvice(tc,nc,deg){
+ const pair=[tc.house,nc.house].sort((a,b)=>a-b).join('-');
+ const advice={
+  '2-6':'Сопоставьте оплату с реальным объёмом повседневной работы: до согласия уточните ставку, график, обязанности и порядок расчёта.',
+  '2-10':'Сравните ожидаемый доход с должностью и ответственностью: заранее обсудите оплату, полномочия, критерии результата и сроки.',
+  '2-7':'Если речь идёт о совместных деньгах или сделке, проговорите сумму, доли, сроки платежей и ответственность каждой стороны до принятия обязательств.',
+  '4-6':'Согласуйте рабочий график с домашними обязанностями: определите, кто и когда занимается бытовыми делами, и не оставляйте нагрузку по умолчанию на одном человеке.',
+  '4-10':'Обсудите, как профессиональные планы повлияют на дом и семью: заранее обозначьте рабочее время, домашние обязанности и границы доступности.',
+  '3-7':'Не полагайтесь на устные договорённости: уточните формулировки, сроки и ожидания сторон, а важные условия зафиксируйте письменно.',
+  '7-10':'До принятия делового предложения уточните свою роль, полномочия, оплату, сроки и то, перед кем вы отвечаете за результат.',
+  '7-8':'При общих финансовых обязательствах проверьте документы, суммы, доли и последствия просрочки; не берите ответственность за чужую часть без ясного соглашения.',
+  '9-10':'Свяжите обучение или юридический вопрос с профессиональной целью: выясните, какая квалификация или документ действительно нужен и как он повлияет на должность и доход.'
+ };
+ const specific=advice[pair];
+ if(specific)return specific;
+ if(deg===90||deg===180)return 'Выберите, какое из двух дел сейчас приоритетно, и до решения согласуйте с затронутыми людьми конкретные сроки, обязанности и допустимые уступки.';
+ if(deg===60||deg===120)return 'Найдите один практический шаг, который одновременно продвинет обе темы, и проверьте его по срокам, затратам и ожидаемому результату.';
+ return 'Сформулируйте ближайшее решение, которое связывает эти две области, и проверьте, какие последствия оно создаст для каждой из них.';
+}
 function clientTransitStory(x,natal){
  const moving=x.b,base=x.a,tc=clientPlanetContext(moving,natal),nc=clientPlanetContext(base,natal);
  if(!tc||!nc)return'Для этой связи недостаточно данных, чтобы составить надёжное жизненное объяснение.';
- const related=clientJoinAreas([tc.area,...tc.managed]);
- const natalRelated=clientJoinAreas([nc.area,...nc.managed]);
+ const related=clientAreaFocus(tc);
+ const natalRelated=clientAreaFocus(nc);
  const phase=clientPhase(x.motion);
  const link=clientAspectLink(x.asp.deg);
  const style='Действовать здесь лучше '+tc.style+'.';
- const bridge=x.asp.deg===90||x.asp.deg===180
-  ?' Практический смысл — не разрывать связь между этими вопросами, а заранее обсудить условия, сроки и распределение ответственности.'
-  :x.asp.deg===60
-   ?' Практический смысл — не ждать, что вопрос решится сам: инициатива, разговор или конкретное предложение помогут использовать открывающуюся возможность.'
-   :x.asp.deg===120
-    ?' Практический смысл — опереться на уже работающий опыт и перенести удачное решение из одной области в другую.'
-    :' Практический смысл — внимательно отследить, как одно решение меняет сразу несколько сторон жизни.';
- return phase+' '+tc.role.subject.charAt(0).toUpperCase()+tc.role.subject.slice(1)+' выходит на первый план в делах, связанных с '+related+'. '+tc.role.action.charAt(0).toUpperCase()+tc.role.action.slice(1)+'. '+
-  'Одновременно затрагивается ваша способность '+nc.role.action+' — она проявляется в вопросах '+natalRelated+'. В привычной манере вы решаете их '+nc.style+'. '+link+' '+style+bridge;
+ const practical=clientTransitAdvice(tc,nc,x.asp.deg);
+ return phase+' '+tc.role.subject.charAt(0).toUpperCase()+tc.role.subject.slice(1)+' выходит на первый план: '+related+'. '+tc.role.action.charAt(0).toUpperCase()+tc.role.action.slice(1)+'. '+
+  'Одновременно затрагивается ваша способность '+nc.role.action+' — её жизненная область: '+natalRelated+'. В привычной манере вы решаете эти вопросы '+nc.style+'. '+link+' '+style+' '+practical;
+}
+function clientNatalPlanetCondition(p,ch){
+ const life=traditionalLifeContext(ch),day=life?life.sect==='Дневная':true;
+ const dignity=essentialDignityScore(p,day);
+ const dignityText=dignity===5?'в обители: у этой планеты есть собственная опора, поэтому её задачи обычно проще организовать самостоятельно':
+  dignity===4?'в экзальтации: качества планеты получают сильное выражение, но важно не завышать ожидания и меру':
+  dignity===3?'в триплицитете: у планеты есть поддержка по стихии, особенно когда человек действует в согласии со своими устойчивыми навыками':
+  dignity===2?'в терме: есть ограниченная, но конкретная опора; результат легче получать через опыт и отработанный навык':
+  dignity===1?'в лице: поддержка невелика, поэтому важны точность, последовательность и умение использовать подходящий момент':
+  'без основных эссенциальных достоинств: качества планеты не стоит считать автоматически сильными или слабыми — многое зависит от обстоятельств, дома и аспектов';
+ const h=clientHouse(p,ch),houseText=[1,4,7,10].includes(h)?'Положение в угловом доме делает эту тему заметной и требующей прямого участия.':
+  [2,5,8,11].includes(h)?'Положение в последующем доме показывает, что результат в этой теме обычно накапливается постепенно.':
+  'Положение в падающем доме делает важными подготовку, обучение, посредников или работу за кулисами.';
+ const motion=p.rx?' Планета ретроградна: её темы могут требовать возврата к прежним решениям, пересмотра и повторной проверки.':'';
+ return dignityText+'. '+houseText+motion;
+}
+function clientNatalHouseStep(h){
+ const steps={
+  1:'Принимайте решения от собственного имени: сформулируйте личную цель, обозначьте свою позицию и выберите первый самостоятельный шаг.',
+  2:'Проверьте личный бюджет: запишите реальные доходы и обязательные расходы, оцените стоимость своего труда и не соглашайтесь на неясные условия оплаты.',
+  3:'Важные разговоры и договорённости переводите в конкретику: проверяйте документы, уточняйте сроки и сохраняйте письменные подтверждения.',
+  4:'По вопросам жилья и семьи заранее распределяйте обязанности, обсуждайте расходы и не откладывайте решение бытовых вопросов до конфликта.',
+  5:'Выделяйте время на детей, творчество и личные проекты; заранее определяйте ресурсы и ответственность, если в проект вовлечены другие люди.',
+  6:'На работе уточняйте объём задач, график и критерии результата; следите, чтобы ежедневная нагрузка оставалась выполнимой.',
+  7:'В отношениях и сотрудничестве проговаривайте ожидания, границы и взаимные обязательства; важные договорённости фиксируйте.',
+  8:'Перед общими финансовыми решениями проверяйте суммы, документы, проценты, сроки и последствия невыполнения обязательств.',
+  9:'Прежде чем вкладываться в обучение или поездку, определите, какой конкретный навык, документ или результат вам нужен.',
+  10:'В профессиональных вопросах обозначайте желаемую должность или направление, подтверждайте квалификацию результатами и обсуждайте полномочия вместе с ответственностью.',
+  11:'В совместных проектах заранее определяйте свою роль, вклад, ожидаемую пользу и правила распределения результата.',
+  12:'Закрывайте незавершённые дела по одному, проверяйте скрытые ограничения и оставляйте время на восстановление и спокойную подготовку.'
+ };
+ return steps[h]||'Определите ближайшую задачу в этой сфере, сроки её выполнения и результат, по которому сможете оценить продвижение.';
+}
+function clientNatalConclusion(ch){
+ const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
+ const planets=ch.pos.filter(p=>classical.has(p.k));
+ if(!planets.length)return'ОБЩИЙ ВЫВОД. Недостаточно данных о планетах, чтобы выделить основные жизненные темы карты.';
+ const counts=new Map();
+ planets.forEach(p=>{const h=clientHouse(p,ch);counts.set(h,(counts.get(h)||0)+1);});
+ const ranked=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+ let focus=[];
+ if(ranked[0][1]>=2){
+  const max=ranked[0][1];
+  focus=ranked.filter(([h,n])=>n===max).slice(0,3).map(([h])=>h);
+ }else{
+  ['SUN','MOON'].forEach(k=>{
+   const p=planets.find(x=>x.k===k);
+   if(p){const h=clientHouse(p,ch);if(!focus.includes(h))focus.push(h);}
+  });
+  const ascSign=clientSign(ch.ASC);
+  const ascRuler=PLANETS[MOD_SIGN_RULER[ascSign]];
+  const ruler=ascRuler&&planets.find(p=>p.k===ascRuler.k);
+  if(ruler){const h=clientHouse(ruler,ch);if(!focus.includes(h))focus.push(h);}
+  for(const [h] of ranked){if(focus.length>=3)break;if(!focus.includes(h))focus.push(h);}
+ }
+ const actions={
+  1:'самостоятельно определить цель и ближайший конкретный шаг',
+  2:'вести ясный учёт доходов, расходов и крупных покупок',
+  3:'проверять договорённости, сообщения и документы до ответа',
+  4:'распределять домашние обязанности и заранее обсуждать жилищные решения',
+  5:'выделять время на детей, творчество или собственный проект',
+  6:'уточнять рабочую нагрузку, график и повседневные обязанности',
+  7:'прямо согласовывать условия отношений, сотрудничества и договоров',
+  8:'проверять общие деньги, долги, налоги и финансовые обязательства',
+  9:'сверять обучение и юридические вопросы с конкретной целью',
+  10:'определять профессиональную цель, обязанности и критерии результата',
+  11:'договариваться о своей роли в коллективе и совместных планах',
+  12:'завершать незакрытые дела и соблюдать границы нагрузки'
+ };
+ const areas=focus.map(h=>CLIENT_LIFE_AREAS[h-1]).filter(Boolean);
+ const steps=focus.map(h=>actions[h]).filter(Boolean);
+ return 'ОБЩИЙ ВЫВОД. Наиболее заметные жизненные темы вашей карты — '+clientJoinAreas(areas)+'. Практический ориентир: '+clientJoinAreas(steps)+'. Это не предопределённые события, а области, где ваши решения и последовательные действия особенно важны.';
+}
+function clientNatalAspectStory(x,ch){
+ const a=clientPlanetContext(x.a,ch),b=clientPlanetContext(x.b,ch);
+ if(!a||!b)return'';
+ const life=traditionalLifeContext(ch),day=life?life.sect==='Дневная':true;
+ const da=essentialDignityScore(x.a,day),db=essentialDignityScore(x.b,day);
+ let support='';
+ if(da>=3&&da-db>=2){
+  support=' В этой паре более выраженную опору имеет первая планета: её качества легче использовать осознанно. Это может помочь выстроить дела и во второй области.';
+ }else if(db>=3&&db-da>=2){
+  support=' В этой паре более выраженную опору имеет вторая планета: её качества легче использовать осознанно. Это может помочь выстроить дела и в первой области.';
+ }else if(da>=3&&db>=3){
+  support=' Обе планеты имеют собственную астрологическую опору: важно не противопоставлять эти темы, а согласовать их задачи.';
+ }else if(da===0&&db===0){
+  support=' Ни одна из планет не получает основных эссенциальных достоинств, поэтому нельзя заранее объявить одну из тем сильной. Здесь особенно важно учитывать реальные обстоятельства и ваши решения.';
+ }
+ const aspect=x.asp.deg===0?' Соединение делает эти темы тесно переплетёнными: решение по одной почти сразу отражается на другой.':
+  x.asp.deg===90?' Квадрат показывает напряжение между этими задачами: нехватка времени, сил или ресурсов в одной области может мешать другой. Нужны приоритет и конкретное распределение обязанностей.':
+  x.asp.deg===180?' Оппозиция показывает необходимость согласовать две стороны жизни: если всё внимание уходит одной, другая напоминает о своих потребностях.':
+  x.asp.deg===120?' Трин указывает на естественную поддержку между этими темами: навык или результат в одной области может облегчать продвижение в другой.':
+  x.asp.deg===60?' Секстиль даёт возможность наладить сотрудничество между этими областями, но результат появляется, когда вы сами используете эту возможность.':
+  ' Эти жизненные темы взаимно влияют друг на друга.';
+ const phase=x.motion==='applying'?' При рождении аспект был сходящимся: связь между темами ещё усиливалась.':
+  x.motion==='separating'?' При рождении аспект был расходящимся: точный момент связи уже проходил, но сама взаимосвязь остаётся частью натальной карты.':
+  x.motion==='exact'?' При рождении аспект был близок к точному, поэтому связь выражена особенно отчётливо.':
+  ' Динамика аспекта при рождении не определяется однозначно.';
+ return 'Этот аспект связывает две сферы вашей жизни: «'+a.area+'» и «'+b.area+'». Здесь взаимодействуют темы '+a.role.subject+' и '+b.role.subject+'. В первой сфере вы склонны действовать '+a.style+', во второй — '+b.style+'.'+aspect+' Практический смысл этой связи: '+a.role.action+'; при этом важно также '+b.role.action+'.'+support+phase;
 }
 function natalNarrative(ch){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
@@ -496,11 +640,11 @@ function natalNarrative(ch){
  const sun=byKey('SUN'),moon=byKey('MOON');
  if(sun){
   const c=clientPlanetContext(sun,ch);
-  out.push('ЧТО ДАЁТ ВАМ ЧУВСТВО РЕАЛИЗАЦИИ. Для вас важно '+c.role.action+'; это раскрывается прежде всего через '+c.area+'. Вы склонны действовать '+c.style+'. Если эта часть жизни надолго остаётся без движения, может появляться ощущение, что вы не используете свои возможности.');
+  out.push('ЧТО ДАЁТ ВАМ ЧУВСТВО РЕАЛИЗАЦИИ. Для вас важно '+c.role.action+'; это раскрывается прежде всего через '+c.area+'. Вы склонны действовать '+c.style+'. '+clientNatalPlanetCondition(sun,ch)+'. Если эта часть жизни надолго остаётся без движения, может появляться ощущение, что вы не используете свои возможности.');
  }
  if(moon){
   const c=clientPlanetContext(moon,ch);
-  out.push('ЧТО ПОМОГАЕТ СОХРАНЯТЬ ВНУТРЕННЕЕ РАВНОВЕСИЕ. Эмоциональная устойчивость тесно связана с тем, как складываются '+c.area+'. Вам полезно '+c.role.action+'. Привычный способ реагировать — '+c.style+'.');
+  out.push('ЧТО ПОМОГАЕТ СОХРАНЯТЬ ВНУТРЕННЕЕ РАВНОВЕСИЕ. Эмоциональная устойчивость тесно связана с тем, как складываются '+c.area+'. Вам полезно '+c.role.action+'. Привычный способ реагировать — '+c.style+'. '+clientNatalPlanetCondition(moon,ch)+'.');
  }
  const positions=planets.filter(p=>!['SUN','MOON'].includes(p.k)).map(p=>({p,c:clientPlanetContext(p,ch)}));
  const grouped=new Map();
@@ -514,24 +658,29 @@ function natalNarrative(ch){
   const areas=CLIENT_LIFE_AREAS[h-1];
   const actions=items.map(({c})=>c.role.action);
   const roles=items.map(({c})=>c.role.subject);
-  const styles=items.map(({c})=>c.style);
   const managed=items.flatMap(({p})=>clientAreasForPlanet(p.k,ch));
-  practical.push('В повседневных делах это особенно заметно в вопросах '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+'. Вы можете '+clientJoinAreas(actions)+'.'+(managed.length?' Дополнительно эта область связана с '+clientJoinAreas(managed)+'.':''));
+  const conditions=items.map(({p})=>clientNatalPlanetCondition(p,ch));
+  practical.push('В повседневных делах это особенно заметно в вопросах '+areas+'. Здесь соединяются темы '+clientJoinAreas(roles)+'. Вы можете '+clientJoinAreas(actions)+'. '+clientNatalHouseStep(h)+' Особенности проявления этих качеств: '+conditions.join(' ') +(managed.length?' Дополнительно эта область связана с '+clientJoinAreas(managed)+'.':''));
  });
  if(practical.length)out.push('ГДЕ ВАШИ КАЧЕСТВА ПРОЯВЛЯЮТСЯ НА ПРАКТИКЕ. '+practical.join(' '));
  const aspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k))
   .sort((a,b)=>Number(a.orb)-Number(b.orb)).slice(0,5);
  if(aspects.length){
-  const stories=aspects.map(x=>{
-   const a=clientPlanetContext(x.a,ch),b=clientPlanetContext(x.b,ch);
-   if(!a||!b)return'';
-   return clientAspectLink(x.asp.deg)+' В вашей жизни это связывает '+a.area+' с '+b.area+'. Здесь взаимодействуют '+a.role.subject+' и '+b.role.subject+'. В одной из этих тем вы действуете '+a.style+', в другой — '+b.style+'. '+(x.motion==='applying'?'В момент рождения эта связь формировалась и усиливалась.':x.motion==='separating'?'В момент рождения точный момент этой связи уже проходил.':x.motion==='exact'?'В момент рождения связь была близка к точной.':'Фаза этой связи при рождении не выражена однозначно.');
-  }).filter(Boolean);
+  const stories=aspects.map(x=>clientNatalAspectStory(x,ch)).filter(Boolean);
   if(stories.length)out.push('КАК РАЗНЫЕ СТОРОНЫ ЖИЗНИ ВЛИЯЮТ ДРУГ НА ДРУГА. '+stories.join(' '));
  }
- const ruled=clientRuledHouses(ruler?.k||'NONE',ch);
- out.push('ОБЩИЙ ВЫВОД. Ваша карта описывает не набор отдельных качеств, а взаимосвязь личных решений, повседневных обязанностей, отношений и долгосрочных целей. Практически полезно начинать с тех конкретных дел, где вы можете влиять на результат, и не принимать важные решения, не учитывая их последствия для связанных областей жизни.');
+ out.push(clientNatalConclusion(ch));
  return out;
+}
+function transitPhaseGroups(found){
+ return [
+  {title:'ЧТО ПОСТЕПЕННО ОСТАЁТСЯ ПОЗАДИ',
+   items:found.filter(x=>x.motion==='separating'&&!x.nearExact)},
+  {title:'ЧТО ТРЕБУЕТ ВНИМАНИЯ СЕЙЧАС',
+   items:found.filter(x=>x.motion==='exact'||x.nearExact)},
+  {title:'ЧТО ПОСТЕПЕННО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН',
+   items:found.filter(x=>x.motion==='applying'&&!x.nearExact)}
+ ];
 }
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
@@ -543,19 +692,14 @@ function transitNarrative(natal,transit){
  const activated=movers.map(p=>({p,c:clientPlanetContext(p,natal)})).filter(x=>x.c);
  const distinctAreas=[...new Set(activated.map(x=>x.c.area))];
  if(distinctAreas.length){
-  out.push('ОБСТАНОВКА ТЕКУЩЕГО ПЕРИОДА. Сейчас больше внимания могут требовать '+clientJoinAreas(distinctAreas)+'. Это не перечень гарантированных событий, а области, в которых текущие обстоятельства чаще требуют решений, разговоров или пересмотра привычного порядка.');
+  out.push('ОБСТАНОВКА ВЫБРАННОГО ПЕРИОДА. На выбранную дату больше внимания могут требовать '+clientJoinAreas(distinctAreas)+'. Это не перечень гарантированных событий, а области, в которых обстоятельства этого периода требуют решений, разговоров или пересмотра привычного порядка.');
  }
  if(!found.length){
   out.push('На выбранную дату нет достаточно близких связей между текущими положениями и планетами рождения. Поэтому программа не будет придумывать конкретный сюжет. Можно отдельно рассматривать активные жизненные темы периода, перечисленные выше.');
   return out;
  }
- const buckets=[
-  {key:'separating',title:'ЧТО ПОСТЕПЕННО ОСТАЁТСЯ ПОЗАДИ'},
-  {key:'exact',title:'ЧТО ТРЕБУЕТ ВНИМАНИЯ СЕЙЧАС'},
-  {key:'applying',title:'ЧТО ПОСТЕПЕННО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН'}
- ];
- buckets.forEach(bucket=>{
-  const items=found.filter(x=>x.motion===bucket.key).slice(0,4);
+ transitPhaseGroups(found).forEach(bucket=>{
+  const items=bucket.items.slice(0,4);
   if(!items.length)return;
   out.push(bucket.title);
   items.forEach(x=>out.push(clientTransitStory(x,natal)));
@@ -825,7 +969,10 @@ function updateCityA(){const z=CITIES.find(x=>x[0].toLowerCase()===citySearch.va
 function updateCityB(){const z=CITIES.find(x=>x[0].toLowerCase()===synCity.value.trim().toLowerCase());
  if(z){synLat.value=z[1];synLon.value=z[2];synTimeZone.value=resolvedZone(z[0],"");}}
 citySearch.oninput=updateCityA;citySearch.onchange=()=>{updateCityA();run();};synCity.onchange=updateCityB;
-updateCityA();updateCityB();
+$('transitCity').oninput=updateTransitCity;$('transitCity').onchange=()=>{updateTransitCity();if(mode==='transit')run();};
+$('transitUseBirthCity').onclick=()=>{$('transitCity').value=citySearch.value;$('transitLat').value=lat.value;$('transitLon').value=lon.value;$('transitTimeZone').value=timeZone.value;run();};
+$('transitNow').onclick=()=>{setTransitNow();if(mode==='transit')run();};
+updateCityA();updateCityB();setTransitNow();
 
 /* ================= ОРБЫ / АСПЕКТЫ ================= */
 function orbFor(a,b,deg){const k=[a,b].sort().join('|');
@@ -833,15 +980,17 @@ function orbFor(a,b,deg){const k=[a,b].sort().join('|');
  return c!=null?+c:DEF_ASPECTS.find(x=>x.deg===deg).orb;}
 const aspectColor=deg=>deg===0?'var(--aspect-conj)':(deg===60||deg===120?'var(--aspect-good)':'var(--aspect-bad)');
 function aspectMotionText(x){
- return x.motion==='applying'?'сходящийся':x.motion==='separating'?'расходящийся':
+ const phase=x.motion==='applying'?'сходящийся':x.motion==='separating'?'расходящийся':
   x.motion==='exact'?'точный':x.motion==='ambiguous'?'направление неоднозначно':
   x.motion==='stationary'?'без относительного движения':'не определено';
+ return x.nearExact&&x.motion!=='exact'?phase+' · пик близко':phase;
 }
 function aspectMotionHtml(x){
- return x.motion==='applying'?'<span class="apply">→ Сходится</span>':
+ const label=x.motion==='applying'?'<span class="apply">→ Сходится</span>':
   x.motion==='separating'?'<span class="sep">← Расходится</span>':
   x.motion==='exact'?'<b>Точный</b>':
   x.motion==='ambiguous'?'Неоднозначно':'Стационарный';
+ return x.nearExact&&x.motion!=='exact'?label+' <small>· пик близко</small>':label;
 }
 function aspectOrbQuality(x){
  const limit=orbFor(x.a.k,x.b.k,x.asp.deg),ratio=limit>0?Number(x.orb)/limit:0;
@@ -850,16 +999,24 @@ function aspectOrbQuality(x){
 let nodeAspectsEnabled=localStorage.getItem('astrovita_node_aspects')!=='0';
 function aspectsOf(A,B=null){
  const left=A.pos,right=B?B.pos:A.pos,out=[];
+ const transitOverlay=!!B&&B.timing==='transit';
  left.forEach(p=>right.forEach(q=>{
   const isNode=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE'||q.k==='NORTH_NODE'||q.k==='SOUTH_NODE';
   if(isNode&&!nodeAspectsEnabled)return;
   if(!B&&p.k>=q.k)return;
   for(const asp of DEF_ASPECTS){
-   const state=AstroAspects.aspectMotion(p,q,asp.deg);
+   // В транзитах натальная планета — неподвижная точка, её скорость рождения не участвует.
+   const base=transitOverlay?{lon:p.lon,spd:0}:p;
+   const state=AstroAspects.aspectMotion(base,q,asp.deg);
    const o=orbFor(p.k,q.k,asp.deg);
    if(state.orbDeg<=o){
+    // Близость к пику — отдельный признак; она не заменяет фазу и не выдаётся за точный контакт.
+    const nearExact=transitOverlay&&
+     (state.motion==='applying'||state.motion==='separating')&&
+     Math.abs(state.relativeSpeedDegPerDay)>1e-12&&
+     state.orbDeg<=Math.min(Math.abs(state.relativeSpeedDegPerDay),1);
     out.push({a:p,b:q,asp,orb:state.orbDeg.toFixed(1),
-     applying:state.applying,motion:state.motion});
+     applying:state.applying,motion:state.motion,nearExact});
     break;
    }
   }
@@ -872,7 +1029,7 @@ function drawSpark(){
  const ch=last&&last.ch;if(!ch)return;
  const tK=gT.value,nK=gN.value,asp=DEF_ASPECTS.find(x=>x.deg===+gA.value);
  const nat=ch.pos.find(p=>p.k===nK).lon;
- const jd0=nowJD(),N=90,vals=[];
+ const jd0=last?.transit?.jd??nowJD(),N=90,vals=[];
  for(let i=0;i<=N;i++){
   const p=planetPos(tK,jd0+i);
   vals.push(AstroAspects.aspectMotion({lon:nat,spd:0},p,asp.deg).errorDeg);
@@ -887,7 +1044,7 @@ function drawSpark(){
  });
  let zeroHit='';
  if(events.length){
-  const tm=localTimeAtJD(events[0].jd,last.r.timeZone);
+  const tm=localTimeAtJD(events[0].jd,last?.transit?.timeZone||last.r.timeZone);
   zeroHit=`<div class="shp"><b>Точный контакт:</b> ${tm.date} ${tm.time} ·
    ${PLANETS.find(p=>p.k===tK).n} ${asp.sym} ${PLANETS.find(p=>p.k===nK).n} (${asp.name})</div>`;
  }
@@ -1165,7 +1322,34 @@ function fillB(r){synName.value=r.name||'';synDate.value=r.date;synTime.value=r.
  synTimeZone.value=resolvedZone(r.city,r.timeZone);}
 function current(){return{name:$('name').value.trim(),date:date.value,time:time.value,city:citySearch.value,
  timeZone:resolvedZone(citySearch.value,timeZone.value),lat:lat.value.trim()===''?NaN:Number(lat.value),lon:lon.value.trim()===''?NaN:Number(lon.value),
+ transitDate:$('transitDate').value,transitTime:$('transitTime').value,transitCity:$('transitCity').value,
+ transitTimeZone:resolvedZone($('transitCity').value,$('transitTimeZone').value),
+ transitLat:$('transitLat').value.trim()===''?NaN:Number($('transitLat').value),
+ transitLon:$('transitLon').value.trim()===''?NaN:Number($('transitLon').value),
  qHouse:qHouse.value,sig:sig.value,qText:qText.value,note:noteBox.value};}
+function currentTransit(){return{date:$('transitDate').value,time:$('transitTime').value,
+ city:$('transitCity').value,timeZone:$('transitTimeZone').value.trim(),
+ lat:$('transitLat').value.trim()===''?NaN:Number($('transitLat').value),
+ lon:$('transitLon').value.trim()===''?NaN:Number($('transitLon').value)};}
+function updateTransitCity(){const z=CITIES.find(x=>x[0].toLowerCase()===$('transitCity').value.trim().toLowerCase());
+ if(z){$('transitLat').value=z[1];$('transitLon').value=z[2];$('transitTimeZone').value=resolvedZone(z[0],'');}
+ else{$('transitLat').value='';$('transitLon').value='';$('transitTimeZone').value='';}}
+function setTransitNow(){const tr=currentTransit(),zone=tr.timeZone||AstroTimeZone.cityTimeZoneForName(tr.city);
+ if(!zone){toast('Сначала укажите часовой пояс транзитного города (IANA).');return;}
+ const local=localTimeAtJD(nowJD(),zone);
+ $('transitDate').value=local.date;$('transitTime').value=local.time;$('transitTimeZone').value=zone;}
+function buildTransitChart(tr){
+ if(!tr.city.trim())return{error:'Укажите город транзита.'};
+ if(!tr.timeZone.trim())return{error:'Укажите часовой пояс транзита (IANA).'};
+ if(typeof tr.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(tr.date))return{error:'Укажите дату транзита.'};
+ if(typeof tr.time!=='string'||!/^\d{2}:\d{2}$/.test(tr.time))return{error:'Укажите время транзита.'};
+ if(!Number.isFinite(tr.lat)||tr.lat < -60||tr.lat > 60)return{error:'Широта транзита должна быть от −60° до +60° (ограничение Плацидуса).'};
+ if(!Number.isFinite(tr.lon)||tr.lon < -180||tr.lon > 180)return{error:'Долгота транзита должна быть от −180° до +180°.'};
+ const[ty,tm,td]=tr.date.split('-').map(Number),[th,tmin]=tr.time.split(':').map(Number);
+ let jd;try{jd=localJD(ty,tm,td,th,tmin,tr.timeZone);}catch(e){return{error:'Проверьте дату, время и часовой пояс транзита: '+e.message};}
+ const chart=placidus(jd,tr.lat,tr.lon);chart.timing='transit';
+ return{chart,jd};
+}
 function currentB(){return{name:synName.value,date:synDate.value,time:synTime.value,city:synCity.value,
  timeZone:resolvedZone(synCity.value,synTimeZone.value),lat:synLat.value.trim()===''?NaN:Number(synLat.value),lon:synLon.value.trim()===''?NaN:Number(synLon.value)};}
 function validatedBirthJD(r,label='А'){
@@ -1204,8 +1388,8 @@ function resetOrbs(){localStorage.removeItem("orb_v2");renderOrbs();run();}
 
 /* ================= КАЛЕНДАРЬ ТОЧНЫХ СОБЫТИЙ ================= */
 let eventHorizonDays=30;
-function preciseEvents(ch,lat,lon,timeZone,days=eventHorizonDays){
- const startJD=nowJD(),endJD=startJD+days,events=[];
+function preciseEvents(ch,lat,lon,timeZone,days=eventHorizonDays,startJD=nowJD()){
+ const endJD=startJD+days,events=[];
  for(const transit of PLANETS){
   for(const natal of ch.pos){
    const exact=AstroAspectEvents.findExactAspectEvents({
@@ -1326,14 +1510,15 @@ function compareForecastSnapshots(){
 function cachedPreciseEvents(ch,r,days=eventHorizonDays){
  if(last&&last.ch===ch&&last.r===r){
   if(!last.eventCache)last.eventCache={};
-  if(!last.eventCache[days])last.eventCache[days]=preciseEvents(ch,r.lat,r.lon,r.timeZone,days);
+  if(!last.eventCache[days])last.eventCache[days]=preciseEvents(ch,r.lat,r.lon,last.transit?.timeZone||r.timeZone,days,last.transit?.jd??nowJD());
   return last.eventCache[days];
  }
  return preciseEvents(ch,r.lat,r.lon,r.timeZone,days);
 }
 function renderCalendar(ch,r){
- const ev=cachedPreciseEvents(ch,r,eventHorizonDays);
- calendar.innerHTML=ev.length?('<div class="shp">Найдено событий: '+ev.length+' · период '+eventHorizonDays+' дней · местное время '+r.timeZone+'</div>'+
+ const ev=cachedPreciseEvents(ch,r,eventHorizonDays),zone=last?.transit?.timeZone||r.timeZone,
+  start=last?.transit?.date||localTimeAtJD(nowJD(),zone).date;
+ calendar.innerHTML=ev.length?('<div class="shp">Найдено событий: '+ev.length+' · с '+start+' на '+eventHorizonDays+' дней · местное время '+zone+'</div>'+
   '<table><tr><th>Местное время</th><th>Планета</th><th>Событие</th><th>Натальная точка</th></tr>'+
   ev.map(e=>'<tr><td><b>'+e.when+'</b></td><td>'+PLANETS.find(p=>p.k===e.p).n.split(' ')[0]+'</td>'+
    '<td class="'+(e.asp==='℞'?'st':'')+'">'+e.asp+' <small>'+e.name+'</small></td>'+
@@ -1349,9 +1534,12 @@ function buildReportText(){
  L.push('ASTROVITA · ПРОТОКОЛ ПРОГНОЗА');
  L.push(`Кверент А: ${r.name||'—'} | ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})`);
  L.push(`Рождение: ${r.date} ${r.time} · ${r.timeZone}`);L.push(`Режим: ${title}`);
- L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
+ L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);
+ if(last.transit&&ov){const tr=last.transit;L.push(`Место и время транзита: ${tr.city} · ${tr.date} ${tr.time} · ${tr.timeZone}`);
+  L.push(`Транзитные углы: ASC ${fmt(ov.ASC)} · DSC ${fmt(ov.DSC)} · MC ${fmt(ov.MC)} · IC ${fmt(ov.IC)}`);}
+ L.push('');
  if(title==='Натальная карта'){L.push('ВАША ВИТАСФЕРА · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...natalNarrative(ch));L.push('');}
- if(title.startsWith('Транзит')){L.push('ВАШ ТЕКУЩИЙ ПЕРИОД · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
+ if(title.startsWith('Транзит')){L.push('ПЕРИОД НА ВЫБРАННУЮ ДАТУ · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
@@ -1388,7 +1576,7 @@ function buildReportText(){
  L.push(' Орб — расстояние до точного угла; меньший орб означает более точный аспект.');
  al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}; ${aspectMotionText(x)})`));
  const ev=cachedPreciseEvents(ch,r,eventHorizonDays);
- L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+r.timeZone+'):');
+ L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+(last.transit?.timeZone||r.timeZone)+'):');
  ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]||'—':''} ${e.name}`));
  if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
  return L.join('\n');
@@ -1436,8 +1624,11 @@ function run(){
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
  if(mode==='transit'){
-  ov=placidus(nowJD(),r.lat,r.lon);
-  title='Транзит → Натальная';}
+  const tr=currentTransit(),built=buildTransitChart(tr);
+  if(built.error){toast(built.error);return;}
+  tr.jd=built.jd;ov=built.chart;
+  title='Транзит → Натальная · '+tr.city+', '+tr.date+' '+tr.time;
+ }
  else if(mode==='horar'){title='Хорарная карта';
   if(r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
    hi=(r.sig==='auto')?PLANETS[MOD_SIGN_RULER[sc]].k:r.sig;
@@ -1462,7 +1653,7 @@ function run(){
   synAl=aspectsOf(ch,chB);
   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
  }
- last={ch,ov,sig,title,r,chB,rB,synAl,eventCache:{}};draw(ch,ov,hi,chB);
+ last={ch,ov,sig,title,r,chB,rB,synAl,transit:mode==='transit'?{...currentTransit(),jd:ov.jd}:null,eventCache:{}};draw(ch,ov,hi,chB);
 
  /* Дома */
  let hb=`<table><tr><th>Дом</th><th>Кусп</th><th>Знак</th><th>Управитель</th></tr>`;
@@ -1476,6 +1667,14 @@ function run(){
  let h=`<b>${title}</b> · ${r.name||''} · ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})<br>`;
  h+=`<span class="pill">ASC ${fmt(ch.ASC)}</span><span class="pill">DSC ${fmt(ch.DSC)}</span>
      <span class="pill">MC ${fmt(ch.MC)}</span><span class="pill">IC ${fmt(ch.IC)}</span><br>`;
+ if(mode==='transit'&&ov&&last.transit){
+  const tr=last.transit;
+  h+=`<div class="shp"><b>Место и время транзита:</b> ${tr.city} · ${tr.date} ${tr.time} · ${tr.timeZone}<br>
+   <b>Транзитные углы:</b> ASC ${fmt(ov.ASC)} · DSC ${fmt(ov.DSC)} · MC ${fmt(ov.MC)} · IC ${fmt(ov.IC)}</div>`;
+  h+='<details><summary>Куспиды домов на момент транзита</summary><table><tr><th>Дом</th><th>Куспид</th><th>Знак</th></tr>';
+  ov.houses.forEach((c,i)=>{const sign=Math.floor(c/30);h+=`<tr><td>${i+1}</td><td>${fmt(c)}</td><td>${SIGNS[sign]} ${SNAME[sign]}</td></tr>`;});
+  h+='</table></details>';
+ }
  h+='<table class="planet-table"><tr><th>Планета</th><th>Положение</th><th>Дом</th><th>Упр.</th></tr>';
  ch.pos.forEach(p=>{const hs=houseOf(p.lon,ch.houses),sc=Math.floor(ch.houses[hs-1]/30),sign=Math.floor(norm(p.lon)/30),position=fmt(p.lon);
   const glyph=p.n.split(' ')[0],name=p.n.slice(glyph.length).trim();
@@ -1514,7 +1713,7 @@ function run(){
  h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';
  if(mode==='transit'&&ov){
   const narrative=transitNarrative(ch,ov);
-  h+='<hr><b>Ваш текущий период · текстовое описание транзитов</b><div class="shp">'+narrative.map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
+  h+='<hr><b>Период на выбранную дату · текстовое описание транзитов</b><div class="shp">'+narrative.map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
  }result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
 
  /* 🗂 Синастрия вывод */
@@ -1622,12 +1821,13 @@ wheelViewport.addEventListener('pointercancel',finishWheelPointer);
 wheelViewport.addEventListener('lostpointercapture',finishWheelPointer);
 window.addEventListener('resize',()=>{if(wheelZoomed)applyWheelTransform();});
 $('build').onclick=run;
-$('now').onclick=()=>{const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
+$('now').onclick=()=>{if(mode==='transit'){setTransitNow();run();return;}
+ const local=localTimeAtJD(nowJD(),resolvedZone(citySearch.value,timeZone.value));
  date.value=local.date;time.value=local.time;run();};
 $('clear').onclick=()=>{
  ['name','date','qText','noteBox'].forEach(k=>$(k).value='');time.value='12:00';
  mode='natal';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));mNatal.classList.add('active');
- horarBox.style.display='none';synBox.style.display='none';synResult.style.display='none';
+ horarBox.style.display='none';$('transitBox').style.display='none';synBox.style.display='none';synResult.style.display='none';
  last=null;reportStr='';$('reportCard').style.display='none';
  ctx.clearRect(0,0,920,920);housesBox.innerHTML='';result.innerHTML='';synOut.innerHTML='';calendar.innerHTML='';spark.innerHTML='';
  wheelScroll.classList.remove('zoomed');zoomWheel.textContent='Увеличить карту';zoomWheel.classList.remove('menu-active');zoomWheel.setAttribute('aria-expanded','false');
@@ -1640,6 +1840,7 @@ $('save').onclick=()=>{const r=current();if(!r.name&&!r.date)return;
  ['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
  $(id).classList.add('active');mode=['natal','transit','horar','prog','solar','syn'][i];
  horarBox.style.display=(mode==='horar')?'block':'none';
+ $('transitBox').style.display=(mode==='transit')?'block':'none';
  synBox.style.display=(mode==='syn')?'block':'none';run();});
 search.oninput=renderDB;
 $('compareHistory').onclick=compareForecastSnapshots;
@@ -1647,6 +1848,7 @@ eventHorizon.onchange=()=>{eventHorizonDays=+eventHorizon.value;if(last){if($('c
  if($('reportCard').style.display==='block'){reportStr=buildReportText();$('reportText').textContent=reportStr;}}};
 
 date.value='1995-03-15';
+$('transitBox').style.display='none';
 renderOrbs();renderDB();renderForecastHistory();run();
 </script>
 </body>
