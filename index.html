@@ -167,18 +167,36 @@ svg{width:100%;height:130px;display:block}
  .nav-card{padding:7px;margin-bottom:7px}
  .nav-card .tabs button{padding:7px 9px;font-size:10.5px}
 }
-/* VibeFeedback — отдельное окно обратной связи */
+/* VibeFeedback: интерфейс полностью в дизайн-системе AstroVita */
 .feedback-launch{flex:none;width:29px;height:29px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--accent);font-size:17px;display:grid;place-items:center;cursor:pointer;opacity:.86}
 .feedback-launch:active{transform:scale(.94)}
-.vf-feedback-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(20,25,30,.56);backdrop-filter:blur(3px);padding:12px;align-items:center;justify-content:center}
+.vf-feedback-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(20,35,38,.48);backdrop-filter:blur(4px);padding:12px;align-items:center;justify-content:center}
 .vf-feedback-modal.is-open{display:flex}
-.vf-feedback-dialog{width:min(620px,100%);height:min(740px,90dvh);display:flex;flex-direction:column;overflow:hidden;background:var(--panel,#fff);border:1px solid var(--line,#d5cec2);border-radius:18px;box-shadow:0 20px 60px #0004}
-.vf-feedback-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line,#d5cec2);color:var(--ink,#302b25)}
-.vf-feedback-head strong{display:block;font-size:14px}
-.vf-feedback-head span{display:block;margin-top:2px;font-size:11px;opacity:.7}
-.vf-feedback-close{width:32px;height:32px;flex:none;border:0;border-radius:9px;background:var(--zod,#eee6d7);color:var(--accent,#865e3e);font-size:23px;line-height:1;cursor:pointer}
-#vf-feedback-frame{display:block;flex:1;width:100%;height:100%;min-height:0;border:0;background:#fff}
-@media(max-width:520px){.vf-feedback-modal{padding:7px}.vf-feedback-dialog{height:92dvh;border-radius:14px}.vf-feedback-head{padding:9px 11px}.feedback-launch{width:26px;height:28px;font-size:16px}}
+.vf-feedback-dialog{width:min(620px,100%);height:min(760px,92dvh);display:flex;flex-direction:column;overflow:hidden;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(20,45,43,.22)}
+.vf-feedback-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.vf-feedback-head strong{display:block;font-size:15px;font-weight:700}
+.vf-feedback-head span{display:block;margin-top:3px;font-size:11px;color:var(--muted)}
+.vf-feedback-close{width:32px;height:32px;flex:none;border:1px solid var(--line);border-radius:9px;background:var(--zod);color:var(--accent);font-size:22px;line-height:1;cursor:pointer}
+.vf-wall-list{flex:1;overflow:auto;min-height:90px;padding:13px;background:var(--bg)}
+.vf-wall-status{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px}
+.vf-wall-post{padding:11px;margin-bottom:9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow-wrap:anywhere}
+.vf-wall-post-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.vf-wall-kind{font-size:11px;font-weight:700;color:var(--accent)}
+.vf-wall-date{font-size:10px;color:var(--muted)}
+.vf-wall-post-text{font-size:13px;line-height:1.5;white-space:pre-wrap}
+.vf-wall-reply{margin:10px 0 0 10px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;background:var(--zod)}
+.vf-wall-reply-author{margin-bottom:4px;font-size:11px;font-weight:700;color:var(--accent)}
+.vf-wall-reply-text{font-size:12px;line-height:1.45;white-space:pre-wrap}
+.vf-wall-form{padding:12px;border-top:1px solid var(--line);background:var(--panel)}
+.vf-wall-form select,.vf-wall-form textarea,.vf-wall-form input{display:block;width:100%;margin-bottom:8px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px}
+.vf-wall-form textarea{min-height:72px;max-height:140px;resize:vertical}
+.vf-wall-form select:focus,.vf-wall-form textarea:focus,.vf-wall-form input:focus{outline:2px solid color-mix(in srgb,var(--accent) 28%,transparent);border-color:var(--accent)}
+.vf-wall-form-row{display:flex;gap:8px;align-items:center}
+.vf-wall-submit{flex:1;min-height:39px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+.vf-wall-submit:disabled{opacity:.55;cursor:wait}
+.vf-wall-refresh{min-height:39px;width:42px;border:1px solid var(--line);border-radius:10px;background:var(--zod);color:var(--accent);font-size:17px;cursor:pointer}
+.vf-wall-note{margin-top:7px;color:var(--muted);font-size:10px;line-height:1.4}
+@media(max-width:520px){.vf-feedback-modal{padding:7px}.vf-feedback-dialog{height:94dvh;border-radius:14px}.vf-feedback-head,.vf-wall-form{padding:10px}.vf-wall-list{padding:9px}}
 
 /* Единая компактная шапка и раскрывающееся главное меню */
 .app-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 3px 9px}
@@ -249,12 +267,21 @@ svg{width:100%;height:130px;display:block}
 </header>
 
 <div class="vf-feedback-modal" id="vf-feedback-modal" aria-hidden="true">
- <section class="vf-feedback-dialog" role="dialog" aria-modal="true" aria-label="Обратная связь AstroVita">
+ <section class="vf-feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="vfWallTitle">
   <div class="vf-feedback-head">
-   <div><strong>Обратная связь</strong><span>Помогите сделать AstroVita лучше</span></div>
+   <div><strong id="vfWallTitle">Обратная связь AstroVita</strong><span>Идеи, вопросы и предложения разработчику</span></div>
    <button type="button" class="vf-feedback-close" onclick="closeAstroFeedback()" aria-label="Закрыть">×</button>
   </div>
-  <iframe id="vf-feedback-frame" title="Форма обратной связи VibeFeedback" loading="lazy" src="https://vibefeedback.pages.dev/?project=4XwyZhCRdXx8iMWlQovninvY#embed"></iframe>
+  <div class="vf-wall-list" id="vfWallList"><div class="vf-wall-status">Загружаем сообщения…</div></div>
+  <form class="vf-wall-form" id="vfWallForm">
+   <select id="vfWallType" aria-label="Тип сообщения">
+    <option value="idea">Идея / улучшение</option><option value="question">Вопрос</option><option value="bug">Сообщить об ошибке</option><option value="praise">Похвала</option>
+   </select>
+   <textarea id="vfWallText" maxlength="4000" required placeholder="Напишите сообщение разработчику…"></textarea>
+   <input id="vfWallEmail" type="email" maxlength="254" autocomplete="email" placeholder="Email для личного ответа (необязательно)">
+   <div class="vf-wall-form-row"><button class="vf-wall-submit" id="vfWallSubmit" type="submit">Отправить сообщение</button><button class="vf-wall-refresh" type="button" onclick="loadAstroFeedback()" aria-label="Обновить ленту">↻</button></div>
+   <div class="vf-wall-note">Сообщение появится в ленте AstroVita. Email не публикуется.</div>
+  </form>
  </section>
 </div>
 
@@ -1695,22 +1722,60 @@ function printPDF(){if(!last){toast('Сначала постройте карт�
 window.addEventListener('afterprint',()=>toast('PDF готов (Сохранить в Файлы)'));
 
 /* ================= ЗАПУСК ================= */
+const ASTRO_VF_API="https://vibefeedback-api.rromanov2023.workers.dev";
+const ASTRO_VF_PROJECT_ID="4XwyZhCRdXx8iMWlQovninvY";
+const ASTRO_VF_TYPES={idea:"Идея / улучшение",bug:"Ошибка",question:"Вопрос",praise:"Похвала"};
+let astroVfBusy=false,astroVfLoading=false,astroVfTimer=null;
 function openAstroFeedback(){
  const modal=document.getElementById('vf-feedback-modal');
  if(!modal)return;
- modal.classList.add('is-open');
- modal.setAttribute('aria-hidden','false');
- document.body.style.overflow='hidden';
+ modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ loadAstroFeedback();
+ if(astroVfTimer)clearInterval(astroVfTimer);
+ astroVfTimer=setInterval(()=>{if(modal.classList.contains('is-open'))loadAstroFeedback()},30000);
 }
 function closeAstroFeedback(){
  const modal=document.getElementById('vf-feedback-modal');
  if(!modal)return;
- modal.classList.remove('is-open');
- modal.setAttribute('aria-hidden','true');
- document.body.style.overflow='';
+ modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
+ if(astroVfTimer)clearInterval(astroVfTimer);astroVfTimer=null;
 }
-document.addEventListener('keydown',function(event){if(event.key==='Escape')closeAstroFeedback()});
+function astroVfNode(tag,cls,value){const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n}
+function astroVfDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+async function loadAstroFeedback(){
+ const list=document.getElementById("vfWallList");if(!list||astroVfLoading)return;astroVfLoading=true;
+ try{
+  const response=await fetch(`${ASTRO_VF_API}/api/public/projects/${encodeURIComponent(ASTRO_VF_PROJECT_ID)}/feed`,{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);
+  list.replaceChildren();const items=Array.isArray(data.items)?data.items:[];
+  if(!items.length){list.appendChild(astroVfNode("div","vf-wall-status","Пока сообщений нет. Будьте первым!"));return}
+  items.forEach(item=>{const post=astroVfNode("article","vf-wall-post"),top=astroVfNode("div","vf-wall-post-top");
+   top.appendChild(astroVfNode("span","vf-wall-kind",ASTRO_VF_TYPES[item.type]||"Сообщение"));
+   top.appendChild(astroVfNode("time","vf-wall-date",astroVfDate(item.created_at)));
+   post.appendChild(top);post.appendChild(astroVfNode("div","vf-wall-post-text",item.text||""));
+   (Array.isArray(item.replies)?item.replies:[]).forEach(reply=>{const r=astroVfNode("div","vf-wall-reply");r.appendChild(astroVfNode("div","vf-wall-reply-author",reply.author||"Команда"));r.appendChild(astroVfNode("div","vf-wall-reply-text",reply.message||""));post.appendChild(r)});
+   list.appendChild(post);
+  });
+ }catch(error){list.replaceChildren(astroVfNode("div","vf-wall-status","Не удалось загрузить ленту: "+error.message))}
+ finally{astroVfLoading=false}
+}
+document.getElementById("vfWallForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(astroVfBusy)return;
+ const message=document.getElementById("vfWallText").value.trim();if(!message)return;
+ const submit=document.getElementById("vfWallSubmit");astroVfBusy=true;submit.disabled=true;submit.textContent="Отправляем…";
+ try{
+  const response=await fetch(`${ASTRO_VF_API}/api/public/projects/${encodeURIComponent(ASTRO_VF_PROJECT_ID)}/feed`,{
+   method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({type:document.getElementById("vfWallType").value,text:message,email:document.getElementById("vfWallEmail").value.trim()||null,page:location.pathname})
+  });
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);
+  document.getElementById("vfWallText").value="";toast("Сообщение отправлено");
+  await loadAstroFeedback();
+ }catch(error){toast("Не удалось отправить: "+error.message)}
+ finally{astroVfBusy=false;submit.disabled=false;submit.textContent="Отправить сообщение"}
+});
 document.getElementById('vf-feedback-modal')?.addEventListener('click',function(event){if(event.target===this)closeAstroFeedback()});
+document.addEventListener('keydown',function(event){if(event.key==='Escape')closeAstroFeedback()});
 
 function theme(t){
   if(t==='grey')t='turquoise';
