@@ -38,7 +38,7 @@ h1{font:600 17px/1.2 -apple-system;text-align:center;margin:8px 0;letter-spacing
 .data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch;width:100%;min-width:0}
 .data-grid>div{display:flex;flex-direction:column;min-width:0;width:100%;overflow:hidden}
 .data-grid label{height:2.6em;min-height:2.6em;max-height:2.6em;display:flex;align-items:flex-end;flex:none}
-.data-grid input{display:block;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:54px;min-height:54px;max-height:54px;flex:none;font-size:14px}
+.data-grid input{display:block;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:36px;min-height:36px;max-height:36px;flex:none;font-size:14px}
 .data-grid input[type="date"],.data-grid input[type="time"]{-webkit-appearance:none;appearance:none;inline-size:100%;min-inline-size:0}
 label{font-size:11px;color:var(--muted);display:block;margin:5px 0 2px}
 input,select,button,textarea{
@@ -497,8 +497,7 @@ function natalNarrative(ch){
  const ascRuler=PLANETS[MOD_SIGN_RULER[ascSign]];
  const ruler=ascRuler?byKey(ascRuler.k):null;
  const out=[];
- if(ruler){
-  const c=clientPlanetContext(ruler,ch);
+ if(ruler){  const c=clientPlanetContext(ruler,ch);
   out.push('КАК ВЫ ОБЫЧНО ДЕЙСТВУЕТЕ И С ЧЕГО НАЧИНАЕТЕ. В новых обстоятельствах вы чаще '+CLIENT_SIGN_STYLES[ascSign]+'. Эта особенность особенно заметна в делах, связанных с '+c.area+'. Здесь вам важно '+c.role.action+'.');
  }
  const sun=byKey('SUN'),moon=byKey('MOON');
@@ -997,8 +996,7 @@ function drawOne(ch,ov,hi,ox=0,oy=0,scale=1){
   ctx.strokeStyle=v('--accent');ctx.lineWidth=1.6;ctx.globalAlpha=.58;ctx.setLineDash([7,4]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
   const lab=point(L,R+22);
   ctx.fillStyle=v('--accent');ctx.globalAlpha=.82;ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(label,lab.x,lab.y);ctx.globalAlpha=1;
- }
+  ctx.fillText(label,lab.x,lab.y);ctx.globalAlpha=1; }
 
  [ch.ASC,ch.DSC].forEach((L,k)=>{
   const lab=point(L,R+22);
@@ -1497,8 +1495,7 @@ function run(){
  }
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
- const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
- const deathLot=lotOfDeath(ch);
+ const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null; const deathLot=lotOfDeath(ch);
  if(deathLot){
   const sign=Math.floor(norm(deathLot.lon)/30);
   const yearLabel=lifeYears?.yearClass==='greater'?'большие':lifeYears?.yearClass==='middle'?'средние':'малые';
