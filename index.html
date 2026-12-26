@@ -244,8 +244,19 @@ svg{width:100%;height:130px;display:block}
     <div class="menu-offline">● Работа без подключения к сети</div>
    </div>
   </details>
+  <button class="feedback-launch" type="button" onclick="openAstroFeedback()" aria-label="Обратная связь" title="Обратная связь">💬</button>
  </div>
 </header>
+
+<div class="vf-feedback-modal" id="vf-feedback-modal" aria-hidden="true">
+ <section class="vf-feedback-dialog" role="dialog" aria-modal="true" aria-label="Обратная связь AstroVita">
+  <div class="vf-feedback-head">
+   <div><strong>Обратная связь</strong><span>Помогите сделать AstroVita лучше</span></div>
+   <button type="button" class="vf-feedback-close" onclick="closeAstroFeedback()" aria-label="Закрыть">×</button>
+  </div>
+  <iframe id="vf-feedback-frame" title="Форма обратной связи VibeFeedback" loading="lazy" src="https://vibefeedback.pages.dev/?project=4XwyZhCRdXx8iMWlQovninvY#embed"></iframe>
+ </section>
+</div>
 
 <!-- ДАННЫЕ -->
 <div class="card">
