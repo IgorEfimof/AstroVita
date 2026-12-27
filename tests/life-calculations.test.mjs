@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import life from "../astro-engine/life-calculations.js";
+
+const houses=Array.from({length:12},(_,i)=>i*30);
+const body=(k,lon,rx=false)=>({k,lon,rx});
+const chart=(pos,ASC=0,hs=houses)=>({pos,ASC,houses,jd:2451545});
+
+test("Egyptian term tables match the published Egyptian sequence at every boundary",()=>{
+ const expected=[
+  [[0,5],[6,3],[12,1],[20,4],[25,6]],
+  [[0,3],[8,1],[14,5],[22,6],[27,4]],
+  [[0,1],[6,5],[12,3],[17,4],[24,6]],
+  [[0,4],[7,3],[13,1],[19,5],[26,6]],
+  [[0,5],[6,3],[11,6],[18,1],[24,4]],
+  [[0,1],[7,3],[17,5],[21,4],[28,6]],
+  [[0,6],[6,1],[14,5],[21,3],[28,4]],
+  [[0,4],[7,3],[11,1],[19,5],[24,6]],
+  [[0,5],[12,3],[17,1],[21,6],[26,4]],
+  [[0,3],[7,5],[14,1],[22,6],[26,4]],
+  [[0,3],[7,1],[13,5],[20,4],[25,6]],
+  [[0,3],[12,5],[16,1],[19,4],[28,6]]
+ ];
+ assert.deepEqual(life.EGYPTIAN_BOUNDS,expected);
+ for(let sign=0;sign<12;sign++){
+  for(const [start,ruler] of expected[sign]){
+   assert.equal(life.termRuler(sign*30+start+0.001),ruler, "term start "+sign+":"+start);
+   if(start>0)assert.notEqual(life.termRuler(sign*30+start-0.001),ruler,"previous term "+sign+":"+start);
+  }
+ }
+});
+
+test("house lookup handles the 360/0 zodiac wrap",()=>{
+ const hs=[350,20,50,80,110,140,170,200,230,260,290,320];
+ assert.equal(life.houseOf(5,hs),1);
+ assert.equal(life.houseOf(25,hs),2);
+ assert.equal(life.houseOf(340,hs),12);
+});
+
+test("day chart calculates Fortune and Spirit with opposite formulas",()=>{
+ const ch=chart([body("SUN",200),body("MOON",30)]);
+ const result=life.calculateLifeContext(ch,null);
+ assert.equal(result.sect,"Дневная");
+ assert.equal(result.fortune,190);
+ assert.equal(result.daimon,170);
+ assert.equal(result.fortuneHouse,7);
+ assert.equal(result.daimonHouse,6);
+});
+
+test("night chart reverses the Fortune and Spirit formulas",()=>{
+ const ch=chart([body("SUN",40),body("MOON",10)]);
+ const result=life.calculateLifeContext(ch,null);
+ assert.equal(result.sect,"Ночная");
+ assert.equal(result.fortune,30);
+ assert.equal(result.daimon,330);
+ assert.equal(result.fortuneHouse,2);
+ assert.equal(result.daimonHouse,12);
+});
+
+test("Al-Qabisi day method selects the Sun in a qualified place with a dignity ruler's aspect",()=>{
+ const ch=chart([body("SUN",200),body("MOON",30),body("JUP",80),body("VEN",10),body("MARS",300),body("SAT",250),body("MERC",20)]);
+ const ctx=life.calculateLifeContext(ch,null);
+ const h=life.calculateHyleg(ch,ctx);
+ assert.equal(h.status,"candidate");
+ assert.equal(h.method,"Al-Qabisi IV.4 (adapted to the chart's Placidus cusps)");
+ assert.equal(h.planet.k,"SUN");
+ assert.equal(h.kind,"Солнце");
+ assert.ok(h.witnesses.some(x=>x.planet.k==="JUP"&&x.dignity==="терм"&&x.aspect===120));
+});
+
+test("night method requires the Moon to be free of the Sun's beams and aspected by a ruler",()=>{
+ const ch=chart([body("SUN",40),body("MOON",10),body("VEN",70),body("MARS",200),body("JUP",150),body("SAT",250),body("MERC",300)]);
+ const ctx=life.calculateLifeContext(ch,null);
+ const h=life.calculateHyleg(ch,ctx);
+ assert.equal(ctx.sect,"Ночная");
+ assert.equal(h.status,"candidate");
+ assert.equal(h.planet.k,"MOON");
+ assert.ok(h.witnesses.some(x=>x.planet.k==="VEN"));
+});
+
+test("Alcocoden gives the Egyptian term ruler priority when it aspects the Hyleg",()=>{
+ const ch=chart([body("SUN",200),body("MOON",30),body("JUP",80),body("VEN",10),body("MARS",300),body("SAT",250),body("MERC",20)]);
+ const ctx=life.calculateLifeContext(ch,null),h=life.calculateHyleg(ch,ctx);
+ const a=life.calculateAlcocoden(ch,h,ctx);
+ assert.equal(a.status,"calculated");
+ assert.equal(a.planet.k,"JUP");
+ assert.equal(a.dignity,"терм");
+ assert.equal(a.yearClass,"minor");
+ assert.equal(a.baseYears,12);
+ assert.deepEqual(a.yearTable,{minor:12,middle:45.5,greater:79});
+});
+
+test("planetary year tables preserve the traditional lesser, middle and greater values",()=>{
+ assert.deepEqual(life.YEARS.SAT,{minor:30,middle:43.5,greater:57});
+ assert.deepEqual(life.YEARS.JUP,{minor:12,middle:45.5,greater:79});
+ assert.deepEqual(life.YEARS.MARS,{minor:15,middle:40.5,greater:66});
+ assert.deepEqual(life.YEARS.SUN,{minor:19,middle:69.5,greater:120});
+ assert.deepEqual(life.YEARS.VEN,{minor:8,middle:45,greater:82});
+ assert.deepEqual(life.YEARS.MERC,{minor:20,middle:48,greater:76});
+ assert.deepEqual(life.YEARS.MOON,{minor:25,middle:66.5,greater:108});
+});
+
+test("zodiacal directions find direct and converse Mars/Saturn conjunctions across 0 degrees",()=>{
+ const ch=chart([body("SUN",359),body("MOON",20),body("MARS",1),body("SAT",357)]);
+ const h={status:"candidate",planet:{k:"SUN",lon:359}};
+ const result=life.calculateZodiacalAnaretaDirections(ch,h,10);
+ assert.equal(result.status,"calculated");
+ assert.deepEqual(result.contacts.map(x=>[x.planet.k,x.direction,x.age]),[
+  ["MARS","прямая",2],["SAT","обратная",2]
+ ]);
+ assert.match(result.method,/не является первичной дирекцией/);
+});
+
+test("invalid or incomplete chart inputs fail safely",()=>{
+ assert.equal(life.calculateLifeContext(null,null),null);
+ assert.equal(life.calculateHyleg({},null).status,"none");
+ assert.equal(life.calculateAlcocoden({},null,null).status,"none");
+ assert.equal(life.calculateZodiacalAnaretaDirections({},null).status,"none");
+});
