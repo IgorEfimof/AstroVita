@@ -2179,7 +2179,7 @@ function run(){
  if(title==='Натальная карта'){
   const narrative=natalNarrative(ch);
   h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
-  h+='<div class="shp">'+clientNarrativeHtml(lunar)+'</div>';
+
  }
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
@@ -2209,6 +2209,7 @@ function run(){
   const narrative=transitNarrative(ch,ov);
   const lunar=lunarTransitNarrative(ch);
   h+='<hr><b>Период на выбранную дату · текстовое описание транзитов</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
+  h+='<div class="shp">'+clientNarrativeHtml(lunar)+'</div>';
  }result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
 
  /* 🗂 Синастрия вывод */
