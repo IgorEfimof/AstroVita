@@ -194,7 +194,7 @@
   if(["SUN","MOON"].includes(point.k)){
    const own=chart.pos.find(p=>p.k===point.k),ownDignity=essentialDignityScore(own,day);
    if(ownDignity>=4){
-    const house=houseOf(own.lon,chart.houses),assessment=yearAssessment(chart,own,house,day,getOrb),years=YEARS[own.k];
+    const house=hylegHouseOf(own.lon,chart.houses),assessment=yearAssessment(chart,own,house,day,getOrb),years=YEARS[own.k];
     return{status:"calculated",planet:own,dignity:"собственное достоинство",rank:ownDignity,aspect:null,house,selfRuler:true,
      ...assessment,baseYears:years[assessment.yearClass],yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
      candidates:[],method:"Светило-Хилег одновременно имеет обитель или экзальтацию в собственном градусе."};
@@ -205,7 +205,7 @@
    if(!body||body.k===point.k)continue;
    const aspect=aspectBetween(point,body,getOrb);
    if(!aspect)continue;
-   const house=houseOf(body.lon,chart.houses);
+   const house=hylegHouseOf(body.lon,chart.houses);
    candidates.push({planet:body,dignity:r.kind,rank:r.rank,term:!!r.term,aspect,house});
   }
   // Dorotheus gives preference to the bound lord; otherwise use the strongest
