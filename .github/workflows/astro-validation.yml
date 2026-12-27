@@ -29,6 +29,8 @@ on:
       - "tests/**"
       - ".github/workflows/astro-validation.yml"
 
+  workflow_dispatch:
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -57,9 +59,9 @@ jobs:
             const html = fs.readFileSync("app.html", "utf8");
             const scripts = [];
             let cursor = 0;
-            const tags = html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi);
+            const tags = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
             for (const match of tags) {
-              if (/\\bsrc\\s*=/.test(match[1])) continue;
+              if (/\bsrc\s*=/.test(match[1])) continue;
               scripts.push(match[2]);
             }
             if (!scripts.length) throw new Error("No inline script found");
