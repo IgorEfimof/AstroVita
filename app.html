@@ -882,16 +882,18 @@ function transitNarrative(natal,transit){
   const key=[eventHouse,x.b.k,x.a.k,x.asp.deg,Math.round(event.jd)].join(':');
   if(!unique.has(key))unique.set(key,{...event,eventHouse,transitRulers,natalRulers});
  });
- const rows=[...unique.values()].slice(0,5).map(({x,resource,jd,alreadyExact,eventHouse,transitRulers,natalRulers})=>{
+ const seenAreas=new Set();
+ const rows=[...unique.values()].filter(event=>{
+  if(seenAreas.has(event.eventHouse))return false;
+  seenAreas.add(event.eventHouse);
+  return true;
+ }).slice(0,3).map(({x,eventHouse,transitRulers,natalRulers})=>{
   const where=clientHouseSituation(eventHouse);
   const involved=[...new Set([...transitRulers,...natalRulers])];
   const what=involved.map(h=>clientHouseTheme(h));
-  const aspect=x.asp.deg===0?'соединение':x.asp.deg===60?'секстиль':x.asp.deg===90?'квадрат':x.asp.deg===120?'тригон':'оппозиция';
-  const action=x.asp.deg===90?'может потребоваться разрешить противоречие':x.asp.deg===180?'может встать вопрос согласования интересов':x.asp.deg===60?'может открыться возможность договориться':x.asp.deg===120?'может появиться поддержка или облегчение': 'могут объединиться несколько связанных вопросов';
-  const focus=what.length?what.join(', '):'вопросы, связанные с этой сферой';
-  const date=alreadyExact?'Точная фаза приходится на выбранную дату.':'Наиболее вероятная дата точного контакта: '+localTimeAtJD(jd,zone).date+'.';
-  const resourceText=resource?' Это затрагивает одну из сильных сторон натальной карты — на неё можно опереться.':'';
-  return 'В сфере '+where+' '+action+' по поводу: '+focus+'. '+date+' Астрологическая связь — '+aspect+'.'+resourceText;
+  const action=x.asp.deg===90?'возможны препятствия или спор':x.asp.deg===180?'может возникнуть конфликт интересов, который потребует согласования':x.asp.deg===60?'может появиться возможность решить вопрос через договорённость':x.asp.deg===120?'возможна поддержка или благоприятное развитие':'может активизироваться новый связанный вопрос';
+  const focus=what.length?what.join(', '):'вопросы этой сферы';
+  return 'ГДЕ: '+where+'. ЧТО: '+action+' — '+focus+'.';
  });
  if(!rows.length)return[
   'ПРОГНОЗ НА БЛИЖАЙШИЕ МЕСЯЦЫ',
