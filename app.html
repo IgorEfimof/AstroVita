@@ -784,9 +784,9 @@ function clientPracticalStep(h){
 }
 function clientManagedAreasText(k,chart){
  const houses=clientRuledHouses(k,chart);
- const areas=houses.map(h=>clientHouseSituation(h));
- if(!areas.length)return'связанные с участием этого человека вопросы';
- return areas.length===1?areas[0]:areas.slice(0,-1).join(', а также ')+ ' и '+areas[areas.length-1];
+ const areas=[...new Set(houses.map(h=>clientHouseTheme(h)))];
+ if(!areas.length)return'важными жизненными вопросами';
+ return areas.length===1?'сферой '+areas[0]:'сферами '+areas.slice(0,-1).join(', ')+' и '+areas[areas.length-1];
 }
 function clientTransitSignCharacter(sign){
  return [
@@ -819,8 +819,8 @@ function clientTransitStory(items,natal){
  const transitAreas=clientManagedAreasText(x.b.k,natal);
  const natalAreas=clientManagedAreasText(x.a.k,natal);
  const signCharacter=clientTransitSignCharacter(clientSign(x.b.lon));
- const place=clientHouseSituation(eventHouse);
- return 'Вопрос касается '+place+'. В нём участвуют стороны, связанные с '+transitAreas+' и '+natalAreas+'. '+clientTransitAspectAction(x.asp.deg)+' Характер обстоятельств — '+signCharacter+'.';
+ const place=clientHouseDetails(eventHouse);
+ return 'Вопрос затрагивает '+place+'. В нём участвуют стороны, связанные с '+transitAreas+' и '+natalAreas+'. '+clientTransitAspectAction(x.asp.deg)+' Характер обстоятельств — '+signCharacter+'.';
 }
 function clientNarrativeHtml(lines){
  const headings=[
