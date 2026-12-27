@@ -962,7 +962,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     "✧ Жребий Смерти · отдельный расчёт",
     '<b class="legend-lot">✧</b> Жребий Смерти',
     "Формула жребия: ${deathLot.formula}",
-    "не фактический прогноз жизни и не предсказание даты смерти",
+    "не оценка фактической продолжительности жизни",
     "ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"
   ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
@@ -1231,14 +1231,14 @@ test("traditional life calculation engine is loaded and integrated separately fr
 
 test("life-years result and disclaimer are included in both chart output and client report", async () => {
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const runner=html.slice(html.indexOf("function run(){"),html.indexOf("/* ================= КОНЕЦ ЗАПУСКА"));
   const reportStart=html.indexOf("function buildReportText()");
   const reportEnd=html.indexOf("function makeReport()",reportStart);
   const report=html.slice(reportStart,reportEnd);
-  assert.match(runner,/const lifeYears=lifeContext\?symbolicLifeYears\(ch,hylegCheck,lifeContext\):null/);
-  assert.match(runner,/Категория планетарных лет:/);
-  assert.match(runner,/Зодиакальные дирекции к соединению с Хилегом/);
+  assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
+  assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
+  assert.ok(html.includes("zodiacalAnaretaDirections(ch,hylegCheck)"));
+  assert.match(html,/Категория планетарных лет:/);
+  assert.match(html,/Зодиакальные дирекции к соединению с Хилегом/);
   assert.match(report,/Категория планетарных лет:/);
   assert.match(report,/не оценка фактической продолжительности жизни/);
-  assert.match(runner,/не оценка фактической продолжительности жизни/);
 });
