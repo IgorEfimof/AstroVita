@@ -1056,8 +1056,10 @@ function traditionalLifeContext(ch){
  const day=houseOf(sun.lon,ch.houses)>=7;
  const fortune=norm(ch.ASC+(day?moon.lon-sun.lon:sun.lon-moon.lon));
  const syzygy=previousSyzygy(ch.jd);
+ const daimon=norm(ch.ASC+(day?sun.lon-moon.lon:moon.lon-sun.lon));
  return{sect:day?'Дневная':'Ночная',sectLight:day?'Солнце':'Луна',
-  fortune,fortuneHouse:houseOf(fortune,ch.houses),syzygy};
+  fortune,fortuneHouse:houseOf(fortune,ch.houses),
+  daimon,daimonHouse:houseOf(daimon,ch.houses),syzygy};
 }
 
 const EXALTATION_RULER=[2,0,null,5,null,1,null,6,null,4,null,3];
@@ -1922,23 +1924,29 @@ function buildReportText(){
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
+ if(lifeContext){
+  const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
+  L.push('','✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА');
+  L.push(`Секта карты: ${lifeContext.sect} · светило секты: ${lifeContext.sectLight}.`);
+  L.push(`Жребий Фортуны: ${fmt(lifeContext.fortune)} · ${SIGNS[fs]} ${SNAME[fs]} · ${lifeContext.fortuneHouse} дом.`);
+  L.push(`Формула: ASC + ${lifeContext.sect==='Дневная'?'Луна − Солнце':'Солнце − Луна'}.`);
+  L.push(`Жребий Духа: ${fmt(lifeContext.daimon)} · ${SIGNS[ds]} ${SNAME[ds]} · ${lifeContext.daimonHouse} дом.`);
+  L.push(`Формула: ASC + ${lifeContext.sect==='Дневная'?'Солнце − Луна':'Луна − Солнце'}.`);
+  if(lifeContext.syzygy)L.push(`Предшествующая сизигия: ${lifeContext.syzygy.type} · ${fmt(lifeContext.syzygy.longitude)}.`);
+  L.push(hylegCheck?.status==='candidate'? `Хилег: ${hylegCheck.planet.n} · ${fmt(hylegCheck.planet.lon)} · ${hylegCheck.kind}.`:'Хилег: подходящий кандидат не найден по выбранному алгоритму.');
+  if(lifeYears?.status==='calculated'){
+   const yearName=lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые';
+   L.push(`Алькокоден: ${lifeYears.planet.n} · ${fmt(lifeYears.planet.lon)} · ${lifeYears.house} дом.`);
+   L.push(`Табличная категория планетарных лет: ${yearName} · ${lifeYears.years} (историческое расчётное значение).`);
+  }else L.push('Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата.'));
+  L.push('Расчётные показатели традиционной астрологии; табличные годы не являются оценкой фактической продолжительности жизни.');
+ }
  const deathLot=lotOfDeath(ch);
  if(deathLot){
   const sign=Math.floor(norm(deathLot.lon)/30);
-  L.push('');
-  L.push('✧ ЖРЕБИЙ СМЕРТИ · СИМВОЛИЧЕСКИЕ ГОДЫ ЖИЗНИ');
+  L.push('','✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ');
   L.push(`Положение: ${fmt(deathLot.lon)} · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом`);
   L.push(`Формула: ${deathLot.formula}`);
-  L.push(hylegCheck?.status==='candidate'
-   ?`Предварительный хилег: ${hylegCheck.planet.n} · ${fmt(hylegCheck.planet.lon)} (${hylegCheck.kind}).`
-   :'Хилег: подходящий кандидат не найден.');
-  if(lifeYears?.status==='calculated'){
-   const yearName=lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые';
-   L.push(`Алькокоден: ${lifeYears.planet.n} · ${lifeYears.house} дом.`);
-   L.push(`Символический результат: ${lifeYears.years} лет · ${yearName} годы.`);
-  }else L.push('Символические годы не рассчитаны: '+(lifeYears?.reason||'не удалось определить хилег или алькокоден.'));
-  L.push('Малые годы соответствуют ослабленному, средние — промежуточному, большие — сильному состоянию алькокодена.');
-  L.push('Историческая астрологическая символика, не фактический прогноз продолжительности жизни и не предсказание даты смерти. Выбор хилега предварительный.');
  }
  if(ov){L.push('');L.push(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты:');
   ov.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)}`));}
@@ -2183,16 +2191,27 @@ function run(){
  }
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
- const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null; const deathLot=lotOfDeath(ch);
+ const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
+ if(lifeContext){
+  const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
+  h+=`<hr><b>✧ Традиционные расчёты жизненного потенциала</b><div class="shp">
+   Секта карты: <b>${lifeContext.sect}</b> · светило секты: ${lifeContext.sectLight}.<br>
+   Жребий Фортуны: <b>${fmt(lifeContext.fortune)}</b> · ${SIGNS[fs]} ${SNAME[fs]} · ${lifeContext.fortuneHouse} дом.<br>
+   Формула: ASC + ${lifeContext.sect==='Дневная'?'Луна − Солнце':'Солнце − Луна'}.<br>
+   Жребий Духа: <b>${fmt(lifeContext.daimon)}</b> · ${SIGNS[ds]} ${SNAME[ds]} · ${lifeContext.daimonHouse} дом.<br>
+   Формула: ASC + ${lifeContext.sect==='Дневная'?'Солнце − Луна':'Луна − Солнце'}.<br>
+   ${lifeContext.syzygy?'Предшествующая сизигия: '+lifeContext.syzygy.type+' · '+fmt(lifeContext.syzygy.longitude)+'.<br>':''}
+   ${hylegCheck?.status==='candidate'?'Хилег: <b>'+hylegCheck.planet.n+'</b> · '+fmt(hylegCheck.planet.lon)+' · '+hylegCheck.kind+'.':'Хилег: подходящий кандидат не найден по выбранному алгоритму.'}<br>
+   ${lifeYears?.status==='calculated'?'Алькокоден: <b>'+lifeYears.planet.n+'</b> · '+fmt(lifeYears.planet.lon)+' · '+lifeYears.house+' дом.<br>Табличная категория планетарных лет: '+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+' · <b>'+lifeYears.years+'</b> (историческое расчётное значение).':'Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата')+'.'}<br>
+   <small>Исторические расчётные показатели. Табличные годы не являются оценкой фактической продолжительности жизни.</small>
+  </div>`;
+ }
+ const deathLot=lotOfDeath(ch);
  if(deathLot){
   const sign=Math.floor(norm(deathLot.lon)/30);
-  const yearLabel=lifeYears?.yearClass==='greater'?'большие':lifeYears?.yearClass==='middle'?'средние':'малые';
-  h+=`<hr><b>✧ Жребий Смерти · символические годы жизни</b><div class="shp">
+  h+=`<hr><b>✧ Жребий Смерти · отдельный расчёт</b><div class="shp">
    <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
-   Формула жребия: ${deathLot.formula}.<br>
-   ${hylegCheck?.status==='candidate'?'Хилег: '+hylegCheck.planet.n+' · '+fmt(hylegCheck.planet.lon)+' ('+hylegCheck.kind+', предварительно).':'Хилег: подходящий кандидат не найден.'}<br>
-   ${lifeYears?.status==='calculated'?'Алькокоден: '+lifeYears.planet.n+' · '+lifeYears.house+' дом. Символический результат: <b>'+lifeYears.years+' лет</b> — '+yearLabel+' годы.':'Символические годы не рассчитаны: '+(lifeYears?.reason||'не удалось определить хилег или алькокоден')+'.'}<br>
-   <small>Малые годы соответствуют ослабленному, средние — промежуточному, большие — сильному состоянию алькокодена. Это историческая астрологическая символика, а не фактический прогноз жизни и не предсказание даты смерти. Методика выбора хилега предварительная.</small>
+   Формула жребия: ${deathLot.formula}.
   </div>`;
  }
 
