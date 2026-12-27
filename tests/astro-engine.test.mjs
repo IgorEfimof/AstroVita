@@ -1025,7 +1025,7 @@ test("forecast text report includes Lot of Death and supports lunar-node event t
   const end=html.indexOf("function makeReport()",start);
   assert.ok(start>=0 && end>start,"forecast report builder must exist");
   const report=html.slice(start,end);
-  assert.ok(report.includes("L.push('✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ')"));
+  assert.ok(report.includes("L.push('','✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ')"));
   assert.ok(report.includes("L.push(`Формула: ${deathLot.formula}`)"));
   assert.ok(report.includes("ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]"));
   assert.ok(!report.includes("h+="),"report builder must not append HTML to an unrelated variable");
