@@ -812,63 +812,64 @@ function clientTransitAspectAction(deg){
  if(deg===180)return'Стороны оказываются по разные стороны вопроса.';
  return'Характер взаимодействия сторон нельзя уточнить.';
 }
-function clientTransitStory(items,natal){
- const eventHouse=clientHouse(items[0].b,natal);
- const place=clientHouseDetails(eventHouse);
- const unique=new Map();
- items.forEach(x=>{
-  const first=clientManagedAreas(x.b.k,natal);
-  const second=clientManagedAreas(x.a.k,natal);
-  // Без управляемых домов нельзя приписывать планете выдуманную роль.
-  if(!first.length||!second.length)return;
-  const key=[x.b.k,x.a.k,x.asp.deg].join(':');
-  if(!unique.has(key))unique.set(key,{x,first,second});
- });
- const links=[...unique.values()].sort((a,b)=>Number(a.x.orb)-Number(b.x.orb));
- if(!links.length)return'Для этой связи управляемые жизненные сферы участников не определились; конкретное описание не составлено.';
- const descriptions=links.slice(0,3).map(({x,first,second})=>{
-  const sign=clientTransitSignCharacter(clientSign(x.b.lon));
-  return 'Участник, связанный с '+first.map(v=>'«'+v+'»').join(', ')+', взаимодействует с участником, связанным с '+second.map(v=>'«'+v+'»').join(', ')+'. '+clientTransitAspectAction(x.asp.deg)+' Обстоятельства развиваются '+sign+'.';
- });
- return 'Событие относится к сфере '+place+'. '+descriptions.join(' ');
+function clientTransitPhaseLabel(motion){
+ if(motion==='separating')return'связь ослабевает';
+ if(motion==='exact')return'связь проявлена сейчас';
+ if(motion==='applying')return'связь усиливается';
+ return'динамика связи не определена';
 }
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
- const found=aspectsOf(natal,transit).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb));
- const out=[];
- if(!found.length){out.push('На выбранную дату нет достаточно точных связей, чтобы описать конкретные события.');return out;}
- const buckets=[
-  {key:'separating',title:'ЧТО УЖЕ ОСЛАБЕВАЕТ'},
-  {key:'exact',title:'ЧТО ПРОИСХОДИТ СЕЙЧАС'},
-  {key:'applying',title:'ЧТО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН'}
- ];
- buckets.forEach(bucket=>{
-  const items=found.filter(x=>x.motion===bucket.key);
-  if(!items.length)return;
-  const groups=new Map();
-  items.forEach(x=>{
-   const h=clientHouse(x.b,natal);
-   if(!groups.has(h))groups.set(h,[]);
-   groups.get(h).push(x);
-  });
-  const ordered=[...groups.entries()].sort((a,b)=>Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))));
-  if(!ordered.length)return;
-  out.push(bucket.title);
-  ordered.slice(0,4).forEach(([,group])=>out.push(clientTransitStory(group,natal)));
+ const found=aspectsOf(natal,transit)
+  .filter(x=>classical.has(x.a.k)&&classical.has(x.b.k))
+  .sort((a,b)=>Number(a.orb)-Number(b.orb));
+ if(!found.length)return['На выбранную дату нет достаточно точных связей, чтобы выделить основные события.'];
+
+ // Одна и та же пара планет и аспект учитываются только один раз,
+ // независимо от того, в какую фазу они попали в разных расчётах.
+ const uniqueAspects=new Map();
+ found.forEach(x=>{
+  const key=[x.b.k,x.a.k,x.asp.deg].join(':');
+  if(!uniqueAspects.has(key))uniqueAspects.set(key,x);
  });
- const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion));
- if(uncertain.length){
-  const groups=new Map();
-  uncertain.forEach(x=>{
-   const h=clientHouse(x.b,natal);
-   if(!groups.has(h))groups.set(h,[]);
-   groups.get(h).push(x);
-  });
-  if(groups.size){
-   out.push('СВЯЗИ С НЕОПРЕДЕЛЁННОЙ ДИНАМИКОЙ');
-   [...groups.entries()].slice(0,4).forEach(([,group])=>out.push(clientTransitStory(group,natal)));
+ const ranked=[...uniqueAspects.values()].sort((a,b)=>Number(a.orb)-Number(b.orb)).slice(0,6);
+ const byPlace=new Map();
+ ranked.forEach(x=>{
+  const house=clientHouse(x.b,natal);
+  const first=clientManagedAreas(x.b.k,natal);
+  const second=clientManagedAreas(x.a.k,natal);
+  // Если управители не определились, не выводим пустую строку вместо содержания.
+  if(!first.length||!second.length)return;
+  const place=clientHouseDetails(house);
+  const pair=[first.join('|'),second.join('|')].sort().join('::');
+  const key=pair+'::'+x.asp.deg;
+  if(!byPlace.has(house))byPlace.set(house,{place,links:new Map(),signs:new Set()});
+  const group=byPlace.get(house);
+  if(!group.links.has(key)){
+   group.links.set(key,{
+    first,second,deg:x.asp.deg,
+    phase:clientTransitPhaseLabel(x.motion),
+    orb:Number(x.orb)
+   });
   }
- }
+  group.signs.add(clientTransitSignCharacter(clientSign(x.b.lon)));
+ });
+ if(!byPlace.size)return['На выбранную дату есть аспекты, но для них не удалось надёжно определить управляемые жизненные сферы. Поэтому конкретные события не перечисляются.'];
+
+ const out=['ГЛАВНОЕ НА ВЫБРАННУЮ ДАТУ'];
+ const groups=[...byPlace.values()].sort((a,b)=>
+  Math.min(...[...a.links.values()].map(x=>x.orb))-Math.min(...[...b.links.values()].map(x=>x.orb))
+ );
+ groups.forEach(group=>{
+  const links=[...group.links.values()].sort((a,b)=>a.orb-b.orb);
+  const details=links.slice(0,3).map(link=>{
+   const areasA=link.first.map(v=>'«'+v+'»').join(', ');
+   const areasB=link.second.map(v=>'«'+v+'»').join(', ');
+   return areasA+' и '+areasB+': '+clientTransitAspectAction(link.deg)+' Сейчас '+link.phase+'.';
+  });
+  const sign=[...group.signs][0];
+  out.push('Основная сфера событий — '+group.place+'. В ней связаны темы '+details.join(' ')+(sign?' Общий характер обстоятельств: '+sign+'.':''));
+ });
  return out;
 }
 function clientNarrativeHtml(lines){
