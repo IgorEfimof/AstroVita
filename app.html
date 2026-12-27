@@ -902,7 +902,7 @@ function clientNatalStrength(ch){
  const day=life?life.sect==='Дневная':true;
  const ascSign=clientSign(ch.ASC);
  const ascRuler=PLANETS[MOD_SIGN_RULER[ascSign]];
- const natalAspects=aspectsOf(ch);
+ const natalAspects=aspectsOf(ch).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k));
  const ranked=planets.map(p=>{
   const house=clientHouse(p,ch);
   const dignity=essentialDignityScore(p,day);
