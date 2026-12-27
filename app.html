@@ -785,8 +785,8 @@ function clientTransitStory(items,natal){
   'Пока нельзя уверенно определить, усиливается влияние этих обстоятельств или ослабевает.';
  const step=clientPracticalStep(baseHouse);
  const planets=[...new Set(contexts.map(v=>CLIENT_PLANET_NAMES[v.x.b.k]).filter(Boolean))];
- return 'В центре внимания оказываются '+movingArea+'. Здесь могут потребоваться такие действия: '+clientJoinAreas(actionList)+'. '+
-  'Одновременно затрагиваются '+baseArea+'. В этой сфере особенно важны '+clientJoinAreas(subjects)+'. '+
+ return 'В центре внимания оказываются вопросы, связанные с '+movingArea+'. Здесь могут потребоваться такие действия: '+clientJoinAreas(actionList)+'. '+
+  'Одновременно это затрагивает вопросы '+baseArea+'. В этой сфере особое значение приобретают '+clientJoinAreas(subjects)+'. '+
   meanings.map(m=>m.charAt(0).toUpperCase()+m.slice(1)+'.').join(' ')+
   (styles.length?' Действовать лучше '+clientJoinAreas(styles)+'.':'')+' '+phase+
   ' Практический шаг: '+step+'.';
