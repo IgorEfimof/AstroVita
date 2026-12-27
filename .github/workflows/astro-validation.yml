@@ -5,8 +5,10 @@ on:
     branches:
       - main
       - feature/astro-engine-accuracy
+      - audit/quality-improvements
     paths:
       - "index.html"
+      - "app.html"
       - "astro-engine/**"
       - "vendor/**"
       - "tests/**"
@@ -22,6 +24,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "app.html"
       - "astro-engine/**"
       - "tests/**"
       - ".github/workflows/astro-validation.yml"
@@ -51,17 +54,13 @@ jobs:
           node --input-type=module -e '
             import fs from "node:fs";
             import { spawnSync } from "node:child_process";
-            const html = fs.readFileSync("index.html", "utf8");
+            const html = fs.readFileSync("app.html", "utf8");
             const scripts = [];
             let cursor = 0;
-            while (true) {
-              const start = html.indexOf("<script", cursor);
-              if (start < 0) break;
-              const open = html.indexOf(">", start);
-              const end = html.indexOf("</script>", open + 1);
-              if (open < 0 || end < 0) throw new Error("Malformed script tag");
-              scripts.push(html.slice(open + 1, end));
-              cursor = end + 9;
+            const tags = html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi);
+            for (const match of tags) {
+              if (/\\bsrc\\s*=/.test(match[1])) continue;
+              scripts.push(match[2]);
             }
             if (!scripts.length) throw new Error("No inline script found");
             for (const [i, code] of scripts.entries()) {
