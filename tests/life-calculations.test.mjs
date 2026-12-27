@@ -37,6 +37,13 @@ test("house lookup handles the 360/0 zodiac wrap",()=>{
  assert.equal(life.houseOf(340,hs),12);
 });
 
+test("Hyleg house assignment includes the five-degree pre-cusp allowance",()=>{
+ const hs=[0,30,60,90,120,150,180,210,240,270,300,330];
+ assert.equal(life.hylegHouseOf(356,hs),1);
+ assert.equal(life.hylegHouseOf(25,hs),2);
+ assert.equal(life.hylegHouseOf(340,hs),1);
+});
+
 test("day chart calculates Fortune and Spirit with opposite formulas",()=>{
  const ch=chart([body("SUN",200),body("MOON",30)]);
  const result=life.calculateLifeContext(ch,null);
