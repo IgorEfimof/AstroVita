@@ -196,7 +196,7 @@
    if(ownDignity>=4){
     const house=hylegHouseOf(own.lon,chart.houses),assessment=yearAssessment(chart,own,house,day,getOrb),years=YEARS[own.k];
     return{status:"calculated",planet:own,dignity:"собственное достоинство",rank:ownDignity,aspect:null,house,selfRuler:true,
-     ...assessment,baseYears:years[assessment.yearClass],yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
+     ...assessment,dignity:"собственное достоинство",dignityScore:assessment.dignity,baseYears:years[assessment.yearClass],yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
      candidates:[],method:"Светило-Хилег одновременно имеет обитель или экзальтацию в собственном градусе."};
    }
   }
@@ -215,7 +215,7 @@
   if(!chosen)return{status:"none",reason:"Нет управителя достоинства, который аспектирует Хилег." ,candidates};
   const assessment=yearAssessment(chart,chosen.planet,chosen.house,day,getOrb);
   const years=YEARS[chosen.planet.k];
-  return{status:"calculated",...chosen,...assessment,baseYears:years[assessment.yearClass],
+  return{status:"calculated",...chosen,...assessment,dignity:chosen.dignity,dignityScore:assessment.dignity,baseYears:years[assessment.yearClass],
    yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
    candidates,method:"Термовый управитель имеет приоритет; далее — сильнейшее достоинство в градусе Хилега, при равенстве — точнейший аспект. Класс лет оценивается по достоинству, дому, директности, солнечному состоянию и поражению Марсом/Сатурном."};
  }
