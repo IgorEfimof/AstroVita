@@ -541,6 +541,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
+<script src="./astro-engine/life-calculations.js"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1051,181 +1052,21 @@ function previousSyzygy(jd){
  return null;
 }
 function traditionalLifeContext(ch){
- const sun=ch.pos.find(p=>p.k==='SUN'),moon=ch.pos.find(p=>p.k==='MOON');
- if(!sun||!moon)return null;
- const day=houseOf(sun.lon,ch.houses)>=7;
- const fortune=norm(ch.ASC+(day?moon.lon-sun.lon:sun.lon-moon.lon));
- const syzygy=previousSyzygy(ch.jd);
- return{sect:day?'Дневная':'Ночная',sectLight:day?'Солнце':'Луна',
-  fortune,fortuneHouse:houseOf(fortune,ch.houses),syzygy};
+ return window.AstroLifeCalculations.calculateLifeContext(ch,previousSyzygy(ch.jd));
 }
 
-const EXALTATION_RULER=[2,0,null,5,null,1,null,6,null,4,null,3];
-// Египетские термы по аль-Кабиси: пять неравных участков в каждом знаке.
-// Границы заданы в градусах внутри знака; последний участок заканчивается на 30°.
-const EGYPTIAN_BOUNDS=[
- [[0,5],[6,3],[12,1],[21,4],[25,6]],
- [[0,3],[8,1],[14,5],[22,6],[27,4]],
- [[0,1],[6,5],[12,3],[17,4],[24,6]],
- [[0,1],[7,3],[13,5],[19,4],[26,6]],
- [[0,5],[6,3],[11,4],[18,1],[24,6]],
- [[0,1],[7,3],[17,5],[21,4],[28,6]],
- [[0,6],[6,3],[14,5],[21,4],[28,6]],
- [[0,4],[7,3],[11,1],[19,5],[24,6]],
- [[0,5],[12,1],[17,4],[21,6],[26,3]],
- [[0,1],[7,5],[14,3],[22,6],[26,4]],
- [[0,1],[7,3],[13,5],[20,4],[25,6]],
- [[0,3],[12,5],[16,1],[19,4],[28,6]]
-];
-// Халдейские лица (декады) из таблицы аль-Кабиси.
-const CHALDEAN_FACES=[
- [4,2,3],[1,0,6],[5,4,2],[3,1,0],[6,5,4],[2,3,1],
- [0,6,5],[4,2,3],[1,0,6],[5,4,2],[3,1,0],[6,5,4]
-];
-const TRIPLICITY_RULERS={fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]};
-function egyptianTermRuler(lon){
- const sign=Math.floor(norm(lon)/30),degree=norm(lon)%30,terms=EGYPTIAN_BOUNDS[sign];
- let ruler=terms[0][1];
- for(const [start,planet] of terms){if(degree>=start)ruler=planet;else break;}
- return ruler;
-}
-function chaldeanFaceRuler(lon){
- const sign=Math.floor(norm(lon)/30),face=Math.min(2,Math.floor((norm(lon)%30)/10));
- return CHALDEAN_FACES[sign][face];
-}
-function dignityRulersAt(lon,day){
- const sign=Math.floor(norm(lon)/30),element=SIGN_ELEMENTS[sign],ids=[MOD_SIGN_RULER[sign]];
- // Порядок приоритета Машаллы: обитель, терм, экзальтация, триплицитет, лицо.
- ids.push(egyptianTermRuler(lon));
- const ex=EXALTATION_RULER[sign];if(Number.isInteger(ex))ids.push(ex);
- const trip=TRIPLICITY_RULERS[element];if(trip)ids.push(trip[day?0:1]);
- ids.push(chaldeanFaceRuler(lon));
- return [...new Set(ids)];
-}
-function hylegAspect(p,q){
- const d=Math.abs(signedAngle(p.lon-q.lon));
- const valid=DEF_ASPECTS.map(aspect=>({
-  aspect,orb:Math.abs(d-aspect.deg),limit:orbFor(p.k,q.k,aspect.deg)
- })).filter(x=>x.orb<=x.limit).sort((a,b)=>a.orb-b.orb);
- const best=valid[0];
- return best?{planet:q,aspect:best.aspect,orb:best.orb,limit:best.limit}:null;
-}
-
-const PLANETARY_YEARS={
- MOON:{minor:25,middle:66.5,greater:108},
- MERC:{minor:20,middle:48,greater:76},
- SUN:{minor:19,middle:69.5,greater:120},
- VEN:{minor:8,middle:45,greater:82},
- MARS:{minor:15,middle:40.5,greater:66},
- JUP:{minor:12,middle:45.5,greater:79},
- SAT:{minor:30,middle:43.5,greater:57}
-};
-function essentialDignityScore(planet,day){
- const lon=norm(planet.lon),sign=Math.floor(lon/30),idx=PLANETS.findIndex(x=>x.k===planet.k);
- if(idx<0)return 0;
- if(MOD_SIGN_RULER[sign]===idx)return 5;
- if(EXALTATION_RULER[sign]===idx)return 4;
- const trip=TRIPLICITY_RULERS[SIGN_ELEMENTS[sign]];
- if(trip&&trip[day?0:1]===idx)return 3;
- if(egyptianTermRuler(lon)===idx)return 2;
- if(chaldeanFaceRuler(lon)===idx)return 1;
- return 0;
-}
-function alcocodenYearAssessment(ch,planet,house,day){
- const angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house);
- const cadent=[3,6,9,12].includes(house);
- const dignity=essentialDignityScore(planet,day);
- const sun=ch.pos.find(p=>p.k==='SUN');
- const solarDistance=sun&&planet.k!=='SUN'?Math.abs(signedAngle(planet.lon-sun.lon)):180;
- const combust=planet.k!=='SUN'&&solarDistance<=8.5;
- const maleficAspects=ch.pos.filter(p=>['MARS','SAT'].includes(p.k)&&p.k!==planet.k)
-  .map(p=>hylegAspect(planet,p)).filter(x=>x&&[0,90,180].includes(x.aspect.deg));
- const afflicted=maleficAspects.length>0;
- const direct=!planet.rx;
- let yearClass='minor';
- if((angular||dignity>=3)&&direct&&!combust&&!afflicted)yearClass='greater';
- else if(angular||(succedent&&!afflicted&&!combust)||(cadent&&dignity>0&&!afflicted&&!combust))yearClass='middle';
- return{yearClass,dignity,angular,succedent,cadent,direct,combust,solarDistance,
-  maleficAspects:maleficAspects.map(x=>({planet:x.planet,aspect:x.aspect,orb:x.orb}))};
-}
-function alcocodenFor(ch,hyleg,life){
- if(!hyleg||hyleg.status!=='candidate'||!life)return null;
- const hp=hyleg.planet,day=life.sect==='Дневная';
- const hSign=Math.floor(norm(hp.lon)/30);
- const hpIndex=PLANETS.findIndex(x=>x.k===hp.k);
- // В оговорённом варианте Машаллы светило в собственной обители
- // или экзальтации может быть одновременно хилегом и алькокоденом.
- if((hp.k==='SUN'||hp.k==='MOON')&&
-   (MOD_SIGN_RULER[hSign]===hpIndex||EXALTATION_RULER[hSign]===hpIndex)){
-  const house=houseOf(hp.lon,ch.houses),assessment=alcocodenYearAssessment(ch,hp,house,day);
-  return{status:'calculated',planet:hp,kind:'Хилег одновременно является алькокоденом',
-   aspect:null,house,score:100,...assessment,baseYears:PLANETARY_YEARS[hp.k][assessment.yearClass],
-   candidates:[]};
- }
- const rulers=dignityRulersAt(hp.lon,day),candidates=[];
- for(const idx of rulers){
-  const planet=ch.pos.find(p=>p.k===PLANETS[idx].k);
-  if(!planet||planet.k===hp.k)continue;
-  const aspect=hylegAspect(hp,planet);
-  if(!aspect)continue;
-  const house=houseOf(planet.lon,ch.houses);
-  const angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house);
-  const dignity=essentialDignityScore(planet,day);
-  const score=dignity*4+(angular?12:succedent?6:0)+(planet.rx?-2:1)
-    +(aspect.aspect.deg===0?0:1)+Math.max(0,8-aspect.orb);
-  candidates.push({planet,aspect,house,dignity,score});
- }
- if(!candidates.length)return{status:'none',reason:'Нет управителя достоинства, который аспектирует хилег.'};
- candidates.sort((a,b)=>b.score-a.score||a.aspect.orb-b.aspect.orb);
- const best=candidates[0],years=PLANETARY_YEARS[best.planet.k];
- const assessment=alcocodenYearAssessment(ch,best.planet,best.house,day);
- return{status:'calculated',...best,...assessment,baseYears:years[assessment.yearClass],
-  candidates:candidates.map(x=>({planet:x.planet,aspect:x.aspect,house:x.house,score:x.score}))};
-}
+const LifeEngine=window.AstroLifeCalculations;
+function dignityRulersAt(lon,day){return LifeEngine.dignityRulers(lon,day);}
+function egyptianTermRuler(lon){return LifeEngine.termRuler(lon);}
+function chaldeanFaceRuler(lon){return LifeEngine.faceRuler(lon);}
+function essentialDignityScore(planet,day){return LifeEngine.essentialDignityScore?LifeEngine.essentialDignityScore(planet,day):0;}
+function preliminaryHyleg(ch,life){return LifeEngine.calculateHyleg(ch,life,orbFor);}
+function alcocodenFor(ch,hyleg,life){return LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor);}
 function symbolicLifeYears(ch,hyleg,life){
- const alc=alcocodenFor(ch,hyleg,life);
- if(!alc||alc.status!=='calculated')return alc;
- return{...alc,years:alc.baseYears,
-  method:'Класс лет выбран по угловому/последующему/падающему дому, основным достоинствам, прямому или ретроградному движению, близости к Солнцу и напряжённым аспектам Марса/Сатурна. Отдельные добавления и вычитания лет по аспектам не применяются, чтобы не смешивать варианты средневековых авторов.'};
+ const result=alcocodenFor(ch,hyleg,life);
+ return result&&result.status==='calculated'?{...result,years:result.baseYears}:result;
 }
-function masculineSign(lon){return Math.floor(norm(lon)/30)%2===0;}
-function masculineQuadrant(house){return[4,5,6,10,11,12].includes(house);}
-function hylegSexQualified(planet,house,day){
- const male=['SUN','MARS','JUP','SAT'],female=['MOON','VEN'];
- let sex=male.includes(planet.k)?'male':female.includes(planet.k)?'female':
-  planet.k==='MERC'?(day?'male':'female'):null;
- if(!sex)return true;
- const signMale=masculineSign(planet.lon),quadrantMale=masculineQuadrant(house);
- return sex==='male'?(signMale||quadrantMale):(!signMale||!quadrantMale);
-}
-function preliminaryHyleg(ch,life){
- const sun=ch.pos.find(p=>p.k==='SUN'),moon=ch.pos.find(p=>p.k==='MOON');
- if(!sun||!moon||!life)return null;
- const day=life.sect==='Дневная',syzygy=life.syzygy;
- const candidates=[{kind:'Светило секты',planet:day?sun:moon},{kind:'Второе светило',planet:day?moon:sun}];
- if(syzygy){const ix=MOD_SIGN_RULER[syzygy.sign];candidates.push({kind:'Управитель предшествующей сизигии',planet:ch.pos.find(p=>p.k===PLANETS[ix].k)});}
- const fi=MOD_SIGN_RULER[Math.floor(life.fortune/30)];
- candidates.push({kind:'Управитель Жребия Фортуны',planet:ch.pos.find(p=>p.k===PLANETS[fi].k)});
- const eligible=[];
- for(const c of candidates){
-  if(!c.planet)continue;
-  const house=houseOf(c.planet.lon,ch.houses);
-  if(![1,2,4,5,7,8,10,11].includes(house))continue;
-  if(!hylegSexQualified(c.planet,house,day))continue;
-  const rulers=dignityRulersAt(c.planet.lon,day);
-  const witnesses=rulers.map(i=>ch.pos.find(p=>p.k===PLANETS[i].k)).filter(p=>p&&p.k!==c.planet.k).map(p=>hylegAspect(c.planet,p)).filter(Boolean);
-  if(witnesses.length){witnesses.sort((a,b)=>a.orb-b.orb);eligible.push({...c,house,witnesses});}
- }
- if(eligible.length)return{status:'candidate',...eligible[0]};
- // Последний вариант по Машалле: градус ASC, если его управитель аспектирует восходящий знак.
- const ascRulerIndex=MOD_SIGN_RULER[Math.floor(norm(ch.ASC)/30)];
- const ascRuler=ch.pos.find(p=>p.k===PLANETS[ascRulerIndex].k);
- const ascPoint={k:'ASC',n:'Асцендент',lon:ch.ASC};
- const ascWitness=ascRuler?hylegAspect(ascPoint,ascRuler):null;
- if(ascWitness)return{status:'candidate',kind:'Асцендент',planet:ascPoint,house:1,witnesses:[ascWitness]};
- return{status:'none'};
-}
-
+function zodiacalAnaretaDirections(ch,hyleg){return LifeEngine.calculateZodiacalAnaretaDirections(ch,hyleg);}
 /* ================= АРАБСКИЙ ЖРЕБИЙ · СМЕРТИ =================
    Основной используемый метод: ASC + куспид VIII дома − Луна.
    Дневная/ночная инверсия к этой формуле не применяется.
@@ -1922,23 +1763,36 @@ function buildReportText(){
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
+ const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
+ if(lifeContext){
+  const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
+  L.push('','✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА');
+  L.push(`Секта карты: ${lifeContext.sect} · светило секты: ${lifeContext.sectLight}.`);
+  L.push(`Жребий Фортуны: ${fmt(lifeContext.fortune)} · ${SIGNS[fs]} ${SNAME[fs]} · ${lifeContext.fortuneHouse} дом.`);
+  L.push(`Формула: ASC + ${lifeContext.sect==='Дневная'?'Луна − Солнце':'Солнце − Луна'}.`);
+  L.push(`Жребий Духа: ${fmt(lifeContext.daimon)} · ${SIGNS[ds]} ${SNAME[ds]} · ${lifeContext.daimonHouse} дом.`);
+  L.push(`Формула: ASC + ${lifeContext.sect==='Дневная'?'Солнце − Луна':'Луна − Солнце'}.`);
+  if(lifeContext.syzygy)L.push(`Предшествующая сизигия: ${lifeContext.syzygy.type} · ${fmt(lifeContext.syzygy.longitude)}.`);
+  L.push(hylegCheck?.status==='candidate'? `Хилег: ${hylegCheck.planet.n} · ${fmt(hylegCheck.planet.lon)} · ${hylegCheck.kind} · метод Аль-Кабиси.`:'Хилег: подходящий кандидат не найден по правилам Аль-Кабиси.');
+  if(lifeYears?.status==='calculated'){
+   const yearName=lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые';
+   L.push(`Алькокоден: ${lifeYears.planet.n} · ${fmt(lifeYears.planet.lon)} · ${lifeYears.house} дом · основание: ${lifeYears.dignity}.`);
+   L.push(`Категория планетарных лет: ${yearName} · ${lifeYears.years}; таблица: малые ${lifeYears.yearTable.minor}, средние ${lifeYears.yearTable.middle}, большие ${lifeYears.yearTable.greater}.`);
+   L.push(`Состояние: ${lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий'} дом; ${lifeYears.direct?'директное':'ретроградное'} движение; ${lifeYears.combust?'в сожжении':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца'}; ${lifeYears.afflicted?'есть напряжённый аспект Марса/Сатурна':'нет напряжённого аспекта Марса/Сатурна'}.`);
+  }else L.push('Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата.'));
+  if(anareta?.status==='calculated'){
+   L.push('Зодиакальные дирекции к соединению с Хилегом (1° = 1 год):');
+   if(anareta.contacts.length)anareta.contacts.forEach(x=>L.push(`${x.planet.n} · ${x.direction} направление · ${x.age.toFixed(2)} года.`));
+   else L.push('Контактов Марса или Сатурна в пределах 120° не найдено.');
+  }
+  L.push('Планетарные годы и зодиакальные дирекции — исторические астрологические расчётные модели, не оценка фактической продолжительности жизни.');
+ }
  const deathLot=lotOfDeath(ch);
  if(deathLot){
   const sign=Math.floor(norm(deathLot.lon)/30);
-  L.push('');
-  L.push('✧ ЖРЕБИЙ СМЕРТИ · СИМВОЛИЧЕСКИЕ ГОДЫ ЖИЗНИ');
+  L.push('','✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ');
   L.push(`Положение: ${fmt(deathLot.lon)} · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом`);
   L.push(`Формула: ${deathLot.formula}`);
-  L.push(hylegCheck?.status==='candidate'
-   ?`Предварительный хилег: ${hylegCheck.planet.n} · ${fmt(hylegCheck.planet.lon)} (${hylegCheck.kind}).`
-   :'Хилег: подходящий кандидат не найден.');
-  if(lifeYears?.status==='calculated'){
-   const yearName=lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые';
-   L.push(`Алькокоден: ${lifeYears.planet.n} · ${lifeYears.house} дом.`);
-   L.push(`Символический результат: ${lifeYears.years} лет · ${yearName} годы.`);
-  }else L.push('Символические годы не рассчитаны: '+(lifeYears?.reason||'не удалось определить хилег или алькокоден.'));
-  L.push('Малые годы соответствуют ослабленному, средние — промежуточному, большие — сильному состоянию алькокодена.');
-  L.push('Историческая астрологическая символика, не фактический прогноз продолжительности жизни и не предсказание даты смерти. Выбор хилега предварительный.');
  }
  if(ov){L.push('');L.push(mode==='solar'?'Солнечная дуга':mode==='prog'?'Прогрессия':'Транзиты:');
   ov.pos.forEach(p=>L.push(` ${p.n}${p.rx?' ℞':''} ${fmt(p.lon)}`));}
@@ -2183,16 +2037,29 @@ function run(){
  }
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
- const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null; const deathLot=lotOfDeath(ch);
+ const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
+ const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
+ if(lifeContext){
+  const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
+  h+=`<hr><b>✧ Традиционные расчёты жизненного потенциала</b><div class="shp">
+   Секта карты: <b>${lifeContext.sect}</b> · светило секты: ${lifeContext.sectLight}.<br>
+   Жребий Фортуны: <b>${fmt(lifeContext.fortune)}</b> · ${SIGNS[fs]} ${SNAME[fs]} · ${lifeContext.fortuneHouse} дом.<br>
+   Формула: ASC + ${lifeContext.sect==='Дневная'?'Луна − Солнце':'Солнце − Луна'}.<br>
+   Жребий Духа: <b>${fmt(lifeContext.daimon)}</b> · ${SIGNS[ds]} ${SNAME[ds]} · ${lifeContext.daimonHouse} дом.<br>
+   Формула: ASC + ${lifeContext.sect==='Дневная'?'Солнце − Луна':'Луна − Солнце'}.<br>
+   ${lifeContext.syzygy?'Предшествующая сизигия: '+lifeContext.syzygy.type+' · '+fmt(lifeContext.syzygy.longitude)+'.<br>':''}
+   ${hylegCheck?.status==='candidate'?'Хилег: <b>'+hylegCheck.planet.n+'</b> · '+fmt(hylegCheck.planet.lon)+' · '+hylegCheck.kind+' · Аль-Кабиси.':'Хилег: подходящий кандидат не найден по правилам Аль-Кабиси.'}<br>
+   ${lifeYears?.status==='calculated'?'Алькокоден: <b>'+lifeYears.planet.n+'</b> · '+fmt(lifeYears.planet.lon)+' · '+lifeYears.house+' дом · '+lifeYears.dignity+'.<br>Планетарные годы: <b>'+lifeYears.years+'</b> ('+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+'); таблица: '+lifeYears.yearTable.minor+' / '+lifeYears.yearTable.middle+' / '+lifeYears.yearTable.greater+'.<br>Состояние: '+(lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий')+' дом; '+(lifeYears.direct?'директное':'ретроградное')+' движение; '+(lifeYears.combust?'сожжение':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца')+'; '+(lifeYears.afflicted?'есть напряжённый аспект Марса/Сатурна':'нет напряжённого аспекта Марса/Сатурна')+'.':'Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата')+'.'}<br>
+   ${anareta?.status==='calculated'?'Зодиакальные дирекции (1° = 1 год): '+(anareta.contacts.length?anareta.contacts.map(x=>x.planet.n+' · '+x.direction+' · '+x.age.toFixed(2)+' года').join('; '):'контактов Марса/Сатурна до 120 лет не найдено')+'.<br>':''}
+   <small>Планетарные годы и зодиакальные дирекции — исторические расчётные модели, не оценка фактической продолжительности жизни. Дирекция 1°/год является символической зодиакальной моделью, а не первичной дирекцией в прямом восхождении.</small>
+  </div>`;
+ }
+ const deathLot=lotOfDeath(ch);
  if(deathLot){
   const sign=Math.floor(norm(deathLot.lon)/30);
-  const yearLabel=lifeYears?.yearClass==='greater'?'большие':lifeYears?.yearClass==='middle'?'средние':'малые';
-  h+=`<hr><b>✧ Жребий Смерти · символические годы жизни</b><div class="shp">
+  h+=`<hr><b>✧ Жребий Смерти · отдельный расчёт</b><div class="shp">
    <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
-   Формула жребия: ${deathLot.formula}.<br>
-   ${hylegCheck?.status==='candidate'?'Хилег: '+hylegCheck.planet.n+' · '+fmt(hylegCheck.planet.lon)+' ('+hylegCheck.kind+', предварительно).':'Хилег: подходящий кандидат не найден.'}<br>
-   ${lifeYears?.status==='calculated'?'Алькокоден: '+lifeYears.planet.n+' · '+lifeYears.house+' дом. Символический результат: <b>'+lifeYears.years+' лет</b> — '+yearLabel+' годы.':'Символические годы не рассчитаны: '+(lifeYears?.reason||'не удалось определить хилег или алькокоден')+'.'}<br>
-   <small>Малые годы соответствуют ослабленному, средние — промежуточному, большие — сильному состоянию алькокодена. Это историческая астрологическая символика, а не фактический прогноз жизни и не предсказание даты смерти. Методика выбора хилега предварительная.</small>
+   Формула жребия: ${deathLot.formula}.
   </div>`;
  }
 
