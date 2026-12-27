@@ -749,8 +749,8 @@ function clientPracticalStep(h){
 function clientTransitStory(x,natal){
  const moving=x.b,base=x.a,tc=clientPlanetContext(moving,natal),nc=clientPlanetContext(base,natal);
  if(!tc||!nc)return'Для этой связи пока недостаточно данных.';
- const movingTopic=clientPlanetTopic(moving.k,tc.house);
- const natalTopic=clientPlanetTopic(base.k,nc.house);
+ const movingSentence=clientPlanetTopic(moving.k,tc.house,false);
+ const natalSentence=clientPlanetTopic(base.k,nc.house,true);
  let connection='';
  if(x.asp.deg===0){
   connection='Эти две темы тесно связаны: решение или событие в одной области сразу затрагивает другую.';
@@ -768,7 +768,7 @@ function clientTransitStory(x,natal){
  const phase=x.motion==='applying'?'Ситуация постепенно набирает силу.':x.motion==='exact'?'Сейчас эта взаимосвязь проявлена особенно заметно.':x.motion==='separating'?'Самый заметный этап уже позади; постепенно напряжение или потребность в активных действиях ослабевает.':'По имеющимся данным нельзя уверенно определить, усиливается ситуация или ослабевает.';
  const style='В этих обстоятельствах полезно действовать '+tc.style+'.';
  const step=clientPracticalStep(nc.house);
- return 'На первый план выходят '+movingTopic+'. Одновременно затрагиваются '+natalTopic+'. '+connection+' '+style+' '+phase+' Практически полезно: '+step+'.';
+ return movingSentence+' '+natalSentence+' '+connection+' '+style+' '+phase+' Практически полезно: '+step+'.';
 }function clientNarrativeHtml(lines){
  const headings=[
   'ЛИЧНОСТЬ И САМОРЕАЛИЗАЦИЯ',
