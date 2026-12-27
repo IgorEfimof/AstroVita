@@ -64,14 +64,19 @@
  function dignityRulers(lon,day){
   const sign=Math.floor(wrap(lon)/30),element=ELEMENTS[sign],trip=TRIPLICITY[element];
   const raw=[
-   {index:termRuler(lon),rank:2,kind:"терм"},
+   {index:termRuler(lon),rank:2,kind:"терм",term:true},
    {index:trip[day?0:1],rank:3,kind:"триплицитет"},
    {index:SIGN_RULER[sign],rank:5,kind:"обитель"}
   ];
   if(Number.isInteger(EXALTATION_RULER[sign]))raw.push({index:EXALTATION_RULER[sign],rank:4,kind:"экзальтация"});
   raw.push({index:faceRuler(lon),rank:1,kind:"лицо"});
-  const seen=new Set();
-  return raw.filter(x=>{if(seen.has(x.index))return false;seen.add(x.index);return true;});
+  const grouped=new Map();
+  for(const item of raw){
+   const current=grouped.get(item.index);
+   if(current){current.rank=Math.max(current.rank,item.rank);current.kinds.push(item.kind);current.term=current.term||!!item.term;}
+   else grouped.set(item.index,{...item,kinds:[item.kind]});
+  }
+  return [...grouped.values()].map(x=>({...x,kind:x.kinds.join("/")}));
  }
  function aspectBetween(point,body,getOrb){
   const sep=distance(point.lon,body.lon);
@@ -196,7 +201,7 @@
   }
   // Dorotheus gives preference to the bound lord; otherwise use the strongest
   // essential claim, then the closest aspect. No arbitrary blended score.
-  candidates.sort((a,b)=>(b.dignity==="терм"?1:0)-(a.dignity==="терм"?1:0)||b.rank-a.rank||a.aspect.orb-b.aspect.orb);
+  candidates.sort((a,b)=>(b.term?1:0)-(a.term?1:0)||b.rank-a.rank||a.aspect.orb-b.aspect.orb);
   const chosen=candidates[0]||null;
   if(!chosen)return{status:"none",reason:"Нет управителя достоинства, который аспектирует Хилег." ,candidates};
   const assessment=yearAssessment(chart,chosen.planet,chosen.house,day,getOrb);
