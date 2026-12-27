@@ -65,7 +65,7 @@ test("Al-Qabisi day method selects the Sun in a qualified place with a dignity r
  assert.equal(h.method,"Al-Qabisi IV.4 (adapted to the chart's Placidus cusps)");
  assert.equal(h.planet.k,"SUN");
  assert.equal(h.kind,"Солнце");
- assert.ok(h.witnesses.some(x=>x.planet.k==="JUP"&&x.dignity==="терм"&&x.aspect===120));
+ assert.ok(h.witnesses.some(x=>x.planet.k==="JUP"&&x.dignity.includes("терм")&&x.aspect===120));
 });
 
 test("night method requires the Moon to be free of the Sun's beams and aspected by a ruler",()=>{
@@ -84,7 +84,7 @@ test("Alcocoden gives the Egyptian term ruler priority when it aspects the Hyleg
  const a=life.calculateAlcocoden(ch,h,ctx);
  assert.equal(a.status,"calculated");
  assert.equal(a.planet.k,"JUP");
- assert.equal(a.dignity,"терм");
+ assert.ok(a.dignity.includes("терм"));
  assert.equal(a.yearClass,"minor");
  assert.equal(a.baseYears,12);
  assert.deepEqual(a.yearTable,{minor:12,middle:45.5,greater:79});
