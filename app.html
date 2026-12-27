@@ -783,27 +783,32 @@ function clientPracticalStep(h){
   })[h]||'уточнить обстоятельства и договориться о следующем конкретном шаге';
 }
 function clientTransitStory(items,natal){
- const contexts=items.map(x=>({x,tc:clientPlanetContext(x.b,natal),nc:clientPlanetContext(x.a,natal)})).filter(v=>v.tc&&v.nc);
- if(!contexts.length)return'Для этой связи пока недостаточно данных.';
- const movingHouse=contexts[0].tc.house;
- const movingActions=[...new Set(contexts.map(v=>v.tc.role.action).filter(Boolean))];
- const baseGroups=new Map();
- contexts.forEach(v=>{if(!baseGroups.has(v.nc.house))baseGroups.set(v.nc.house,[]);baseGroups.get(v.nc.house).push(v);});
- const baseStories=[...baseGroups.entries()].map(([house,group])=>{
-  const details=[...new Set(group.map(v=>v.nc.role.subject).filter(Boolean))];
-  const links=[...new Set(group.map(v=>clientAspectLink(v.x.asp.deg)))].map(t=>t.charAt(0).toUpperCase()+t.slice(1));
-  return 'Отдельная часть этой истории — '+clientHouseTheme(house)+'. Здесь важны '+clientJoinAreas(details)+'. '+links.join(' ');
- });
- const phase=contexts[0].x.motion==='applying'?'Эти обстоятельства постепенно выходят на первый план.':
-  contexts[0].x.motion==='exact'?'Сейчас эти обстоятельства проявляются особенно заметно.':
-  contexts[0].x.motion==='separating'?'Самый заметный этап уже позади; влияние постепенно ослабевает.':
-  'Пока нельзя уверенно определить, усиливаются эти обстоятельства или ослабевают.';
- const style=contexts[0].tc.style;
- const steps=[...new Set([movingHouse,...baseGroups.keys()].map(clientPracticalStep))].slice(0,2);
- return 'Главная тема периода — '+clientHouseTheme(movingHouse)+'. В этой сфере могут потребоваться следующие шаги: '+movingActions.join('; ')+'. '+
-  baseStories.join(' ')+(style?' Действовать лучше '+style+'.':'')+' '+phase+
-  ' Практически полезно: '+steps.join('; ')+'.';
-}function clientNarrativeHtml(lines){
+ const contexts=items.map(x=>({x,tc:clientPlanetContext(x.b,natal),nc:clientPlanetContext(x.a,natal)}))
+  .filter(v=>v.tc&&v.nc)
+  .sort((a,b)=>Number(a.x.orb)-Number(b.x.orb));
+ if(!contexts.length)return'Для этой темы пока недостаточно данных.';
+ const lead=contexts[0],tc=lead.tc,nc=lead.nc,deg=lead.x.asp.deg;
+ const aspectMeaning=deg===0
+  ?'Эти вопросы тесно переплетены: решение в одной сфере затрагивает другую.'
+  :deg===60
+   ?'Между этими сферами проще договориться и найти практическое решение.'
+   :deg===90
+    ?'Может возникнуть противоречие: придётся распределять время, силы или деньги между этими вопросами.'
+    :deg===120
+     ?'Одна сфера может помочь другой: опыт или поддержка окажутся полезны.'
+     :'Потребуется учитывать разные интересы и искать равновесие между этими вопросами.';
+ const phase=lead.x.motion==='applying'
+  ?'Эта тема будет постепенно выходить на первый план.'
+  :lead.x.motion==='exact'
+   ?'Сейчас ситуация проявляется особенно заметно.'
+   :lead.x.motion==='separating'
+    ?'Самый заметный этап уже позади; ситуация постепенно теряет остроту.'
+    :'Динамику этих обстоятельств пока нельзя определить уверенно.';
+ const style=tc.style?'Действовать лучше '+tc.style+'.':'';
+ const step=clientPracticalStep(tc.house);
+ return 'Главная тема — '+clientHouseTheme(tc.house)+'. В этих вопросах может потребоваться '+tc.role.action+'. Это может затронуть и '+clientHouseTheme(nc.house)+': '+aspectMeaning+' '+phase+(style?' '+style:'')+' Практически полезно: '+step+'.';
+}
+function clientNarrativeHtml(lines){
  const headings=[
   'ЛИЧНОСТЬ И САМОРЕАЛИЗАЦИЯ',
   'ЭМОЦИОНАЛЬНЫЕ ПОТРЕБНОСТИ И ПОВСЕДНЕВНАЯ ОПОРА',
