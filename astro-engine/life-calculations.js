@@ -225,7 +225,7 @@
   return{life,hyleg,alcocoden,anareta};
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
-  houseOf,termRuler,faceRuler,dignityRulers,calculateLifeContext,calculateHyleg,calculateAlcocoden,
+  houseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculateLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
