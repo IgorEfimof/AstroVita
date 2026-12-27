@@ -797,6 +797,9 @@ function clientTransitStory(items,natal){
     :deg===120
      ?'Одна сфера может помочь другой: опыт или поддержка окажутся полезны.'
      :'Потребуется учитывать разные интересы и искать равновесие между этими вопросами.';
+ const linkedTheme=tc.house===nc.house
+  ?'В этой же сфере важны '+nc.role.subject+'.'
+  :'Одновременно затрагивается '+clientHouseTheme(nc.house)+': здесь важны '+nc.role.subject+'.';
  const phase=lead.x.motion==='applying'
   ?'Эта тема будет постепенно выходить на первый план.'
   :lead.x.motion==='exact'
@@ -806,7 +809,7 @@ function clientTransitStory(items,natal){
     :'Динамику этих обстоятельств пока нельзя определить уверенно.';
  const style=tc.style?'Действовать лучше '+tc.style+'.':'';
  const step=clientPracticalStep(tc.house);
- return 'Главная тема — '+clientHouseTheme(tc.house)+'. В этих вопросах может потребоваться '+tc.role.action+'. Это может затронуть и '+clientHouseTheme(nc.house)+': '+aspectMeaning+' '+phase+(style?' '+style:'')+' Практически полезно: '+step+'.';
+ return 'Главная тема — '+clientHouseTheme(tc.house)+'. Здесь может потребоваться '+tc.role.action+'. '+linkedTheme+' '+aspectMeaning+' '+phase+(style?' '+style:'')+' Практически полезно: '+step+'.';
 }
 function clientNarrativeHtml(lines){
  const headings=[
