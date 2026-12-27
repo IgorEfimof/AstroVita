@@ -830,12 +830,11 @@ function clientTransitStory(items,natal,strength){
  const signStyles=[...new Set(links.map(v=>clientTransitSignCharacter(clientSign(v.x.b.lon))))];
  const details=links.map(({x,natalContext})=>{
   if(!natalContext)return'';
-  const planet=CLIENT_PLANET_NAMES[x.a.k]||x.a.n;
-  const aspect=x.asp.deg===0?'соединяет темы':x.asp.deg===60?'создаёт возможность согласовать':x.asp.deg===90?'создаёт противоречие между':x.asp.deg===120?'помогает одной теме поддерживать':'ставит рядом противоположные требования';
+  const interaction=x.asp.deg===0?'Соединение объединяет':x.asp.deg===60?'Секстиль создаёт возможность согласовать':x.asp.deg===90?'Квадрат показывает противоречие между':x.asp.deg===120?'Тригон указывает на поддержку между':'Оппозиция подчёркивает противоположность интересов между';
   const resource=strength&&strength.planet.k===x.a.k?' Здесь задействован главный ресурс натальной карты.':'';
-  return aspect+' сферу «'+eventArea+'» с темой «'+natalContext.role.subject+'», проявленной в сфере «'+natalContext.area+'».'+resource;
+  return interaction+' сферой «'+eventArea+'» и темой «'+natalContext.role.subject+'», проявленной в сфере «'+natalContext.area+'».'+resource;
  }).filter(Boolean);
- let result='Главная область происходящего — «'+eventArea+'». Транзитная тема '+transitNames.join(' и ')+'.';
+ let result='Главная область происходящего — «'+eventArea+'». Активные транзитные планеты: '+transitNames.join(', ')+'.';
  if(ruled.length)result+=' Через управление затрагиваются также '+clientJoinAreas(ruled)+'.';
  if(details.length)result+=' '+details.join(' ');
  if(signStyles.length)result+=' Характер обстоятельств: '+clientJoinAreas(signStyles)+'.';
