@@ -820,7 +820,7 @@ function clientTransitStory(items,natal){
  const natalAreas=clientManagedAreasText(x.a.k,natal);
  const signCharacter=clientTransitSignCharacter(clientSign(x.b.lon));
  const place=clientHouseDetails(eventHouse);
- return 'Вопрос затрагивает '+place+'. В нём участвуют стороны, связанные с '+transitAreas+' и '+natalAreas+'. '+clientTransitAspectAction(x.asp.deg)+' Характер обстоятельств — '+signCharacter+'.';
+ return 'Вопрос затрагивает '+place+'. В нём участвуют стороны, связанные '+transitAreas+' и '+natalAreas+'. '+clientTransitAspectAction(x.asp.deg)+' Характер обстоятельств — '+signCharacter+'.';
 }
 function clientNarrativeHtml(lines){
  const headings=[
