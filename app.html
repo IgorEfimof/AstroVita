@@ -792,7 +792,7 @@ function clientTransitStory(items,natal){
  const baseStories=[...baseGroups.entries()].map(([house,group])=>{
   const details=[...new Set(group.map(v=>v.nc.role.subject).filter(Boolean))];
   const links=[...new Set(group.map(v=>clientAspectLink(v.x.asp.deg)))].map(t=>t.charAt(0).toUpperCase()+t.slice(1));
-  return 'На этом фоне затрагиваются '+clientHouseDetails(house)+'. Здесь важны '+clientJoinAreas(details)+'. '+links.join(' ');
+  return 'Отдельная часть этой истории — '+clientHouseTheme(house)+'. Здесь важны '+clientJoinAreas(details)+'. '+links.join(' ');
  });
  const phase=contexts[0].x.motion==='applying'?'Эти обстоятельства постепенно выходят на первый план.':
   contexts[0].x.motion==='exact'?'Сейчас эти обстоятельства проявляются особенно заметно.':
