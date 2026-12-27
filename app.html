@@ -840,6 +840,26 @@ function clientTransitStory(items,natal,strength){
  if(signStyles.length)result+=' Характер обстоятельств: '+clientJoinAreas(signStyles)+'.';
  return result;
 }
+function clientHouseContext(h){
+ return({
+  1:'в личных делах и самостоятельных решениях',
+  2:'в вопросах личных денег и имущества',
+  3:'в общении, переписке и документах',
+  4:'в домашних и семейных делах',
+  5:'в вопросах детей, отношений и личных проектов',
+  6:'на повседневной работе и в вопросах здоровья',
+  7:'в партнёрстве и договорённостях',
+  8:'в общих деньгах и финансовых обязательствах',
+  9:'в обучении, юридических вопросах и дальних поездках',
+  10:'в профессиональной деятельности и карьере',
+  11:'в дружеском и рабочем коллективе',
+  12:'в тайных, закулисных и уединённых делах'
+ })[h]||'в связанных жизненных обстоятельствах';
+}
+function clientHousePairLabel(primary,secondary){
+ if(!secondary||primary===secondary)return clientHouseTheme(primary);
+ return clientHouseTheme(primary)+' — '+clientHouseContext(secondary);
+}
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
  const strength=clientNatalStrength(natal);
@@ -899,8 +919,8 @@ function transitNarrative(natal,transit){
   const related=[...new Set(group.flatMap(item=>[
    ...item.transitRulers,...item.natalRulers
   ]).filter(h=>h!==eventHouse).map(clientHouseTheme))].slice(0,2);
-  const where=clientHouseTheme(eventHouse);
-  const context=related.length?' Причина или сопутствующая тема — '+related.join(' и ')+'.':'';
+  const where=clientHousePairLabel(eventHouse,related[0]);
+  const context=related.length>1?' Дополнительно затрагиваются: '+related.slice(1).join(' и ')+'.':'';
   const date=event.alreadyExact?'Наиболее вероятная дата — выбранный день.':
    'Наиболее вероятная дата — '+localTimeAtJD(event.jd,zone).date+'.';
   return{jd:event.jd,priority:priority(deg),
