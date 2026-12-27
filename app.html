@@ -849,7 +849,7 @@ function transitNarrative(natal,transit){
  );
  if(!links.length)return[
   'ПРОГНОЗ НА БЛИЖАЙШИЕ МЕСЯЦЫ',
-  'На выбранную дату нет сходящихся значимых аспектов, по которым можно обоснованно выделить конкретное предстоящее событие. Не буду заменять прогноз общими фразами.'
+  'На выбранную дату нет сходящихся значимых аспектов, по которым можно выделить конкретные возможные события.'
  ];
  const ranked=links.map(x=>{
   const resource=!!(strength&&strength.planet.k===x.a.k);
@@ -883,22 +883,32 @@ function transitNarrative(natal,transit){
   if(!unique.has(key))unique.set(key,{...event,eventHouse,transitRulers,natalRulers});
  });
  const byArea=new Map();
-  [...unique.values()].forEach(event=>{
-   if(!byArea.has(event.eventHouse))byArea.set(event.eventHouse,[]);
-   byArea.get(event.eventHouse).push(event);
-  });
-  const priority=deg=>deg===90||deg===180?3:deg===0?2:1;
-  const rows=[...byArea.entries()].map(([eventHouse,group])=>{
-   group.sort((a,b)=>priority(b.x.asp.deg)-priority(a.x.asp.deg)||a.jd-b.jd||Number(a.x.orb)-Number(b.x.orb));
-   const event=group[0],deg=event.x.asp.deg;
-   const where=clientHouseTheme(eventHouse);
-   const action=deg===90?'возможны препятствия или разногласия':deg===180?'возможен конфликт интересов, потребуется согласование':deg===60?'может появиться возможность договориться':deg===120?'возможна поддержка или благоприятное развитие':'могут объединиться несколько связанных вопросов';
-   const date=event.alreadyExact?'Пик влияния — выбранная дата.':'Важная дата: '+localTimeAtJD(event.jd,zone).date+'.';
-   return{jd:event.jd,priority:priority(deg),text:'ГДЕ: '+where+'. ЧТО: '+action+'. '+date};
-  }).sort((a,b)=>a.jd-b.jd||b.priority-a.priority).slice(0,3).map(x=>x.text);
-  if(!rows.length)return[
+ [...unique.values()].forEach(event=>{
+  if(!byArea.has(event.eventHouse))byArea.set(event.eventHouse,[]);
+  byArea.get(event.eventHouse).push(event);
+ });
+ const priority=deg=>deg===90||deg===180?3:deg===0?2:1;
+ const action=deg=>deg===90?'могут возникнуть препятствия или разногласия':
+  deg===180?'потребуется согласовать противоречащие интересы':
+  deg===60?'может появиться возможность договориться':
+  deg===120?'возможна поддержка или благоприятное развитие':
+  'события в связанных сферах могут переплестись';
+ const rows=[...byArea.entries()].map(([eventHouse,group])=>{
+  group.sort((a,b)=>priority(b.x.asp.deg)-priority(a.x.asp.deg)||a.jd-b.jd||Number(a.x.orb)-Number(b.x.orb));
+  const event=group[0],deg=event.x.asp.deg;
+  const related=[...new Set(group.flatMap(item=>[
+   ...item.transitRulers,...item.natalRulers
+  ]).filter(h=>h!==eventHouse).map(clientHouseTheme))].slice(0,2);
+  const where=clientHouseTheme(eventHouse);
+  const context=related.length?' Причина или сопутствующая тема — '+related.join(' и ')+'.':'';
+  const date=event.alreadyExact?'Наиболее вероятная дата — выбранный день.':
+   'Наиболее вероятная дата — '+localTimeAtJD(event.jd,zone).date+'.';
+  return{jd:event.jd,priority:priority(deg),
+   text:where+': '+action(deg)+'.'+context+' '+date};
+ }).sort((a,b)=>a.jd-b.jd||b.priority-a.priority).slice(0,3).map(x=>x.text);
+ if(!rows.length)return[
   'ПРОГНОЗ НА БЛИЖАЙШИЕ МЕСЯЦЫ',
-  'По выбранной карте не найдено точных контактов сходящихся аспектов в ближайшие 6 месяцев. Поэтому конкретные события и сроки сейчас не выделяю.'
+  'По выбранной карте не найдено точных контактов в ближайшие 6 месяцев. Конкретные события и даты не выделяю.'
  ];
  return['ЧТО МОЖЕТ ПРОИЗОЙТИ ВПЕРЕДИ',...rows];
 }
