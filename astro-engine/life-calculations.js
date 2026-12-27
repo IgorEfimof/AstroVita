@@ -197,7 +197,7 @@
    const aspect=aspectBetween(point,body,getOrb);
    if(!aspect)continue;
    const house=houseOf(body.lon,chart.houses);
-   candidates.push({planet:body,dignity:r.kind,rank:r.rank,aspect,house});
+   candidates.push({planet:body,dignity:r.kind,rank:r.rank,term:!!r.term,aspect,house});
   }
   // Dorotheus gives preference to the bound lord; otherwise use the strongest
   // essential claim, then the closest aspect. No arbitrary blended score.
