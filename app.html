@@ -782,45 +782,94 @@ function clientPracticalStep(h){
   12:'спокойно завершить незакрытые дела, проверить документы и не раскрывать планы раньше времени'
   })[h]||'уточнить обстоятельства и договориться о следующем конкретном шаге';
 }
+function clientManagedAreas(k,chart){
+ return [...new Set(clientRuledHouses(k,chart).map(h=>clientHouseTheme(h)))];
+}
 function clientManagedAreasText(k,chart){
- const houses=clientRuledHouses(k,chart);
- const areas=[...new Set(houses.map(h=>clientHouseTheme(h)))];
- if(!areas.length)return'с важными жизненными вопросами';
- return areas.length===1?'со сферой «'+areas[0]+'»':'со сферами '+areas.map(area=>'«'+area+'»').join(', ');
+ return clientManagedAreas(k,chart).map(area=>'«'+area+'»').join(', ');
 }
 function clientTransitSignCharacter(sign){
  return [
-  'быстро, прямо и инициативно',
-  'основательно, осторожно и с упором на устойчивость',
-  'подвижно, с переменой планов и несколькими вариантами',
-  'эмоционально, с учётом близких и чувства безопасности',
-  'открыто, демонстративно и с потребностью в признании',
-  'аккуратно, детально и поэтапно',
-  'дипломатично, с поиском компромисса',
-  'интенсивно, скрытно и с высокой вовлечённостью',
-  'широко, с ориентацией на перспективу',
+  'быстро и прямо',
+  'основательно и с упором на устойчивость',
+  'через разговоры и поиск вариантов',
+  'с учётом семьи и близких',
+  'открыто и заметно для окружающих',
+  'практично, внимательно к деталям',
+  'через переговоры и компромисс',
+  'интенсивно и с попыткой разобраться в сути',
+  'через обучение и расширение возможностей',
   'официально, с соблюдением правил и сроков',
-  'нестандартно, независимо и с неожиданными решениями',
-  'неопределённо, гибко и при нехватке ясной информации'
- ][sign]||'в соответствии с особенностями ситуации';
+  'нестандартно и независимо',
+  'непрямо, при неясных обстоятельствах'
+ ][sign]||'по обстоятельствам';
 }
 function clientTransitAspectAction(deg){
- if(deg===0)return'Интересы этих участников соединяются и действуют в одном направлении.';
- if(deg===60)return'Между участниками есть возможность согласовать действия и получить взаимную пользу.';
- if(deg===90)return'Интересы участников сталкиваются; ситуация требует преодоления конкретного противоречия.';
- if(deg===120)return'Действия одного участника поддерживают другого и помогают продвижению дела.';
- if(deg===180)return'Участники отстаивают разные интересы; возникает необходимость согласовать противоположные позиции.';
- return'Между участниками складывается взаимодействие.';
+ if(deg===0)return'Их интересы объединяются вокруг одного вопроса.';
+ if(deg===60)return'Сторонам легче договориться и действовать сообща.';
+ if(deg===90)return'Между сторонами возникает противоречие интересов.';
+ if(deg===120)return'Одна сторона может поддержать другую в этом вопросе.';
+ if(deg===180)return'Стороны оказываются по разные стороны вопроса.';
+ return'Характер взаимодействия сторон нельзя уточнить.';
 }
 function clientTransitStory(items,natal){
- const x=items.slice().sort((a,b)=>Number(a.orb)-Number(b.orb))[0];
- if(!x)return'Для этой темы пока недостаточно расчётных данных.';
- const eventHouse=clientHouse(x.b,natal);
- const transitAreas=clientManagedAreasText(x.b.k,natal);
- const natalAreas=clientManagedAreasText(x.a.k,natal);
- const signCharacter=clientTransitSignCharacter(clientSign(x.b.lon));
+ const eventHouse=clientHouse(items[0].b,natal);
  const place=clientHouseDetails(eventHouse);
- return 'Вопрос затрагивает '+place+'. В нём участвуют стороны, связанные '+transitAreas+' и '+natalAreas+'. '+clientTransitAspectAction(x.asp.deg)+' Характер обстоятельств — '+signCharacter+'.';
+ const unique=new Map();
+ items.forEach(x=>{
+  const first=clientManagedAreas(x.b.k,natal);
+  const second=clientManagedAreas(x.a.k,natal);
+  // Без управляемых домов нельзя приписывать планете выдуманную роль.
+  if(!first.length||!second.length)return;
+  const key=[x.b.k,x.a.k,x.asp.deg].join(':');
+  if(!unique.has(key))unique.set(key,{x,first,second});
+ });
+ const links=[...unique.values()].sort((a,b)=>Number(a.x.orb)-Number(b.x.orb));
+ if(!links.length)return'Для этой связи управляемые жизненные сферы участников не определились; конкретное описание не составлено.';
+ const descriptions=links.slice(0,3).map(({x,first,second})=>{
+  const sign=clientTransitSignCharacter(clientSign(x.b.lon));
+  return 'Участник, связанный с '+first.map(v=>'«'+v+'»').join(', ')+', взаимодействует с участником, связанным с '+second.map(v=>'«'+v+'»').join(', ')+'. '+clientTransitAspectAction(x.asp.deg)+' Обстоятельства развиваются '+sign+'.';
+ });
+ return 'Событие относится к сфере '+place+'. '+descriptions.join(' ');
+}
+function transitNarrative(natal,transit){
+ const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
+ const found=aspectsOf(natal,transit).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb));
+ const out=[];
+ if(!found.length){out.push('На выбранную дату нет достаточно точных связей, чтобы описать конкретные события.');return out;}
+ const buckets=[
+  {key:'separating',title:'ЧТО УЖЕ ОСЛАБЕВАЕТ'},
+  {key:'exact',title:'ЧТО ПРОИСХОДИТ СЕЙЧАС'},
+  {key:'applying',title:'ЧТО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН'}
+ ];
+ buckets.forEach(bucket=>{
+  const items=found.filter(x=>x.motion===bucket.key);
+  if(!items.length)return;
+  const groups=new Map();
+  items.forEach(x=>{
+   const h=clientHouse(x.b,natal);
+   if(!groups.has(h))groups.set(h,[]);
+   groups.get(h).push(x);
+  });
+  const ordered=[...groups.entries()].sort((a,b)=>Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))));
+  if(!ordered.length)return;
+  out.push(bucket.title);
+  ordered.slice(0,4).forEach(([,group])=>out.push(clientTransitStory(group,natal)));
+ });
+ const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion));
+ if(uncertain.length){
+  const groups=new Map();
+  uncertain.forEach(x=>{
+   const h=clientHouse(x.b,natal);
+   if(!groups.has(h))groups.set(h,[]);
+   groups.get(h).push(x);
+  });
+  if(groups.size){
+   out.push('СВЯЗИ С НЕОПРЕДЕЛЁННОЙ ДИНАМИКОЙ');
+   [...groups.entries()].slice(0,4).forEach(([,group])=>out.push(clientTransitStory(group,natal)));
+  }
+ }
+ return out;
 }
 function clientNarrativeHtml(lines){
  const headings=[
