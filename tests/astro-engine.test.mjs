@@ -384,7 +384,7 @@ test("offline browser bundle exposes the same IANA conversion and city map", asy
 
 
 test("AstroVita standalone HTML loads the offline time-zone bundle and removes fixed-Moscow conversions", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/<script src="\.\/astro-engine\/time-zone-browser\.js"><\/script>/);
   assert.match(html,/<script src="\.\/vendor\/vsop87a\.min\.js"><\/script>/);
   assert.match(html,/<script src="\.\/astro-engine\/chart-adapter-vsop87-browser\.js"><\/script>/);
@@ -483,7 +483,7 @@ global.AstroPlacidus=Object.freeze(api);
 });
 
 test("standalone chart uses VSOP87A for planets and includes both mean lunar nodes", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/chart-adapter-vsop87-browser\.js/);
   assert.match(html,/placidus-houses-browser\.js/);
   assert.match(html,/AstroPlacidus\.calculatePlacidusHouses/);
@@ -502,7 +502,7 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
   assert.match(html,/const lab=point\(L,R\+22\)/);
   assert.match(html,/--node:#75519a/);
   assert.match(html,/--node:#c59bea/);
-  assert.match(html,/--node:#624b79/);
+  assert.match(html,/--node:#76569a/);
   assert.match(html,/const isNode=p\.k==='NORTH_NODE'\|\|p\.k==='SOUTH_NODE'/);
   assert.match(html,/ctx\.arc\(pp\.x,pp\.y,13,0,Math\.PI\*2\)/);
   assert.match(html,/ctx\.font=isTransit\?"bold 23px serif":"bold 28px serif"/);
@@ -538,7 +538,7 @@ test("standalone chart uses VSOP87A for planets and includes both mean lunar nod
 });
 
 test("zodiac formatter carries rounded minutes across sign and 360-degree boundaries", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const declaration=html.match(/const fmt=l=>\{[\s\S]*?\};/);
   assert.ok(declaration,"inline zodiac formatter must exist");
   const values=vm.runInNewContext(declaration[0]+"; [fmt(29.9999),fmt(359.9999),fmt(30.0001),fmt(-0.0001)]",{
@@ -549,7 +549,7 @@ test("zodiac formatter carries rounded minutes across sign and 360-degree bounda
 });
 
 test("every city in the HTML directory has an explicit IANA mapping", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const block=html.match(/const CITIES=\[([\s\S]*?)\n\];/);
   assert.ok(block,"built-in city directory must exist");
   const cityNames=[...block[1].matchAll(/\["([^"]+)"/g)].map(match=>match[1]);
@@ -844,7 +844,7 @@ test("offline VSOP87A browser bundle matches the source chart adapter", async ()
 });
 
 test("new chart reset clears stale output and save distinguishes same-name birth records", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/\['name','date','qText','noteBox'\]\.forEach/);
   assert.match(html,/last=null;reportStr=''/);
   assert.match(html,/ctx\.clearRect\(0,0,920,920\)/);
@@ -852,12 +852,12 @@ test("new chart reset clears stale output and save distinguishes same-name birth
 });
 
 test("saving a client record validates birth data before writing to local storage", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/\$\('save'\)\.onclick=\(\)=>\{const r=current\(\);if\(!r\.name&&!r\.date\)return;\s*const validation=validatedBirthJD\(r,'А'\);if\(validation\.error\)\{toast\(validation\.error\);return;\}/);
 });
 
 test("client database file import is wired and record rendering treats imported text as text", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/\$\('impFile'\)\.onchange=\(\)=>\{/);
   assert.match(html,/reader\.readAsText\(file\)/);
   assert.match(html,/applyImport\(String\(reader\.result\|\|'\'\)\)/);
@@ -871,7 +871,7 @@ test("client database file import is wired and record rendering treats imported 
 });
 
 test("client record identity does not collide when fields contain separators", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("const recordKey=");
   const end=html.indexOf(";",start)+1;
   assert.ok(start>=0&&end>start,"recordKey helper must exist");
@@ -881,7 +881,7 @@ test("client record identity does not collide when fields contain separators", a
 });
 
 test("client database import is atomic, merges records, and preserves unreadable storage", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const dbStart=html.indexOf("let dbReadFailed=false;");
   const keyStart=html.indexOf("const recordKey=",dbStart);
   const keyEnd=html.indexOf("\n",keyStart);
@@ -923,7 +923,7 @@ test("client database import is atomic, merges records, and preserves unreadable
 });
 
 test("client database backup validates imports and reports storage failures", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
   assert.match(html,/const setDB=d=>\{if\(dbReadFailed\)/);
   assert.match(html,/const recordKey=r=>JSON\.stringify\(\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\]\)/);
@@ -936,7 +936,7 @@ test("client database backup validates imports and reports storage failures", as
 });
 
 test("transit calendar has a real event engine and selectable forecast horizons", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/function preciseEvents\(ch,lat,lon,timeZone,days=eventHorizonDays\)/);
   assert.match(html,/AstroAspectEvents\.findExactAspectEvents\(/);
   assert.match(html,/Станция ретроградности/);
@@ -950,7 +950,7 @@ test("transit calendar has a real event engine and selectable forecast horizons"
 });
 
 test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   for (const fragment of [
     "function lotOfDeath(ch)",
     "const moon=ch.pos.find(p=>p.k==='MOON'),cusp8=ch.houses[7]",
@@ -969,7 +969,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
 });
 
 test("forecast archive saves immutable protocols and compares event dates", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/const HISTORY_KEY="astrovita_forecast_history",HISTORY_LIMIT=30/);
   assert.match(html,/function saveForecastSnapshot\(\)/);
   assert.match(html,/events,report:buildReportText\(\)/);
@@ -986,7 +986,7 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
 });
 
 test("aspect legend uses distinct line patterns matching the five supported aspects", async () => {
-  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const html = await readFile(new URL("../app.html", import.meta.url), "utf8");
   assert.match(html, /class="legend-conj"/);
   assert.match(html, /class="legend-sextile"/);
   assert.match(html, /class="legend-square"/);
@@ -1000,7 +1000,7 @@ test("aspect legend uses distinct line patterns matching the five supported aspe
 });
 
 test("planet position table separates sign, degree, glyph and house for compact screens", async () => {
-  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const html = await readFile(new URL("../app.html", import.meta.url), "utf8");
   assert.match(html, /class="planet-table"/);
   assert.match(html, /class="planet-cell"/);
   assert.match(html, /class="sign-tag"/);
@@ -1010,7 +1010,7 @@ test("planet position table separates sign, degree, glyph and house for compact 
 });
 
 test("traditional sign rulers map only to the seven classical planets", async () => {
-  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const html = await readFile(new URL("../app.html", import.meta.url), "utf8");
   const match = html.match(/const MOD_SIGN_RULER=\[([^\]]+)\]/);
   assert.ok(match, "the chart must declare sign rulers");
   const rulers = match[1].split(",").map(value => Number(value.trim()));
@@ -1020,7 +1020,7 @@ test("traditional sign rulers map only to the seven classical planets", async ()
 });
 
 test("forecast text report includes Lot of Death and supports lunar-node event targets", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function buildReportText()");
   const end=html.indexOf("function makeReport()",start);
   assert.ok(start>=0 && end>start,"forecast report builder must exist");
@@ -1033,7 +1033,7 @@ test("forecast text report includes Lot of Death and supports lunar-node event t
 });
 
 test("saving a report to the client note uses real line breaks", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function saveReportToNote()");
   const end=html.indexOf("function shareReport()",start);
   assert.ok(start>=0 && end>start,"save-to-note function must exist");
@@ -1043,7 +1043,7 @@ test("saving a report to the client note uses real line breaks", async () => {
 });
 
 test("opening a forecast snapshot safely handles a damaged archive", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function openForecastSnapshot(id)");
   const end=html.indexOf("function deleteForecastSnapshot(id)",start);
   assert.ok(start>=0 && end>start,"snapshot opener must exist");
@@ -1054,7 +1054,7 @@ test("opening a forecast snapshot safely handles a damaged archive", async () =>
 
 
 test("orb graph offers all five supported aspects exactly once", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("PLANETS.forEach(p=>{",html.indexOf("/* ================= ЗАПУСК"));
   const end=html.indexOf("gT.value='SAT'",start);
   assert.ok(start>=0 && end>start,"graph selectors must be initialized");
@@ -1065,7 +1065,7 @@ test("orb graph offers all five supported aspects exactly once", async () => {
 });
 
 test("house assignment handles the 0-degree boundary for every Placidus house", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const match=html.match(/function houseOf\(l,h\)\{[\s\S]*?\n\}/);
   assert.ok(match,"houseOf function must exist");
   const houseOf=vm.runInNewContext(`(${match[0]})`,{norm:a=>((a%360)+360)%360});
@@ -1085,7 +1085,7 @@ test("house assignment handles the 0-degree boundary for every Placidus house", 
 
 
 test("birth input validation rejects incomplete and unsupported chart data before calculation", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const match=html.match(/function validatedBirthJD\(r,label='А'\)\{[\s\S]*?\n\}/);
   assert.ok(match,"validatedBirthJD must exist");
   const validate=vm.runInNewContext(`(${match[0]})`,{
@@ -1111,7 +1111,7 @@ test("birth input validation rejects incomplete and unsupported chart data befor
 });
 
 test("chart runner validates both people and forecast target dates before calculation", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/const r=current\(\),validatedA=validatedBirthJD\(r,'А'\)/);
   assert.match(html,/rB=currentB\(\);const validatedB=validatedBirthJD\(rB,'Б'\)/);
   assert.ok(html.includes("if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(tgt))"));
@@ -1120,7 +1120,7 @@ test("chart runner validates both people and forecast target dates before calcul
 
 
 test("client database rejects impossible dates, blank or out-of-range coordinates and invalid zones", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const validationStart=html.indexOf("function validatedBirthJD(");
   const validationEnd=html.indexOf("\n}",validationStart)+2;
   const recordStart=html.indexOf("const validRecord=");
@@ -1154,7 +1154,7 @@ test("client database rejects impossible dates, blank or out-of-range coordinate
 });
 
 test("client database export refuses to create an empty backup when storage is unreadable", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function exportJSON()");
   const end=html.indexOf("function applyImport(",start);
   assert.ok(start>=0&&end>start,"database export function must exist");
@@ -1178,7 +1178,7 @@ test("client database export refuses to create an empty backup when storage is u
 });
 
 test("transit wheel uses fixed natal and transit planet tracks, direct aspect endpoints and elemental zodiac colors", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   for (const fragment of [
     'const SIGN_ELEMENTS=["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"]',
     "const markerRadius=isTransit?R-82:R-15",
@@ -1195,7 +1195,7 @@ test("transit wheel uses fixed natal and transit planet tracks, direct aspect en
 
 
 test("transit aspects compare transit planets only against natal planets", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const match=html.match(/function aspectsOf\(A,B=null\)\{[\s\S]*?\n\}/);
   assert.ok(match,"shared aspect calculation must exist");
   const calculate=vm.runInNewContext("("+match[0]+")",{
@@ -1215,7 +1215,7 @@ test("transit aspects compare transit planets only against natal planets", async
 });
 
 test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boundaries", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const block=html.match(/const EGYPTIAN_BOUNDS=[\s\S]*?function dignityRulersAt\(lon,day\)\{[\s\S]*?\n\}/);
   assert.ok(block,"traditional dignity tables and lookup functions must exist");
   const helpers=vm.runInNewContext(block[0]+";({egyptianTermRuler,chaldeanFaceRuler,dignityRulersAt})",{
@@ -1246,7 +1246,7 @@ test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boun
 
 
 test("Mashallah hyleg candidates require matching planetary sex in sign or quadrant", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function masculineSign");
   const end=html.indexOf("function preliminaryHyleg",start);
   assert.ok(start>=0&&end>start,"sex and quadrant eligibility rules must exist");
@@ -1264,7 +1264,7 @@ test("Mashallah hyleg candidates require matching planetary sex in sign or quadr
 });
 
 test("Mashallah symbolic years use alcocoden planetary years and house class", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("const PLANETARY_YEARS=");
   const end=html.indexOf("function preliminaryHyleg",start);
   assert.ok(start>=0&&end>start,"planetary years and alcocoden calculation must exist");
@@ -1294,7 +1294,7 @@ test("Mashallah symbolic years use alcocoden planetary years and house class", a
 
 
 test("Mashallah alcocoden year class reflects dignity, angularity, motion and combustion", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("const PLANETARY_YEARS=");
   const end=html.indexOf("function preliminaryHyleg",start);
   const source=html.slice(start,end);
@@ -1340,7 +1340,7 @@ test("Mashallah alcocoden year class reflects dignity, angularity, motion and co
 });
 
 test("hyleg result is calculated in the chart renderer and included in the text report", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const runner=html.slice(html.indexOf("function run(){"),html.indexOf("/* ================= КОНЕЦ ЗАПУСКА"));
   assert.match(runner,/const hylegCheck=lifeContext\?preliminaryHyleg\(ch,lifeContext\):null/);
   assert.match(html,/Предварительный хилег:/);
@@ -1350,7 +1350,7 @@ test("hyleg result is calculated in the chart renderer and included in the text 
 
 
 test("hyleg aspect lookup checks every traditional aspect within its own orb", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const match=html.match(/function hylegAspect\(p,q\)\{[\s\S]*?\n\}/);
   assert.ok(match,"hyleg aspect lookup must exist");
   const calculate=vm.runInNewContext("("+match[0]+")",{
@@ -1373,7 +1373,7 @@ test("hyleg aspect lookup checks every traditional aspect within its own orb", a
 
 
 test("Mashallah hyleg selection follows candidate priority and witness requirements", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function masculineSign");
   const end=html.indexOf("function lotOfDeath",start);
   assert.ok(start>=0&&end>start,"hyleg selection implementation must exist");
@@ -1405,7 +1405,7 @@ test("Mashallah hyleg selection follows candidate priority and witness requireme
 });
 
 test("Mashallah hyleg selection uses the ascendant fallback only when ordinary candidates fail", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function masculineSign");
   const end=html.indexOf("function lotOfDeath",start);
   const source=html.slice(start,end);
@@ -1434,7 +1434,7 @@ test("Mashallah hyleg selection uses the ascendant fallback only when ordinary c
 });
 
 test("Mashallah alcocoden selection ranks actual dignity, house strength and aspect precision", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("const PLANETARY_YEARS=");
   const end=html.indexOf("function masculineSign",start);
   assert.ok(start>=0&&end>start,"alcocoden calculation must exist");
@@ -1475,7 +1475,7 @@ test("Mashallah alcocoden selection ranks actual dignity, house strength and asp
 });
 
 test("symbolic years refuse to invent an alcocoden when no dignity ruler aspects the hyleg", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("const PLANETARY_YEARS=");
   const end=html.indexOf("function masculineSign",start);
   const source=html.slice(start,end);
@@ -1502,7 +1502,7 @@ test("symbolic years refuse to invent an alcocoden when no dignity ruler aspects
 });
 
 test("life-years result and disclaimer are included in both chart output and client report", async () => {
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const runner=html.slice(html.indexOf("function run(){"),html.indexOf("/* ================= КОНЕЦ ЗАПУСКА"));
   const reportStart=html.indexOf("function buildReportText()");
   const reportEnd=html.indexOf("function makeReport()",reportStart);
