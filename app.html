@@ -750,7 +750,7 @@ function clientPracticalStep(h){
   12:'спокойно завершить незакрытые дела, проверить документы и не раскрывать планы раньше времени'
   })[h]||'уточнить обстоятельства и договориться о следующем конкретном шаге';
 }
-function clientTransitGroupStory(items,natal){
+function clientTransitStory(items,natal){
  const contexts=items.map(x=>({x,tc:clientPlanetContext(x.b,natal),nc:clientPlanetContext(x.a,natal)}))
   .filter(v=>v.tc&&v.nc);
  if(!contexts.length)return'Для этой связи пока недостаточно данных.';
