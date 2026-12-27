@@ -751,45 +751,25 @@ function clientPracticalStep(h){
   })[h]||'уточнить обстоятельства и договориться о следующем конкретном шаге';
 }
 function clientTransitStory(items,natal){
- const contexts=items.map(x=>({x,tc:clientPlanetContext(x.b,natal),nc:clientPlanetContext(x.a,natal)}))
-  .filter(v=>v.tc&&v.nc);
+ const contexts=items.map(x=>({x,tc:clientPlanetContext(x.b,natal),nc:clientPlanetContext(x.a,natal)})).filter(v=>v.tc&&v.nc);
  if(!contexts.length)return'Для этой связи пока недостаточно данных.';
- const movingHouse=contexts[0].tc.house,baseHouse=contexts[0].nc.house;
- const movingArea=clientHouseSituation(movingHouse),baseArea=clientHouseSituation(baseHouse);
- const actions={
-  SUN:'самостоятельно принять решение и обозначить свою позицию',
-  MOON:'учесть повседневные потребности и сохранить необходимую устойчивость',
-  MERC:'обсудить условия, проверить информацию и оформить документы',
-  VEN:'согласовать интересы и договориться о взаимных условиях',
-  MARS:'решительно действовать и отстаивать собственные интересы',
-  JUP:'найти поддержку, получить консультацию или решить правовой вопрос',
-  SAT:'выполнить обязательства, проверить сроки и закрепить договорённости'
- };
- const subjects=[...new Set(contexts.map(v=>v.nc.role?.subject).filter(Boolean))];
- const actionList=[...new Set(contexts.map(v=>actions[v.x.b.k]).filter(Boolean))];
- const styles=[...new Set(contexts.map(v=>v.tc.style).filter(Boolean))];
- const meanings=[];
- contexts.forEach(({x})=>{
-  const meaning=x.asp.deg===0?'события в одной сфере непосредственно затрагивают другую':
-   x.asp.deg===60?'вопросы можно согласовать и найти практическое решение':
-   x.asp.deg===90?'может возникнуть конкуренция за время, деньги или силы':
-   x.asp.deg===120?'опыт, поддержка или решение из одной сферы могут помочь в другой':
-   x.asp.deg===180?'интересы могут расходиться, поэтому потребуется искать равновесие':
-   'обе сферы важно учитывать при принятии решения';
-  if(!meanings.includes(meaning))meanings.push(meaning);
+ const movingHouse=contexts[0].tc.house,movingArea=clientHouseSituation(movingHouse);
+ const movingActions=[...new Set(contexts.map(v=>v.tc.role.action).filter(Boolean))];
+ const baseGroups=new Map();
+ contexts.forEach(v=>{if(!baseGroups.has(v.nc.house))baseGroups.set(v.nc.house,[]);baseGroups.get(v.nc.house).push(v);});
+ const baseStories=[...baseGroups.entries()].map(([house,group])=>{
+  const details=[...new Set(group.map(v=>v.nc.role.subject).filter(Boolean))];
+  const links=[...new Set(group.map(v=>clientAspectLink(v.x.asp.deg)))];
+  return 'Это также отражается на '+clientHouseSituation(house)+'. Здесь важны '+clientJoinAreas(details)+'. '+links.join(' ');
  });
- const motion=contexts[0].x.motion;
- const phase=motion==='applying'?'Эти обстоятельства постепенно выходят на первый план.':
-  motion==='exact'?'Сейчас эти обстоятельства проявляются особенно заметно.':
-  motion==='separating'?'Самый напряжённый или насыщенный этап уже позади; влияние постепенно ослабевает.':
-  'Пока нельзя уверенно определить, усиливается влияние этих обстоятельств или ослабевает.';
- const step=clientPracticalStep(baseHouse);
- const planets=[...new Set(contexts.map(v=>CLIENT_PLANET_NAMES[v.x.b.k]).filter(Boolean))];
- return 'В центре внимания — сфера «'+CLIENT_LIFE_AREAS[movingHouse-1]+'». На практике это может касаться '+movingArea+'. Здесь могут потребоваться такие действия: '+clientJoinAreas(actionList)+'. '+
-  'Одновременно затронута сфера «'+CLIENT_LIFE_AREAS[baseHouse-1]+'». Здесь особое значение приобретают '+clientJoinAreas(subjects)+'. '+
-  meanings.map(m=>m.charAt(0).toUpperCase()+m.slice(1)+'.').join(' ')+
-  (styles.length?' Действовать лучше '+clientJoinAreas(styles)+'.':'')+' '+phase+
-  ' Практический шаг: '+step+'.';
+ const phase=contexts[0].x.motion==='applying'?'Эти обстоятельства постепенно выходят на первый план.':
+  contexts[0].x.motion==='exact'?'Сейчас эти обстоятельства проявляются особенно заметно.':
+  contexts[0].x.motion==='separating'?'Самый заметный этап уже позади; влияние постепенно ослабевает.':
+  'Пока нельзя уверенно определить, усиливаются эти обстоятельства или ослабевают.';
+ const style=contexts[0].tc.style;
+ const steps=[...new Set([movingHouse,...baseGroups.keys()].map(clientPracticalStep))].slice(0,2);
+ return 'Главная тема периода — '+movingArea+'. В этой сфере '+clientJoinAreas(movingActions)+'. '+baseStories.join(' ')+
+  (style?' Действовать лучше '+style+'.':'')+' '+phase+' Практически полезно: '+steps.join('; ')+'.';
 }function clientNarrativeHtml(lines){
  const headings=[
   'ЛИЧНОСТЬ И САМОРЕАЛИЗАЦИЯ',
@@ -852,58 +832,20 @@ function natalNarrative(ch){
 }
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
- const found=aspectsOf(natal,transit)
-  .filter(x=>classical.has(x.a.k)&&classical.has(x.b.k))
-  .sort((a,b)=>Number(a.orb)-Number(b.orb));
+ const found=aspectsOf(natal,transit).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb));
  const out=[];
- if(!found.length){
-  out.push('На выбранную дату программа не обнаружила достаточно точных связей между текущими обстоятельствами и важными темами натальной карты в заданных пределах расчёта. Поэтому уверенно описывать конкретные перемены оснований нет.');
-  return out;
- }
- const buckets=[
-  {key:'separating',title:'ЧТО УЖЕ ОСЛАБЕВАЕТ'},
-  {key:'exact',title:'ЧТО НАИБОЛЕЕ ЗАМЕТНО СЕЙЧАС'},
-  {key:'applying',title:'ЧТО ПОСТЕПЕННО УСИЛИВАЕТСЯ'}
- ];
- const used=new Set();
+ if(!found.length){out.push('На выбранную дату программа не обнаружила достаточно точных связей между текущими обстоятельствами и важными темами карты. Поэтому уверенно описывать конкретные перемены оснований нет.');return out;}
+ const buckets=[{key:'separating',title:'ЧТО УЖЕ ОСЛАБЕВАЕТ'},{key:'exact',title:'ЧТО НАИБОЛЕЕ ЗАМЕТНО СЕЙЧАС'},{key:'applying',title:'ЧТО ПОСТЕПЕННО УСИЛИВАЕТСЯ'}];
  buckets.forEach(bucket=>{
-  const items=found.filter(x=>x.motion===bucket.key);
-  if(!items.length)return;
+  const items=found.filter(x=>x.motion===bucket.key);if(!items.length)return;
   const groups=new Map();
-  items.forEach(x=>{
-   const tc=clientPlanetContext(x.b,natal),nc=clientPlanetContext(x.a,natal);
-   if(!tc||!nc)return;
-   const key=[tc.house,nc.house].join(':');
-   if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push(x);
-  });
-  const ordered=[...groups.entries()].sort((a,b)=>
-   Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))));
-  if(!ordered.length)return;
-  out.push(bucket.title);
-  ordered.slice(0,5).forEach(([key,group])=>{
-   const signature=bucket.key+':'+key;
-   if(used.has(signature))return;
-   used.add(signature);
-   out.push(clientTransitStory(group,natal));
-  });
+  items.forEach(x=>{const tc=clientPlanetContext(x.b,natal),nc=clientPlanetContext(x.a,natal);if(!tc||!nc)return;if(!groups.has(tc.house))groups.set(tc.house,[]);groups.get(tc.house).push(x);});
+  const ordered=[...groups.entries()].sort((a,b)=>Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))));
+  if(!ordered.length)return;out.push(bucket.title);
+  ordered.slice(0,4).forEach(([house,group])=>out.push(clientTransitStory(group,natal)));
  });
  const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion));
- if(uncertain.length){
-  const groups=new Map();
-  uncertain.forEach(x=>{
-   const tc=clientPlanetContext(x.b,natal),nc=clientPlanetContext(x.a,natal);
-   if(!tc||!nc)return;
-   const key=[tc.house,nc.house].join(':');
-   if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push(x);
-  });
-  if(groups.size){
-   out.push('ДИНАМИКА НЕКОТОРЫХ ОБСТОЯТЕЛЬСТВ ПОКА НЕЯСНА');
-   [...groups.entries()].sort((a,b)=>Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))))
-    .slice(0,5).forEach(([key,group])=>out.push(clientTransitStory(group,natal)));
-  }
- }
+ if(uncertain.length){const groups=new Map();uncertain.forEach(x=>{const tc=clientPlanetContext(x.b,natal),nc=clientPlanetContext(x.a,natal);if(!tc||!nc)return;if(!groups.has(tc.house))groups.set(tc.house,[]);groups.get(tc.house).push(x);});if(groups.size){out.push('ДИНАМИКА НЕКОТОРЫХ ОБСТОЯТЕЛЬСТВ ПОКА НЕЯСНА');[...groups.entries()].slice(0,4).forEach(([house,group])=>out.push(clientTransitStory(group,natal)));}}
  return out;
 }
 
