@@ -842,45 +842,23 @@ function clientTransitStory(items,natal,strength){
 }
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
- const found=aspectsOf(natal,transit).filter(x=>classical.has(x.a.k)&&classical.has(x.b.k)).sort((a,b)=>Number(a.orb)-Number(b.orb));
- const out=[],strength=clientNatalStrength(natal);
- if(!found.length){out.push('На выбранную дату нет достаточно точных связей, чтобы описать конкретные события.');return out;}
- const buckets=[
-  {key:'separating',title:'ЧТО УЖЕ ОСЛАБЕВАЕТ'},
-  {key:'exact',title:'ЧТО ПРОИСХОДИТ СЕЙЧАС'},
-  {key:'applying',title:'ЧТО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН'}
- ];
- buckets.forEach(bucket=>{
-  const items=found.filter(x=>x.motion===bucket.key);
-  if(!items.length)return;
-  const groups=new Map();
-  items.forEach(x=>{
-   const h=clientHouse(x.b,natal);
-   if(!groups.has(h))groups.set(h,[]);
-   groups.get(h).push(x);
-  });
-  const ordered=[...groups.entries()].sort((a,b)=>Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))));
-  out.push(bucket.title);
-  ordered.forEach(([,group])=>out.push(clientTransitStory(group,natal,strength)));
+ const planets=(transit.pos||[]).filter(p=>classical.has(p.k));
+ const houses=new Set();
+ planets.forEach(p=>{
+  const h=clientHouse(p,natal);
+  if(Number.isInteger(h)&&h>=1&&h<=12)houses.add(h);
  });
- const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion));
- if(uncertain.length){
-  const groups=new Map();
-  uncertain.forEach(x=>{
-   const h=clientHouse(x.b,natal);
-   if(!groups.has(h))groups.set(h,[]);
-   groups.get(h).push(x);
-  });
-  if(groups.size){
-   out.push('СВЯЗИ С НЕОПРЕДЕЛЁННОЙ ДИНАМИКОЙ');
-   [...groups.entries()].forEach(([,group])=>out.push(clientTransitStory(group,natal,strength)));
-  }
- }
- return out;
+ const ordered=[...houses].sort((a,b)=>a-b);
+ if(!ordered.length)return['На выбранную дату нет транзитных планет в определяемых домах натальной карты.'];
+ return[
+  'АКТИВНЫЕ СФЕРЫ ЖИЗНИ',
+  ...ordered.map(h=>CLIENT_LIFE_AREAS[h-1]+'.')
+ ];
 }
 function clientNarrativeHtml(lines){
  const headings=[
   'ГЛАВНЫЙ РЕСУРС КАРТЫ',
+  'АКТИВНЫЕ СФЕРЫ ЖИЗНИ',
   'ЧТО УЖЕ ОСЛАБЕВАЕТ',
   'ЧТО ПРОИСХОДИТ СЕЙЧАС',
   'ЧТО ВЫХОДИТ НА ПЕРВЫЙ ПЛАН',
