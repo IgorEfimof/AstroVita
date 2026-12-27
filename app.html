@@ -842,18 +842,35 @@ function clientTransitStory(items,natal,strength){
 }
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
- const planets=(transit.pos||[]).filter(p=>classical.has(p.k));
- const houses=new Set();
- planets.forEach(p=>{
-  const h=clientHouse(p,natal);
-  if(Number.isInteger(h)&&h>=1&&h<=12)houses.add(h);
- });
- const ordered=[...houses].sort((a,b)=>a-b);
- if(!ordered.length)return['На выбранную дату нет транзитных планет в определяемых домах натальной карты.'];
- return[
-  'АКТИВНЫЕ СФЕРЫ ЖИЗНИ',
-  ...ordered.map(h=>CLIENT_LIFE_AREAS[h-1]+'.')
+ const links=aspectsOf(natal,transit).filter(x=>
+  classical.has(x.a.k)&&classical.has(x.b.k)&&
+  (x.motion==='applying'||x.motion==='exact')
+ );
+ if(!links.length)return[
+  'ПОТЕНЦИАЛЬНЫЕ СОБЫТИЯ ВПЕРЕДИ',
+  'На выбранную дату нет сходящихся значимых аспектов между классическими транзитными и натальными планетами. По одному лишь нахождению планет в домах нельзя надёжно определить конкретное предстоящее событие.'
  ];
+ const unique=new Map();
+ links.sort((a,b)=>Number(a.orb)-Number(b.orb)).forEach(x=>{
+  const eventHouse=clientHouse(x.b,natal);
+  if(!Number.isInteger(eventHouse)||eventHouse<1||eventHouse>12)return;
+  const transitRulers=clientRuledHouses(x.b.k,natal);
+  const natalRulers=clientRuledHouses(x.a.k,natal);
+  const key=[eventHouse,x.b.k,x.a.k,x.asp.deg].join(':');
+  if(!unique.has(key))unique.set(key,{x,eventHouse,transitRulers,natalRulers});
+ });
+ const rows=[...unique.values()].slice(0,5).map(({x,eventHouse,transitRulers,natalRulers})=>{
+  const where=clientHouseSituation(eventHouse);
+  const involved=[...new Set([...transitRulers,...natalRulers])];
+  const what=involved.map(h=>clientHouseTheme(h));
+  const aspect=x.asp.deg===0?'соединение':x.asp.deg===60?'секстиль':x.asp.deg===90?'квадрат':x.asp.deg===120?'тригон':'оппозиция';
+  const action=x.asp.deg===90?'может потребоваться решить противоречие':x.asp.deg===180?'может обостриться вопрос согласования интересов':x.asp.deg===60?'может появиться возможность договориться':x.asp.deg===120?'может прийти поддержка или облегчение': 'может объединить несколько связанных вопросов';
+  const focus=what.length?what.join(', '):'вопросы, связанные с этой сферой';
+  const timing=x.motion==='exact'?'Аспект точный на выбранную дату.':'Аспект сходится: тема может набирать актуальность.';
+  return 'В сфере '+where+' '+action+' по поводу: '+focus+'. Аспект — '+aspect+'. '+timing;
+ });
+ if(!rows.length)return['На выбранную дату не удалось связать транзитные аспекты с домами натальной карты.'];
+ return['ЧТО МОЖЕТ ВЫЙТИ НА ПЕРВЫЙ ПЛАН',...rows];
 }
 function clientNarrativeHtml(lines){
  const headings=[
