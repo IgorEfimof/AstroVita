@@ -842,35 +842,62 @@ function clientTransitStory(items,natal,strength){
 }
 function transitNarrative(natal,transit){
  const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
+ const strength=clientNatalStrength(natal);
  const links=aspectsOf(natal,transit).filter(x=>
   classical.has(x.a.k)&&classical.has(x.b.k)&&
   (x.motion==='applying'||x.motion==='exact')
  );
  if(!links.length)return[
-  'ПОТЕНЦИАЛЬНЫЕ СОБЫТИЯ ВПЕРЕДИ',
-  'На выбранную дату нет сходящихся значимых аспектов между классическими транзитными и натальными планетами. По одному лишь нахождению планет в домах нельзя надёжно определить конкретное предстоящее событие.'
+  'ПРОГНОЗ НА БЛИЖАЙШИЕ МЕСЯЦЫ',
+  'На выбранную дату нет сходящихся значимых аспектов, по которым можно обоснованно выделить конкретное предстоящее событие. Не буду заменять прогноз общими фразами.'
  ];
+ const ranked=links.map(x=>{
+  const resource=!!(strength&&strength.planet.k===x.a.k);
+  return{x,resource,rank:Number(x.orb)-(resource?0.35:0)};
+ }).sort((a,b)=>a.rank-b.rank);
+ const candidates=ranked.slice(0,7);
+ const startJD=nowJD(),endJD=startJD+180;
+ const zone=last&&last.r&&last.r.timeZone?last.r.timeZone:'Europe/Moscow';
+ const events=[];
+ candidates.forEach(({x,resource})=>{
+  const natalPlanet=natal.pos.find(p=>p.k===x.a.k);
+  if(!natalPlanet)return;
+  const exact=AstroAspectEvents.findExactAspectEvents({
+   positionA:()=>({lon:natalPlanet.lon,spd:0}),
+   positionB:jd=>planetPos(x.b.k,jd),
+   startJD,endJD,stepDays:.5,timeToleranceDays:1e-6
+  });
+  const upcoming=exact.filter(e=>e.jd>=startJD-0.01).sort((a,b)=>a.jd-b.jd)[0];
+  if(upcoming)events.push({x,resource,jd:upcoming.jd});
+  else if(x.motion==='exact')events.push({x,resource,jd:startJD,alreadyExact:true});
+ });
  const unique=new Map();
- links.sort((a,b)=>Number(a.orb)-Number(b.orb)).forEach(x=>{
-  const eventHouse=clientHouse(x.b,natal);
+ events.sort((a,b)=>a.jd-b.jd||Number(a.x.orb)-Number(b.x.orb)).forEach(event=>{
+  const {x}=event;
+  const transitAt=planetPos(x.b.k,event.jd);
+  const eventHouse=houseOf(transitAt.lon,natal.houses);
   if(!Number.isInteger(eventHouse)||eventHouse<1||eventHouse>12)return;
   const transitRulers=clientRuledHouses(x.b.k,natal);
   const natalRulers=clientRuledHouses(x.a.k,natal);
-  const key=[eventHouse,x.b.k,x.a.k,x.asp.deg].join(':');
-  if(!unique.has(key))unique.set(key,{x,eventHouse,transitRulers,natalRulers});
+  const key=[eventHouse,x.b.k,x.a.k,x.asp.deg,Math.round(event.jd)].join(':');
+  if(!unique.has(key))unique.set(key,{...event,eventHouse,transitRulers,natalRulers});
  });
- const rows=[...unique.values()].slice(0,5).map(({x,eventHouse,transitRulers,natalRulers})=>{
+ const rows=[...unique.values()].slice(0,5).map(({x,resource,jd,alreadyExact,eventHouse,transitRulers,natalRulers})=>{
   const where=clientHouseSituation(eventHouse);
   const involved=[...new Set([...transitRulers,...natalRulers])];
   const what=involved.map(h=>clientHouseTheme(h));
   const aspect=x.asp.deg===0?'соединение':x.asp.deg===60?'секстиль':x.asp.deg===90?'квадрат':x.asp.deg===120?'тригон':'оппозиция';
-  const action=x.asp.deg===90?'может потребоваться решить противоречие':x.asp.deg===180?'может обостриться вопрос согласования интересов':x.asp.deg===60?'может появиться возможность договориться':x.asp.deg===120?'может прийти поддержка или облегчение': 'может объединить несколько связанных вопросов';
+  const action=x.asp.deg===90?'может потребоваться разрешить противоречие':x.asp.deg===180?'может встать вопрос согласования интересов':x.asp.deg===60?'может открыться возможность договориться':x.asp.deg===120?'может появиться поддержка или облегчение': 'могут объединиться несколько связанных вопросов';
   const focus=what.length?what.join(', '):'вопросы, связанные с этой сферой';
-  const timing=x.motion==='exact'?'Аспект точный на выбранную дату.':'Аспект сходится: тема может набирать актуальность.';
-  return 'В сфере '+where+' '+action+' по поводу: '+focus+'. Аспект — '+aspect+'. '+timing;
+  const date=alreadyExact?'Точная фаза приходится на выбранную дату.':'Наиболее вероятная дата точного контакта: '+localTimeAtJD(jd,zone).date+'.';
+  const resourceText=resource?' Это затрагивает одну из сильных сторон натальной карты — на неё можно опереться.':'';
+  return 'В сфере '+where+' '+action+' по поводу: '+focus+'. '+date+' Астрологическая связь — '+aspect+'.'+resourceText;
  });
- if(!rows.length)return['На выбранную дату не удалось связать транзитные аспекты с домами натальной карты.'];
- return['ЧТО МОЖЕТ ВЫЙТИ НА ПЕРВЫЙ ПЛАН',...rows];
+ if(!rows.length)return[
+  'ПРОГНОЗ НА БЛИЖАЙШИЕ МЕСЯЦЫ',
+  'По выбранной карте не найдено точных контактов сходящихся аспектов в ближайшие 6 месяцев. Поэтому конкретные события и сроки сейчас не выделяю.'
+ ];
+ return['ЧТО МОЖЕТ ПРОИЗОЙТИ ВПЕРЕДИ',...rows];
 }
 function clientNarrativeHtml(lines){
  const headings=[
