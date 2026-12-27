@@ -882,20 +882,21 @@ function transitNarrative(natal,transit){
   const key=[eventHouse,x.b.k,x.a.k,x.asp.deg,Math.round(event.jd)].join(':');
   if(!unique.has(key))unique.set(key,{...event,eventHouse,transitRulers,natalRulers});
  });
- const seenAreas=new Set();
- const rows=[...unique.values()].filter(event=>{
-  if(seenAreas.has(event.eventHouse))return false;
-  seenAreas.add(event.eventHouse);
-  return true;
- }).slice(0,3).map(({x,eventHouse,transitRulers,natalRulers})=>{
-  const where=clientHouseSituation(eventHouse);
-  const involved=[...new Set([...transitRulers,...natalRulers])];
-  const what=involved.map(h=>clientHouseTheme(h));
-  const action=x.asp.deg===90?'возможны препятствия или спор':x.asp.deg===180?'может возникнуть конфликт интересов, который потребует согласования':x.asp.deg===60?'может появиться возможность решить вопрос через договорённость':x.asp.deg===120?'возможна поддержка или благоприятное развитие':'может активизироваться новый связанный вопрос';
-  const focus=what.length?what.join(', '):'вопросы этой сферы';
-  return 'ГДЕ: '+where+'. ЧТО: '+action+' — '+focus+'.';
- });
- if(!rows.length)return[
+ const byArea=new Map();
+  [...unique.values()].forEach(event=>{
+   if(!byArea.has(event.eventHouse))byArea.set(event.eventHouse,[]);
+   byArea.get(event.eventHouse).push(event);
+  });
+  const priority=deg=>deg===90||deg===180?3:deg===0?2:1;
+  const rows=[...byArea.entries()].map(([eventHouse,group])=>{
+   group.sort((a,b)=>priority(b.x.asp.deg)-priority(a.x.asp.deg)||a.jd-b.jd||Number(a.x.orb)-Number(b.x.orb));
+   const event=group[0],deg=event.x.asp.deg;
+   const where=clientHouseTheme(eventHouse);
+   const action=deg===90?'возможны препятствия или разногласия':deg===180?'возможен конфликт интересов, потребуется согласование':deg===60?'может появиться возможность договориться':deg===120?'возможна поддержка или благоприятное развитие':'могут объединиться несколько связанных вопросов';
+   const date=event.alreadyExact?'Пик влияния — выбранная дата.':'Важная дата: '+localTimeAtJD(event.jd,zone).date+'.';
+   return{jd:event.jd,priority:priority(deg),text:'ГДЕ: '+where+'. ЧТО: '+action+'. '+date};
+  }).sort((a,b)=>a.jd-b.jd||b.priority-a.priority).slice(0,3).map(x=>x.text);
+  if(!rows.length)return[
   'ПРОГНОЗ НА БЛИЖАЙШИЕ МЕСЯЦЫ',
   'По выбранной карте не найдено точных контактов сходящихся аспектов в ближайшие 6 месяцев. Поэтому конкретные события и сроки сейчас не выделяю.'
  ];
