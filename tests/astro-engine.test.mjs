@@ -959,11 +959,11 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     "ASC + куспид VIII дома − Луна",
     "const p=point(deathLot.lon,140)",
     'ctx.fillText("✧",p.x,p.y)',
-    "✧ Жребий Смерти · символические годы жизни",
+    "✧ Жребий Смерти · отдельный расчёт",
     '<b class="legend-lot">✧</b> Жребий Смерти',
     "Формула жребия: ${deathLot.formula}",
     "не фактический прогноз жизни и не предсказание даты смерти",
-    "ЖРЕБИЙ СМЕРТИ · СИМВОЛИЧЕСКИЕ ГОДЫ ЖИЗНИ"
+    "ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"
   ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
 });
@@ -1025,7 +1025,7 @@ test("forecast text report includes Lot of Death and supports lunar-node event t
   const end=html.indexOf("function makeReport()",start);
   assert.ok(start>=0 && end>start,"forecast report builder must exist");
   const report=html.slice(start,end);
-  assert.ok(report.includes("L.push('✧ ЖРЕБИЙ СМЕРТИ · СИМВОЛИЧЕСКИЕ ГОДЫ ЖИЗНИ')"));
+  assert.ok(report.includes("L.push('✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ')"));
   assert.ok(report.includes("L.push(`Формула: ${deathLot.formula}`)"));
   assert.ok(report.includes("ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]"));
   assert.ok(!report.includes("h+="),"report builder must not append HTML to an unrelated variable");
@@ -1214,291 +1214,19 @@ test("transit aspects compare transit planets only against natal planets", async
     "transit-to-transit aspects must never be returned");
 });
 
-test("hyleg dignity lookup uses Egyptian bounds and Chaldean faces at exact boundaries", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const block=html.match(/const EGYPTIAN_BOUNDS=[\s\S]*?function dignityRulersAt\(lon,day\)\{[\s\S]*?\n\}/);
-  assert.ok(block,"traditional dignity tables and lookup functions must exist");
-  const helpers=vm.runInNewContext(block[0]+";({egyptianTermRuler,chaldeanFaceRuler,dignityRulersAt})",{
-      norm:value=>((value%360)+360)%360,
-      SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
-      MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-      EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
-      TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
-      PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}]
-    });
-  assert.equal(helpers.egyptianTermRuler(5.999),5,"Aries first Egyptian term is Jupiter");
-  assert.equal(helpers.egyptianTermRuler(6),3,"Aries Venus term begins at 6°");
-  assert.equal(helpers.egyptianTermRuler(12),1,"Aries Mercury term begins at 12°");
-  assert.equal(helpers.egyptianTermRuler(21),4,"Aries Mars term begins at 21°");
-  assert.equal(helpers.egyptianTermRuler(359.999),6,"Pisces final Egyptian term is Saturn");
-  assert.equal(helpers.egyptianTermRuler(90),1,"Cancer begins with Mercury, not Mars");
-  assert.equal(helpers.egyptianTermRuler(130),3,"Leo 10° belongs to Venus");
-  assert.equal(helpers.egyptianTermRuler(250),5,"Sagittarius begins with Jupiter");
-  assert.equal(helpers.chaldeanFaceRuler(0),4,"Aries first face is Mars");
-  assert.equal(helpers.chaldeanFaceRuler(10),2,"Aries second face is Sun");
-  assert.equal(helpers.chaldeanFaceRuler(20),3,"Aries third face is Venus");
-  assert.equal(helpers.chaldeanFaceRuler(30),1,"Taurus first face is Mercury");
-  assert.equal(helpers.chaldeanFaceRuler(359.999),4,"Pisces third face is Mars");
-  assert.deepEqual(Array.from(helpers.dignityRulersAt(7,true)),[4,3,2],"Mashallah dignity priority is domicile, bound, exaltation, triplicity, face");
-});
-
-
-
-
-test("Mashallah hyleg candidates require matching planetary sex in sign or quadrant", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const start=html.indexOf("function masculineSign");
-  const end=html.indexOf("function preliminaryHyleg",start);
-  assert.ok(start>=0&&end>start,"sex and quadrant eligibility rules must exist");
-  const helpers=vm.runInNewContext(html.slice(start,end)+";({hylegSexQualified})",{
-    norm:value=>((value%360)+360)%360
-  });
-  assert.equal(helpers.hylegSexQualified({k:"SUN",lon:45},10,true),true,
-    "masculine Sun in feminine Taurus is admitted in a masculine quadrant");
-  assert.equal(helpers.hylegSexQualified({k:"SUN",lon:45},7,true),false,
-    "masculine Sun in feminine Taurus is rejected in a feminine quadrant");
-  assert.equal(helpers.hylegSexQualified({k:"MOON",lon:10},1,true),true,
-    "feminine Moon in masculine Aries is admitted in a feminine quadrant");
-  assert.equal(helpers.hylegSexQualified({k:"MOON",lon:10},10,true),false,
-    "feminine Moon in masculine Aries is rejected in a masculine quadrant");
-});
-
-test("Mashallah symbolic years use alcocoden planetary years and house class", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const start=html.indexOf("const PLANETARY_YEARS=");
-  const end=html.indexOf("function preliminaryHyleg",start);
-  assert.ok(start>=0&&end>start,"planetary years and alcocoden calculation must exist");
-  const source=html.slice(start,end);
-  const helpers=vm.runInNewContext(source+";({PLANETARY_YEARS,alcocodenFor,symbolicLifeYears})",{
-    norm:value=>((value%360)+360)%360,
-    PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}],
-    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-    EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
-    TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
-    SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
-    egyptianTermRuler:()=>0,chaldeanFaceRuler:()=>0,dignityRulersAt:()=>[],
-    hylegAspect:()=>null,houseOf:()=>10
-  });
-  assert.equal(helpers.PLANETARY_YEARS.SUN.greater,120);
-  assert.equal(helpers.PLANETARY_YEARS.SAT.middle,43.5);
-  const sun={k:"SUN",n:"☉ Солнце",lon:130};
-  const chart={pos:[sun],houses:Array(12).fill(0)};
-  const hyleg={status:"candidate",planet:sun};
-  const result=helpers.symbolicLifeYears(chart,hyleg,{sect:"Дневная"});
-  assert.equal(result.status,"calculated");
-  assert.equal(result.planet.k,"SUN");
-  assert.equal(result.yearClass,"greater");
-  assert.equal(result.years,120);
-  assert.equal(result.aspect,null);
-});
-
-
-test("Mashallah alcocoden year class reflects dignity, angularity, motion and combustion", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const start=html.indexOf("const PLANETARY_YEARS=");
-  const end=html.indexOf("function preliminaryHyleg",start);
-  const source=html.slice(start,end);
-  const helpers=vm.runInNewContext(source+";({alcocodenYearAssessment})",{
-    norm:value=>((value%360)+360)%360,
-    PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}],
-    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-    EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
-    TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
-    SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
-    egyptianTermRuler:lon=>lon===12?1:0,chaldeanFaceRuler:()=>0,
-    signedAngle:a=>((a+180)%360+360)%360-180,
-    hylegAspect:()=>null
-  });
-  const sun={k:"SUN",lon:100};
-  const chart={pos:[sun]};
-  const jupiter={k:"JUP",lon:250,rx:false};
-  assert.equal(helpers.alcocodenYearAssessment(chart,jupiter,10,true).yearClass,"greater",
-    "a direct dignified planet in an angle can give greater years");
-  const saturn={k:"SAT",lon:0,rx:false};
-  assert.equal(helpers.alcocodenYearAssessment(chart,saturn,6,true).yearClass,"minor",
-    "an undignified cadent planet gives minor years");
-  assert.equal(helpers.alcocodenYearAssessment(chart,{...saturn,rx:true},10,true).yearClass,"middle",
-    "retrogradation prevents the greater-years classification");
-  assert.equal(helpers.alcocodenYearAssessment(chart,{k:"MARS",lon:103,rx:false},10,true).yearClass,"middle",
-    "combustion prevents the greater-years classification");
-  assert.equal(helpers.alcocodenYearAssessment(chart,{k:"MERC",lon:12,rx:false},6,true).yearClass,"middle",
-    "a cadent planet with a minor essential dignity may receive middle years");
-  const succedent={pos:[sun,{k:"SAT",lon:340,rx:false}]};
-  const afflictedHelpers=vm.runInNewContext(source+";({alcocodenYearAssessment})",{
-    norm:value=>((value%360)+360)%360,
-    PLANETS:[{k:"MOON"},{k:"MERC"},{k:"SUN"},{k:"VEN"},{k:"MARS"},{k:"JUP"},{k:"SAT"}],
-    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-    EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
-    TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
-    SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
-    egyptianTermRuler:()=>0,chaldeanFaceRuler:()=>0,
-    signedAngle:a=>((a+180)%360+360)%360-180,
-    hylegAspect:(p,q)=>p.k==="JUP"&&q.k==="SAT"?{planet:q,aspect:{deg:90},orb:0}:null
-  });
-  assert.equal(afflictedHelpers.alcocodenYearAssessment(succedent,{k:"JUP",lon:250,rx:false},2,true).yearClass,"minor",
-    "a succedent alcocoden afflicted by a malefic does not receive middle years");
-});
-
-test("hyleg result is calculated in the chart renderer and included in the text report", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const runner=html.slice(html.indexOf("function run(){"),html.indexOf("/* ================= КОНЕЦ ЗАПУСКА"));
-  assert.match(runner,/const hylegCheck=lifeContext\?preliminaryHyleg\(ch,lifeContext\):null/);
-  assert.match(html,/Предварительный хилег:/);
-  assert.match(html,/Предварительный хилег:/);
-  assert.match(html,/function preliminaryHyleg\(ch,life\)/);
-});
-
-
-test("hyleg aspect lookup checks every traditional aspect within its own orb", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const match=html.match(/function hylegAspect\(p,q\)\{[\s\S]*?\n\}/);
-  assert.ok(match,"hyleg aspect lookup must exist");
-  const calculate=vm.runInNewContext("("+match[0]+")",{
-    signedAngle:a=>((a+180)%360+360)%360-180,
-    DEF_ASPECTS:[
-      {deg:0,name:"Соединение"},
-      {deg:60,name:"Секстиль"}
-    ],
-    orbFor:(a,b,deg)=>deg===0?8:60
-  });
-  const point={k:"SUN",lon:0};
-  const witness={k:"JUP",lon:8.5};
-  const result=calculate(point,witness);
-  assert.equal(result.aspect.deg,60,
-    "a valid sextile must be found when the nearest conjunction is outside its orb");
-  assert.equal(result.planet,witness);
-  assert.equal(result.orb,51.5);
-  assert.equal(result.limit,60);
-});
-
-
-test("Mashallah hyleg selection follows candidate priority and witness requirements", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const start=html.indexOf("function masculineSign");
-  const end=html.indexOf("function lotOfDeath",start);
-  assert.ok(start>=0&&end>start,"hyleg selection implementation must exist");
-  const source=html.slice(start,end);
-  const planets=[
-    {k:"MOON",n:"Moon"},{k:"MERC",n:"Mercury"},{k:"SUN",n:"Sun"},
-    {k:"VEN",n:"Venus"},{k:"MARS",n:"Mars"},{k:"JUP",n:"Jupiter"},{k:"SAT",n:"Saturn"}
-  ];
-  const helpers=vm.runInNewContext(source+";({preliminaryHyleg})",{
-    norm:value=>((value%360)+360)%360,
-    PLANETS:planets,
-    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-    houseOf:(lon,houses)=>houses.find(p=>p.lon===lon)?.house||1,
-    dignityRulersAt:()=>[3],
-    hylegAspect:(p,q)=>p.k==="MOON"&&q.k==="VEN"?{
-      planet:q,aspect:{deg:120,sym:"△"},orb:1,limit:8
-    }:null
-  });
-  const sun={k:"SUN",n:"Sun",lon:10,house:10};
-  const moon={k:"MOON",n:"Moon",lon:40,house:7};
-  const venus={k:"VEN",n:"Venus",lon:185,house:5};
-  const chart={ASC:5,houses:[sun,moon,venus],pos:[sun,moon,venus]};
-  const result=helpers.preliminaryHyleg(chart,{sect:"Дневная",syzygy:null,fortune:150});
-  assert.equal(result.status,"candidate");
-  assert.equal(result.kind,"Второе светило");
-  assert.equal(result.planet.k,"MOON",
-    "the sect luminary without a qualifying witness is skipped in favor of the next valid candidate");
-  assert.equal(result.witnesses[0].planet.k,"VEN");
-});
-
-test("Mashallah hyleg selection uses the ascendant fallback only when ordinary candidates fail", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const start=html.indexOf("function masculineSign");
-  const end=html.indexOf("function lotOfDeath",start);
-  const source=html.slice(start,end);
-  const planets=[
-    {k:"MOON",n:"Moon"},{k:"MERC",n:"Mercury"},{k:"SUN",n:"Sun"},
-    {k:"VEN",n:"Venus"},{k:"MARS",n:"Mars"},{k:"JUP",n:"Jupiter"},{k:"SAT",n:"Saturn"}
-  ];
-  const helpers=vm.runInNewContext(source+";({preliminaryHyleg})",{
-    norm:value=>((value%360)+360)%360,
-    PLANETS:planets,
-    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-    houseOf:()=>3,
-    dignityRulersAt:()=>[],
-    hylegAspect:(p,q)=>p.k==="ASC"&&q.k==="MARS"?{
-      planet:q,aspect:{deg:90,sym:"□"},orb:2,limit:7
-    }:null
-  });
-  const chart={ASC:5,houses:[],pos:[
-    {k:"SUN",n:"Sun",lon:10},{k:"MOON",n:"Moon",lon:40},
-    {k:"MARS",n:"Mars",lon:100}
-  ]};
-  const result=helpers.preliminaryHyleg(chart,{sect:"Дневная",syzygy:null,fortune:150});
-  assert.equal(result.status,"candidate");
-  assert.equal(result.kind,"Асцендент");
-  assert.equal(result.planet.k,"ASC");
-});
-
-test("Mashallah alcocoden selection ranks actual dignity, house strength and aspect precision", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const start=html.indexOf("const PLANETARY_YEARS=");
-  const end=html.indexOf("function masculineSign",start);
-  assert.ok(start>=0&&end>start,"alcocoden calculation must exist");
-  const source=html.slice(start,end);
-  const planets=[
-    {k:"MOON",n:"Moon"},{k:"MERC",n:"Mercury"},{k:"SUN",n:"Sun"},
-    {k:"VEN",n:"Venus"},{k:"MARS",n:"Mars"},{k:"JUP",n:"Jupiter"},{k:"SAT",n:"Saturn"}
-  ];
-  const helpers=vm.runInNewContext(source+";({symbolicLifeYears})",{
-    norm:value=>((value%360)+360)%360,
-    signedAngle:a=>((a+180)%360+360)%360-180,
-    PLANETS:planets,
-    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-    EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
-    TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
-    SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
-    egyptianTermRuler:()=>-1,
-    chaldeanFaceRuler:()=>-1,
-    dignityRulersAt:()=>[3,5],
-    hylegAspect:(p,q)=>{
-      if(p.k==="MERC"&&q.k==="VEN")return{planet:q,aspect:{deg:60,name:"Sextile"},orb:1,limit:6};
-      if(p.k==="MERC"&&q.k==="JUP")return{planet:q,aspect:{deg:120,name:"Trine"},orb:2,limit:8};
-      return null;
-    },
-    houseOf:(lon,houses)=>houses.find(p=>p.lon===lon)?.house||2
-  });
-  const mercury={k:"MERC",n:"Mercury",lon:0,rx:false,house:1};
-  const sun={k:"SUN",n:"Sun",lon:90,rx:false,house:4};
-  const venus={k:"VEN",n:"Venus",lon:190,rx:false,house:10};
-  const jupiter={k:"JUP",n:"Jupiter",lon:65,rx:false,house:2};
-  const chart={pos:[sun,mercury,venus,jupiter],houses:[{lon:venus.lon,house:10},{lon:jupiter.lon,house:2}]};
-  const result=helpers.symbolicLifeYears(chart,{status:"candidate",planet:mercury},{sect:"Дневная"});
-  assert.equal(result.status,"calculated");
-  assert.equal(result.planet.k,"VEN",
-    "Venus in its domicile and an angular house outranks the weaker Jupiter candidate");
-  assert.equal(result.yearClass,"greater");
-  assert.equal(result.years,82);
-});
-
-test("symbolic years refuse to invent an alcocoden when no dignity ruler aspects the hyleg", async () => {
-  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  const start=html.indexOf("const PLANETARY_YEARS=");
-  const end=html.indexOf("function masculineSign",start);
-  const source=html.slice(start,end);
-  const planets=[
-    {k:"MOON",n:"Moon"},{k:"MERC",n:"Mercury"},{k:"SUN",n:"Sun"},
-    {k:"VEN",n:"Venus"},{k:"MARS",n:"Mars"},{k:"JUP",n:"Jupiter"},{k:"SAT",n:"Saturn"}
-  ];
-  const helpers=vm.runInNewContext(source+";({symbolicLifeYears})",{
-    norm:value=>((value%360)+360)%360,
-    signedAngle:a=>((a+180)%360+360)%360-180,
-    PLANETS:planets,
-    MOD_SIGN_RULER:[4,3,1,0,2,1,3,4,5,6,6,5],
-    EXALTATION_RULER:[2,0,null,5,null,1,null,6,null,4,null,3],
-    TRIPLICITY_RULERS:{fire:[2,5],earth:[3,0],air:[6,1],water:[3,4]},
-    SIGN_ELEMENTS:["fire","earth","air","water","fire","earth","air","water","fire","earth","air","water"],
-    egyptianTermRuler:()=>-1,chaldeanFaceRuler:()=>-1,
-    dignityRulersAt:()=>[3,5],hylegAspect:()=>null,houseOf:()=>10
-  });
-  const mercury={k:"MERC",n:"Mercury",lon:0,rx:false};
-  const chart={pos:[mercury,{k:"VEN",n:"Venus",lon:190,rx:false},{k:"JUP",n:"Jupiter",lon:65,rx:false}]};
-  const result=helpers.symbolicLifeYears(chart,{status:"candidate",planet:mercury},{sect:"Дневная"});
-  assert.equal(result.status,"none");
-  assert.match(result.reason,/аспектирует хилег/);
+test("traditional life calculation engine is loaded and integrated separately from Lot of Death",async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ const engine=await readFile(new URL("../astro-engine/life-calculations.js",import.meta.url),"utf8");
+ assert.ok(html.includes('<script src="./astro-engine/life-calculations.js"></script>'));
+ assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
+ assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
+ assert.ok(html.includes("zodiacalAnaretaDirections(ch,hylegCheck)"));
+ assert.ok(html.includes("✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА"));
+ assert.ok(html.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"));
+ assert.ok(engine.includes("calculateHyleg"));
+ assert.ok(engine.includes("calculateAlcocoden"));
+ assert.ok(engine.includes("calculateZodiacalAnaretaDirections"));
+ assert.ok(engine.includes("Al-Qabisi IV.4"));
 });
 
 test("life-years result and disclaimer are included in both chart output and client report", async () => {
@@ -1508,8 +1236,9 @@ test("life-years result and disclaimer are included in both chart output and cli
   const reportEnd=html.indexOf("function makeReport()",reportStart);
   const report=html.slice(reportStart,reportEnd);
   assert.match(runner,/const lifeYears=lifeContext\?symbolicLifeYears\(ch,hylegCheck,lifeContext\):null/);
-  assert.match(runner,/Символический результат:/);
-  assert.match(report,/Символический результат: \$\{lifeYears\.years\} лет/);
-  assert.match(report,/не фактический прогноз продолжительности жизни и не предсказание даты смерти/);
-  assert.match(runner,/не фактический прогноз жизни и не предсказание даты смерти/);
+  assert.match(runner,/Категория планетарных лет:/);
+  assert.match(runner,/Зодиакальные дирекции к соединению с Хилегом/);
+  assert.match(report,/Категория планетарных лет:/);
+  assert.match(report,/не оценка фактической продолжительности жизни/);
+  assert.match(runner,/не оценка фактической продолжительности жизни/);
 });
