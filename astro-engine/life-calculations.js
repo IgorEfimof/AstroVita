@@ -53,6 +53,15 @@
   }
   return 1;
  }
+ function hylegHouseOf(lon,houses){
+  const base=houseOf(lon,houses);
+  if(!base)return null;
+  for(let i=0;i<12;i++){
+   const nextHouse=i+1,cusp=houses[i];
+   if(wrap(cusp-lon)<=5)return nextHouse;
+  }
+  return base;
+ }
  function isMasculine(lon){return Math.floor(wrap(lon)/30)%2===0;}
  function termRuler(lon){
   const sign=Math.floor(wrap(lon)/30),degree=wrap(lon)%30;
@@ -141,7 +150,7 @@
   candidates.push({kind:"Асцендент",point:{k:"ASC",n:"Асцендент",lon:chart.ASC},type:"asc"});
   const eligibleHouses=new Set([1,2,4,5,7,8,10,11]);
   for(const c of candidates){
-   c.point.house=houseOf(c.point.lon,chart.houses);
+   c.point.house=hylegHouseOf(c.point.lon,chart.houses);
    if(c.type==="luminary"&&!eligibleLuminary(c.point,chart,day,c.primary))continue;
    if(c.type==="lot"&&!eligibleHouses.has(c.point.house))continue;
    if(c.type==="asc"&&c.point.house!==1)continue;
@@ -230,7 +239,7 @@
   return{life,hyleg,alcocoden,anareta};
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
-  houseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
+  houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculateLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
