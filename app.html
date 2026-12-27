@@ -750,29 +750,46 @@ function clientPracticalStep(h){
   12:'спокойно завершить незакрытые дела, проверить документы и не раскрывать планы раньше времени'
   })[h]||'уточнить обстоятельства и договориться о следующем конкретном шаге';
 }
-function clientTransitStory(x,natal){
- const moving=x.b,base=x.a,tc=clientPlanetContext(moving,natal),nc=clientPlanetContext(base,natal);
- if(!tc||!nc)return'Для этой связи пока недостаточно данных.';
- const movingSentence=clientPlanetTopic(moving.k,tc.house,false);
- const natalSentence=clientPlanetTopic(base.k,nc.house,true);
- let connection='';
- if(x.asp.deg===0){
-  connection='Эти две темы тесно связаны: решение или событие в одной области сразу затрагивает другую.';
- }else if(x.asp.deg===60){
-  connection='Эти вопросы легче согласовать между собой. Можно найти практическое решение, если заранее обсудить условия и распределить обязанности.';
- }else if(x.asp.deg===90){
-  connection='Между этими вопросами может возникнуть конфликт приоритетов: время, деньги или силы, вложенные в один из них, будут нужны и для другого.';
- }else if(x.asp.deg===120){
-  connection='Одна из этих областей может помочь другой: полезный опыт, поддержка или уже найденное решение можно применить и здесь.';
- }else if(x.asp.deg===180){
-  connection='Интересы в этих вопросах могут расходиться. Важно услышать другую сторону, но не соглашаться на условия, которые нарушают ваши собственные интересы.';
- }else{
-  connection='Эти вопросы взаимно влияют друг на друга, поэтому решение лучше принимать с учётом обеих сторон.';
- }
- const phase=x.motion==='applying'?'Ситуация постепенно набирает силу.':x.motion==='exact'?'Сейчас ситуация проявляется особенно отчётливо.':x.motion==='separating'?'Самый заметный этап уже позади; ситуация постепенно теряет остроту.':'По имеющимся данным нельзя уверенно определить, усиливается ситуация или ослабевает.';
- const style='В этих обстоятельствах полезно действовать '+tc.style+'.';
- const step=clientPracticalStep(nc.house);
- return movingSentence+' '+natalSentence+' '+connection+' '+style+' '+phase+' Практически полезно: '+step+'.';
+function clientTransitGroupStory(items,natal){
+ const contexts=items.map(x=>({x,tc:clientPlanetContext(x.b,natal),nc:clientPlanetContext(x.a,natal)}))
+  .filter(v=>v.tc&&v.nc);
+ if(!contexts.length)return'Для этой связи пока недостаточно данных.';
+ const movingHouse=contexts[0].tc.house,baseHouse=contexts[0].nc.house;
+ const movingArea=clientHouseSituation(movingHouse),baseArea=clientHouseSituation(baseHouse);
+ const actions={
+  SUN:'самостоятельно принять решение и обозначить свою позицию',
+  MOON:'учесть повседневные потребности и сохранить необходимую устойчивость',
+  MERC:'обсудить условия, проверить информацию и оформить документы',
+  VEN:'согласовать интересы и договориться о взаимных условиях',
+  MARS:'решительно действовать и отстаивать собственные интересы',
+  JUP:'найти поддержку, получить консультацию или решить правовой вопрос',
+  SAT:'выполнить обязательства, проверить сроки и закрепить договорённости'
+ };
+ const subjects=[...new Set(contexts.map(v=>v.nc.role?.subject).filter(Boolean))];
+ const actionList=[...new Set(contexts.map(v=>actions[v.x.b.k]).filter(Boolean))];
+ const styles=[...new Set(contexts.map(v=>v.tc.style).filter(Boolean))];
+ const meanings=[];
+ contexts.forEach(({x})=>{
+  const meaning=x.asp.deg===0?'события в одной сфере непосредственно затрагивают другую':
+   x.asp.deg===60?'вопросы можно согласовать и найти практическое решение':
+   x.asp.deg===90?'может возникнуть конкуренция за время, деньги или силы':
+   x.asp.deg===120?'опыт, поддержка или решение из одной сферы могут помочь в другой':
+   x.asp.deg===180?'интересы могут расходиться, поэтому потребуется искать равновесие':
+   'обе сферы важно учитывать при принятии решения';
+  if(!meanings.includes(meaning))meanings.push(meaning);
+ });
+ const motion=contexts[0].x.motion;
+ const phase=motion==='applying'?'Эти обстоятельства постепенно выходят на первый план.':
+  motion==='exact'?'Сейчас эти обстоятельства проявляются особенно заметно.':
+  motion==='separating'?'Самый напряжённый или насыщенный этап уже позади; влияние постепенно ослабевает.':
+  'Пока нельзя уверенно определить, усиливается влияние этих обстоятельств или ослабевает.';
+ const step=clientPracticalStep(baseHouse);
+ const planets=[...new Set(contexts.map(v=>CLIENT_PLANET_NAMES[v.x.b.k]).filter(Boolean))];
+ return 'В центре внимания оказываются '+movingArea+'. Здесь могут потребоваться такие действия: '+clientJoinAreas(actionList)+'. '+
+  'Одновременно затрагиваются '+baseArea+'. В этой сфере особенно важны '+clientJoinAreas(subjects)+'. '+
+  meanings.map(m=>m.charAt(0).toUpperCase()+m.slice(1)+'.').join(' ')+
+  (styles.length?' Действовать лучше '+clientJoinAreas(styles)+'.':'')+' '+phase+
+  ' Практический шаг: '+step+'.';
 }function clientNarrativeHtml(lines){
  const headings=[
   'ЛИЧНОСТЬ И САМОРЕАЛИЗАЦИЯ',
@@ -840,7 +857,7 @@ function transitNarrative(natal,transit){
   .sort((a,b)=>Number(a.orb)-Number(b.orb));
  const out=[];
  if(!found.length){
-  out.push('На выбранную дату программа не обнаружила достаточно точных аспектов транзитных планет к натальным планетам в заданных орбах. Поэтому уверенно описывать конкретные перемены оснований нет. Это не означает, что в жизни ничего не происходит: просто на эту дату расчёт не выделил достаточно точных астрологических связей.');
+  out.push('На выбранную дату программа не обнаружила достаточно точных связей между текущими обстоятельствами и важными темами натальной карты в заданных пределах расчёта. Поэтому уверенно описывать конкретные перемены оснований нет.');
   return out;
  }
  const buckets=[
@@ -850,25 +867,42 @@ function transitNarrative(natal,transit){
  ];
  const used=new Set();
  buckets.forEach(bucket=>{
-  const items=found.filter(x=>x.motion===bucket.key).slice(0,3);
+  const items=found.filter(x=>x.motion===bucket.key);
   if(!items.length)return;
-  out.push(bucket.title);
+  const groups=new Map();
   items.forEach(x=>{
-   const key=[x.b.k,x.a.k,x.asp.deg].join(':');
-   if(used.has(key))return;
-   used.add(key);
-   out.push(clientTransitStory(x,natal));
+   const tc=clientPlanetContext(x.b,natal),nc=clientPlanetContext(x.a,natal);
+   if(!tc||!nc)return;
+   const key=[tc.house,nc.house].join(':');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(x);
+  });
+  const ordered=[...groups.entries()].sort((a,b)=>
+   Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))));
+  if(!ordered.length)return;
+  out.push(bucket.title);
+  ordered.slice(0,5).forEach(([key,group])=>{
+   const signature=bucket.key+':'+key;
+   if(used.has(signature))return;
+   used.add(signature);
+   out.push(clientTransitStory(group,natal));
   });
  });
- const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion)).slice(0,2);
+ const uncertain=found.filter(x=>!['separating','exact','applying'].includes(x.motion));
  if(uncertain.length){
-  out.push('СВЯЗИ, ДИНАМИКУ КОТОРЫХ НЕЛЬЗЯ ОПРЕДЕЛИТЬ УВЕРЕННО');
+  const groups=new Map();
   uncertain.forEach(x=>{
-   const key=[x.b.k,x.a.k,x.asp.deg].join(':');
-   if(used.has(key))return;
-   used.add(key);
-   out.push(clientTransitStory(x,natal));
+   const tc=clientPlanetContext(x.b,natal),nc=clientPlanetContext(x.a,natal);
+   if(!tc||!nc)return;
+   const key=[tc.house,nc.house].join(':');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(x);
   });
+  if(groups.size){
+   out.push('ДИНАМИКА НЕКОТОРЫХ ОБСТОЯТЕЛЬСТВ ПОКА НЕЯСНА');
+   [...groups.entries()].sort((a,b)=>Math.min(...a[1].map(x=>Number(x.orb)))-Math.min(...b[1].map(x=>Number(x.orb))))
+    .slice(0,5).forEach(([key,group])=>out.push(clientTransitStory(group,natal)));
+  }
  }
  return out;
 }
