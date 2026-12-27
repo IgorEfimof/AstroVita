@@ -2,35 +2,17 @@ name: AstroVita validation
 
 on:
   push:
-    branches:
-      - main
-      - feature/astro-engine-accuracy
-      - audit/quality-improvements
-    paths:
-      - "index.html"
-      - "app.html"
-      - "astro-engine/**"
-      - "vendor/**"
-      - "tests/**"
-      - "scripts/build-chart-adapter-browser.mjs"
-      - "scripts/build-vsop87a-chart-adapter-browser.mjs"
-      - "scripts/build-placidus-houses-browser.mjs"
-      - "scripts/build-aspect-events-browser.mjs"
-      - "scripts/build-aspects-browser.mjs"
-      - "scripts/horizons-lunar-rate-check.mjs"
-      - ".github/workflows/astro-validation.yml"
   pull_request:
     branches:
       - main
-    paths:
-      - "index.html"
-      - "app.html"
-      - "astro-engine/**"
-      - "tests/**"
-      - ".github/workflows/astro-validation.yml"
-
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: astrovita-validation-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
