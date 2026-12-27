@@ -932,6 +932,49 @@ function transitNarrative(natal,transit){
  ];
  return['ЧТО МОЖЕТ ПРОИЗОЙТИ ВПЕРЕДИ',...rows];
 }
+function lunarTransitNarrative(natal){
+ const startJD=last&&last.transit&&Number.isFinite(last.transit.jd)?last.transit.jd:nowJD();
+ const endJD=startJD+3;
+ const zone=last&&last.r&&last.r.timeZone?last.r.timeZone:'Europe/Moscow';
+ const classical=new Set(['SUN','MOON','MERC','VEN','MARS','JUP','SAT']);
+ const targets=natal.pos.filter(p=>classical.has(p.k)&&p.k!=='MOON');
+ const hits=[];
+ targets.forEach(target=>{
+  const exact=AstroAspectEvents.findExactAspectEvents({
+   positionA:()=>({lon:target.lon,spd:0}),
+   positionB:jd=>planetPos('MOON',jd),
+   startJD,endJD,stepDays:.125,timeToleranceDays:1e-7
+  });
+  exact.forEach(hit=>{
+   if(![0,60,90,120,180].includes(hit.aspectDeg))return;
+   const moon=planetPos('MOON',hit.jd);
+   const eventHouse=houseOf(moon.lon,natal.houses);
+   const natalHouse=houseOf(target.lon,natal.houses);
+   if(!Number.isInteger(eventHouse)||eventHouse<1||eventHouse>12)return;
+   hits.push({jd:hit.jd,deg:hit.aspectDeg,eventHouse,natalHouse,target});
+  });
+ });
+ hits.sort((a,b)=>a.jd-b.jd);
+ const rows=[],seen=new Set();
+ hits.forEach(event=>{
+  const key=[event.eventHouse,event.natalHouse,event.deg,Math.round(event.jd*48)].join(':');
+  if(seen.has(key)||rows.length>=3)return;
+  seen.add(key);
+  const where=clientHousePairLabel(event.eventHouse,event.natalHouse);
+  const action=event.deg===0?'может объединить несколько вопросов и потребовать быстрого решения':
+   event.deg===60?'может появиться удобный случай для разговора или согласования':
+   event.deg===90?'возможны небольшая задержка, спор или необходимость срочно что-то уладить':
+   event.deg===120?'возможна своевременная помощь или удачное развитие ситуации':
+   'может потребоваться найти баланс между разными интересами';
+  const local=localTimeAtJD(event.jd,zone);
+  rows.push(where+': '+action+'. Ближайший момент — '+local.date+' около '+local.time+'.');
+ });
+ if(!rows.length)return[
+  'ЛУННЫЙ ПРОГНОЗ · БЛИЖАЙШИЕ 3 СУТОК',
+  'На ближайшие трое суток точных лунных контактов с натальными планетами не найдено. Отдельное событие не выделяю.'
+ ];
+ return['ЛУННЫЙ ПРОГНОЗ · БЛИЖАЙШИЕ 3 СУТОК',...rows];
+}
 function clientNarrativeHtml(lines){
  const headings=[
   'ГЛАВНЫЙ РЕСУРС КАРТЫ',
@@ -2136,6 +2179,7 @@ function run(){
  if(title==='Натальная карта'){
   const narrative=natalNarrative(ch);
   h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
+  h+='<div class="shp">'+clientNarrativeHtml(lunar)+'</div>';
  }
  const lifeContext=traditionalLifeContext(ch);
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
@@ -2163,6 +2207,7 @@ function run(){
  h+='</table><div class="shp">Орб показывает расстояние до точного аспекта: чем он меньше, тем точнее аспект. Сходящийся аспект приближается к точному, расходящийся — удаляется.</div>';
  if(mode==='transit'&&ov){
   const narrative=transitNarrative(ch,ov);
+  const lunar=lunarTransitNarrative(ch);
   h+='<hr><b>Период на выбранную дату · текстовое описание транзитов</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
  }result.innerHTML=`<details open class="chart-result-details"><summary>${title} · ${r.name||'Кверент'} · ${r.city||''}</summary><div class="chart-result-content">${h}</div></details>`;
 
