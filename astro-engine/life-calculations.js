@@ -177,6 +177,15 @@
   if(!hyleg||hyleg.status!=="candidate"||!life)return{status:"none",reason:"Нет определённого Хилега."};
   const point=hyleg.planet,day=life.day;
   const rulers=dignityRulers(point.lon,day),candidates=[];
+  if(["SUN","MOON"].includes(point.k)){
+   const own=chart.pos.find(p=>p.k===point.k),ownDignity=essentialDignityScore(own,day);
+   if(ownDignity>=4){
+    const house=houseOf(own.lon,chart.houses),assessment=yearAssessment(chart,own,house,day,getOrb),years=YEARS[own.k];
+    return{status:"calculated",planet:own,dignity:"собственное достоинство",rank:ownDignity,aspect:null,house,selfRuler:true,
+     ...assessment,baseYears:years[assessment.yearClass],yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
+     candidates:[],method:"Светило-Хилег одновременно имеет обитель или экзальтацию в собственном градусе."};
+   }
+  }
   for(const r of rulers){
    const body=chart.pos.find(p=>PLANET_KEYS[r.index]===p.k);
    if(!body||body.k===point.k)continue;
@@ -188,12 +197,7 @@
   // Dorotheus gives preference to the bound lord; otherwise use the strongest
   // essential claim, then the closest aspect. No arbitrary blended score.
   candidates.sort((a,b)=>(b.dignity==="терм"?1:0)-(a.dignity==="терм"?1:0)||b.rank-a.rank||a.aspect.orb-b.aspect.orb);
-  let chosen=candidates[0]||null;
-  if(!chosen&&point.k!=="ASC"&&["SUN","MOON"].includes(point.k)){
-   const own=chart.pos.find(p=>p.k===point.k);
-   const dignity=essentialDignityScore(own,day);
-   if(dignity>=4)chosen={planet:own,dignity:"собственное достоинство",rank:dignity,aspect:null,house:houseOf(own.lon,chart.houses),selfRuler:true};
-  }
+  const chosen=candidates[0]||null;
   if(!chosen)return{status:"none",reason:"Нет управителя достоинства, который аспектирует Хилег." ,candidates};
   const assessment=yearAssessment(chart,chosen.planet,chosen.house,day,getOrb);
   const years=YEARS[chosen.planet.k];
