@@ -427,7 +427,7 @@
   }
   const result=clusters.map(c=>{
    const families=[...new Set(c.markers.map(m=>m.source))];
-   return{age:c.center,markers:c.markers,families,independentMethodCount:families.length,
+   return{age:c.center,markers:c.markers,families,methodFamilyCount:families.length,
     convergence:families.length>=2};
   });
   const convergent=result.filter(c=>c.convergence);
