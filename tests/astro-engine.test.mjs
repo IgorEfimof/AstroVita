@@ -959,12 +959,11 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
     "ASC + куспид VIII дома − Луна",
     "const p=point(deathLot.lon,140)",
     'ctx.fillText("✧",p.x,p.y)',
-    "✧ Жребий Смерти · отдельный расчёт",
-    '<b class="legend-lot">✧</b> Жребий Смерти',
-    "Формула жребия: ${deathLot.formula}",
-    "не оценка фактической продолжительности жизни",
-    "ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"
+    '<b class="legend-lot">✧</b> Жребий Смерти'
   ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
+  assert.ok(!html.includes("✧ Жребий Смерти · отдельный расчёт"), "The detailed Lot of Death block must stay out of the report");
+  assert.ok(!html.includes("Полный расчёт лет Алькокодена"), "Detailed life calculations must stay hidden from the report");
+  assert.ok(html.includes("Жизненный потенциал") && html.includes("Расчётный ориентир по Алькокодену с аспектными поправками"), "The report must show only the compact life-potential card");
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
 });
 
