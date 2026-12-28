@@ -578,6 +578,67 @@ function placidus(jd,lat,lon){
   MC:calculated.MC,IC:calculated.IC,houses:calculated.houses,pos};
 }
 
+
+function lifeSolarReturnJD(natalSunLon,centerJD){
+ let previousJD=centerJD-6,previousError=((sunLon(previousJD)-natalSunLon+540)%360)-180;
+ for(let jd=centerJD-5.5;jd<=centerJD+6;jd+=0.25){
+  const error=((sunLon(jd)-natalSunLon+540)%360)-180;
+  if(previousError===0||error===0||previousError*error<0){
+   let lo=previousJD,hi=jd,elo=previousError;
+   for(let n=0;n<36;n++){
+    const mid=(lo+hi)/2,em=((sunLon(mid)-natalSunLon+540)%360)-180;
+    if(elo*em<=0)hi=mid;else{lo=mid;elo=em;}
+   }
+   return(lo+hi)/2;
+  }
+  previousJD=jd;previousError=error;
+ }
+ return null;
+}
+function lifePrimaryPeriodChecks(ch,hyleg,alcocoden,primaryDirections){
+ if(!ch||!hyleg||hyleg.status!=='candidate'||!primaryDirections||primaryDirections.status!=='calculated')return{status:'incomplete',periods:[]};
+ const natalSun=ch.pos.find(p=>p.k==='SUN'),targets=[{label:'Хилег',lon:hyleg.planet.lon}];
+ if(alcocoden?.status==='calculated'&&Math.abs(((alcocoden.planet.lon-hyleg.planet.lon+540)%360)-180)>0.01)targets.push({label:'Алькокоден',lon:alcocoden.planet.lon});
+ const aspects=[0,60,90,120,180],periods=[];
+ const dateToJD=date=>{const [y,m,d]=date.split('-').map(Number);return localJD(y,m,d,12,0,'UTC');};
+ const dateAt=jd=>new Date((jd-2440587.5)*86400000).toISOString().slice(0,10);
+ for(const direction of primaryDirections.contacts.slice(0,5)){
+  const date=LifeEngine.addAgeToBirthDate(ch.birth,direction.age);
+  if(!date)continue;
+  const centerJD=dateToJD(date),solarJD=lifeSolarReturnJD(natalSun.lon,centerJD);
+  const solarIndicators=[];
+  if(solarJD!==null){
+   const solar=placidus(solarJD,ch.lat,ch.lon);
+   for(const key of ['MARS','SAT']){
+    const body=solar.pos.find(p=>p.k===key);if(!body)continue;
+    const house=houseOf(body.lon,solar.houses);
+    if([1,4,7,10].includes(house))solarIndicators.push('Соляр: '+key+' в угловом '+house+' доме');
+    for(const target of targets){
+     const sep=Math.abs(((body.lon-target.lon+540)%360)-180);
+     const hit=aspects.map(a=>({a,orb:Math.abs(sep-a)})).sort((x,y)=>x.orb-y.orb)[0];
+     if(hit&&hit.orb<=3)solarIndicators.push('Соляр: '+key+' · '+target.label+' · аспект '+hit.a+'° · орб '+hit.orb.toFixed(2)+'°');
+    }
+   }
+  }
+  const transitContacts=[];
+  const start=centerJD-14,end=centerJD+14,step=0.5;
+  for(const key of ['MARS','SAT']){
+   for(const target of targets){
+    for(const aspect of aspects){
+     let best={orb:Infinity,jd:null};
+     for(let jd=start;jd<=end;jd+=step){
+      const moving=planetPos(key,jd),sep=Math.abs(((moving.lon-target.lon+540)%360)-180),orb=Math.abs(sep-aspect);
+      if(orb<best.orb)best={orb,jd};
+     }
+     if(best.orb<=1.25)transitContacts.push({text:'Транзит '+key+' · '+target.label+' · аспект '+aspect+'° · орб '+best.orb.toFixed(2)+'°',date:dateAt(best.jd),orb:best.orb});
+    }
+   }
+  }
+  periods.push({direction:direction.planet.k,aspect:direction.aspect,age:direction.age,date,solarReturn:solarJD===null?null:dateAt(solarJD),solarIndicators,transitContacts});
+ }
+ return{status:'calculated',method:'Соляр рассчитан по точному возвращению Солнца к натальной долготе; транзиты просканированы в окне ±14 суток с шагом 12 часов. Сопоставление — астрологическая проверка, не статистическая вероятность.',periods};
+}
+
 /* ================= СПРАВОЧНИКИ ================= */
 const SIGNS=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
 const SNAME=["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"];
