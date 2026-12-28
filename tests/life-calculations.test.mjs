@@ -134,7 +134,9 @@ test("life timeline converts all planetary-year alternatives and symbolic direct
  const anareta=life.calculateZodiacalAnaretaDirections(ch,hyleg,120);
  const timeline=life.calculateLifeTimeline(ch,lifeContext,hyleg,alcocoden,anareta);
  assert.equal(timeline.status,"calculated");
- assert.deepEqual(timeline.markers.filter(x=>x.source==="alcocoden").map(x=>x.age),[12,45.5,79]);
+ assert.deepEqual(timeline.markers.filter(x=>x.source==="alcocoden-alternative").map(x=>x.age),[12,45.5,79]);
+  assert.equal(timeline.markers.filter(x=>x.source==="alcocoden").length,1);
+  assert.equal(timeline.markers.find(x=>x.source==="alcocoden").age,12);
  assert.ok(timeline.markers.every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)));
  assert.equal(life.addAgeToBirthDate("2000-01-01",12),"2012-01-01");
  assert.equal(life.addAgeToBirthDate("2000-01-01",0.5),"2000-07-01");
