@@ -1220,7 +1220,9 @@ test("traditional life calculation engine is loaded and integrated separately fr
  assert.ok(html.includes('<script src="./astro-engine/life-calculations.js"></script>'));
  assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
  assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
- assert.ok(html.includes("zodiacalAnaretaDirections(ch,hylegCheck)"));
+ assert.ok(html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"));
+ assert.ok(html.includes("LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears)"));
+ assert.ok(html.includes("const anareta=lifeAnalysis.anareta;"));
  assert.ok(html.includes("✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА"));
  assert.ok(html.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"));
  assert.ok(engine.includes("calculateHyleg"));
@@ -1236,9 +1238,9 @@ test("life-years result and disclaimer are included in both chart output and cli
   const report=html.slice(reportStart,reportEnd);
   assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
-  assert.ok(html.includes("zodiacalAnaretaDirections(ch,hylegCheck)"));
-  assert.match(html,/Категория планетарных лет:/);
+  assert.ok(html.includes("const anareta=lifeAnalysis.anareta;"));
+  assert.match(html,/Категория базовых лет:/);
   assert.match(html,/Зодиакальные дирекции к соединению с Хилегом/);
-  assert.match(report,/Категория планетарных лет:/);
+  assert.match(report,/Категория базовых лет:/);
   assert.match(report,/не оценка фактической продолжительности жизни/);
 });
