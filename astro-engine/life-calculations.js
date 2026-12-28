@@ -231,6 +231,67 @@
   contacts.sort((a,b)=>a.age-b.age);
   return{status:"calculated",method:"Зодиакальная дирекция: 1° дуги = 1 год; не является первичной дирекцией в прямом восхождении.",contacts,maxAge};
  }
+ function rad(deg){return deg*Math.PI/180;}
+ function deg(radValue){return radValue*180/Math.PI;}
+ function clampUnit(x){return Math.max(-1,Math.min(1,x));}
+ function equatorialFromEcliptic(longitude,obliquity){
+  const l=rad(wrap(longitude)),e=rad(obliquity);
+  const ra=wrap(deg(Math.atan2(Math.sin(l)*Math.cos(e),Math.cos(l))));
+  const dec=deg(Math.asin(clampUnit(Math.sin(e)*Math.sin(l))));
+  return{ra,dec};
+ }
+ function placidusPhase(point,ramc,latitude,obliquity){
+  const eq=equatorialFromEcliptic(point,obliquity),phi=rad(latitude),delta=rad(eq.dec);
+  const adArg=Math.tan(delta)*Math.tan(phi);
+  if(!Number.isFinite(adArg)||Math.abs(adArg)>1)return null;
+  const ad=deg(Math.asin(clampUnit(adArg)));
+  const dsa=90+ad,nsa=90-ad;
+  if(dsa<=0||nsa<=0)return null;
+  const hour=signed(ramc-eq.ra);
+  if(Math.abs(hour)<=dsa+1e-8)return{phase:hour/dsa,eq,dsa,nsa,hour};
+  const magnitude=(Math.abs(hour)-dsa)/nsa;
+  if(magnitude>1+1e-8)return null;
+  return{phase:Math.sign(hour)*(1+Math.min(1,magnitude)),eq,dsa,nsa,hour};
+ }
+ function hourForPhase(phase,dsa,nsa){
+  const a=Math.abs(phase),sign=Math.sign(phase)||1;
+  return sign*(a<=1?a*dsa:dsa+(a-1)*nsa);
+ }
+ function calculatePlacidusPrimaryDirections(chart,hyleg,options={}){
+  if(!chart||!Number.isFinite(chart.lat)||!Number.isFinite(chart.ramc)||!Number.isFinite(chart.obliquity)||!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon)){
+   return{status:"incomplete",reason:"Нужны географическая широта, RAMC, наклон эклиптики и рассчитанный Хилег.",contacts:[]};
+  }
+  const maxAge=Number.isFinite(options.maxAge)?Math.max(0,Math.min(120,options.maxAge)):120;
+  const latitude=chart.lat,ramc=wrap(chart.ramc),obliquity=chart.obliquity;
+  const sig=placidusPhase(hyleg.planet.lon,ramc,latitude,obliquity);
+  if(!sig)return{status:"unsupported",reason:"Хилег находится в циркумполярной области или не имеет определимой полу дуги Плацидуса.",contacts:[]};
+  const contacts=[],aspects=[0,60,90,120,180];
+  for(const key of ["MARS","SAT"]){
+   const body=planet(chart,key);if(!body)continue;
+   for(const aspect of aspects){
+    const rays=aspect===0?[0]:[aspect,-aspect];
+    for(const ray of rays){
+     const promLon=wrap(body.lon+ray),prom=placidusPhase(promLon,ramc,latitude,obliquity);
+     if(!prom)continue;
+     const targetHour=hourForPhase(sig.phase,prom.dsa,prom.nsa);
+     const targetRamc=wrap(prom.eq.ra+targetHour);
+     const directArc=wrap(targetRamc-ramc);
+     const converseArc=wrap(ramc-targetRamc);
+     for(const [direction,arc] of [["прямая",directArc],["обратная",converseArc]]){
+      if(arc<1e-7||arc>maxAge)continue;
+      contacts.push({planet:body,aspect,ray,longitude:promLon,direction,arc,age:arc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Зодиакальная первичная дирекция Плацидуса по полу дуге, без эклиптической широты"});
+     }
+    }
+   }
+  }
+  contacts.sort((a,b)=>a.age-b.age||a.planet.k.localeCompare(b.planet.k)||a.aspect-b.aspect);
+  const unique=[],seen=new Set();
+  for(const item of contacts){
+   const key=[item.planet.k,item.aspect,item.ray,item.direction,Math.round(item.age*1e6)].join(":");
+   if(!seen.has(key)){seen.add(key);unique.push(item);}
+  }
+  return{status:"calculated",method:"Плацидус · зодиакальные первичные дирекции по полу дуге; эклиптическая широта промиссоров опущена; ключ Птолемея 1° RAMC = 1 год.",latitude,ramc,obliquity,maxAge,contacts:unique};
+ }
  function addAgeToBirthDate(birthDate,age){
   if(typeof birthDate!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(age)||age<0)return null;
   const [year,month,day]=birthDate.split("-").map(Number);
@@ -240,7 +301,7 @@
   const target=new Date(Date.UTC(year+whole,month-1,day)+fraction*365.2425*86400000);
   return target.toISOString().slice(0,10);
  }
- function calculateLifeTimeline(chart,life,hyleg,alcocoden,anareta){
+ function calculateLifeTimeline(chart,life,hyleg,alcocoden,anareta,primaryDirections){
   if(!chart||!life||!hyleg||hyleg.status!=="candidate")return{status:"incomplete",reason:"Для хронологии необходимы рассчитанные секта и Хилег.",markers:[],convergences:[]};
   const birthDate=chart.birth||null,markers=[];
   if(alcocoden&&alcocoden.status==="calculated"&&alcocoden.yearTable){
@@ -254,11 +315,16 @@
     markers.push({source:"zodiacal-direction",label:"Символическая дирекция "+(contact.direction||"")+" · "+(contact.planet.n||contact.planet.k),planet:contact.planet.k,age:contact.age,date:addAgeToBirthDate(birthDate,contact.age),category:"direction",interpretation:"Возраст символического контакта 1° = 1 год; не первичная дирекция."});
    }
   }
+  if(primaryDirections&&primaryDirections.status==="calculated"){
+   for(const contact of primaryDirections.contacts||[]){
+    markers.push({source:"primary-direction",label:"Первичная дирекция "+(contact.planet.n||contact.planet.k)+" · "+contact.direction+" · аспект "+contact.aspect+"°",planet:contact.planet.k,age:contact.age,date:addAgeToBirthDate(birthDate,contact.age),category:"primary-direction",arc:contact.arc,interpretation:contact.method});
+   }
+  }
   markers.sort((a,b)=>a.age-b.age);
-  const convergence=[];
-  for(const marker of markers.filter(x=>x.source==="zodiacal-direction")){
-   const matches=markers.filter(x=>x.source==="alcocoden"&&Math.abs(x.age-marker.age)<=1);
-   if(matches.length)convergence.push({age:marker.age,date:marker.date,contacts:[marker.label,...matches.map(x=>x.label)],toleranceYears:1,meaning:"Близость разных символических расчётных ориентиров. Это не статистическая вероятность и не прогноз продолжительности жизни."});
+  const convergences=[];
+  for(const marker of markers.filter(x=>x.source==="primary-direction")){
+   const matches=markers.filter(x=>(x.source==="alcocoden"||x.source==="zodiacal-direction")&&Math.abs(x.age-marker.age)<=1);
+   if(matches.length)convergences.push({age:marker.age,date:marker.date,contacts:[marker.label,...matches.map(x=>x.label)],toleranceYears:1,meaning:"Близость расчётных астрологических ориентиров; не статистическая вероятность и не подтверждение события."});
   }
   return{status:"calculated",birthDate,method:"Календарные даты получены прибавлением расчётного возраста к дате рождения; дробная часть года переведена по средней тропической длительности года.",markers,convergences};
  }
@@ -271,7 +337,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
   houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculateLifeTimeline,addAgeToBirthDate,calculateLifeAnalysis};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,addAgeToBirthDate,calculateLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
