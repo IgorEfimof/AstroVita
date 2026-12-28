@@ -232,7 +232,7 @@
   return{status:"calculated",method:"Зодиакальная дирекция: 1° дуги = 1 год; не является первичной дирекцией в прямом восхождении.",contacts,maxAge};
  }
  function addAgeToBirthDate(birthDate,age){
-  if(typeof birthDate!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate)||!Number.isFinite(age)||age<0)return null;
+  if(typeof birthDate!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(age)||age<0)return null;
   const [year,month,day]=birthDate.split("-").map(Number);
   const base=new Date(Date.UTC(year,month-1,day));
   if(base.getUTCFullYear()!==year||base.getUTCMonth()!==month-1||base.getUTCDate()!==day)return null;
