@@ -189,3 +189,13 @@ test("solar return search safely rejects invalid inputs and missing roots",()=>{
  assert.equal(life.findNearestSolarReturnJD(10,2450000,null),null);
  assert.equal(life.findNearestSolarReturnJD(10,2450000,()=>NaN),null);
 });
+
+test("Placidus opposition directions are not duplicated by the equivalent +180 and -180 rays",()=>{
+ const ch=chart([body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),body("JUP",80),body("VEN",10),body("MERC",20)]);
+ ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
+ const h={status:"candidate",planet:{k:"SUN",lon:200}};
+ const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const opposition=result.contacts.filter(x=>x.aspect===180);
+ const keys=opposition.map(x=>[x.planet.k,x.direction,x.age.toFixed(7)].join(":"));
+ assert.equal(new Set(keys).size,keys.length);
+});
