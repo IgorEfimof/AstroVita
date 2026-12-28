@@ -161,3 +161,16 @@ test("Placidus primary directions reject missing geographic data",()=>{
  const result=life.calculatePlacidusPrimaryDirections(ch,{status:"candidate",planet:{k:"SUN",lon:200}});
  assert.equal(result.status,"incomplete");
 });
+
+test("life timeline keeps primary directions distinct and converts their arcs to dates",()=>{
+ const ch=chart([body("SUN",200),body("MOON",30),body("JUP",80),body("VEN",10),body("MARS",120),body("SAT",250),body("MERC",20)]);
+ ch.birth="1980-06-15";ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
+ const ctx=life.calculateLifeContext(ch,null),h={status:"candidate",planet:{k:"SUN",lon:200}};
+ const alc=life.calculateAlcocoden(ch,h,ctx),z=life.calculateZodiacalAnaretaDirections(ch,h,120);
+ const primary=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const timeline=life.calculateLifeTimeline(ch,ctx,h,alc,z,primary);
+ const directed=timeline.markers.filter(x=>x.source==="primary-direction");
+ assert.ok(directed.length>0);
+ assert.ok(directed.every(x=>x.date&&x.category==="primary-direction"));
+ assert.ok(timeline.convergences.every(x=>x.contacts.some(y=>y.startsWith("Первичная дирекция"))));
+});
