@@ -85,7 +85,7 @@ test("night method requires the Moon to be free of the Sun's beams and aspected 
  assert.ok(h.witnesses.some(x=>x.planet.k==="VEN"));
 });
 
-test("Alcocoden gives the Egyptian term ruler priority when it aspects the Hyleg",()=>{
+test("Alcocoden selects the aspecting planet with the strongest combined dignity score",()=>{
  const ch=chart([body("SUN",200),body("MOON",30),body("JUP",80),body("VEN",10),body("MARS",300),body("SAT",250),body("MERC",20)]);
  const ctx=life.calculateLifeContext(ch,null),h=life.calculateHyleg(ch,ctx);
  const a=life.calculateAlcocoden(ch,h,ctx);
@@ -243,4 +243,14 @@ test("life-potential synthesis counts independent method families, not repeated 
   assert.equal(result.convergent.length,1);
   assert.equal(result.convergent[0].independentMethodCount,3);
   assert.deepEqual(new Set(result.convergent[0].families),new Set(["alcocoden","primary-direction","zodiacal-direction"]));
+});
+
+
+test("combined dignity score adds rulership, exaltation and term points",()=>{
+  const mercury=life.dignityRulers(153.47,true).find(x=>x.index===1);
+  assert.equal(mercury.rank,5);
+  assert.equal(mercury.score,11);
+  assert.ok(mercury.kind.includes("обитель"));
+  assert.ok(mercury.kind.includes("экзальтация"));
+  assert.ok(mercury.kind.includes("терм"));
 });
