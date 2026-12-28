@@ -124,3 +124,22 @@ test("invalid or incomplete chart inputs fail safely",()=>{
  assert.equal(life.calculateAlcocoden({},null,null).status,"none");
  assert.equal(life.calculateZodiacalAnaretaDirections({},null).status,"none");
 });
+
+test("life timeline converts all planetary-year alternatives and symbolic directions to calendar dates",()=>{
+ const ch=chart([body("SUN",200),body("MOON",30),body("JUP",80),body("VEN",10),body("MARS",300),body("SAT",250),body("MERC",20)]);
+ ch.birth="2000-01-01";
+ const lifeContext=life.calculateLifeContext(ch,null);
+ const hyleg=life.calculateHyleg(ch,lifeContext);
+ const alcocoden=life.calculateAlcocoden(ch,hyleg,lifeContext);
+ const anareta=life.calculateZodiacalAnaretaDirections(ch,hyleg,120);
+ const timeline=life.calculateLifeTimeline(ch,lifeContext,hyleg,alcocoden,anareta);
+ assert.equal(timeline.status,"calculated");
+ assert.deepEqual(timeline.markers.filter(x=>x.source==="alcocoden").map(x=>x.age),[12,45.5,79]);
+ assert.ok(timeline.markers.every(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)));
+ assert.equal(life.addAgeToBirthDate("2000-01-01",12),"2012-01-01");
+ assert.equal(life.addAgeToBirthDate("2000-01-01",0.5),"2000-07-01");
+});
+test("life timeline does not invent calendar dates when birth date is invalid",()=>{
+ assert.equal(life.addAgeToBirthDate("2000-02-30",12),null);
+ assert.equal(life.addAgeToBirthDate("not-a-date",12),null);
+});
