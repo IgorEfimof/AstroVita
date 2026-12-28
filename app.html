@@ -1813,12 +1813,14 @@ function buildReportText(){
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
  if(title==='Натальная карта'){L.push('ВАША ВИТАСФЕРА · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...natalNarrative(ch));L.push('');}
  if(title.startsWith('Транзит')){L.push('ВАШ ТЕКУЩИЙ ПЕРИОД · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
- const lifeContext=traditionalLifeContext(ch);
- const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
- const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
- const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
+ const lifeAnalysis=LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+ const lifeContext=lifeAnalysis.life;
+ const hylegCheck=lifeAnalysis.hyleg;
+ const lifeYears=lifeAnalysis.alcocoden;
+ const anareta=lifeAnalysis.anareta;
  const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
  const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
+ const lifeSynthesis=lifeContext?LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears):null;
  const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
@@ -1833,8 +1835,13 @@ function buildReportText(){
   if(lifeYears?.status==='calculated'){
    const yearName=lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые';
    L.push(`Алькокоден: ${lifeYears.planet.n} · ${fmt(lifeYears.planet.lon)} · ${lifeYears.house} дом · основание: ${lifeYears.dignity}.`);
-   L.push(`Категория планетарных лет: ${yearName} · ${lifeYears.years}; таблица: малые ${lifeYears.yearTable.minor}, средние ${lifeYears.yearTable.middle}, большие ${lifeYears.yearTable.greater}.`);
-   L.push(`Состояние: ${lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий'} дом; ${lifeYears.direct?'директное':'ретроградное'} движение; ${lifeYears.combust?'в сожжении':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца'}; ${lifeYears.afflicted?'есть напряжённый аспект Марса/Сатурна':'нет напряжённого аспекта Марса/Сатурна'}.`);
+    if(lifeYears.candidates?.length)L.push('Кандидаты Алькокодена: '+lifeYears.candidates.map(x=>x.planet.n+' · '+x.score+' баллов · аспект '+x.aspect.deg+'° · орб '+x.aspect.orb.toFixed(2)+'°').join('; ')+'.');
+    L.push('Метод расчёта: '+lifeYears.method);
+    L.push(`Категория базовых лет: ${yearName} · ${lifeYears.baseYears}; таблица: малые ${lifeYears.yearTable.minor}, средние ${lifeYears.yearTable.middle}, большие ${lifeYears.yearTable.greater}.`);
+    L.push(`Состояние Алькокодена: ${lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий'} дом; ${lifeYears.zodiacalCondition}; ${lifeYears.direct?'директное':'ретроградное'} движение; ${lifeYears.combust?'сожжение':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца'}.`);
+    if(lifeYears.modifiers.length)lifeYears.modifiers.forEach(x=>L.push(`Поправка ${x.operation==='add'?'+':'−'} · ${x.planet.n} · аспект ${x.aspect}° · орб ${x.orb.toFixed(2)}° · ${x.description}`));
+    else L.push('Аспектных поправок к годам Алькокодена по выбранным правилам нет.');
+    L.push(`Расчётная сумма с поправками: ${lifeYears.adjustedYears.toFixed(2)} условных лет (исторический показатель, не прогноз продолжительности жизни).`);
   }else L.push('Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата.'));
   if(anareta?.status==='calculated'){
    L.push('Зодиакальные дирекции к соединению с Хилегом (1° = 1 год):');
@@ -1850,6 +1857,12 @@ function buildReportText(){
    L.push('Возрастная хронология · расчётные ориентиры:');
    lifeTimeline.markers.forEach(x=>L.push(x.label+' · '+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'.'));
    if(lifeTimeline.convergences.length)lifeTimeline.convergences.forEach(x=>L.push('Близкие ориентиры (±1 год): '+x.contacts.join(' + ')+' · возраст '+x.age.toFixed(2)+' года.'));
+  }
+  if(lifeSynthesis?.status==='calculated'){
+   L.push('СВОДНЫЙ АНАЛИЗ: '+lifeSynthesis.summary);
+   lifeSynthesis.convergent.forEach(x=>L.push('Сходятся разные семейства методов около '+x.age.toFixed(2)+' года: '+x.markers.map(m=>m.label).join(' + ')+'.'));
+   L.push(lifeSynthesis.method);
+   L.push(lifeSynthesis.caveat);
   }
   if(lifeChecks?.status==='calculated'){
    L.push('Сопоставление с соляром и транзитами вокруг первичных дирекций:');
@@ -2109,12 +2122,14 @@ function run(){
   h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
 
  }
- const lifeContext=traditionalLifeContext(ch);
- const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
- const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
- const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
+ const lifeAnalysis=LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+ const lifeContext=lifeAnalysis.life;
+ const hylegCheck=lifeAnalysis.hyleg;
+ const lifeYears=lifeAnalysis.alcocoden;
+ const anareta=lifeAnalysis.anareta;
  const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
  const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
+ const lifeSynthesis=lifeContext?LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears):null;
  const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(last)last.lifeChecks=lifeChecks;
  if(lifeContext){
@@ -2127,11 +2142,13 @@ function run(){
    Формула: ASC + ${lifeContext.sect==='Дневная'?'Солнце − Луна':'Луна − Солнце'}.<br>
    ${lifeContext.syzygy?'Предшествующая сизигия: '+lifeContext.syzygy.type+' · '+fmt(lifeContext.syzygy.longitude)+'.<br>':''}
    ${hylegCheck?.status==='candidate'?'Хилег: <b>'+hylegCheck.planet.n+'</b> · '+fmt(hylegCheck.planet.lon)+' · '+hylegCheck.kind+' · Аль-Кабиси.':'Хилег: подходящий кандидат не найден по правилам Аль-Кабиси.'}<br>
-   ${lifeYears?.status==='calculated'?'Алькокоден: <b>'+lifeYears.planet.n+'</b> · '+fmt(lifeYears.planet.lon)+' · '+lifeYears.house+' дом · '+lifeYears.dignity+'.<br>Планетарные годы: <b>'+lifeYears.years+'</b> ('+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+'); таблица: '+lifeYears.yearTable.minor+' / '+lifeYears.yearTable.middle+' / '+lifeYears.yearTable.greater+'.<br>Состояние: '+(lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий')+' дом; '+(lifeYears.direct?'директное':'ретроградное')+' движение; '+(lifeYears.combust?'сожжение':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца')+'; '+(lifeYears.afflicted?'есть напряжённый аспект Марса/Сатурна':'нет напряжённого аспекта Марса/Сатурна')+'.':'Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата')+'.'}<br>
+    ${lifeYears?.status==='calculated'?'Алькокоден: <b>'+lifeYears.planet.n+'</b> · '+fmt(lifeYears.planet.lon)+' · '+lifeYears.house+' дом · достоинство в градусе Хилега: '+lifeYears.dignity+' (баллы '+lifeYears.dignityScore+').<br>Базовые планетарные годы: <b>'+lifeYears.baseYears+'</b> ('+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+'); таблица: '+lifeYears.yearTable.minor+' / '+lifeYears.yearTable.middle+' / '+lifeYears.yearTable.greater+'.<br>Состояние: '+(lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий')+' дом; '+lifeYears.zodiacalCondition+'; '+(lifeYears.direct?'директное':'ретроградное')+' движение; '+(lifeYears.combust?'сожжение':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца')+'.':'Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата')+'.'}<br>
    ${anareta?.status==='calculated'?'Зодиакальные дирекции (1° = 1 год): '+(anareta.contacts.length?anareta.contacts.map(x=>x.planet.n+' · '+x.direction+' · '+x.age.toFixed(2)+' года').join('; '):'контактов Марса/Сатурна до 120 лет не найдено')+'.<br>':''}
    ${lifeTimeline?.status==='calculated'?'<hr><b>Возрастная хронология · расчётные ориентиры</b><table><tr><th>Расчёт</th><th>Возраст</th><th>Календарная дата</th></tr>'+lifeTimeline.markers.map(x=>'<tr><td>'+x.label+'</td><td>'+x.age.toFixed(2)+' лет</td><td>'+(x.date||'дата не рассчитана')+'</td></tr>').join('')+'</table>':''}
    ${lifeTimeline?.convergences?.length?'<b>Близкие расчётные ориентиры (±1 год)</b>'+lifeTimeline.convergences.map(x=>'<div class="shp">'+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'<br>'+x.contacts.join(' + ')+'</div>').join(''):''}
    ${primaryDirections?.status==='calculated'?'<hr><b>Первичные дирекции Плацидуса к Хилегу</b><div class="shp">'+(primaryDirections.contacts.length?primaryDirections.contacts.map(x=>'<div>'+x.planet.n+' · '+x.direction+' · аспект '+x.aspect+'° · '+x.age.toFixed(2)+' лет · дуга '+x.arc.toFixed(2)+'°</div>').join(''):'Контактов Марса/Сатурна не найдено.')+'</div>':'<div class="shp">Первичные дирекции: '+(primaryDirections?.reason||'недостаточно данных')+'</div>'}
+    ${lifeYears?.status==='calculated'?'<hr><b>Полный расчёт лет Алькокодена</b><div class="shp">Кандидаты: '+(lifeYears.candidates?.map(x=>x.planet.n+' · '+x.score+' баллов · аспект '+x.aspect.deg+'° · орб '+x.aspect.orb.toFixed(2)+'°').join('; ')||'самоуправление Хилега')+'.<br>Базовое значение: '+lifeYears.baseYears.toFixed(2)+' лет.<br>'+ (lifeYears.modifiers.length?lifeYears.modifiers.map(x=>x.description+' Орб '+x.orb.toFixed(2)+'°').join('<br>'):'Аспектных поправок по выбранным правилам нет.')+'<br><b>Расчётная сумма с поправками: '+lifeYears.adjustedYears.toFixed(2)+' условных лет.</b><br><small>'+lifeYears.method+'</small></div>':''}
+    ${lifeSynthesis?.status==='calculated'?'<hr><b>Сводный анализ жизненного потенциала</b><div class="shp">'+lifeSynthesis.summary+'<br>'+lifeSynthesis.convergent.map(x=>'<div>'+x.age.toFixed(2)+' года · '+x.methodFamilyCount+' расчётных семейств:<br>'+x.markers.map(m=>m.label).join(' + ')+'</div>').join('')+'<small>'+lifeSynthesis.method+' '+lifeSynthesis.caveat+'</small></div>':''}
    ${lifeChecks?.status==='calculated'?'<hr><b>Сопоставление с соляром и транзитами</b>'+lifeChecks.periods.map(p=>'<div class="shp"><b>'+p.age.toFixed(2)+' лет · '+p.date+'</b><br>Соляр: '+(p.solarReturn||'не найден')+' · '+(p.solarIndicators.join('; ')||'совпадений по критериям нет')+'<br>Транзиты ±14 дней: '+(p.transitContacts.map(x=>x.text+' ('+x.date+')').join('; ')||'точных контактов не найдено')+'</div>').join(''):''}
    <small>Первичные дирекции рассчитаны методом полу дуги Плацидуса, по ключу Птолемея. Сопоставление соляров и транзитов показывает астрологические совпадения, а не статистическую вероятность или фактический прогноз продолжительности жизни.</small>
   </div>`;

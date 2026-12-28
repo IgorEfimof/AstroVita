@@ -85,7 +85,7 @@ test("night method requires the Moon to be free of the Sun's beams and aspected 
  assert.ok(h.witnesses.some(x=>x.planet.k==="VEN"));
 });
 
-test("Alcocoden gives the Egyptian term ruler priority when it aspects the Hyleg",()=>{
+test("Alcocoden selects the aspecting planet with the strongest combined dignity score",()=>{
  const ch=chart([body("SUN",200),body("MOON",30),body("JUP",80),body("VEN",10),body("MARS",300),body("SAT",250),body("MERC",20)]);
  const ctx=life.calculateLifeContext(ch,null),h=life.calculateHyleg(ch,ctx);
  const a=life.calculateAlcocoden(ch,h,ctx);
@@ -134,8 +134,11 @@ test("life timeline converts all planetary-year alternatives and symbolic direct
  const anareta=life.calculateZodiacalAnaretaDirections(ch,hyleg,120);
  const timeline=life.calculateLifeTimeline(ch,lifeContext,hyleg,alcocoden,anareta);
  assert.equal(timeline.status,"calculated");
- assert.deepEqual(timeline.markers.filter(x=>x.source==="alcocoden").map(x=>x.age),[12,45.5,79]);
- assert.ok(timeline.markers.every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+ assert.deepEqual(timeline.markers.filter(x=>x.source==="alcocoden-alternative").map(x=>x.age),[12,45.5,79]);
+  assert.equal(timeline.markers.filter(x=>x.source==="alcocoden").length,1);
+  assert.equal(timeline.markers.find(x=>x.source==="alcocoden").age,12);
+ assert.ok(timeline.markers.filter(x=>x.source==="alcocoden-alternative"||x.source==="zodiacal-direction").every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+  assert.equal(timeline.markers.find(x=>x.source==="alcocoden").date,null);
  assert.equal(life.addAgeToBirthDate("2000-01-01",12),"2012-01-01");
  assert.equal(life.addAgeToBirthDate("2000-01-01",0.5),"2000-07-01");
 });
@@ -198,4 +201,56 @@ test("Placidus opposition directions are not duplicated by the equivalent +180 a
  const opposition=result.contacts.filter(x=>x.aspect===180);
  const keys=opposition.map(x=>[x.planet.k,x.direction,x.age.toFixed(7)].join(":"));
  assert.equal(new Set(keys).size,keys.length);
+});
+
+
+test("cadent Alcocoden without detriment or fall receives middle years",()=>{
+  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",153.47),body("SAT",300),body("JUP",100),body("VEN",33),body("MERC",20)]);
+  const ctx={day:true};
+  const h={status:"candidate",planet:{k:"FORTUNE",lon:268.37}};
+  const a=life.calculateAlcocoden(ch,h,ctx);
+  assert.equal(a.status,"calculated");
+  assert.equal(a.planet.k,"MARS");
+  assert.equal(a.yearClass,"middle");
+  assert.equal(a.baseYears,40.5);
+  assert.equal(a.detriment,false);
+  assert.equal(a.fall,false);
+  assert.equal(a.cadent,true);
+});
+
+test("Alcocoden calculation itemizes benefic additions and malefic deductions",()=>{
+  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",153.47),body("SAT",300),body("JUP",100),body("VEN",33),body("MERC",20)]);
+  const h={status:"candidate",planet:{k:"FORTUNE",lon:268.37}};
+  const a=life.calculateAlcocoden(ch,h,{day:true});
+  assert.equal(a.modifiers.length,1);
+  assert.equal(a.modifiers[0].planet.k,"VEN");
+  assert.equal(a.modifiers[0].operation,"add");
+  assert.equal(a.modifiers[0].yearsPart,8);
+  assert.equal(a.modifiers[0].subYearUnit,"месяцы");
+  assert.equal(a.adjustedYears,40.5+8+45/12);
+});
+
+test("life-potential synthesis counts independent method families, not repeated markers",()=>{
+  const timeline={status:"calculated",markers:[
+    {source:"alcocoden-alternative",age:15,label:"minor"},
+    {source:"alcocoden",age:40.5,label:"alcocoden"},
+    {source:"primary-direction",age:40.9,label:"primary"},
+    {source:"zodiacal-direction",age:41.2,label:"symbolic"},
+    {source:"primary-direction",age:60,label:"primary2"}
+  ]};
+  const result=life.calculateLifePotentialSynthesis(timeline,{});
+  assert.equal(result.status,"calculated");
+  assert.equal(result.convergent.length,1);
+  assert.equal(result.convergent[0].methodFamilyCount,3);
+  assert.deepEqual(new Set(result.convergent[0].families),new Set(["alcocoden","primary-direction","zodiacal-direction"]));
+});
+
+
+test("combined dignity score adds rulership, exaltation and term points",()=>{
+  const mercury=life.dignityRulers(153.47,true).find(x=>x.index===1);
+  assert.equal(mercury.rank,5);
+  assert.equal(mercury.score,11);
+  assert.ok(mercury.kind.includes("обитель"));
+  assert.ok(mercury.kind.includes("экзальтация"));
+  assert.ok(mercury.kind.includes("терм"));
 });
