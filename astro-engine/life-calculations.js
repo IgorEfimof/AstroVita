@@ -269,7 +269,7 @@
   for(const key of ["MARS","SAT"]){
    const body=planet(chart,key);if(!body)continue;
    for(const aspect of aspects){
-    const rays=aspect===0?[0]:[aspect,-aspect];
+    const rays=(aspect===0||aspect===180)?[aspect]:[aspect,-aspect];
     for(const ray of rays){
      const promLon=wrap(body.lon+ray),prom=placidusPhase(promLon,ramc,latitude,obliquity);
      if(!prom)continue;
