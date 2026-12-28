@@ -231,6 +231,37 @@
   contacts.sort((a,b)=>a.age-b.age);
   return{status:"calculated",method:"Зодиакальная дирекция: 1° дуги = 1 год; не является первичной дирекцией в прямом восхождении.",contacts,maxAge};
  }
+ function addAgeToBirthDate(birthDate,age){
+  if(typeof birthDate!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(age)||age<0)return null;
+  const [year,month,day]=birthDate.split("-").map(Number);
+  const base=new Date(Date.UTC(year,month-1,day));
+  if(base.getUTCFullYear()!==year||base.getUTCMonth()!==month-1||base.getUTCDate()!==day)return null;
+  const whole=Math.floor(age),fraction=age-whole;
+  const target=new Date(Date.UTC(year+whole,month-1,day)+fraction*365.2425*86400000);
+  return target.toISOString().slice(0,10);
+ }
+ function calculateLifeTimeline(chart,life,hyleg,alcocoden,anareta){
+  if(!chart||!life||!hyleg||hyleg.status!=="candidate")return{status:"incomplete",reason:"Для хронологии необходимы рассчитанные секта и Хилег.",markers:[],convergences:[]};
+  const birthDate=chart.birth||null,markers=[];
+  if(alcocoden&&alcocoden.status==="calculated"&&alcocoden.yearTable){
+   for(const [kind,label] of [["minor","Малые планетарные годы"],["middle","Средние планетарные годы"],["greater","Большие планетарные годы"]]){
+    const age=alcocoden.yearTable[kind];
+    markers.push({source:"alcocoden",label,planet:alcocoden.planet.k,age,date:addAgeToBirthDate(birthDate,age),category:kind,interpretation:"Альтернативное значение из таблицы планетарных лет; не самостоятельное подтверждение события."});
+   }
+  }
+  if(anareta&&anareta.status==="calculated"){
+   for(const contact of anareta.contacts||[]){
+    markers.push({source:"zodiacal-direction",label:"Символическая дирекция "+(contact.direction||"")+" · "+(contact.planet.n||contact.planet.k),planet:contact.planet.k,age:contact.age,date:addAgeToBirthDate(birthDate,contact.age),category:"direction",interpretation:"Возраст символического контакта 1° = 1 год; не первичная дирекция."});
+   }
+  }
+  markers.sort((a,b)=>a.age-b.age);
+  const convergence=[];
+  for(const marker of markers.filter(x=>x.source==="zodiacal-direction")){
+   const matches=markers.filter(x=>x.source==="alcocoden"&&Math.abs(x.age-marker.age)<=1);
+   if(matches.length)convergence.push({age:marker.age,date:marker.date,contacts:[marker.label,...matches.map(x=>x.label)],toleranceYears:1,meaning:"Близость разных символических расчётных ориентиров. Это не статистическая вероятность и не прогноз продолжительности жизни."});
+  }
+  return{status:"calculated",birthDate,method:"Календарные даты получены прибавлением расчётного возраста к дате рождения; дробная часть года переведена по средней тропической длительности года.",markers,convergences};
+ }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
   const hyleg=calculateHyleg(chart,life,getOrb);
@@ -240,7 +271,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
   houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculateLifeAnalysis};
+  calculateZodiacalAnaretaDirections,calculateLifeTimeline,addAgeToBirthDate,calculateLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

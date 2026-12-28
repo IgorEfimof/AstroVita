@@ -1764,6 +1764,7 @@ function buildReportText(){
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
  const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
+ const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta):null;
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
   L.push('','✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА');
@@ -1784,6 +1785,11 @@ function buildReportText(){
    L.push('Зодиакальные дирекции к соединению с Хилегом (1° = 1 год):');
    if(anareta.contacts.length)anareta.contacts.forEach(x=>L.push(`${x.planet.n} · ${x.direction} направление · ${x.age.toFixed(2)} года.`));
    else L.push('Контактов Марса или Сатурна в пределах 120° не найдено.');
+  }
+  if(lifeTimeline?.status==='calculated'){
+   L.push('Возрастная хронология · расчётные ориентиры:');
+   lifeTimeline.markers.forEach(x=>L.push(x.label+' · '+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'.'));
+   if(lifeTimeline.convergences.length)lifeTimeline.convergences.forEach(x=>L.push('Близкие ориентиры (±1 год): '+x.contacts.join(' + ')+' · возраст '+x.age.toFixed(2)+' года.'));
   }
   L.push('Планетарные годы и зодиакальные дирекции — исторические астрологические расчётные модели, не оценка фактической продолжительности жизни.');
  }
@@ -2039,6 +2045,7 @@ function run(){
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
  const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
+ const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta):null;
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
   h+=`<hr><b>✧ Традиционные расчёты жизненного потенциала</b><div class="shp">
@@ -2051,6 +2058,8 @@ function run(){
    ${hylegCheck?.status==='candidate'?'Хилег: <b>'+hylegCheck.planet.n+'</b> · '+fmt(hylegCheck.planet.lon)+' · '+hylegCheck.kind+' · Аль-Кабиси.':'Хилег: подходящий кандидат не найден по правилам Аль-Кабиси.'}<br>
    ${lifeYears?.status==='calculated'?'Алькокоден: <b>'+lifeYears.planet.n+'</b> · '+fmt(lifeYears.planet.lon)+' · '+lifeYears.house+' дом · '+lifeYears.dignity+'.<br>Планетарные годы: <b>'+lifeYears.years+'</b> ('+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+'); таблица: '+lifeYears.yearTable.minor+' / '+lifeYears.yearTable.middle+' / '+lifeYears.yearTable.greater+'.<br>Состояние: '+(lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий')+' дом; '+(lifeYears.direct?'директное':'ретроградное')+' движение; '+(lifeYears.combust?'сожжение':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца')+'; '+(lifeYears.afflicted?'есть напряжённый аспект Марса/Сатурна':'нет напряжённого аспекта Марса/Сатурна')+'.':'Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата')+'.'}<br>
    ${anareta?.status==='calculated'?'Зодиакальные дирекции (1° = 1 год): '+(anareta.contacts.length?anareta.contacts.map(x=>x.planet.n+' · '+x.direction+' · '+x.age.toFixed(2)+' года').join('; '):'контактов Марса/Сатурна до 120 лет не найдено')+'.<br>':''}
+   ${lifeTimeline?.status==='calculated'?'<hr><b>Возрастная хронология · расчётные ориентиры</b><table><tr><th>Расчёт</th><th>Возраст</th><th>Календарная дата</th></tr>'+lifeTimeline.markers.map(x=>'<tr><td>'+x.label+'</td><td>'+x.age.toFixed(2)+' лет</td><td>'+(x.date||'дата не рассчитана')+'</td></tr>').join('')+'</table>':''}
+   ${lifeTimeline?.convergences?.length?'<b>Близкие символические ориентиры (±1 год)</b>'+lifeTimeline.convergences.map(x=>'<div class="shp">'+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'<br>'+x.contacts.join(' + ')+'</div>').join(''):''}
    <small>Планетарные годы и зодиакальные дирекции — исторические расчётные модели, не оценка фактической продолжительности жизни. Дирекция 1°/год является символической зодиакальной моделью, а не первичной дирекцией в прямом восхождении.</small>
   </div>`;
  }
