@@ -241,7 +241,7 @@ test("life-potential synthesis counts independent method families, not repeated 
   const result=life.calculateLifePotentialSynthesis(timeline,{});
   assert.equal(result.status,"calculated");
   assert.equal(result.convergent.length,1);
-  assert.equal(result.convergent[0].independentMethodCount,3);
+  assert.equal(result.convergent[0].methodFamilyCount,3);
   assert.deepEqual(new Set(result.convergent[0].families),new Set(["alcocoden","primary-direction","zodiacal-direction"]));
 });
 
