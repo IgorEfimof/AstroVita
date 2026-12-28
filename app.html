@@ -574,7 +574,7 @@ function placidus(jd,lat,lon){
   const p=AstroVSOPChartAdapter.chartBodyAtUTC(node.k,jd);
   pos.push({...node,lon:p.lon,spd:p.spd,rx:p.rx});
  }
- return{jd,lat,lon,lst,ASC:calculated.ASC,DSC:calculated.DSC,
+ return{jd,lat,lon,lst,ramc:lst,obliquity:sun.obliquityDeg,ASC:calculated.ASC,DSC:calculated.DSC,
   MC:calculated.MC,IC:calculated.IC,houses:calculated.houses,pos};
 }
 
@@ -1764,7 +1764,8 @@ function buildReportText(){
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
  const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
- const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta):null;
+ const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
+ const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
   L.push('','✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА');
@@ -1784,6 +1785,12 @@ function buildReportText(){
   if(anareta?.status==='calculated'){
    L.push('Зодиакальные дирекции к соединению с Хилегом (1° = 1 год):');
    if(anareta.contacts.length)anareta.contacts.forEach(x=>L.push(`${x.planet.n} · ${x.direction} направление · ${x.age.toFixed(2)} года.`));
+  }
+  if(primaryDirections?.status==='calculated'){
+   L.push('Первичные дирекции Плацидуса к Хилегу (зодиакальные, ключ Птолемея):');
+   if(primaryDirections.contacts.length)primaryDirections.contacts.forEach(x=>L.push(`${x.planet.n} · ${x.direction} · ${x.aspect}° · ${x.age.toFixed(2)} года.`));
+   else L.push('Контактов Марса и Сатурна в заданном возрастном диапазоне не найдено.');
+  }else if(primaryDirections?.reason)L.push('Первичные дирекции: '+primaryDirections.reason);
    else L.push('Контактов Марса или Сатурна в пределах 120° не найдено.');
   }
   if(lifeTimeline?.status==='calculated'){
@@ -2045,7 +2052,8 @@ function run(){
  const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
  const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
  const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
- const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta):null;
+ const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
+ const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
   h+=`<hr><b>✧ Традиционные расчёты жизненного потенциала</b><div class="shp">
@@ -2060,6 +2068,7 @@ function run(){
    ${anareta?.status==='calculated'?'Зодиакальные дирекции (1° = 1 год): '+(anareta.contacts.length?anareta.contacts.map(x=>x.planet.n+' · '+x.direction+' · '+x.age.toFixed(2)+' года').join('; '):'контактов Марса/Сатурна до 120 лет не найдено')+'.<br>':''}
    ${lifeTimeline?.status==='calculated'?'<hr><b>Возрастная хронология · расчётные ориентиры</b><table><tr><th>Расчёт</th><th>Возраст</th><th>Календарная дата</th></tr>'+lifeTimeline.markers.map(x=>'<tr><td>'+x.label+'</td><td>'+x.age.toFixed(2)+' лет</td><td>'+(x.date||'дата не рассчитана')+'</td></tr>').join('')+'</table>':''}
    ${lifeTimeline?.convergences?.length?'<b>Близкие символические ориентиры (±1 год)</b>'+lifeTimeline.convergences.map(x=>'<div class="shp">'+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'<br>'+x.contacts.join(' + ')+'</div>').join(''):''}
+   ${primaryDirections?.status==='calculated'?'<hr><b>Первичные дирекции Плацидуса к Хилегу</b><div class="shp">'+(primaryDirections.contacts.length?primaryDirections.contacts.map(x=>'<div>'+x.planet.n+' · '+x.direction+' · аспект '+x.aspect+'° · '+x.age.toFixed(2)+' лет · дуга '+x.arc.toFixed(2)+'°</div>').join(''):'Контактов Марса/Сатурна не найдено.')+'</div>':'<div class="shp">Первичные дирекции: '+(primaryDirections?.reason||'недостаточно данных')+'</div>'}
    <small>Планетарные годы и зодиакальные дирекции — исторические расчётные модели, не оценка фактической продолжительности жизни. Дирекция 1°/год является символической зодиакальной моделью, а не первичной дирекцией в прямом восхождении.</small>
   </div>`;
  }
