@@ -200,13 +200,14 @@
  }
  function conditionTier(chart,body,day,getOrb){
   const house=hylegHouseOf(body.lon,chart.houses),assessment=yearAssessment(chart,body,house,day,getOrb);
-  // Major debilities must not be overridden by a minor dignity such as triplicity.
-  const weak=assessment.detriment||assessment.fall||assessment.underBeams||body.rx;
-  const strong=!weak&&assessment.dignity>=3&&!assessment.combust&&
-   (assessment.angular||assessment.succedent);
-  const tier=weak?"poor":strong?"good":"moderate";
-  const state=[assessment.zodiacalCondition,assessment.underBeams?"под лучами Солнца":null,body.rx?"ретроградность":null].filter(Boolean).join("; ");
-  const conditionLabel=tier==="poor"?"слабое состояние: "+state:tier==="good"?"хорошее состояние":"среднее состояние";
+  // Detriment/fall must block the full benefic bonus even when a minor dignity is present.
+  // Reserve the months/weeks tier for severe debility; ordinary poor condition uses days.
+  const severeWeakness=assessment.combust||((assessment.detriment||assessment.fall||assessment.underBeams)&&body.rx);
+  const strong=!assessment.detriment&&!assessment.fall&&!assessment.combust&&!assessment.underBeams&&
+   !body.rx&&assessment.dignity>=3&&(assessment.angular||assessment.succedent);
+  const tier=severeWeakness?"poor":strong?"good":"moderate";
+  const state=[assessment.zodiacalCondition,assessment.underBeams?"под лучами Солнца":null,body.rx?"ретроградность":null,assessment.combust?"сожжение":null].filter(Boolean).join("; ");
+  const conditionLabel=tier==="poor"?"очень слабое состояние: "+state:tier==="good"?"хорошее состояние": "ослабленное состояние: "+(state||"нет полного набора условий силы");
   return{assessment,tier,conditionLabel};
  }
  function calculateAlcocoden(chart,hyleg,life,getOrb){
