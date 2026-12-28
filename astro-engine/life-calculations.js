@@ -200,10 +200,14 @@
  }
  function conditionTier(chart,body,day,getOrb){
   const house=hylegHouseOf(body.lon,chart.houses),assessment=yearAssessment(chart,body,house,day,getOrb);
-  const strong=assessment.dignity>=3&&!assessment.combust&&!body.rx&&
-   (assessment.angular||assessment.succedent);
+  // Major debilities must not be overridden by a minor dignity such as triplicity.
   const weak=assessment.detriment||assessment.fall||assessment.underBeams||body.rx;
-  return{assessment,tier:strong?"good":weak?"poor":"moderate"};
+  const strong=!weak&&assessment.dignity>=3&&!assessment.combust&&
+   (assessment.angular||assessment.succedent);
+  const tier=weak?"poor":strong?"good":"moderate";
+  const state=[assessment.zodiacalCondition,assessment.underBeams?"под лучами Солнца":null,body.rx?"ретроградность":null].filter(Boolean).join("; ");
+  const conditionLabel=tier==="poor"?"слабое состояние: "+state:tier==="good"?"хорошее состояние":"среднее состояние";
+  return{assessment,tier,conditionLabel};
  }
  function calculateAlcocoden(chart,hyleg,life,getOrb){
   if(!hyleg||hyleg.status!=="candidate"||!life)return{status:"none",reason:"Нет определённого Хилега."};
@@ -242,7 +246,8 @@
    const supportive=role==="benefic"&&[0,60,120].includes(aspect.deg);
    const challenging=role==="malefic"&&[0,90,180].includes(aspect.deg);
    if(!supportive&&!challenging)continue;
-   const tier=conditionTier(chart,other,day,getOrb).tier;
+   const condition=conditionTier(chart,other,day,getOrb);
+   const tier=condition.tier;
    const pYears=YEARS[other.k];
    let yearsPart=0,subYearPart=0,unit="years";
    if(tier==="good"){
@@ -265,7 +270,7 @@
      (tier==="good"?pYears.minor+" лет и "+pYears.middle+" месяцев":
       tier==="moderate"?pYears.minor+" лет и "+pYears.middle+" дней":
       (other.rx?pYears.minor+" недель":pYears.minor+" месяцев"))+
-     " ("+(other.n||PLANET_NAMES[other.k]||other.k)+", "+aspect.deg+"°)."});
+     " ("+(other.n||PLANET_NAMES[other.k]||other.k)+", "+aspect.deg+"°; "+condition.conditionLabel+"; "+amount.toFixed(2)+" условных лет)."});
   }
   const baseYears=years[assessment.yearClass];
   const adjustmentYears=modifiers.reduce((sum,m)=>sum+(m.operation==="add"?m.amount:-m.amount),0);
