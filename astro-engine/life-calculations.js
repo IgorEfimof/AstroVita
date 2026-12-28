@@ -170,34 +170,50 @@
   if(faceRuler(lon)===idx)return 1;
   return 0;
  }
+ function signCondition(body){
+  const sign=Math.floor(wrap(body.lon)/30),idx=PLANET_KEYS.indexOf(body.k);
+  if(idx<0)return{detriment:false,fall:false,condition:"не определено"};
+  const domicile=SIGN_RULER.findIndex((r,s)=>r===idx&&s!==sign);
+  const oppositeDomicile=wrap(sign*30+180)/30|0;
+  const detriment=SIGN_RULER[oppositeDomicile]===idx;
+  const exaltationSign=EXALTATION_RULER.findIndex(r=>r===idx);
+  const fall=exaltationSign>=0&&Math.floor(wrap((exaltationSign+6)*30)/30)===sign;
+  return{detriment,fall,condition:detriment?"изгнание":fall?"падение":"нет изгнания/падения"};
+ }
  function yearAssessment(chart,body,house,day,getOrb){
-  const angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house);
+  const angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house),cadent=[3,6,9,12].includes(house);
   const sun=planet(chart,"SUN");
   const solarDistance=sun&&body.k!=="SUN"?distance(sun.lon,body.lon):180;
   const combust=body.k!=="SUN"&&solarDistance<=8.5;
   const underBeams=body.k!=="SUN"&&solarDistance<=15;
-  const maleficAspects=chart.pos.filter(p=>["MARS","SAT"].includes(p.k)&&p.k!==body.k)
-   .map(p=>({planet:p,aspect:aspectBetween(body,p,getOrb)}))
-   .filter(x=>x.aspect&&[0,90,180].includes(x.aspect.deg));
-  const afflicted=maleficAspects.length>0;
-  const dignity=essentialDignityScore(body,day),direct=!body.rx;
-  let yearClass="minor";
-  if(dignity>=3&&angular&&direct&&!underBeams&&!afflicted)yearClass="greater";
-  else if((angular||succedent)&&dignity>=1&&!combust&&!afflicted)yearClass="middle";
-  return{yearClass,dignity,angular,succedent,direct,solarDistance,combust,underBeams,afflicted,
-   maleficAspects:maleficAspects.map(x=>({planet:x.planet,aspect:x.aspect.deg,orb:x.aspect.orb}))};
+  const condition=signCondition(body),direct=!body.rx;
+  let yearClass="middle";
+  if(cadent&&(condition.detriment||condition.fall))yearClass="minor";
+  else if((angular||succedent)&&!condition.detriment&&!condition.fall)yearClass="greater";
+  const dignity=essentialDignityScore(body,day);
+  return{yearClass,dignity,angular,succedent,cadent,direct,solarDistance,combust,underBeams,
+   detriment:condition.detriment,fall:condition.fall,zodiacalCondition:condition.condition};
+ }
+ function aspectClassForAlcocoden(body){
+  if(["VEN","JUP"].includes(body.k))return"benefic";
+  if(["MARS","SAT"].includes(body.k))return"malefic";
+  return"variable";
+ }
+ function conditionTier(chart,body,day,getOrb){
+  const house=hylegHouseOf(body.lon,chart.houses),assessment=yearAssessment(chart,body,house,day,getOrb);
+  const strong=assessment.dignity>=3&&!assessment.combust&&!body.rx&&
+   (assessment.angular||assessment.succedent);
+  const weak=assessment.detriment||assessment.fall||assessment.combust||body.rx;
+  return{assessment,tier:strong?"good":weak?"poor":"moderate"};
  }
  function calculateAlcocoden(chart,hyleg,life,getOrb){
   if(!hyleg||hyleg.status!=="candidate"||!life)return{status:"none",reason:"Нет определённого Хилега."};
-  const point=hyleg.planet,day=life.day;
-  const rulers=dignityRulers(point.lon,day),candidates=[];
+  const point=hyleg.planet,day=life.day,rulers=dignityRulers(point.lon,day),candidates=[];
   if(["SUN","MOON"].includes(point.k)){
    const own=chart.pos.find(p=>p.k===point.k),ownDignity=essentialDignityScore(own,day);
    if(ownDignity>=4){
     const house=hylegHouseOf(own.lon,chart.houses),assessment=yearAssessment(chart,own,house,day,getOrb),years=YEARS[own.k];
-    return{status:"calculated",planet:own,dignity:"собственное достоинство",rank:ownDignity,aspect:null,house,selfRuler:true,
-     ...assessment,dignity:"собственное достоинство",dignityScore:assessment.dignity,baseYears:years[assessment.yearClass],yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
-     candidates:[],method:"Светило-Хилег одновременно имеет обитель или экзальтацию в собственном градусе."};
+    return buildAlcocodenResult(chart,own,{dignity:"собственное достоинство",rank:ownDignity,score:ownDignity,aspect:null,house,selfRuler:true},assessment,years,[],day,getOrb);
    }
   }
   for(const r of rulers){
@@ -206,19 +222,61 @@
    const aspect=aspectBetween(point,body,getOrb);
    if(!aspect)continue;
    const house=hylegHouseOf(body.lon,chart.houses);
-   candidates.push({planet:body,dignity:r.kind,rank:r.rank,term:!!r.term,aspect,house});
+   candidates.push({planet:body,dignity:r.kind,rank:r.rank,score:r.score||r.rank,term:!!r.term,aspect,house});
   }
-  // Dorotheus gives preference to the bound lord; otherwise use the strongest
-  // essential claim, then the closest aspect. No arbitrary blended score.
-  candidates.sort((a,b)=>(b.term?1:0)-(a.term?1:0)||b.rank-a.rank||a.aspect.orb-b.aspect.orb);
+  // Bonatti/Brady-style dignity scoring: add the points for every dignity
+  // held in the Hyleg degree; break equal scores by the tighter aspect.
+  candidates.sort((a,b)=>b.score-a.score||a.aspect.orb-b.aspect.orb);
   const chosen=candidates[0]||null;
-  if(!chosen)return{status:"none",reason:"Нет управителя достоинства, который аспектирует Хилег." ,candidates};
+  if(!chosen)return{status:"none",reason:"Нет планеты, которая одновременно имеет достоинство в градусе Хилега и аспектирует его.",candidates};
   const assessment=yearAssessment(chart,chosen.planet,chosen.house,day,getOrb);
-  const years=YEARS[chosen.planet.k];
-  return{status:"calculated",...chosen,...assessment,dignity:chosen.dignity,dignityScore:assessment.dignity,baseYears:years[assessment.yearClass],
-   yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
-   candidates,method:"Термовый управитель имеет приоритет; далее — сильнейшее достоинство в градусе Хилега, при равенстве — точнейший аспект. Класс лет оценивается по достоинству, дому, директности, солнечному состоянию и поражению Марсом/Сатурном."};
+  return buildAlcocodenResult(chart,chosen.planet,chosen,assessment,YEARS[chosen.planet.k],candidates,day,getOrb);
  }
+ function buildAlcocodenResult(chart,body,chosen,assessment,years,candidates,day,getOrb){
+  const modifiers=[];
+  for(const other of chart.pos){
+   if(!other||other.k===body.k||!Number.isFinite(other.lon)||!yearsFor(other.k))continue;
+   const role=aspectClassForAlcocoden(other);
+   if(role==="variable")continue;
+   const aspect=aspectBetween(body,other,getOrb);
+   if(!aspect)continue;
+   const supportive=role==="benefic"&&[0,60,120].includes(aspect.deg);
+   const challenging=role==="malefic"&&[0,90,180].includes(aspect.deg);
+   if(!supportive&&!challenging)continue;
+   const tier=conditionTier(chart,other,day,getOrb).tier;
+   const pYears=YEARS[other.k];
+   let yearsPart=0,subYearPart=0,unit="years";
+   if(tier==="good"){
+    yearsPart=pYears.minor;
+    subYearPart=pYears.middle/12;
+    unit="месяцы";
+   }else if(tier==="moderate"){
+    yearsPart=pYears.minor;
+    subYearPart=pYears.middle/365.2425;
+    unit="дни";
+   }else{
+    yearsPart=other.rx?pYears.minor/52:pYears.minor/12;
+    subYearPart=0;
+    unit=other.rx?"недели":"месяцы";
+   }
+   const amount=yearsPart+subYearPart;
+   modifiers.push({planet:other,role,aspect:aspect.deg,orb:aspect.orb,tier,
+    operation:supportive?"add":"subtract",yearsPart,subYearPart,subYearUnit:unit,
+    amount,description:(supportive?"Добавляет ":"Вычитает ")+
+     (tier==="good"?pYears.minor+" лет и "+pYears.middle+" месяцев":
+      tier==="moderate"?pYears.minor+" лет и "+pYears.middle+" дней":
+      (other.rx?pYears.minor+" недель":pYears.minor+" месяцев"))+
+     " ("+other.k+", "+aspect.deg+"°)."});
+  }
+  const baseYears=years[assessment.yearClass];
+  const adjustmentYears=modifiers.reduce((sum,m)=>sum+(m.operation==="add"?m.amount:-m.amount),0);
+  const adjustedYears=Math.max(0,baseYears+adjustmentYears);
+  return{status:"calculated",planet:body,...chosen,...assessment,
+   dignity:chosen.dignity||"собственное достоинство",dignityScore:chosen.score||chosen.rank||assessment.dignity,
+   baseYears,adjustmentYears,adjustedYears,years:adjustedYears,yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
+   modifiers,candidates,method:"Хилег — профиль Аль-Кабиси; Алькокоден — суммирование баллов пяти достоинств в градусе Хилега (обитель 5, экзальтация 4, триплицитет 3, терм 2, лицо 1), при равенстве — меньший орб. Базовые годы — правило Бернадетт Брэди по дому и изгнанию/падению; аспекты Венеры/Юпитера добавляют, Марса/Сатурна вычитают годы по отдельным поправкам."};
+ }
+ function yearsFor(key){return Object.prototype.hasOwnProperty.call(YEARS,key);}
  function calculateZodiacalAnaretaDirections(chart,hyleg,maxAge=120){
   if(!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon))return{status:"none",contacts:[]};
   const contacts=[];
@@ -334,7 +392,10 @@
   if(alcocoden&&alcocoden.status==="calculated"&&alcocoden.yearTable){
    for(const [kind,label] of [["minor","Малые планетарные годы"],["middle","Средние планетарные годы"],["greater","Большие планетарные годы"]]){
     const age=alcocoden.yearTable[kind];
-    markers.push({source:"alcocoden",label,planet:alcocoden.planet.k,age,date:addAgeToBirthDate(birthDate,age),category:kind,interpretation:"Альтернативное значение из таблицы планетарных лет; не самостоятельное подтверждение события."});
+    markers.push({source:"alcocoden-alternative",label,planet:alcocoden.planet.k,age,date:addAgeToBirthDate(birthDate,age),category:kind,selected:kind===alcocoden.yearClass,interpretation:"Альтернативное табличное значение; не отдельное подтверждение."});
+   }
+   if(Number.isFinite(alcocoden.adjustedYears)&&alcocoden.adjustedYears>0){
+    markers.push({source:"alcocoden",label:"Алькокоден: базовые годы с аспектными поправками",planet:alcocoden.planet.k,age:alcocoden.adjustedYears,date:null,category:"adjusted",baseYears:alcocoden.baseYears,adjustmentYears:alcocoden.adjustmentYears,interpretation:"Историческая расчётная сумма; не дата и не прогноз продолжительности жизни."});
    }
   }
   if(anareta&&anareta.status==="calculated"){
@@ -355,6 +416,29 @@
   }
   return{status:"calculated",birthDate,method:"Календарные даты получены прибавлением расчётного возраста к дате рождения; дробная часть года переведена по средней тропической длительности года.",markers,convergences};
  }
+ function calculateLifePotentialSynthesis(timeline,alcocoden){
+  if(!timeline||timeline.status!=="calculated")return{status:"incomplete",clusters:[],summary:"Недостаточно данных для сопоставления методов."};
+  const relevant=(timeline.markers||[]).filter(m=>m.source==="alcocoden"||m.source==="primary-direction"||m.source==="zodiacal-direction");
+  const sorted=relevant.slice().sort((a,b)=>a.age-b.age),clusters=[];
+  for(const marker of sorted){
+   let cluster=clusters.find(c=>Math.abs(marker.age-c.center)<=1);
+   if(!cluster){cluster={center:marker.age,markers:[]};clusters.push(cluster);}
+   cluster.markers.push(marker);
+   cluster.center=cluster.markers.reduce((sum,x)=>sum+x.age,0)/cluster.markers.length;
+  }
+  const result=clusters.map(c=>{
+   const families=[...new Set(c.markers.map(m=>m.source))];
+   return{age:c.center,markers:c.markers,families,independentMethodCount:families.length,
+    convergence:families.length>=2};
+  });
+  const convergent=result.filter(c=>c.convergence);
+  const summary=convergent.length
+   ?"Есть близкие возрастные ориентиры из разных расчётных семейств. Это методологическое сопоставление, а не вероятность события."
+   :"В пределах допуска ±1 год независимые семейства расчётов не образуют близких групп.";
+  return{status:"calculated",clusters:result,convergent,summary,
+   method:"Сопоставляются только выбранный итог Алькокодена, первичные дирекции и символические зодиакальные направления. Малые/средние/большие годы — альтернативы одной техники; соляры и транзиты являются проверками дирекций и не считаются отдельными независимыми методами.",
+   caveat:"Астрологические методы не являются статистически валидированной моделью жизненной продолжительности. Результат нельзя трактовать как дату смерти или медицинский прогноз."};
+ }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
   const hyleg=calculateHyleg(chart,life,getOrb);
@@ -364,7 +448,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
   houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
