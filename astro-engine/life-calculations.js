@@ -321,10 +321,10 @@
    }
   }
   markers.sort((a,b)=>a.age-b.age);
-  const convergence=[];
+  const convergences=[];
   for(const marker of markers.filter(x=>x.source==="primary-direction")){
    const matches=markers.filter(x=>(x.source==="alcocoden"||x.source==="zodiacal-direction")&&Math.abs(x.age-marker.age)<=1);
-   if(matches.length)convergence.push({age:marker.age,date:marker.date,contacts:[marker.label,...matches.map(x=>x.label)],toleranceYears:1,meaning:"Близость расчётных астрологических ориентиров; не статистическая вероятность и не подтверждение события."});
+   if(matches.length)convergences.push({age:marker.age,date:marker.date,contacts:[marker.label,...matches.map(x=>x.label)],toleranceYears:1,meaning:"Близость расчётных астрологических ориентиров; не статистическая вероятность и не подтверждение события."});
   }
   return{status:"calculated",birthDate,method:"Календарные даты получены прибавлением расчётного возраста к дате рождения; дробная часть года переведена по средней тропической длительности года.",markers,convergences};
  }
