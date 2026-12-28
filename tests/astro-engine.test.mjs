@@ -1217,7 +1217,7 @@ test("transit aspects compare transit planets only against natal planets", async
 test("traditional life calculation engine is loaded and integrated separately from Lot of Death",async()=>{
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  const engine=await readFile(new URL("../astro-engine/life-calculations.js",import.meta.url),"utf8");
- assert.ok(html.includes('<script src="./astro-engine/life-calculations.js"></script>'));
+ assert.ok(/<script src="\.\/astro-engine\/life-calculations\.js(?:\?[^\"]*)?"><\/script>/.test(html));
  assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
  assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
  assert.ok(html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"));
