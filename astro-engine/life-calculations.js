@@ -301,7 +301,7 @@
   const target=new Date(Date.UTC(year+whole,month-1,day)+fraction*365.2425*86400000);
   return target.toISOString().slice(0,10);
  }
- function calculateLifeTimeline(chart,life,hyleg,alcocoden,anareta){
+ function calculateLifeTimeline(chart,life,hyleg,alcocoden,anareta,primaryDirections){
   if(!chart||!life||!hyleg||hyleg.status!=="candidate")return{status:"incomplete",reason:"Для хронологии необходимы рассчитанные секта и Хилег.",markers:[],convergences:[]};
   const birthDate=chart.birth||null,markers=[];
   if(alcocoden&&alcocoden.status==="calculated"&&alcocoden.yearTable){
@@ -315,11 +315,16 @@
     markers.push({source:"zodiacal-direction",label:"Символическая дирекция "+(contact.direction||"")+" · "+(contact.planet.n||contact.planet.k),planet:contact.planet.k,age:contact.age,date:addAgeToBirthDate(birthDate,contact.age),category:"direction",interpretation:"Возраст символического контакта 1° = 1 год; не первичная дирекция."});
    }
   }
+  if(primaryDirections&&primaryDirections.status==="calculated"){
+   for(const contact of primaryDirections.contacts||[]){
+    markers.push({source:"primary-direction",label:"Первичная дирекция "+(contact.planet.n||contact.planet.k)+" · "+contact.direction+" · аспект "+contact.aspect+"°",planet:contact.planet.k,age:contact.age,date:addAgeToBirthDate(birthDate,contact.age),category:"primary-direction",arc:contact.arc,interpretation:contact.method});
+   }
+  }
   markers.sort((a,b)=>a.age-b.age);
   const convergence=[];
-  for(const marker of markers.filter(x=>x.source==="zodiacal-direction")){
-   const matches=markers.filter(x=>x.source==="alcocoden"&&Math.abs(x.age-marker.age)<=1);
-   if(matches.length)convergence.push({age:marker.age,date:marker.date,contacts:[marker.label,...matches.map(x=>x.label)],toleranceYears:1,meaning:"Близость разных символических расчётных ориентиров. Это не статистическая вероятность и не прогноз продолжительности жизни."});
+  for(const marker of markers.filter(x=>x.source==="primary-direction")){
+   const matches=markers.filter(x=>(x.source==="alcocoden"||x.source==="zodiacal-direction")&&Math.abs(x.age-marker.age)<=1);
+   if(matches.length)convergence.push({age:marker.age,date:marker.date,contacts:[marker.label,...matches.map(x=>x.label)],toleranceYears:1,meaning:"Близость расчётных астрологических ориентиров; не статистическая вероятность и не подтверждение события."});
   }
   return{status:"calculated",birthDate,method:"Календарные даты получены прибавлением расчётного возраста к дате рождения; дробная часть года переведена по средней тропической длительности года.",markers,convergences};
  }
