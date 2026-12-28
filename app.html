@@ -580,24 +580,14 @@ function placidus(jd,lat,lon){
 
 
 function lifeSolarReturnJD(natalSunLon,centerJD){
- let previousJD=centerJD-6,previousError=((sunLon(previousJD)-natalSunLon+540)%360)-180;
- for(let jd=centerJD-5.5;jd<=centerJD+6;jd+=0.25){
-  const error=((sunLon(jd)-natalSunLon+540)%360)-180;
-  if(previousError===0||error===0||previousError*error<0){
-   let lo=previousJD,hi=jd,elo=previousError;
-   for(let n=0;n<36;n++){
-    const mid=(lo+hi)/2,em=((sunLon(mid)-natalSunLon+540)%360)-180;
-    if(elo*em<=0)hi=mid;else{lo=mid;elo=em;}
-   }
-   return(lo+hi)/2;
-  }
-  previousJD=jd;previousError=error;
- }
- return null;
+ if(!Number.isFinite(natalSunLon)||!Number.isFinite(centerJD)||typeof sunLon!=='function')return null;
+ return LifeEngine.findNearestSolarReturnJD(natalSunLon,centerJD,sunLon,185);
 }
 function lifePrimaryPeriodChecks(ch,hyleg,alcocoden,primaryDirections){
  if(!ch||!hyleg||hyleg.status!=='candidate'||!primaryDirections||primaryDirections.status!=='calculated')return{status:'incomplete',periods:[]};
- const natalSun=ch.pos.find(p=>p.k==='SUN'),targets=[{label:'Хилег',lon:hyleg.planet.lon}];
+ const natalSun=Array.isArray(ch.pos)?ch.pos.find(p=>p.k==='SUN'):null;
+ if(!natalSun||!Number.isFinite(natalSun.lon)||!Number.isFinite(ch.lat)||!Number.isFinite(ch.lon)||!ch.birth)return{status:'incomplete',reason:'Для сопоставления нужны натальное Солнце, координаты места рождения и дата рождения.',periods:[]};
+ const targets=[{label:'Хилег',lon:hyleg.planet.lon}];
  if(alcocoden?.status==='calculated'&&Math.abs(((alcocoden.planet.lon-hyleg.planet.lon+540)%360)-180)>0.01)targets.push({label:'Алькокоден',lon:alcocoden.planet.lon});
  const aspects=[0,60,90,120,180],periods=[];
  const dateToJD=date=>{const [y,m,d]=date.split('-').map(Number);return localJD(y,m,d,12,0,'UTC');};

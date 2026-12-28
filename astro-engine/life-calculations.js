@@ -269,7 +269,7 @@
   for(const key of ["MARS","SAT"]){
    const body=planet(chart,key);if(!body)continue;
    for(const aspect of aspects){
-    const rays=aspect===0?[0]:[aspect,-aspect];
+    const rays=(aspect===0||aspect===180)?[aspect]:[aspect,-aspect];
     for(const ray of rays){
      const promLon=wrap(body.lon+ray),prom=placidusPhase(promLon,ramc,latitude,obliquity);
      if(!prom)continue;
@@ -291,6 +291,33 @@
    if(!seen.has(key)){seen.add(key);unique.push(item);}
   }
   return{status:"calculated",method:"Плацидус · зодиакальные первичные дирекции по полу дуге; эклиптическая широта промиссоров опущена; ключ Птолемея 1° RAMC = 1 год.",latitude,ramc,obliquity,maxAge,contacts:unique};
+ }
+ function findNearestSolarReturnJD(natalSunLon,centerJD,sunLonAtJD,maxDays=185){
+  if(!Number.isFinite(natalSunLon)||!Number.isFinite(centerJD)||typeof sunLonAtJD!=="function"||!Number.isFinite(maxDays)||maxDays<=0)return null;
+  const errorAt=jd=>signed(wrap(sunLonAtJD(jd)-natalSunLon));
+  const roots=[],step=0.25,start=centerJD-maxDays,end=centerJD+maxDays;
+  let previousJD=start,previousError=errorAt(start);
+  if(!Number.isFinite(previousError))return null;
+  for(let jd=start+step;jd<=end+1e-9;jd+=step){
+   const currentJD=Math.min(jd,end),currentError=errorAt(currentJD);
+   if(!Number.isFinite(currentError))return null;
+   if(previousError===0)roots.push(previousJD);
+   else if(currentError===0)roots.push(currentJD);
+   else if(previousError*currentError<0&&Math.abs(previousError-currentError)<5){
+    let lo=previousJD,hi=currentJD,elo=previousError;
+    for(let n=0;n<48;n++){
+     const mid=(lo+hi)/2,em=errorAt(mid);
+     if(!Number.isFinite(em))return null;
+     if(elo*em<=0)hi=mid;else{lo=mid;elo=em;}
+    }
+    roots.push((lo+hi)/2);
+   }
+   previousJD=currentJD;previousError=currentError;
+   if(currentJD>=end)break;
+  }
+  const unique=roots.filter((root,index)=>roots.findIndex(x=>Math.abs(x-root)<1e-5)===index);
+  if(!unique.length)return null;
+  return unique.sort((a,b)=>Math.abs(a-centerJD)-Math.abs(b-centerJD))[0];
  }
  function addAgeToBirthDate(birthDate,age){
   if(typeof birthDate!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(age)||age<0)return null;
@@ -337,7 +364,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
   houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,addAgeToBirthDate,calculateLifeAnalysis};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

@@ -174,3 +174,28 @@ test("life timeline keeps primary directions distinct and converts their arcs to
  assert.ok(directed.every(x=>x.date&&x.category==="primary-direction"));
  assert.ok(timeline.convergences.every(x=>x.contacts.some(y=>y.startsWith("Первичная дирекция"))));
 });
+
+test("solar return search finds the nearest annual return even when the event is months from the birthday",()=>{
+ const natal=100,birthJD=2450000,year=365.2422;
+ const sunLonAtJD=jd=>((natal+360*(jd-birthJD)/year)%360+360)%360;
+ const eventJD=birthJD+year*0.72;
+ const found=life.findNearestSolarReturnJD(natal,eventJD,sunLonAtJD,185);
+ assert.ok(Number.isFinite(found));
+ assert.ok(Math.abs(found-birthJD-year)<0.001);
+ assert.ok(Math.abs(found-eventJD)<185);
+});
+test("solar return search safely rejects invalid inputs and missing roots",()=>{
+ assert.equal(life.findNearestSolarReturnJD(NaN,2450000,()=>0),null);
+ assert.equal(life.findNearestSolarReturnJD(10,2450000,null),null);
+ assert.equal(life.findNearestSolarReturnJD(10,2450000,()=>NaN),null);
+});
+
+test("Placidus opposition directions are not duplicated by the equivalent +180 and -180 rays",()=>{
+ const ch=chart([body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),body("JUP",80),body("VEN",10),body("MERC",20)]);
+ ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
+ const h={status:"candidate",planet:{k:"SUN",lon:200}};
+ const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const opposition=result.contacts.filter(x=>x.aspect===180);
+ const keys=opposition.map(x=>[x.planet.k,x.direction,x.age.toFixed(7)].join(":"));
+ assert.equal(new Set(keys).size,keys.length);
+});
