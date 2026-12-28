@@ -241,10 +241,11 @@ test("detriment overrides triplicity when scaling a benefic Alcocoden aspect",()
   assert.equal(a.baseYears,79);
   assert.equal(a.modifiers.length,1);
   assert.equal(a.modifiers[0].planet.k,"VEN");
-  assert.equal(a.modifiers[0].tier,"poor");
-  assert.equal(a.modifiers[0].yearsPart,8/12);
+  assert.equal(a.modifiers[0].tier,"moderate");
+  assert.equal(a.modifiers[0].yearsPart,8);
+  assert.equal(a.modifiers[0].subYearPart,45/365.2425);
   assert.match(a.modifiers[0].description,/изгнание/);
-  assert.equal(a.adjustedYears,79+8/12);
+  assert.equal(a.adjustedYears,79+8+45/365.2425);
 });
 
 test("life-potential synthesis counts independent method families, not repeated markers",()=>{
