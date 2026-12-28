@@ -1844,6 +1844,285 @@ function buildReportText(){
   </section>`;
  }
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
+  L.push('');L.push(`ХОРАР: ${r.qHouse} дом · кусп ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]})`);
+  L.push(` Управитель: ${PLANETS[MOD_SIGN_RULER[sc]].n} | Сигнификатор: ${PLANETS.find(p=>p.k===sig)?.n||'—'}`);
+  L.push(` Луна-со-сигн: ${fmt(ch.pos[0].lon)}`);if(r.qText)L.push(` Вопрос: ${r.qText}`);}
+ if(mode==='syn'&&chB){L.push('');L.push(`СИНАСТРИЯ Б: ${rB.name||'—'} · ${rB.date} ${rB.time} · ${rB.timeZone} · ${rB.city}`);
+  L.push(` ASC Б ${fmt(chB.ASC)} · MC Б ${fmt(chB.MC)}`);
+  L.push(' Взаимные аспекты (А → Б):');
+  synAl.forEach(x=>L.push(`  ${x.a.n.split(' ')[0]} → ${x.b.n.split(' ')[0]} ${x.asp.sym} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}, ${aspectMotionText(x)})`));}
+ const al=aspectsOf(ch,ov).sort((a,b)=>Number(a.orb)-Number(b.orb));
+ L.push('');L.push(`Аспекты (${al.length}; от меньшего орба к большему):`);
+ L.push(' Орб — расстояние до точного угла; меньший орб означает более точный аспект.');
+ al.forEach(x=>L.push(` ${x.a.n.split(' ')[0]} ${x.asp.sym} ${x.b.n.split(' ')[0]} (${x.asp.name}, орб ${x.orb}° из ${orbFor(x.a.k,x.b.k,x.asp.deg)}° — ${aspectOrbQuality(x)}; ${aspectMotionText(x)})`));
+ const ev=cachedPreciseEvents(ch,r,eventHorizonDays);
+ L.push('');L.push('Точные события на '+eventHorizonDays+' дней (местное время · '+r.timeZone+'):');
+ ev.slice(0,12).forEach(e=>L.push(` ${e.when}  ${PLANETS.find(p=>p.k===e.p).n.split(' ')[0]} ${e.asp} ${e.to?ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]||'—':''} ${e.name}`));
+ if(r.note)L.push('');if(r.note)L.push(`Заметка астролога: ${r.note}`);
+ return L.join('\n');
+}
+function makeReport(){if(!last){toast('Сначала постройте карту');return;}
+ reportStr=buildReportText();$('reportText').textContent=reportStr;$('reportCard').style.display='block';toast('Протокол сформирован');}
+function copyReport(){if(!reportStr)makeReport();
+ if(navigator.clipboard)navigator.clipboard.writeText(reportStr).then(()=>toast('Скопировано ✓'));
+ else{const t=document.createElement('textarea');t.value=reportStr;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('Скопировано ✓');}}
+function saveReportToNote(){if(!reportStr)makeReport();if(!reportStr)return;noteBox.value=(noteBox.value?'\n\n':'')+reportStr;
+ const r=current(),d=getDB(),i=d.findIndex(x=>recordKey(x)===recordKey(r));if(i>=0){d[i].note=noteBox.value;if(setDB(d))renderDB();toast('Отчёт добавлен в заметку');}
+ else toast('Отчёт добавлен в поле заметки. Сохраните кверента, чтобы записать его в базу.');}
+function shareReport(){if(!reportStr)makeReport();
+ if(navigator.share)navigator.share({title:'AstroVita · прогноз',text:reportStr}).catch(()=>copyReport());else copyReport();}
+function printPDF(){if(!last){toast('Сначала постройте карту');return;}
+ if(!reportStr)reportStr=buildReportText();
+ $('printArea').textContent=reportStr;
+ window.print(); /* iOS Safari → Поделиться → Печать → Сохранить PDF */}
+window.addEventListener('afterprint',()=>toast('PDF готов (Сохранить в Файлы)'));
+
+/* ================= ЗАПУСК ================= */
+const ASTRO_VF_API="https://vibefeedback-api.rromanov2023.workers.dev";
+const ASTRO_VF_PROJECT_ID="4XwyZhCRdXx8iMWlQovninvY";
+const ASTRO_VF_TYPES={idea:"Идея / улучшение",bug:"Ошибка",question:"Вопрос",praise:"Похвала"};
+let astroVfBusy=false,astroVfLoading=false,astroVfTimer=null;
+function openAstroFeedback(){
+ const modal=document.getElementById('vf-feedback-modal');
+ if(!modal)return;
+ modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ loadAstroFeedback();
+ if(astroVfTimer)clearInterval(astroVfTimer);
+ astroVfTimer=setInterval(()=>{if(modal.classList.contains('is-open'))loadAstroFeedback()},30000);
+}
+function closeAstroFeedback(){
+ const modal=document.getElementById('vf-feedback-modal');
+ if(!modal)return;
+ modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
+ if(astroVfTimer)clearInterval(astroVfTimer);astroVfTimer=null;
+}
+function astroVfNode(tag,cls,value){const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n}
+function astroVfDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+async function loadAstroFeedback(){
+ const list=document.getElementById("vfWallList");if(!list||astroVfLoading)return;astroVfLoading=true;
+ try{
+  const response=await fetch(`${ASTRO_VF_API}/api/public/projects/${encodeURIComponent(ASTRO_VF_PROJECT_ID)}/feed`,{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);
+  list.replaceChildren();const items=Array.isArray(data.items)?data.items:[];
+  if(!items.length){list.appendChild(astroVfNode("div","vf-wall-status","Пока сообщений нет. Будьте первым!"));return}
+  items.forEach(item=>{const post=astroVfNode("article","vf-wall-post"),top=astroVfNode("div","vf-wall-post-top");
+   top.appendChild(astroVfNode("span","vf-wall-kind",ASTRO_VF_TYPES[item.type]||"Сообщение"));
+   top.appendChild(astroVfNode("time","vf-wall-date",astroVfDate(item.created_at)));
+   post.appendChild(top);post.appendChild(astroVfNode("div","vf-wall-post-text",item.text||""));
+   (Array.isArray(item.replies)?item.replies:[]).forEach(reply=>{const r=astroVfNode("div","vf-wall-reply");r.appendChild(astroVfNode("div","vf-wall-reply-author",reply.author||"Команда"));r.appendChild(astroVfNode("div","vf-wall-reply-text",reply.message||""));post.appendChild(r)});
+   list.appendChild(post);
+  });
+ }catch(error){list.replaceChildren(astroVfNode("div","vf-wall-status","Не удалось загрузить ленту: "+error.message))}
+ finally{astroVfLoading=false}
+}
+document.getElementById("vfWallForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(astroVfBusy)return;
+ const message=document.getElementById("vfWallText").value.trim();if(!message)return;
+ const submit=document.getElementById("vfWallSubmit");astroVfBusy=true;submit.disabled=true;submit.textContent="Отправляем…";
+ try{
+  const response=await fetch(`${ASTRO_VF_API}/api/public/projects/${encodeURIComponent(ASTRO_VF_PROJECT_ID)}/feed`,{
+   method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({type:document.getElementById("vfWallType").value,text:message,email:document.getElementById("vfWallEmail").value.trim()||null,page:location.pathname})
+  });
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);
+  document.getElementById("vfWallText").value="";toast("Сообщение отправлено");
+  await loadAstroFeedback();
+ }catch(error){toast("Не удалось отправить: "+error.message)}
+ finally{astroVfBusy=false;submit.disabled=false;submit.textContent="Отправить сообщение"}
+});
+document.getElementById('vf-feedback-modal')?.addEventListener('click',function(event){if(event.target===this)closeAstroFeedback()});
+document.addEventListener('keydown',function(event){if(event.key==='Escape')closeAstroFeedback()});
+
+function theme(t){
+  if(t==='grey')t='turquoise';
+  if(!['light','dark','turquoise'].includes(t))t='light';
+  document.documentElement.dataset.theme=t;
+  ['light','dark','turquoise'].forEach(name=>{
+   const b=$('theme'+name[0].toUpperCase()+name.slice(1));if(!b)return;
+   b.setAttribute('aria-pressed',String(name===t));
+  });
+  if(last)draw(last.ch,last.ov,last.sig,last.chB);
+ }
+theme(document.documentElement.dataset.theme||'light');
+let mapPhotoDataUrl='';
+function exportPNG(){
+ if(!last){toast('Сначала постройте карту.');return;}
+ try{
+  mapPhotoDataUrl=cv.toDataURL('image/png');
+  $('mapPhotoImage').removeAttribute('src');
+  $('mapPhotoChoice').hidden=false;$('mapPhotoViewer').hidden=true;
+  $('mapPhotoModal').classList.add('is-open');$('mapPhotoModal').setAttribute('aria-hidden','false');
+ }catch(e){toast('Не удалось подготовить изображение карты: '+e.message);}
+}
+function closeMapPhoto(){
+ $('mapPhotoModal').classList.remove('is-open');$('mapPhotoModal').setAttribute('aria-hidden','true');
+ $('mapPhotoImage').removeAttribute('src');mapPhotoDataUrl='';
+}
+$('mapPhotoClose').onclick=closeMapPhoto;
+$('mapPhotoModal').addEventListener('click',e=>{if(e.target===$('mapPhotoModal'))closeMapPhoto();});
+$('mapPhotoView').onclick=()=>{
+ if(!mapPhotoDataUrl)return;
+ $('mapPhotoImage').src=mapPhotoDataUrl;
+ $('mapPhotoChoice').hidden=true;$('mapPhotoViewer').hidden=false;
+};
+$('mapPhotoPrint').onclick=()=>{
+ if(!mapPhotoDataUrl)return;
+ const area=$('printArea');
+ area.replaceChildren();
+ const image=document.createElement('img');
+ image.alt='Астрологическая карта AstroVita';
+ image.src=mapPhotoDataUrl;
+ image.onload=()=>{
+  document.body.classList.add('print-map-mode');
+  window.print();
+ };
+ image.onerror=()=>toast('Не удалось подготовить карту к печати.');
+ area.appendChild(image);
+};
+window.addEventListener('afterprint',()=>{
+ document.body.classList.remove('print-map-mode');
+ $('printArea').replaceChildren();
+});
+$('mapPhotoBack').onclick=()=>{
+ $('mapPhotoViewer').hidden=true;$('mapPhotoChoice').hidden=false;
+};
+$('mapPhotoDownload').onclick=()=>{
+ if(!mapPhotoDataUrl)return;
+ try{
+  const a=document.createElement('a');
+  a.href=mapPhotoDataUrl;
+  a.download='astrovita_'+(($('name').value.trim()||'chart').replace(/[^a-z0-9а-яё_-]+/gi,'_'))+'.png';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('Подготовлено изображение PNG');
+ }catch(e){toast('Не удалось загрузить изображение: '+e.message);}
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mapPhotoModal').classList.contains('is-open'))closeMapPhoto();});
+
+PLANETS.forEach(p=>{
+ gT.appendChild(new Option(p.n,p.k));gN.appendChild(new Option(p.n,p.k));
+});
+DEF_ASPECTS.forEach(a=>gA.appendChild(new Option(`${a.sym} ${a.name}`,a.deg)));
+gT.value='SAT';gN.value='MOON';gA.value='180';
+[gT,gN,gA].forEach(el=>el.onchange=()=>{if($('sparkDetails').open)drawSpark();});
+$('sparkDetails').addEventListener('toggle',()=>{if($('sparkDetails').open)drawSpark();});
+$('calendarDetails').addEventListener('toggle',()=>{if($('calendarDetails').open&&last)renderCalendar(last.ch,last.r);});
+$('forecastPeriod').onchange=()=>{
+ const monthly=$('forecastPeriod').value==='month';
+ $('forecastMonthWrap').style.display=monthly?'block':'none';
+ $('forecastYearWrap').style.display=monthly?'none':'block';
+};
+$('forecastBuild').onclick=renderForecast;
+$('forecastDetails').addEventListener('toggle',()=>{if($('forecastDetails').open&&last)renderForecast();});
+
+
+const forecastToday=new Date();
+$('forecastMonth').value=forecastToday.getFullYear()+'-'+String(forecastToday.getMonth()+1).padStart(2,'0');
+$('forecastYear').value=forecastToday.getFullYear();
+synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]);run();};
+
+function run(){
+ $('transitBox').style.display=mode==='transit'?'block':'none';
+ const r=current(),validatedA=validatedBirthJD(r,'А');
+ if(validatedA.error){toast(validatedA.error);return;}
+ const birthJD=validatedA.jd;
+ let ch;try{ch=placidus(birthJD,r.lat,r.lon);}catch(e){toast("Не удалось рассчитать дома Плацидуса: "+e.message);return;}ch.birth=r.date;
+ let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
+
+ let transitSettings=null;
+ if(mode==='transit'){
+  transitSettings=currentTransit();const built=buildTransitChart(transitSettings);if(built.error){toast(built.error);return;}
+  transitSettings.jd=built.jd;ov=built.chart;title='Транзит → Натальная · '+transitSettings.city+', '+transitSettings.date+' '+transitSettings.time;}
+ else if(mode==='horar'){title='Хорарная карта';
+  if(r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
+   hi=(r.sig==='auto')?PLANETS[MOD_SIGN_RULER[sc]].k:r.sig;
+   if(r.sig==='auto')sig.value=PLANETS[MOD_SIGN_RULER[sc]].k;}
+  else hi=r.sig==='auto'?null:r.sig;}
+ else if(mode==='prog'||mode==='solar'){
+  const tgt=prompt(mode==='prog'?'Дата прогноза (ГГГГ-ММ-ДД) · 1 день = 1 год':'Дата прогноза (ГГГГ-ММ-ДД) · Солнечная дуга',
+   localTimeAtJD(nowJD(),r.timeZone).date);if(!tgt)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgt)){toast('Укажите дату прогноза в формате ГГГГ-ММ-ДД.');return;}
+  const[ty,tm,td]=tgt.split('-').map(Number);let tjd;
+  try{tjd=localJD(ty,tm,td,12,0,r.timeZone);}catch(e){toast('Проверьте дату прогноза: '+e.message);return;}
+  const years=(tjd-ch.jd)/365.2422;
+  if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);title=`Прогрессия · ${years.toFixed(2)} лет`;}
+  else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));
+   ov.pos.forEach(p=>p.lon=norm(p.lon+arc));ov.ASC=norm(ch.ASC+arc);ov.DSC=norm(ov.ASC+180);
+   ov.MC=norm(ch.MC+arc);ov.IC=norm(ov.MC+180);ov.houses=ov.houses.map(x=>norm(x+arc));
+   title=`Солнечная дуга · ${arc.toFixed(2)}° (${years.toFixed(1)} лет)`;}}
+ else if(mode==='syn'){
+  rB=currentB();const validatedB=validatedBirthJD(rB,'Б');
+  if(validatedB.error){toast(validatedB.error);return;}
+  chB=placidus(validatedB.jd,rB.lat,rB.lon);
+  synAl=aspectsOf(ch,chB);
+  title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
+ }
+ last={ch,ov,sig,title,r,chB,rB,synAl,transit:transitSettings,eventCache:{}};draw(ch,ov,hi,chB);
+
+ /* Дома */
+ let hb=`<table><tr><th>Дом</th><th>Кусп</th><th>Знак</th><th>Управитель</th></tr>`;
+ for(let i=0;i<12;i++){const s=Math.floor(ch.houses[i]/30);
+  hb+=`<tr><td>${i+1}</td><td>${fmt(ch.houses[i])}</td><td>${SIGNS[s]} ${SNAME[s]}</td>
+  <td>${PLANETS[MOD_SIGN_RULER[s]].n}</td></tr>`;}
+ hb+='</table><div class="shp"><b>Одной строкой:</b> '+
+  Array.from({length:12},(_,i)=>`${i+1}д=${PLANETS[MOD_SIGN_RULER[Math.floor(ch.houses[i]/30)]].n.split(' ')[0]}`).join(' · ')+'</div>';
+ housesBox.innerHTML=hb;
+
+ let h=`<b>${title}</b> · ${r.name||''} · ${r.city||''} (${r.lat.toFixed(3)}, ${r.lon.toFixed(3)})<br>`;
+ h+=`<span class="pill">ASC ${fmt(ch.ASC)}</span><span class="pill">DSC ${fmt(ch.DSC)}</span>
+     <span class="pill">MC ${fmt(ch.MC)}</span><span class="pill">IC ${fmt(ch.IC)}</span><br>`;
+ h+='<table class="planet-table"><tr><th>Планета</th><th>Положение</th><th>Дом</th><th>Упр.</th></tr>';
+ ch.pos.forEach(p=>{const hs=houseOf(p.lon,ch.houses),sc=Math.floor(ch.houses[hs-1]/30),sign=Math.floor(norm(p.lon)/30),position=fmt(p.lon);
+  const glyph=p.n.split(' ')[0],name=p.n.slice(glyph.length).trim();
+  const node=p.k==='NORTH_NODE'||p.k==='SOUTH_NODE';
+  h+=`<tr${p.k===hi?' class="planet-highlight"':''}><td class="planet-cell"><span class="${node?'node-glyph':'planet-glyph'}">${glyph}</span><span>${name}</span>${p.rx?' <span class="rx">℞</span>':''}</td>
+  <td class="position-cell"><span class="sign-tag">${SIGNS[sign]} ${SNAME[sign]}</span><b>${position.slice(2)}</b></td><td class="house-cell">${hs}</td><td>${PLANETS[MOD_SIGN_RULER[sc]].n.split(' ')[0]}</td></tr>`;});
+ h+='</table>';
+ if(title==='Натальная карта'){
+  const narrative=natalNarrative(ch);
+  h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
+
+ }
+ const lifeAnalysis=LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+ const lifeContext=lifeAnalysis.life;
+ const hylegCheck=lifeAnalysis.hyleg;
+ const lifeYears=lifeAnalysis.alcocoden;
+ const anareta=lifeAnalysis.anareta;
+ const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
+ const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
+ const lifeSynthesis=lifeContext?LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears):null;
+ const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
+ if(last)last.lifeChecks=lifeChecks;
+ if(lifeContext){
+  const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
+  h+=`<hr><b>✧ Традиционные расчёты жизненного потенциала</b><div class="shp">
+   Секта карты: <b>${lifeContext.sect}</b> · светило секты: ${lifeContext.sectLight}.<br>
+   Жребий Фортуны: <b>${fmt(lifeContext.fortune)}</b> · ${SIGNS[fs]} ${SNAME[fs]} · ${lifeContext.fortuneHouse} дом.<br>
+   Формула: ASC + ${lifeContext.sect==='Дневная'?'Луна − Солнце':'Солнце − Луна'}.<br>
+   Жребий Духа: <b>${fmt(lifeContext.daimon)}</b> · ${SIGNS[ds]} ${SNAME[ds]} · ${lifeContext.daimonHouse} дом.<br>
+   Формула: ASC + ${lifeContext.sect==='Дневная'?'Солнце − Луна':'Луна − Солнце'}.<br>
+   ${lifeContext.syzygy?'Предшествующая сизигия: '+lifeContext.syzygy.type+' · '+fmt(lifeContext.syzygy.longitude)+'.<br>':''}
+   ${hylegCheck?.status==='candidate'?'Хилег: <b>'+hylegCheck.planet.n+'</b> · '+fmt(hylegCheck.planet.lon)+' · '+hylegCheck.kind+' · Аль-Кабиси.':'Хилег: подходящий кандидат не найден по правилам Аль-Кабиси.'}<br>
+    ${lifeYears?.status==='calculated'?'Алькокоден: <b>'+lifeYears.planet.n+'</b> · '+fmt(lifeYears.planet.lon)+' · '+lifeYears.house+' дом · достоинство в градусе Хилега: '+lifeYears.dignity+' (баллы '+lifeYears.dignityScore+').<br>Базовые планетарные годы: <b>'+lifeYears.baseYears+'</b> ('+(lifeYears.yearClass==='greater'?'большие':lifeYears.yearClass==='middle'?'средние':'малые')+'); таблица: '+lifeYears.yearTable.minor+' / '+lifeYears.yearTable.middle+' / '+lifeYears.yearTable.greater+'.<br>Состояние: '+(lifeYears.angular?'угловой':lifeYears.succedent?'последующий':'падающий')+' дом; '+lifeYears.zodiacalCondition+'; '+(lifeYears.direct?'директное':'ретроградное')+' движение; '+(lifeYears.combust?'сожжение':lifeYears.underBeams?'под лучами Солнца':'вне лучей Солнца')+'.':'Алькокоден: не определён · '+(lifeYears?.reason||'нет подходящего кандидата')+'.'}<br>
+   ${anareta?.status==='calculated'?'Зодиакальные дирекции (1° = 1 год): '+(anareta.contacts.length?anareta.contacts.map(x=>x.planet.n+' · '+x.direction+' · '+x.age.toFixed(2)+' года').join('; '):'контактов Марса/Сатурна до 120 лет не найдено')+'.<br>':''}
+   ${lifeTimeline?.status==='calculated'?'<hr><b>Возрастная хронология · расчётные ориентиры</b><table><tr><th>Расчёт</th><th>Возраст</th><th>Календарная дата</th></tr>'+lifeTimeline.markers.map(x=>'<tr><td>'+x.label+'</td><td>'+x.age.toFixed(2)+' лет</td><td>'+(x.date||'дата не рассчитана')+'</td></tr>').join('')+'</table>':''}
+   ${lifeTimeline?.convergences?.length?'<b>Близкие расчётные ориентиры (±1 год)</b>'+lifeTimeline.convergences.map(x=>'<div class="shp">'+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'<br>'+x.contacts.join(' + ')+'</div>').join(''):''}
+   ${primaryDirections?.status==='calculated'?'<hr><b>Первичные дирекции Плацидуса к Хилегу</b><div class="shp">'+(primaryDirections.contacts.length?primaryDirections.contacts.map(x=>'<div>'+x.planet.n+' · '+x.direction+' · аспект '+x.aspect+'° · '+x.age.toFixed(2)+' лет · дуга '+x.arc.toFixed(2)+'°</div>').join(''):'Контактов Марса/Сатурна не найдено.')+'</div>':'<div class="shp">Первичные дирекции: '+(primaryDirections?.reason||'недостаточно данных')+'</div>'}
+    ${lifeYears?.status==='calculated'?'<hr><b>Полный расчёт лет Алькокодена</b><div class="shp">Кандидаты: '+(lifeYears.candidates?.map(x=>x.planet.n+' · '+x.score+' баллов · аспект '+x.aspect.deg+'° · орб '+x.aspect.orb.toFixed(2)+'°').join('; ')||'самоуправление Хилега')+'.<br>Базовое значение: '+lifeYears.baseYears.toFixed(2)+' лет.<br>'+ (lifeYears.modifiers.length?lifeYears.modifiers.map(x=>x.description+' Орб '+x.orb.toFixed(2)+'°').join('<br>'):'Аспектных поправок по выбранным правилам нет.')+'<br><b>Расчётная сумма с поправками: '+lifeYears.adjustedYears.toFixed(2)+' условных лет.</b><br><small>'+lifeYears.method+'</small></div>':''}
+    ${lifeSynthesis?.status==='calculated'?'<hr><b>Сводный анализ жизненного потенциала</b><div class="shp">'+lifeSynthesis.summary+'<br>'+lifeSynthesis.convergent.map(x=>'<div>'+x.age.toFixed(2)+' года · '+x.methodFamilyCount+' расчётных семейств:<br>'+x.markers.map(m=>m.label).join(' + ')+'</div>').join('')+'<small>'+lifeSynthesis.method+' '+lifeSynthesis.caveat+'</small></div>':''}
+   ${lifeChecks?.status==='calculated'?'<hr><b>Сопоставление с соляром и транзитами</b>'+lifeChecks.periods.map(p=>'<div class="shp"><b>'+p.age.toFixed(2)+' лет · '+p.date+'</b><br>Соляр: '+(p.solarReturn||'не найден')+' · '+(p.solarIndicators.join('; ')||'совпадений по критериям нет')+'<br>Транзиты ±14 дней: '+(p.transitContacts.map(x=>x.text+' ('+x.date+')').join('; ')||'точных контактов не найдено')+'</div>').join(''):''}
+   <small>Первичные дирекции рассчитаны методом полу дуги Плацидуса, по ключу Птолемея. Сопоставление соляров и транзитов показывает астрологические совпадения, а не статистическую вероятность или фактический прогноз продолжительности жизни.</small>
+  </div>`;
+ }
+ const deathLot=lotOfDeath(ch);
+ if(deathLot){
+  const sign=Math.floor(norm(deathLot.lon)/30);
+  h+=`<hr><b>✧ Жребий Смерти · отдельный расчёт</b><div class="shp">
+   <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
+   Формула жребия: ${deathLot.formula}.
+  </div>`;
+ }
+
+ if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
   h+=`<hr><b>Хорар · ${r.qHouse} дом</b><br>Кусп: ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]}) →
   управитель <b>${PLANETS[MOD_SIGN_RULER[sc]].n}</b><br>Сигнификатор: <b>${PLANETS.find(p=>p.k===hi)?.n||'—'}</b> ·
   Луна-со-сигн: ${fmt(ch.pos[0].lon)}<br>${(r.qText||'').replace(/\n/g,'<br>')}`;}
