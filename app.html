@@ -1785,14 +1785,13 @@ function buildReportText(){
   if(anareta?.status==='calculated'){
    L.push('Зодиакальные дирекции к соединению с Хилегом (1° = 1 год):');
    if(anareta.contacts.length)anareta.contacts.forEach(x=>L.push(`${x.planet.n} · ${x.direction} направление · ${x.age.toFixed(2)} года.`));
+   else L.push('Контактов Марса или Сатурна в пределах 120° не найдено.');
   }
   if(primaryDirections?.status==='calculated'){
    L.push('Первичные дирекции Плацидуса к Хилегу (зодиакальные, ключ Птолемея):');
    if(primaryDirections.contacts.length)primaryDirections.contacts.forEach(x=>L.push(`${x.planet.n} · ${x.direction} · ${x.aspect}° · ${x.age.toFixed(2)} года.`));
    else L.push('Контактов Марса и Сатурна в заданном возрастном диапазоне не найдено.');
   }else if(primaryDirections?.reason)L.push('Первичные дирекции: '+primaryDirections.reason);
-   else L.push('Контактов Марса или Сатурна в пределах 120° не найдено.');
-  }
   if(lifeTimeline?.status==='calculated'){
    L.push('Возрастная хронология · расчётные ориентиры:');
    lifeTimeline.markers.forEach(x=>L.push(x.label+' · '+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'.'));
