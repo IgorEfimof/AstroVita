@@ -199,3 +199,45 @@ test("Placidus opposition directions are not duplicated by the equivalent +180 a
  const keys=opposition.map(x=>[x.planet.k,x.direction,x.age.toFixed(7)].join(":"));
  assert.equal(new Set(keys).size,keys.length);
 });
+
+
+test("cadent Alcocoden without detriment or fall receives middle years",()=>{
+  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",153.47),body("SAT",300),body("JUP",100),body("VEN",33),body("MERC",20)]);
+  const ctx={day:true};
+  const h={status:"candidate",planet:{k:"FORTUNE",lon:268.37}};
+  const a=life.calculateAlcocoden(ch,h,ctx);
+  assert.equal(a.status,"calculated");
+  assert.equal(a.planet.k,"MARS");
+  assert.equal(a.yearClass,"middle");
+  assert.equal(a.baseYears,40.5);
+  assert.equal(a.detriment,false);
+  assert.equal(a.fall,false);
+  assert.equal(a.cadent,true);
+});
+
+test("Alcocoden calculation itemizes benefic additions and malefic deductions",()=>{
+  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",153.47),body("SAT",300),body("JUP",100),body("VEN",33),body("MERC",20)]);
+  const h={status:"candidate",planet:{k:"FORTUNE",lon:268.37}};
+  const a=life.calculateAlcocoden(ch,h,{day:true});
+  assert.equal(a.modifiers.length,1);
+  assert.equal(a.modifiers[0].planet.k,"VEN");
+  assert.equal(a.modifiers[0].operation,"add");
+  assert.equal(a.modifiers[0].yearsPart,8);
+  assert.equal(a.modifiers[0].subYearUnit,"месяцы");
+  assert.equal(a.adjustedYears,40.5+8+45/12);
+});
+
+test("life-potential synthesis counts independent method families, not repeated markers",()=>{
+  const timeline={status:"calculated",markers:[
+    {source:"alcocoden-alternative",age:15,label:"minor"},
+    {source:"alcocoden",age:40.5,label:"alcocoden"},
+    {source:"primary-direction",age:40.9,label:"primary"},
+    {source:"zodiacal-direction",age:41.2,label:"symbolic"},
+    {source:"primary-direction",age:60,label:"primary2"}
+  ]};
+  const result=life.calculateLifePotentialSynthesis(timeline,{});
+  assert.equal(result.status,"calculated");
+  assert.equal(result.convergent.length,1);
+  assert.equal(result.convergent[0].independentMethodCount,3);
+  assert.deepEqual(new Set(result.convergent[0].families),new Set(["alcocoden","primary-direction","zodiacal-direction"]));
+});
