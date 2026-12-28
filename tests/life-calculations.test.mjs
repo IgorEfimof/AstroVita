@@ -230,6 +230,23 @@ test("Alcocoden calculation itemizes benefic additions and malefic deductions",(
   assert.equal(a.adjustedYears,40.5+8+45/12);
 });
 
+test("detriment overrides triplicity when scaling a benefic Alcocoden aspect",()=>{
+  const ch=chart([
+    body("SUN",100),body("MOON",50),body("JUP",213.88),body("VEN",211.88),
+    body("MARS",153.47),body("SAT",20),body("MERC",10)
+  ]);
+  const h={status:"candidate",planet:{k:"FORTUNE",lon:268.37}};
+  const a=life.calculateAlcocoden(ch,h,{day:true});
+  assert.equal(a.planet.k,"JUP");
+  assert.equal(a.baseYears,79);
+  assert.equal(a.modifiers.length,1);
+  assert.equal(a.modifiers[0].planet.k,"VEN");
+  assert.equal(a.modifiers[0].tier,"poor");
+  assert.equal(a.modifiers[0].yearsPart,8/12);
+  assert.match(a.modifiers[0].description,/изгнание/);
+  assert.equal(a.adjustedYears,79+8/12);
+});
+
 test("life-potential synthesis counts independent method families, not repeated markers",()=>{
   const timeline={status:"calculated",markers:[
     {source:"alcocoden-alternative",age:15,label:"minor"},
