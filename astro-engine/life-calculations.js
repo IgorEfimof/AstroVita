@@ -265,7 +265,7 @@
      (tier==="good"?pYears.minor+" лет и "+pYears.middle+" месяцев":
       tier==="moderate"?pYears.minor+" лет и "+pYears.middle+" дней":
       (other.rx?pYears.minor+" недель":pYears.minor+" месяцев"))+
-     " ("+other.k+", "+aspect.deg+"°)."});
+     " ("+(other.n||PLANET_NAMES[other.k]||other.k)+", "+aspect.deg+"°)."});
   }
   const baseYears=years[assessment.yearClass];
   const adjustmentYears=modifiers.reduce((sum,m)=>sum+(m.operation==="add"?m.amount:-m.amount),0);
