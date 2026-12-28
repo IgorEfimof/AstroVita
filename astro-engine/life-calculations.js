@@ -303,7 +303,7 @@
    if(!Number.isFinite(currentError))return null;
    if(previousError===0)roots.push(previousJD);
    else if(currentError===0)roots.push(currentJD);
-   else if(previousError*currentError<0){
+   else if(previousError*currentError<0&&Math.abs(previousError-currentError)<5){
     let lo=previousJD,hi=currentJD,elo=previousError;
     for(let n=0;n<48;n++){
      const mid=(lo+hi)/2,em=errorAt(mid);
