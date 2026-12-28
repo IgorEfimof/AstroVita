@@ -82,8 +82,8 @@
   const grouped=new Map();
   for(const item of raw){
    const current=grouped.get(item.index);
-   if(current){current.rank=Math.max(current.rank,item.rank);current.kinds.push(item.kind);current.term=current.term||!!item.term;}
-   else grouped.set(item.index,{...item,kinds:[item.kind]});
+   if(current){current.rank=Math.max(current.rank,item.rank);current.score+=item.rank;current.kinds.push(item.kind);current.term=current.term||!!item.term;}
+   else grouped.set(item.index,{...item,score:item.rank,kinds:[item.kind]});
   }
   return [...grouped.values()].map(x=>({...x,kind:x.kinds.join("/")}));
  }
@@ -173,7 +173,6 @@
  function signCondition(body){
   const sign=Math.floor(wrap(body.lon)/30),idx=PLANET_KEYS.indexOf(body.k);
   if(idx<0)return{detriment:false,fall:false,condition:"не определено"};
-  const domicile=SIGN_RULER.findIndex((r,s)=>r===idx&&s!==sign);
   const oppositeDomicile=wrap(sign*30+180)/30|0;
   const detriment=SIGN_RULER[oppositeDomicile]===idx;
   const exaltationSign=EXALTATION_RULER.findIndex(r=>r===idx);
@@ -203,7 +202,7 @@
   const house=hylegHouseOf(body.lon,chart.houses),assessment=yearAssessment(chart,body,house,day,getOrb);
   const strong=assessment.dignity>=3&&!assessment.combust&&!body.rx&&
    (assessment.angular||assessment.succedent);
-  const weak=assessment.detriment||assessment.fall||assessment.combust||body.rx;
+  const weak=assessment.detriment||assessment.fall||assessment.underBeams||body.rx;
   return{assessment,tier:strong?"good":weak?"poor":"moderate"};
  }
  function calculateAlcocoden(chart,hyleg,life,getOrb){
