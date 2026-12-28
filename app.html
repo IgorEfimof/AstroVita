@@ -1835,13 +1835,14 @@ function buildReportText(){
  if(lifeContext){
   const hasLifeResult=lifeYears?.status==='calculated';
   const displayYears=hasLifeResult?Math.round(lifeYears.adjustedYears):null;
-  h+=`<hr><section class="life-potential-card">
-   <div class="life-potential-title">Жизненный потенциал</div>
-   <div class="life-potential-kicker">Основной расчёт · традиционная астрологическая методика</div>
-   <div class="life-potential-value">${hasLifeResult?displayYears+' лет':'Расчёт недоступен'}</div>
-   <div class="life-potential-subtitle">Расчётный ориентир по Алькокодену с аспектными поправками</div>
-   <p class="life-potential-note">Результат символический. Не является прогнозом продолжительности жизни или медицинским заключением.</p>
-  </section>`;
+  L.push('Жизненный потенциал');
+  L.push('Основной расчёт · традиционная астрологическая методика');
+  L.push('');
+  L.push(hasLifeResult?displayYears+' лет':'Расчёт недоступен');
+  L.push('Расчётный ориентир по Алькокодену с аспектными поправками');
+  L.push('');
+  L.push('Результат символический. Не является прогнозом продолжительности жизни или медицинским заключением.');
+  L.push('');
  }
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
   L.push('');L.push(`ХОРАР: ${r.qHouse} дом · кусп ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]})`);
