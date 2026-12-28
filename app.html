@@ -2124,6 +2124,7 @@ function run(){
  const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
  const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
  const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
+ if(last)last.lifeChecks=lifeChecks;
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
   h+=`<hr><b>✧ Традиционные расчёты жизненного потенциала</b><div class="shp">
