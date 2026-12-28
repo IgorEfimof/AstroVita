@@ -2119,12 +2119,14 @@ function run(){
   h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
 
  }
- const lifeContext=traditionalLifeContext(ch);
- const hylegCheck=lifeContext?preliminaryHyleg(ch,lifeContext):null;
- const lifeYears=lifeContext?symbolicLifeYears(ch,hylegCheck,lifeContext):null;
- const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
+ const lifeAnalysis=LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+ const lifeContext=lifeAnalysis.life;
+ const hylegCheck=lifeAnalysis.hyleg;
+ const lifeYears=lifeAnalysis.alcocoden;
+ const anareta=lifeAnalysis.anareta;
  const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
  const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
+ const lifeSynthesis=lifeContext?LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears):null;
  const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(last)last.lifeChecks=lifeChecks;
  if(lifeContext){
