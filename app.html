@@ -1827,6 +1827,7 @@ function buildReportText(){
  const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
  const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
  const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
+ const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
   L.push('','✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА');
@@ -1857,6 +1858,14 @@ function buildReportText(){
    L.push('Возрастная хронология · расчётные ориентиры:');
    lifeTimeline.markers.forEach(x=>L.push(x.label+' · '+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'.'));
    if(lifeTimeline.convergences.length)lifeTimeline.convergences.forEach(x=>L.push('Близкие ориентиры (±1 год): '+x.contacts.join(' + ')+' · возраст '+x.age.toFixed(2)+' года.'));
+  }
+  if(lifeChecks?.status==='calculated'){
+   L.push('Сопоставление с соляром и транзитами вокруг первичных дирекций:');
+   lifeChecks.periods.forEach(p=>{
+    L.push('Возраст '+p.age.toFixed(2)+' · '+p.date+' · '+p.direction+' · аспект '+p.aspect+'°.');
+    L.push('  Соляровое возвращение: '+(p.solarReturn||'не рассчитано')+'. '+(p.solarIndicators.join('; ')||'значимых совпадений по заданным критериям не найдено.'));
+    L.push('  Транзиты ±14 дней: '+(p.transitContacts.map(x=>x.text+' ('+x.date+')').join('; ')||'точных контактов в заданном допуске не найдено.'));
+   });
   }
   L.push('Планетарные годы и зодиакальные дирекции — исторические астрологические расчётные модели, не оценка фактической продолжительности жизни.');
  }
@@ -2114,6 +2123,7 @@ function run(){
  const anareta=lifeContext?zodiacalAnaretaDirections(ch,hylegCheck):null;
  const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
  const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
+ const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(lifeContext){
   const fs=Math.floor(norm(lifeContext.fortune)/30),ds=Math.floor(norm(lifeContext.daimon)/30);
   h+=`<hr><b>✧ Традиционные расчёты жизненного потенциала</b><div class="shp">
@@ -2129,7 +2139,8 @@ function run(){
    ${lifeTimeline?.status==='calculated'?'<hr><b>Возрастная хронология · расчётные ориентиры</b><table><tr><th>Расчёт</th><th>Возраст</th><th>Календарная дата</th></tr>'+lifeTimeline.markers.map(x=>'<tr><td>'+x.label+'</td><td>'+x.age.toFixed(2)+' лет</td><td>'+(x.date||'дата не рассчитана')+'</td></tr>').join('')+'</table>':''}
    ${lifeTimeline?.convergences?.length?'<b>Близкие символические ориентиры (±1 год)</b>'+lifeTimeline.convergences.map(x=>'<div class="shp">'+x.age.toFixed(2)+' года · '+(x.date||'дата не рассчитана')+'<br>'+x.contacts.join(' + ')+'</div>').join(''):''}
    ${primaryDirections?.status==='calculated'?'<hr><b>Первичные дирекции Плацидуса к Хилегу</b><div class="shp">'+(primaryDirections.contacts.length?primaryDirections.contacts.map(x=>'<div>'+x.planet.n+' · '+x.direction+' · аспект '+x.aspect+'° · '+x.age.toFixed(2)+' лет · дуга '+x.arc.toFixed(2)+'°</div>').join(''):'Контактов Марса/Сатурна не найдено.')+'</div>':'<div class="shp">Первичные дирекции: '+(primaryDirections?.reason||'недостаточно данных')+'</div>'}
-   <small>Планетарные годы и зодиакальные дирекции — исторические расчётные модели, не оценка фактической продолжительности жизни. Дирекция 1°/год является символической зодиакальной моделью, а не первичной дирекцией в прямом восхождении.</small>
+   ${lifeChecks?.status==='calculated'?'<hr><b>Сопоставление с соляром и транзитами</b>'+lifeChecks.periods.map(p=>'<div class="shp"><b>'+p.age.toFixed(2)+' лет · '+p.date+'</b><br>Соляр: '+(p.solarReturn||'не найден')+' · '+(p.solarIndicators.join('; ')||'совпадений по критериям нет')+'<br>Транзиты ±14 дней: '+(p.transitContacts.map(x=>x.text+' ('+x.date+')').join('; ')||'точных контактов не найдено')+'</div>').join(''):''}
+   <small>Первичные дирекции рассчитаны методом полу дуги Плацидуса, по ключу Птолемея. Сопоставление соляров и транзитов показывает астрологические совпадения, а не статистическую вероятность или фактический прогноз продолжительности жизни.</small>
   </div>`;
  }
  const deathLot=lotOfDeath(ch);
