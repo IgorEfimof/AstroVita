@@ -623,12 +623,14 @@ function lifePrimaryPeriodChecks(ch,hyleg,alcocoden,primaryDirections){
   const transitContacts=[];
   const start=centerJD-14,end=centerJD+14,step=0.5;
   for(const key of ['MARS','SAT']){
+   const samples=[];
+   for(let jd=start;jd<=end;jd+=step)samples.push({jd,lon:planetPos(key,jd).lon});
    for(const target of targets){
     for(const aspect of aspects){
      let best={orb:Infinity,jd:null};
-     for(let jd=start;jd<=end;jd+=step){
-      const moving=planetPos(key,jd),sep=Math.abs(((moving.lon-target.lon+540)%360)-180),orb=Math.abs(sep-aspect);
-      if(orb<best.orb)best={orb,jd};
+     for(const sample of samples){
+      const sep=Math.abs(((sample.lon-target.lon+540)%360)-180),orb=Math.abs(sep-aspect);
+      if(orb<best.orb)best={orb,jd:sample.jd};
      }
      if(best.orb<=1.25)transitContacts.push({text:'Транзит '+key+' · '+target.label+' · аспект '+aspect+'° · орб '+best.orb.toFixed(2)+'°',date:dateAt(best.jd),orb:best.orb});
     }
