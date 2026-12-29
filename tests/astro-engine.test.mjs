@@ -1367,3 +1367,23 @@ test("Lilly identifies the luminary above the horizon at the preceding Full Moon
   assert.equal(hyleg.opposition.selected, "Луна");
   assert.ok(Number.isFinite(hyleg.opposition.moonAltitude));
 });
+
+test("Lilly compares both eligible lights when their common dispositor is also aphetic", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 190,
+    houses: [190,220,250,280,310,340,10,40,70,100,130,160],
+    pos: [
+      {k:"SUN",n:"Солнце",lon:140},{k:"MOON",n:"Луна",lon:110},
+      {k:"MERC",n:"Меркурий",lon:250},{k:"VEN",n:"Венера",lon:190},
+      {k:"MARS",n:"Марс",lon:20},{k:"JUP",n:"Юпитер",lon:230},
+      {k:"SAT",n:"Сатурн",lon:240}
+    ]
+  };
+  const syzygy = {jd:1,type:"Новолуние",longitude:110,newMoon:{jd:1,type:"Новолуние",longitude:110}};
+  const life = engine.calculateLifeContext(chart, syzygy);
+  const hyleg = engine.calculateLillyHyleg(chart, life, () => 8);
+  assert.ok(hyleg.trace.some(x => x.candidate === "Сравнение двух допустимых светил"));
+  assert.ok([ "Солнце", "Луна" ].includes(hyleg.kind));
+});
