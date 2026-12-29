@@ -1397,11 +1397,28 @@ test("Biruni accepts a Hyleg near the western angle even when it falls in house 
     pos: [
       {k:"SUN",n:"Солнце",lon:190},
       {k:"MOON",n:"Луна",lon:160},
-      {k:"MARS",n:"Марс",lon:160}
+      {k:"MERC",n:"Меркурий",lon:160}
     ]
   };
   const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
   assert.equal(result.hyleg.planet.k, "MOON");
   assert.equal(result.hyleg.house, 6);
   assert.equal(engine.biruniAphetic(result.hyleg.planet, chart), true);
+});
+
+test("Biruni falls back to benefic planets when no Hyleg has a Kadkhuda", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 0,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:190},{k:"MOON",n:"Луна",lon:60},
+      {k:"VEN",n:"Венера",lon:200},{k:"JUP",n:"Юпитер",lon:210}
+    ]
+  };
+  const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
+  assert.equal(result.status, "no-hyleg");
+  assert.equal(result.alcocoden.status, "fallback");
+  assert.deepEqual(result.alcocoden.fortunes.map(x => x.planet.k).sort(), ["JUP","VEN"]);
 });
