@@ -602,10 +602,9 @@
    const body=chart.pos.find(p=>p.k===PLANET_KEYS[signRulerIndex]);
    if(body)candidates.push({planet:body,score:5,rank:5,kind:"Управитель знака Хилега (правило Лилли)",aspect:aspectBetween(point,body,getOrb),house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,signRuler:true});
   }
-  candidates.sort((a,b)=>b.rank-a.rank||Number(!!b.aspect)-Number(!!a.aspect)||b.score-a.score||
+  candidates.sort((a,b)=>b.score-a.score||Number(!!b.aspect)-Number(!!a.aspect)||b.rank-a.rank||
    (day?Number(!!b.planet.east)-Number(!!a.planet.east):0)||
-   Number([1,4,7,10].includes(b.house))-Number([1,4,7,10].includes(a.house))||
-   ((a.aspect?.orb??99)-(b.aspect?.orb??99)));
+   Number([1,4,7,10].includes(b.house))-Number([1,4,7,10].includes(a.house)));
   const chosen=candidates[0];
   if(!chosen)return{status:"none",reason:"Не найден управитель знака или планета с существенным достоинством в градусе Хилега.",candidates};
   const table=YEARS[chosen.planet.k],assessment=yearAssessment(chart,chosen.planet,chosen.house,!!day,getOrb);
