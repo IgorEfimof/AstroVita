@@ -1836,12 +1836,12 @@ function buildReportText(){
   const hasLifeResult=lifeYears?.status==='calculated';
   const displayYears=hasLifeResult?Math.round(lifeYears.adjustedYears):null;
   L.push('Жизненный потенциал');
-  L.push('Основной расчёт · традиционная астрологическая методика');
+  L.push('Сравнительный расчёт · прежний смешанный профиль');
   L.push('');
   L.push(hasLifeResult?displayYears+' лет':'Расчёт недоступен');
-  L.push('Расчётный ориентир по Алькокодену с аспектными поправками');
+  L.push('Не является отдельной реализацией Лилли или Бируни');
   L.push('');
-  L.push('Результат символический. Не является прогнозом продолжительности жизни или медицинским заключением.');
+  L.push('Исторические методы ниже рассчитаны отдельно. Ни один из них не является научно подтверждённым прогнозом продолжительности жизни.');
   L.push('');
   const currentSyzygy=previousSyzygy(ch.jd);
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
