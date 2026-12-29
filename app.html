@@ -551,7 +551,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261229-2"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261229-3"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1852,6 +1852,10 @@ function buildReportText(){
   L.push('Уильям Лилли · Хилег: '+methodPoint(lillyProfile.hyleg)+'; Алькокоден: '+methodPoint(lillyProfile.alcocoden)+'; табличный ориентир: '+(lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет':'не рассчитан'));
   (lillyProfile.hyleg?.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+x.reason));
   L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+methodPoint(biruniProfile.alcocoden)+'; табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' ('+biruniProfile.alcocoden.unit+')':'не рассчитано'));
+  if(biruniProfile.alcocoden?.status==='calculated'){
+   L.push('  Дружественные аспекты: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
+   L.push('  Неблагоприятные аспекты: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
+  }
   (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+x.house+' дом'));
   L.push('У Бируни масштаб табличного числа может быть годами, месяцами, днями или часами; он не подменяется автоматическим коэффициентом.');
   L.push('');
@@ -2131,6 +2135,9 @@ function run(){
   const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const lillyYears=lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'не рассчитаны';
   const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · '+biruniProfile.alcocoden.unit:'не рассчитаны';
+  const biruniWitnesses=biruniProfile.alcocoden?.status==='calculated'?
+   'Дружественные свидетельства: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', ')+'; неблагоприятные: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', '):'';
+
   const lillyTrace=(lillyProfile.hyleg?.trace||[]).map(x=>'<li>'+x.candidate+': '+x.reason+'</li>').join('');
   const biruniTrace=(biruniProfile.trace||[]).map(x=>'<li>'+x.candidate+' · '+(x.accepted?'принят':'не принят')+' · '+x.house+' дом</li>').join('');
   h+=`<details class="life-method-details">
@@ -2145,7 +2152,8 @@ function run(){
     <b>Аль-Бируни · Kitāb al-Tafhīm, §522</b><br>
     Хилег: ${profileName(biruniProfile.hyleg)} · ${biruniProfile.hyleg?.house||'—'} дом<br>
     Кадхкуда: ${profileName(biruniProfile.alcocoden)}<br>
-    Табличное число: ${biruniYears}
+    Табличное число: ${biruniYears}<br>
+    ${biruniWitnesses}
     <ul>${biruniTrace}</ul>
     <p class="life-potential-note">У Бируни число может выражаться годами, месяцами, днями или часами в зависимости от силы и слабости планеты; масштаб здесь намеренно не угадывается автоматически. Расчёты исторические, символические и не предсказывают дату смерти.</p>
    </div>
