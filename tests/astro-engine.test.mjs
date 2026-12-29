@@ -1585,3 +1585,27 @@ test("Biruni Kadkhuda selection prefers the strongest combined dignity score ove
   assert.ok(sun.score > mars.score, "Sun should hold more combined essential dignity in 10° Aries");
   assert.equal(result.alcocoden.planet.k, "SUN");
 });
+
+
+test("Biruni counts malefic influence only through conjunction, square or opposition", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const makeChart = saturnLongitude => ({
+    ASC: 0,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:190},
+      {k:"MOON",n:"Луна",lon:20},
+      {k:"MARS",n:"Марс",lon:20},
+      {k:"SAT",n:"Сатурн",lon:saturnLongitude}
+    ]
+  });
+  const soft = engine.calculateBiruniLifeAnalysis(makeChart(80), null, () => 10);
+  assert.equal(soft.alcocoden.planet.k, "MARS");
+  assert.equal(soft.alcocoden.inimical.some(x => x.planet.k === "SAT"), false,
+    "Saturn sextile must not be counted as a deduction");
+  const hard = engine.calculateBiruniLifeAnalysis(makeChart(110), null, () => 10);
+  assert.equal(hard.alcocoden.planet.k, "MARS");
+  assert.ok(hard.alcocoden.inimical.some(x => x.planet.k === "SAT" && x.aspect === 90),
+    "Saturn square must be recorded as a potential deduction");
+});
