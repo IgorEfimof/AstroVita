@@ -1440,7 +1440,7 @@ test("Lilly ranks Alcocoden by total essential dignity before tie-breaks", async
   const sun = result.candidates.find(x => x.planet.k === "SUN");
   const mars = result.candidates.find(x => x.planet.k === "MARS");
   assert.equal(sun.rank, 4);
-  assert.equal(sun.score, 7, "Sun combines exaltation and daytime triplicity");
+  assert.equal(sun.score, 8, "Sun combines exaltation, daytime triplicity and its term dignity");
   assert.equal(mars.rank, 5);
   assert.equal(mars.score, 6, "Mars combines domicile and face");
   assert.equal(result.planet.k, "SUN",
