@@ -612,6 +612,12 @@
    Number([1,4,7,10].includes(b.house))-Number([1,4,7,10].includes(a.house)));
   const chosen=selectionPool[0];
   if(!chosen)return{status:"none",reason:"Не найден управитель знака или планета с существенным достоинством в градусе Хилега.",candidates};
+  const selectionMode=chosen.selfRuler?"self-dignity":aspecting.length?"witnessed":"fallback-no-witness";
+  const witnessed=!!chosen.selfRuler||!!chosen.aspect;
+  const selectionNote=chosen.selfRuler?
+   "Хилег-светило одновременно принято за Алькокоден по собственному достоинству (обитель, экзальтация или терм).":
+   witnessed?"Выбран среди планет, аспектирующих Хилег, по существенным достоинствам.":
+   "Резервный выбор: ни одна планета с достоинством не аспектирует Хилег; выбран сильнейший управитель без свидетельства.";
   const table=YEARS[chosen.planet.k],assessment=yearAssessment(chart,chosen.planet,chosen.house,!!day,getOrb);
   const maleficAffliction=chart.pos.some(other=>["MARS","SAT"].includes(other.k)&&other.k!==chosen.planet.k&&
    aspectBetween(chosen.planet,other,getOrb)&&[0,90,180].includes(aspectBetween(chosen.planet,other,getOrb).deg));
@@ -620,7 +626,7 @@
   const weak=assessment.cadent||assessment.detriment||assessment.fall||assessment.combust;
   const yearClass=strong?"greater":weak?"minor":"middle";
   return{status:"calculated",method:"William Lilly · Christian Astrology, Book III, ch. CIV",planet:chosen.planet,chosen,candidates,
-   yearClass,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
+   selectionMode,witnessed,selectionNote,yearClass,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
    strength:{...assessment,strong,weak,maleficAffliction},scale:"years",modifiers:[],
    note:"Класс лет выбран по качеству Алькокодена: большие — при угловом, существенно сильном и не поражённом положении; малые — при выраженной слабости; средние — промежуточный случай. Аспектные поправки не применяются без надёжно установленного масштаба."};
  }
