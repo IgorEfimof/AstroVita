@@ -458,8 +458,8 @@
    const candidate={k:point.k||type,n:point.n||kind,lon:wrap(point.lon),house:hylegHouseOf(point.lon,chart.houses)};
    const eligible=lillyAphetic(candidate,chart);
    const witnesses=eligible?witnessesFor(chart,candidate,day,getOrb):[];
-   trace.push({candidate:kind,house:candidate.house,eligible,reason:!eligible?"Не находится в апетическом месте Лилли.":witnesses.length?"Апетическое место и свидетельство управителя достоинства.":"Нет аспектирующего управителя достоинства.",witnesses});
-   return eligible&&witnesses.length?{status:"candidate",method:"William Lilly · Christian Astrology, Book III, ch. CIV",kind,planet:candidate,house:candidate.house,witnesses,trace}:null;
+   trace.push({candidate:kind,house:candidate.house,eligible,reason:eligible?"Светило в апетическом месте — условие Хилега выполнено.":"Не находится в апетическом месте Лилли.",witnesses});
+   return eligible?{status:"candidate",method:"William Lilly · Christian Astrology, Book III, ch. CIV",kind,planet:candidate,house:candidate.house,witnesses,trace}:null;
   };
   let result=tryPoint(day?"Солнце":"Луна",primary,"luminary");
   if(result)return result;
@@ -483,7 +483,7 @@
     const eligible=lillyAphetic(candidate,chart);
     const witnesses=eligible?witnessesFor(chart,candidate,day,getOrb):[];
     trace.push({candidate:"Планета-управитель трёх мест",planet:body.k,house:candidate.house,essentialDignityScore:proof.score,eligible,reason:!eligible?"Планета не в апетическом месте.":witnesses.length?"Найдены достоинства и аспект.":"Нет требуемого аспекта.",witnesses});
-    if(eligible&&witnesses.length)return{status:"candidate",method:"William Lilly · три места Хилега и управитель достоинств",kind:"Управитель мест светила/сизигии/жребия",planet:candidate,house:candidate.house,witnesses,trace};
+    if(eligible)return{status:"candidate",method:"William Lilly · три места Хилега и управитель достоинств",kind:"Управитель мест светила/сизигии/жребия",planet:candidate,house:candidate.house,witnesses,trace};
    }
   }
   const asc={k:"ASC",n:"Асцендент",lon:chart.ASC,house:1};
@@ -544,7 +544,7 @@
    const p={...item.point,house:hylegHouseOf(item.point.lon,chart.houses)};
    const aphetic=[1,7,9,10,11].includes(p.house)||distance(p.lon,chart.ASC)<=25;
    const witnesses=aphetic?witnessesFor(chart,p,day,getOrb):[];
-   const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted:aphetic&&witnesses.length>0};
+   const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted:aphetic};
    trace.push(record);
    if(record.accepted){hyleg={status:"candidate",method:"Al-Biruni · Kitāb al-Tafhīm §522",kind:item.kind,planet:p,house:p.house,witnesses};break;}
   }
