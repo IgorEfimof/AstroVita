@@ -1226,7 +1226,7 @@ test("traditional life calculation engine is loaded and integrated separately fr
  assert.ok(html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"));
  assert.ok(html.includes("LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears)"));
  assert.ok(html.includes("const anareta=lifeAnalysis.anareta;"));
- assert.ok(html.includes("✧ ТРАДИЦИОННЫЕ РАСЧЁТЫ ЖИЗНЕННОГО ПОТЕНЦИАЛА"));
+ assert.ok(html.includes("life-potential-card") && html.includes("Жизненный потенциал"), "The compact life-potential card must be integrated");
  assert.ok(html.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"));
  assert.ok(engine.includes("calculateHyleg"));
  assert.ok(engine.includes("calculateAlcocoden"));
