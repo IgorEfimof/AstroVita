@@ -1253,11 +1253,12 @@ test("Lilly and Biruni longevity profiles are separate, traceable and independen
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
   const chart = {
-    ASC: 0,
-    houses: Array.from({length:12}, (_, i) => i * 30),
+    ASC: 250,
+    houses: [250,280,310,340,10,40,70,100,130,160,190,220],
     pos: [
-      {k:"SUN",n:"Солнце",lon:190},
+      {k:"SUN",n:"Солнце",lon:70},
       {k:"MOON",n:"Луна",lon:20},
+      {k:"MERC",n:"Меркурий",lon:160},
       {k:"VEN",n:"Венера",lon:190},
       {k:"MARS",n:"Марс",lon:20}
     ]
@@ -1267,11 +1268,21 @@ test("Lilly and Biruni longevity profiles are separate, traceable and independen
   assert.equal(lilly.hyleg.status, "candidate");
   assert.equal(lilly.hyleg.planet.k, "SUN", "Lilly's day-chart primary luminary should be tested first");
   assert.equal(lilly.alcocoden.status, "calculated");
-  assert.equal(lilly.alcocoden.planet.k, "VEN");
-  assert.equal(lilly.alcocoden.baseYears, 82, "angular Alcocoden receives the major planetary years");
+  assert.equal(lilly.alcocoden.planet.k, "MERC");
+  assert.equal(lilly.alcocoden.baseYears, 76, "strong angular Mercury receives the greater planetary years");
   assert.ok(Array.isArray(lilly.hyleg.trace) && lilly.hyleg.trace.length > 0);
 
-  const biruni = engine.calculateBiruniLifeAnalysis(chart, null, orb);
+  const biruniChart = {
+    ASC: 0,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:190},
+      {k:"MOON",n:"Луна",lon:20},
+      {k:"VEN",n:"Венера",lon:190},
+      {k:"MARS",n:"Марс",lon:20}
+    ]
+  };
+  const biruni = engine.calculateBiruniLifeAnalysis(biruniChart, null, orb);
   assert.equal(biruni.status, "calculated");
   assert.equal(biruni.hyleg.planet.k, "MOON", "Biruni's §522 candidate order tests Moon in a day chart");
   assert.equal(biruni.alcocoden.planet.k, "MARS");
