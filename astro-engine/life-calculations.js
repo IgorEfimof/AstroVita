@@ -525,15 +525,19 @@
    const dispositor=properPlaces?lillyRulerCandidates(chart,properPlaces,day).find(x=>x.aphetic):null;
    if(dispositor){
     const houseRank={1:5,10:4,11:4,7:3,9:2};
-    const ranked=lightRecords.filter(x=>x.eligible).map(x=>({
-     ...x,priority:(houseRank[x.point.house]||0)*100+
-      dignityPointsAt(x.point.lon,PLANET_KEYS.indexOf(x.body.k),day)*10-
-      distance(x.point.lon,chart.ASC)
-    })).sort((a,b)=>b.priority-a.priority);
+    const ranked=lightRecords.filter(x=>x.eligible).map(x=>{
+     const aspect=aspectBetween(x.point,dispositor.planet,getOrb);
+     return{...x,priority:(houseRank[x.point.house]||0)*100+
+      dignityPointsAt(x.point.lon,PLANET_KEYS.indexOf(x.body.k),day)*10+
+      (distance(x.point.lon,chart.ASC)<=25?20:0),
+      disposerAspect:aspect,goodDisposerAspect:!!aspect&&[0,60,120].includes(aspect.deg)};
+    }).sort((a,b)=>b.priority-a.priority||Number(b.goodDisposerAspect)-Number(a.goodDisposerAspect)||
+     ((a.disposerAspect?.orb??99)-(b.disposerAspect?.orb??99)));
     selectedLight=ranked[0];
     trace.push({candidate:"Сравнение двух допустимых светил",dispositor:dispositor.planet.k,
-     selected:selectedLight.kind,priority:ranked.map(x=>({planet:x.body.k,house:x.point.house,score:x.priority})),
-     reason:"Оба светила находятся в апетических местах, и управитель соответствующих мест также апетичен; сравниваются пригодность дома, существенные достоинства и близость к Асценденту."});
+     selected:selectedLight.kind,priority:ranked.map(x=>({planet:x.body.k,house:x.point.house,score:x.priority,
+      dispositorAspect:x.disposerAspect?.deg??null,goodDispositorAspect:x.goodDisposerAspect})),
+     reason:"Оба светила и управитель соответствующих мест находятся в апетических местах; сравниваются пригодность дома, существенные достоинства и добрый аспект управителя. Дома X и XI считаются равными по этому примеру Лилли."});
    }
   }
   if(selectedLight){
