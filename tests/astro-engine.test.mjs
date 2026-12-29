@@ -1730,3 +1730,22 @@ test("Biruni counts malefic influence only through conjunction, square or opposi
   assert.ok(hard.alcocoden.inimical.some(x => x.planet.k === "SAT" && x.aspect === 90),
     "Saturn square must be recorded as a potential deduction");
 });
+
+test("Biruni accepts an explicitly supplied planetary-hour ruler in either object shape", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const base = {
+    ASC: 0,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:190},
+      {k:"MOON",n:"Луна",lon:20},
+      {k:"MARS",n:"Марс",lon:20}
+    ]
+  };
+  for (const timeLord of [{k:"SUN"},{planet:"SUN"},"SUN"]) {
+    const result = engine.calculateBiruniLifeAnalysis({...base,timeLord}, null, () => 8);
+    assert.equal(result.trace[0].candidate, "Владыка планетарного часа");
+    assert.equal(result.trace[0].longitude, 190);
+  }
+});
