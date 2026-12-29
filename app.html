@@ -551,7 +551,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261229-12"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261229-13"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1853,10 +1853,10 @@ function buildReportText(){
   (lillyProfile.hyleg?.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+x.reason));
   L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+(biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':methodPoint(biruniProfile.alcocoden))+'; табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' ('+biruniProfile.alcocoden.unit+')':biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.baseValue+' ('+x.house+' дом)').join('; '):'не рассчитано'));
   if(biruniProfile.alcocoden?.status==='calculated'){
-   L.push('  Дружественные аспекты: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')).join(', '));
+   L.push('  Дружественные аспекты/рецепции: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')).join(', '));
    L.push('  Неблагоприятные аспекты: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
   }
-  (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+x.house+' дом'));
+  (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+(x.house||'—')+' дом'));
   L.push('У Бируни масштаб табличного числа может быть годами, месяцами, днями или часами; он не подменяется автоматическим коэффициентом.');
   L.push('');
  }
