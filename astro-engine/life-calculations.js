@@ -503,19 +503,43 @@
  function calculateLillyHyleg(chart,life,getOrb){
   if(!chart||!life)return{status:"none",method:"William Lilly · Christian Astrology, Book III, ch. CIV",trace:[],reason:"Недостаточно данных карты."};
   const day=life.day,primary=day?planet(chart,"SUN"):planet(chart,"MOON"),secondary=day?planet(chart,"MOON"):planet(chart,"SUN");
-  const trace=[],tryLuminary=(kind,body)=>{
-   if(!body)return null;
-   const candidate={k:body.k,n:body.n||PLANET_NAMES[body.k],lon:wrap(body.lon),house:hylegHouseOf(body.lon,chart.houses)};
-   const eligible=lillyAphetic(candidate,chart);
-   trace.push({candidate:kind,house:candidate.house,eligible,reason:eligible?
-    "Светило находится в апетическом месте Лилли.":"Светило не находится в допустимом апетическом месте (1, 7, 9, 10, 11; 8 и 12 исключены)."});
-   return eligible?{status:"candidate",method:"William Lilly · Christian Astrology, Book III, ch. CIV",kind,planet:candidate,house:candidate.house,witnesses:witnessesFor(chart,candidate,day,getOrb),trace}:null;
-  };
-  let result=tryLuminary(day?"Солнце":"Луна",primary);
-  if(result)return result;
-  result=tryLuminary(day?"Луна":"Солнце",secondary);
-  if(result)return result;
+  const trace=[],lightRecords=[{kind:day?"Солнце":"Луна",body:primary},{kind:day?"Луна":"Солнце",body:secondary}]
+   .filter(x=>x.body).map(x=>{
+    const point={k:x.body.k,n:x.body.n||PLANET_NAMES[x.body.k],lon:wrap(x.body.lon),house:hylegHouseOf(x.body.lon,chart.houses)};
+    const eligible=lillyAphetic(point,chart);
+    trace.push({candidate:x.kind,house:point.house,eligible,reason:eligible?
+     "Светило находится в апетическом месте Лилли.":"Светило не находится в допустимом апетическом месте (1, 7, 9, 10, 11; 8 и 12 исключены)."});
+    return{...x,point,eligible};
+   });
+  let selectedLight=lightRecords.find(x=>x.eligible)||null;
   const syzygy=life.syzygy||null;
+  if(lightRecords.filter(x=>x.eligible).length===2){
+   let properPlaces=null;
+   if(day){
+    const newMoon=syzygy?.newMoon||(syzygy?.type==="Новолуние"?syzygy:null);
+    if(newMoon&&Number.isFinite(newMoon.longitude))properPlaces=[primary.lon,newMoon.longitude,chart.ASC];
+   }else{
+    const opposition=syzygy?.type==="Полнолуние"?lillyOppositionLuminary(chart,syzygy):null;
+    if(opposition)properPlaces=[secondary.lon,opposition.longitude,life.fortune];
+   }
+   const dispositor=properPlaces?lillyRulerCandidates(chart,properPlaces,day).find(x=>x.aphetic):null;
+   if(dispositor){
+    const houseRank={1:5,10:4,11:4,7:3,9:2};
+    const ranked=lightRecords.filter(x=>x.eligible).map(x=>({
+     ...x,priority:(houseRank[x.point.house]||0)*100+
+      dignityPointsAt(x.point.lon,PLANET_KEYS.indexOf(x.body.k),day)*10-
+      distance(x.point.lon,chart.ASC)
+    })).sort((a,b)=>b.priority-a.priority);
+    selectedLight=ranked[0];
+    trace.push({candidate:"Сравнение двух допустимых светил",dispositor:dispositor.planet.k,
+     selected:selectedLight.kind,priority:ranked.map(x=>({planet:x.body.k,house:x.point.house,score:x.priority})),
+     reason:"Оба светила находятся в апетических местах, и управитель соответствующих мест также апетичен; сравниваются пригодность дома, существенные достоинства и близость к Асценденту."});
+   }
+  }
+  if(selectedLight){
+   const point=selectedLight.point;
+   return{status:"candidate",method:"William Lilly · Christian Astrology, Book III, ch. CIV",kind:selectedLight.kind,planet:point,house:point.house,witnesses:witnessesFor(chart,point,day,getOrb),trace};
+  }
   if(day){
    const newMoon=syzygy?.newMoon||(syzygy?.type==="Новолуние"?syzygy:null);
    if(newMoon&&Number.isFinite(newMoon.longitude)){
