@@ -1387,3 +1387,21 @@ test("Lilly compares both eligible lights when their common dispositor is also a
   assert.ok(hyleg.trace.some(x => x.candidate === "Сравнение двух допустимых светил"));
   assert.ok([ "Солнце", "Луна" ].includes(hyleg.kind));
 });
+
+test("Biruni accepts a Hyleg near the western angle even when it falls in house VI", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 0, DSC: 180,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:190},
+      {k:"MOON",n:"Луна",lon:160},
+      {k:"MARS",n:"Марс",lon:160}
+    ]
+  };
+  const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
+  assert.equal(result.hyleg.planet.k, "MOON");
+  assert.equal(result.hyleg.house, 6);
+  assert.equal(engine.biruniAphetic(result.hyleg.planet, chart), true);
+});
