@@ -2130,8 +2130,10 @@ function run(){
    <div class="life-potential-subtitle">Не является отдельной реализацией Лилли или Бируни</div>
    <p class="life-potential-note">Исторические методы ниже рассчитаны отдельно. Ни один из них не является научно подтверждённым прогнозом продолжительности жизни.</p>
   </section>`;
-  const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
-  const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+  const currentSyzygy=previousSyzygy(ch.jd);
+  const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
+  const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
+  const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
   const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const lillyYears=lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'не рассчитаны';
   const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · '+biruniProfile.alcocoden.unit:
