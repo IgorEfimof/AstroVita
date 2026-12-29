@@ -2109,11 +2109,35 @@ function run(){
   const displayYears=hasLifeResult?Math.round(lifeYears.adjustedYears):null;
   h+=`<hr><section class="life-potential-card">
    <div class="life-potential-title">Жизненный потенциал</div>
-   <div class="life-potential-kicker">Основной расчёт · традиционная астрологическая методика</div>
+   <div class="life-potential-kicker">Сравнительный расчёт · прежний смешанный профиль</div>
    <div class="life-potential-value">${hasLifeResult?displayYears+' лет':'Расчёт недоступен'}</div>
-   <div class="life-potential-subtitle">Расчётный ориентир по Алькокодену с аспектными поправками</div>
-   <p class="life-potential-note">Результат символический. Не является прогнозом продолжительности жизни или медицинским заключением.</p>
+   <div class="life-potential-subtitle">Не является отдельной реализацией Лилли или Бируни</div>
+   <p class="life-potential-note">Исторические методы ниже рассчитаны отдельно. Ни один из них не является научно подтверждённым прогнозом продолжительности жизни.</p>
   </section>`;
+  const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+  const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+  const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
+  const lillyYears=lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'не рассчитаны';
+  const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · '+biruniProfile.alcocoden.unit:'не рассчитаны';
+  const lillyTrace=(lillyProfile.hyleg?.trace||[]).map(x=>'<li>'+x.candidate+': '+x.reason+'</li>').join('');
+  const biruniTrace=(biruniProfile.trace||[]).map(x=>'<li>'+x.candidate+' · '+(x.accepted?'принят':'не принят')+' · '+x.house+' дом</li>').join('');
+  h+=`<details class="life-method-details">
+   <summary>Сверка отдельных методов · Лилли и аль-Бируни</summary>
+   <div class="life-method-content">
+    <b>Уильям Лилли · Christian Astrology, книга III</b><br>
+    Хилег: ${profileName(lillyProfile.hyleg)} · ${lillyProfile.hyleg?.house||'—'} дом<br>
+    Алькокоден: ${profileName(lillyProfile.alcocoden)}<br>
+    Табличный ориентир: ${lillyYears}
+    <ul>${lillyTrace}</ul>
+    <hr>
+    <b>Аль-Бируни · Kitāb al-Tafhīm, §522</b><br>
+    Хилег: ${profileName(biruniProfile.hyleg)} · ${biruniProfile.hyleg?.house||'—'} дом<br>
+    Кадхкуда: ${profileName(biruniProfile.alcocoden)}<br>
+    Табличное число: ${biruniYears}
+    <ul>${biruniTrace}</ul>
+    <p class="life-potential-note">У Бируни число может выражаться годами, месяцами, днями или часами в зависимости от силы и слабости планеты; масштаб здесь намеренно не угадывается автоматически. Расчёты исторические, символические и не предсказывают дату смерти.</p>
+   </div>
+  </details>`;
  }
  const deathLot=lotOfDeath(ch);
  if(deathLot){
