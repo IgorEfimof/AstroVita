@@ -1511,19 +1511,19 @@ test("Biruni night chart tests the Sun before the Ascendant and Fortune", async 
     houses: Array.from({length:12}, (_, i) => i * 30),
     pos: [
       {k:"SUN",n:"Солнце",lon:20},
-      {k:"MOON",n:"Луна",lon:200}
+      {k:"MOON",n:"Луна",lon:200},
+      {k:"MARS",n:"Марс",lon:140}
     ]
   };
   const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
-  assert.equal(result.status, "no-hyleg");
+  assert.equal(result.status, "calculated");
   assert.equal(result.trace[0].candidate, "Владыка времени (планетарного часа)");
   assert.equal(result.trace[1].candidate, "Солнце (ночная карта)");
   assert.equal(result.trace[1].aphetic, true);
-  assert.equal(result.trace[1].accepted, false, "an aphetic point without a dignified aspecting witness must be rejected");
-  assert.equal(result.trace[2].candidate, "Асцендент");
-  assert.equal(result.trace[3].candidate, "Жребий Фортуны");
+  assert.equal(result.trace[1].accepted, true);
+  assert.equal(result.hyleg.planet.k, "SUN");
+  assert.equal(result.hyleg.witnesses[0].planet.k, "MARS");
 });
-
 test("Biruni rejects an aphetic candidate when no dignified planet aspects it", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
