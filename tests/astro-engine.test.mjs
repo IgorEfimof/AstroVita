@@ -1347,3 +1347,23 @@ test("Lilly's daytime fallback uses the preceding New Moon even if the latest sy
   assert.ok(hyleg.trace.some(x => x.candidate === "Управитель трёх дневных мест"));
   assert.equal(life.syzygy.newMoon.longitude, 210);
 });
+
+test("Lilly identifies the luminary above the horizon at the preceding Full Moon", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 0, jd: 2460000, ramc: 180, lat: 50, obliquity: 23.4,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:150},{k:"MOON",n:"Луна",lon:330},
+      {k:"MERC",n:"Меркурий",lon:200},{k:"VEN",n:"Венера",lon:210},
+      {k:"MARS",n:"Марс",lon:220},{k:"JUP",n:"Юпитер",lon:230},
+      {k:"SAT",n:"Сатурн",lon:240}
+    ]
+  };
+  const syzygy = {jd:2459990,type:"Полнолуние",longitude:0};
+  const life = engine.calculateLifeContext(chart, syzygy);
+  const hyleg = engine.calculateLillyHyleg(chart, life, () => 8);
+  assert.equal(hyleg.opposition.selected, "Луна");
+  assert.ok(Number.isFinite(hyleg.opposition.moonAltitude));
+});
