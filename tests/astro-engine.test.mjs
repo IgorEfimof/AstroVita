@@ -1440,3 +1440,23 @@ test("Biruni records only friendly benefic aspects or reception as potential add
   assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "JUP" && x.aspect === 120));
   assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180 && x.reception === true));
 });
+
+
+test("Biruni planetary hours use unequal daylight/night intervals and weekday ruler", () => {
+  const { calculatePlanetaryHour } = require("../astro-engine/life-calculations.js");
+  const jd = 2460390.0; // 2024-03-20 12:00 UTC
+  const chart = { jd, lat: 0, lon: 0, timeZone: "UTC" };
+  const result = calculatePlanetaryHour(chart);
+  assert.equal(result.status, "calculated");
+  assert.equal(result.weekdayLord, "MERC"); // Wednesday
+  assert.equal(result.segment, "day");
+  assert.ok(result.hourNumber >= 6 && result.hourNumber <= 7);
+  assert.ok(result.endJD > result.startJD);
+  assert.ok(result.sunsetJD > result.sunriseJD);
+});
+
+test("Biruni planetary hour rejects missing timezone instead of guessing", () => {
+  const { calculatePlanetaryHour } = require("../astro-engine/life-calculations.js");
+  const result = calculatePlanetaryHour({ jd: 2460390, lat: 0, lon: 0 });
+  assert.equal(result.status, "incomplete");
+});
