@@ -1297,7 +1297,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
   assert.ok(html.includes("Сверка отдельных методов · Лилли и аль-Бируни"));
-  assert.ok(html.includes("life-calc-20261229-16"));
+  assert.ok(html.includes("life-calc-20261229-17"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
@@ -1441,6 +1441,20 @@ test("Biruni records only friendly benefic aspects or reception as potential add
   assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180 && x.reception === true));
 });
 
+
+test("Biruni uses its own §437 planetary-year table without changing other profiles", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  assert.equal(engine.BIRUNI_YEARS.SUN.minor, 19);
+  assert.equal(engine.BIRUNI_YEARS.SUN.middle, 39.5);
+  assert.equal(engine.BIRUNI_YEARS.SUN.greater, 120);
+  assert.equal(engine.BIRUNI_YEARS.MOON.minor, 25);
+  assert.equal(engine.BIRUNI_YEARS.MOON.middle, 39.5);
+  assert.equal(engine.BIRUNI_YEARS.MOON.greater, 108);
+  assert.equal(engine.BIRUNI_YEARS.MARS.middle, 40.5);
+  assert.equal(engine.YEARS.SUN.middle, 69.5, "the shared table remains unchanged for the other profile");
+  assert.equal(engine.YEARS.MOON.middle, 66.5, "the shared table remains unchanged for the other profile");
+});
 
 test("Biruni planetary hours use unequal daylight/night intervals and weekday ruler", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");

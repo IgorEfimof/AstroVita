@@ -39,6 +39,7 @@
   JUP:{minor:12,middle:45.5,greater:79},
   SAT:{minor:30,middle:43.5,greater:57}
  };
+ const BIRUNI_YEARS={...YEARS,SUN:{...YEARS.SUN,middle:39.5},MOON:{...YEARS.MOON,middle:39.5}};
  const ASPECTS=[{deg:0,orb:8},{deg:60,orb:6},{deg:90,orb:7},{deg:120,orb:8},{deg:180,orb:9}];
  const wrap=x=>((x%360)+360)%360;
  const signed=x=>((x+540)%360)-180;
@@ -713,7 +714,7 @@
    const fortunes=chart.pos.filter(p=>p&&["VEN","JUP"].includes(p.k)&&Number.isFinite(p.lon)).map(body=>{
     const house=hylegHouseOf(body.lon,chart.houses),angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house);
     const yearClass=angular?"greater":succedent?"middle":"minor";
-    return{planet:body,house,yearClass,baseValue:YEARS[body.k][yearClass],dignityScore:essentialDignityScore(body,day)};
+    return{planet:body,house,yearClass,baseValue:BIRUNI_YEARS[body.k][yearClass],dignityScore:essentialDignityScore(body,day)};
    });
    return{method:"Biruni",status:"no-hyleg",life,
     hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Планетарный час требует отдельного расчёта."},
@@ -731,7 +732,7 @@
   alcCandidates.sort((a,b)=>b.score-a.score||b.dignityCount-a.dignityCount||a.aspect.orb-b.aspect.orb);
   const chosen=alcCandidates[0];
   if(!chosen)return{method:"Biruni",status:"no-alcocoden",life,hyleg:{...hyleg,trace},alcocoden:{status:"none",candidates:[]},trace};
-  const table=YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
+  const table=BIRUNI_YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
   const yearClass=angular?"greater":succedent?"middle":"minor";
   const friendly=[],inimical=[];
   for(const other of chart.pos){
@@ -755,7 +756,7 @@
   const anareta=calculateZodiacalAnaretaDirections(chart,hyleg);
   return{life,hyleg,alcocoden,anareta};
  }
- const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
+ const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
