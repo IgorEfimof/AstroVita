@@ -657,9 +657,9 @@
    else return{status:"unavailable",reason:"Момент рождения не попал в рассчитанный интервал местных суток."};
    segment="night";night=true;
   }
-  const sequence=["SAT","JUP","MARS","SUN","VEN","MERC","MOON"],weekdayLord=["SUN","MOON","MARS","MERC","JUP","VEN","SAT"][dayIndex],startIndex=sequence.indexOf(weekdayLord);
+  const sequence=["SAT","JUP","MARS","SUN","VEN","MERC","MOON"],weekdayIndex=night&&birth<sunrise?(dayIndex+6)%7:dayIndex,weekdayLord=["SUN","MOON","MARS","MERC","JUP","VEN","SAT"][weekdayIndex],startIndex=sequence.indexOf(weekdayLord);
   const ordinal=(night?12:0)+indexInSegment,key=sequence[(startIndex+ordinal)%7];
-  return{status:"calculated",planet:key,weekdayLord,weekdayIndex:dayIndex,segment,hourNumber:indexInSegment+1,planetaryHourNumber:ordinal+1,startJD:start,endJD:end,sunriseJD:sunrise,sunsetJD:sunset,timeZone:chart.timeZone,method:"12 неравных дневных и 12 ночных часов от местного восхода/захода; халдейская последовательность."};
+  return{status:"calculated",planet:key,weekdayLord,weekdayIndex,segment,hourNumber:indexInSegment+1,planetaryHourNumber:ordinal+1,startJD:start,endJD:end,sunriseJD:sunrise,sunsetJD:sunset,timeZone:chart.timeZone,method:"12 неравных дневных и 12 ночных часов от местного восхода/захода; халдейская последовательность."};
  }
  function calculateBiruniLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
