@@ -1490,6 +1490,9 @@ test("Lilly falls back to the strongest essential dignity when no ruler aspects 
     "the fixture must contain no aspect to the Hyleg");
   assert.equal(result.planet.k, "SUN",
     "when no planet aspects the Hyleg, select the planet with the greatest essential dignity");
+  assert.equal(result.selectionMode, "fallback-no-witness");
+  assert.equal(result.witnessed, false);
+  assert.match(result.selectionNote, /ни одна планета.*не аспектирует Хилег/i);
 });
 
 test("Biruni accepts a Hyleg near the western angle even when it falls in house VI", async () => {
