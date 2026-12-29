@@ -602,10 +602,15 @@
    const body=chart.pos.find(p=>p.k===PLANET_KEYS[signRulerIndex]);
    if(body)candidates.push({planet:body,score:5,rank:5,kind:"Управитель знака Хилега (правило Лилли)",aspect:aspectBetween(point,body,getOrb),house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,signRuler:true});
   }
-  candidates.sort((a,b)=>b.score-a.score||Number(!!b.aspect)-Number(!!a.aspect)||b.rank-a.rank||
+  // Lilly's Alcocoden must witness the Hyleg. Rank by essential dignity
+  // among witnessing planets; only when none aspects the Hyleg use the
+  // strongest dignity ruler as an explicitly marked fallback.
+  const aspecting=candidates.filter(x=>!!x.aspect);
+  const selectionPool=aspecting.length?aspecting:candidates;
+  selectionPool.sort((a,b)=>b.score-a.score||b.rank-a.rank||
    (day?Number(!!b.planet.east)-Number(!!a.planet.east):0)||
    Number([1,4,7,10].includes(b.house))-Number([1,4,7,10].includes(a.house)));
-  const chosen=candidates[0];
+  const chosen=selectionPool[0];
   if(!chosen)return{status:"none",reason:"Не найден управитель знака или планета с существенным достоинством в градусе Хилега.",candidates};
   const table=YEARS[chosen.planet.k],assessment=yearAssessment(chart,chosen.planet,chosen.house,!!day,getOrb);
   const maleficAffliction=chart.pos.some(other=>["MARS","SAT"].includes(other.k)&&other.k!==chosen.planet.k&&
