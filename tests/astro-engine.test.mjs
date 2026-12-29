@@ -1422,6 +1422,52 @@ test("Lilly reduces the Alcocoden year class when the selected planet is retrogr
     "retrograde motion must prevent the direct-and-strong greater-years classification");
 });
 
+test("Lilly ranks Alcocoden by total essential dignity before tie-breaks", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 270,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:10},
+      {k:"MOON",n:"Луна",lon:250},
+      {k:"MARS",n:"Марс",lon:180},
+      {k:"VEN",n:"Венера",lon:200}
+    ]
+  };
+  const hyleg = {status:"candidate",planet:{k:"ASC",n:"Асцендент",lon:10}};
+  const result = engine.calculateLillyAlcocoden(chart, hyleg, {day:true}, () => 2);
+  const sun = result.candidates.find(x => x.planet.k === "SUN");
+  const mars = result.candidates.find(x => x.planet.k === "MARS");
+  assert.equal(sun.rank, 4);
+  assert.equal(sun.score, 7, "Sun combines exaltation and daytime triplicity");
+  assert.equal(mars.rank, 5);
+  assert.equal(mars.score, 6, "Mars combines domicile and face");
+  assert.equal(result.planet.k, "SUN",
+    "the greater total essential dignity must prevail over a single higher-ranked dignity");
+});
+
+test("Lilly falls back to the strongest essential dignity when no ruler aspects the Hyleg", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 270,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:200},
+      {k:"MOON",n:"Луна",lon:250},
+      {k:"MARS",n:"Марс",lon:180},
+      {k:"VEN",n:"Венера",lon:200}
+    ]
+  };
+  const hyleg = {status:"candidate",planet:{k:"ASC",n:"Асцендент",lon:10}};
+  const result = engine.calculateLillyAlcocoden(chart, hyleg, {day:true}, () => 2);
+  assert.ok(result.candidates.every(x => x.aspect === null),
+    "the fixture must contain no aspect to the Hyleg");
+  assert.equal(result.planet.k, "SUN",
+    "when no planet aspects the Hyleg, select the planet with the greatest essential dignity");
+});
+
 test("Biruni accepts a Hyleg near the western angle even when it falls in house VI", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
