@@ -654,8 +654,11 @@
    const p={...item.point,house:hylegHouseOf(item.point.lon,chart.houses)};
    const aphetic=biruniAphetic(p,chart);
    const witnesses=aphetic?witnessesFor(chart,p,day,getOrb):[];
-   const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted:aphetic,
-    reason:aphetic?"Точка находится близко к восточному/западному углу либо в IX–XI домах.":"Точка вне допустимых апетических мест."};
+   const accepted=aphetic&&witnesses.length>0;
+   const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted,
+    reason:!aphetic?"Точка вне допустимых апетических мест.":accepted?
+     "Апетическое место и найден аспектирующий управитель существенного достоинства (условие Кадхкуды).":
+     "Апетическое место есть, но нет планеты с существенным достоинством, аспектирующей эту точку."};
    if(item.opposition)record.opposition=item.opposition;
    trace.push(record);
    if(record.accepted){hyleg={status:"candidate",method:"Al-Biruni · Kitāb al-Tafhīm §522",kind:item.kind,planet:p,house:p.house,witnesses};break;}
