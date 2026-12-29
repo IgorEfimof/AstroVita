@@ -629,15 +629,47 @@
   return [9,10,11].includes(house)||distance(point.lon,chart.ASC)<=25||
    (Number.isFinite(dsc)&&distance(point.lon,dsc)<=25);
  }
+ 
+ function calculatePlanetaryHour(chart){
+  if(!chart||!Number.isFinite(chart.jd)||!Number.isFinite(chart.lat)||!Number.isFinite(chart.lon)||typeof chart.timeZone!=="string"||!chart.timeZone)return{status:"incomplete",reason:"Нужны момент рождения, координаты и часовой пояс IANA."};
+  let parts;
+  try{
+   parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:chart.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date((chart.jd-2440587.5)*86400000)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
+  }catch(e){return{status:"incomplete",reason:"Некорректный часовой пояс IANA."};}
+  const y=parts.year,m=parts.month,d=parts.day,dayIndex=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  const gamma=2*Math.PI/365*(Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/86400000)-1);
+  const eq=229.18*(0.000075+0.001868*Math.cos(gamma)-0.032077*Math.sin(gamma)-0.014615*Math.cos(2*gamma)-0.040849*Math.sin(2*gamma));
+  const decl=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)-0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)-0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma);
+  const lat=rad(chart.lat),cosH=(Math.cos(rad(90.833))/(Math.cos(lat)*Math.cos(decl)))-Math.tan(lat)*Math.tan(decl);
+  if(!Number.isFinite(cosH)||cosH < -1||cosH > 1)return{status:"unavailable",reason:"Для этой даты и широты восход/заход не определяются обычным способом."};
+  const ha=deg(Math.acos(clampUnit(cosH)));
+  const noon=720-4*chart.lon-eq, rise=noon-4*ha, set=noon+4*ha;
+  const midnightJD=2440587.5+Date.UTC(y,m-1,d)/86400000;
+  const sunrise=midnightJD+rise/1440,sunset=midnightJD+set/1440;
+  const birth=chart.jd;
+  const nightStart=sunset, nextSunrise=sunrise+1;
+  let segment,indexInSegment,start,end,night;
+  if(birth>=sunrise&&birth<sunset){segment="day";indexInSegment=Math.min(11,Math.floor((birth-sunrise)/(sunset-sunrise)*12));start=sunrise+indexInSegment*(sunset-sunrise)/12;end=start+(sunset-sunrise)/12;night=false;}
+  else{
+   let a=nightStart,b=nextSunrise;
+   if(birth<sunrise){a=sunset-1;b=sunrise;}
+   if(birth>=a&&birth<b){indexInSegment=Math.min(11,Math.floor((birth-a)/(b-a)*12));start=a+indexInSegment*(b-a)/12;end=start+(b-a)/12;}
+   else return{status:"unavailable",reason:"Момент рождения не попал в рассчитанный интервал местных суток."};
+   segment="night";night=true;
+  }
+  const sequence=["SAT","JUP","MARS","SUN","VEN","MERC","MOON"],weekdayLord=["SUN","MOON","MARS","MERC","JUP","VEN","SAT"][dayIndex],startIndex=sequence.indexOf(weekdayLord);
+  const ordinal=(night?12:0)+indexInSegment,key=sequence[(startIndex+ordinal)%7];
+  return{status:"calculated",planet:key,weekdayLord,weekdayIndex:dayIndex,segment,hourNumber:indexInSegment+1,planetaryHourNumber:ordinal+1,startJD:start,endJD:end,sunriseJD:sunrise,sunsetJD:sunset,timeZone:chart.timeZone,method:"12 неравных дневных и 12 ночных часов от местного восхода/захода; халдейская последовательность."};
+ }
  function calculateBiruniLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
   if(!life)return{method:"Biruni",status:"incomplete",reason:"Недостаточно данных карты."};
   const day=life.day,trace=[],candidates=[];
-  if(chart.timeLord){
-   const key=typeof chart.timeLord==="string"?chart.timeLord:chart.timeLord.k;
-   const body=planet(chart,key);
-   if(body)candidates.push({kind:"Владыка планетарного часа",point:{k:body.k,n:body.n||PLANET_NAMES[body.k],lon:body.lon}});
-  }else trace.push({candidate:"Владыка времени (планетарного часа)",accepted:false,reason:"Планетарный час пока не рассчитывается автоматически; кандидат не подменяется управителем дня."});
+  const timeLord=chart.timeLord?(typeof chart.timeLord==="string"?chart.timeLord:chart.timeLord.k):calculatePlanetaryHour(chart);
+  const timeLordKey=typeof timeLord==="string"?timeLord:timeLord?.planet;
+  const timeLordBody=planet(chart,timeLordKey);
+  if(timeLordBody)candidates.push({kind:"Владыка планетарного часа",point:{k:timeLordBody.k,n:timeLordBody.n||PLANET_NAMES[timeLordBody.k],lon:timeLordBody.lon},planetaryHour:typeof timeLord==="object"?timeLord:null});
+  else trace.push({candidate:"Владыка времени (планетарного часа)",accepted:false,reason:timeLord?.reason||"Планетарный час не рассчитан; кандидат не подменяется управителем дня."});
   const opposite=day?planet(chart,"MOON"):planet(chart,"SUN");
   if(opposite)candidates.push({kind:day?"Луна (дневная карта)":"Солнце (ночная карта)",point:{k:opposite.k,n:opposite.n||PLANET_NAMES[opposite.k],lon:opposite.lon}});
   candidates.push({kind:"Асцендент",point:{k:"ASC",n:"Асцендент",lon:chart.ASC}});
@@ -710,7 +742,7 @@
   return{life,hyleg,alcocoden,anareta};
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
-  houseOf,hylegHouseOf,biruniAphetic,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
+  houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
