@@ -1447,6 +1447,30 @@ test("Lilly ranks Alcocoden by total essential dignity before tie-breaks", async
     "the greater total essential dignity must prevail over a single higher-ranked dignity");
 });
 
+test("Lilly selects an aspecting Alcocoden before a stronger non-witnessing ruler", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 270,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:200},
+      {k:"MOON",n:"Луна",lon:250},
+      {k:"MARS",n:"Марс",lon:100},
+      {k:"VEN",n:"Венера",lon:190}
+    ]
+  };
+  const hyleg = {status:"candidate",planet:{k:"ASC",n:"Асцендент",lon:10}};
+  const result = engine.calculateLillyAlcocoden(chart, hyleg, {day:true}, () => 2);
+  const sun = result.candidates.find(x => x.planet.k === "SUN");
+  const mars = result.candidates.find(x => x.planet.k === "MARS");
+  assert.equal(sun.score, 8);
+  assert.equal(sun.aspect, null, "the most dignified planet does not witness the Hyleg");
+  assert.equal(mars.aspect.deg, 90, "Mars witnesses the Hyleg by square");
+  assert.equal(result.planet.k, "MARS",
+    "the highest-dignity planet among those aspecting the Hyleg must be selected");
+});
+
 test("Lilly falls back to the strongest essential dignity when no ruler aspects the Hyleg", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
