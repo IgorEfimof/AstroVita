@@ -623,6 +623,12 @@
   const life=calculateLifeContext(chart,syzygy),hyleg=calculateLillyHyleg(chart,life,getOrb),alcocoden=calculateLillyAlcocoden(chart,hyleg,life||{},getOrb);
   return{method:"Lilly",life,hyleg,alcocoden};
  }
+ function biruniAphetic(point,chart){
+  const house=point.house||hylegHouseOf(point.lon,chart.houses);
+  const dsc=Number.isFinite(chart.DSC)?chart.DSC:chart.houses?.[6];
+  return [9,10,11].includes(house)||distance(point.lon,chart.ASC)<=25||
+   (Number.isFinite(dsc)&&distance(point.lon,dsc)<=25);
+ }
  function calculateBiruniLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
   if(!life)return{method:"Biruni",status:"incomplete",reason:"Недостаточно данных карты."};
@@ -646,10 +652,10 @@
   let hyleg=null;
   for(const item of candidates){
    const p={...item.point,house:hylegHouseOf(item.point.lon,chart.houses)};
-   const aphetic=[1,7,9,10,11].includes(p.house)||distance(p.lon,chart.ASC)<=25;
+   const aphetic=biruniAphetic(p,chart);
    const witnesses=aphetic?witnessesFor(chart,p,day,getOrb):[];
    const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted:aphetic,
-    reason:aphetic?"Точка находится в апетическом месте Бируни (около восточного/западного угла или в IX–XI домах).":"Точка вне допустимых апетических мест."};
+    reason:aphetic?"Точка находится близко к восточному/западному углу либо в IX–XI домах.":"Точка вне допустимых апетических мест."};
    if(item.opposition)record.opposition=item.opposition;
    trace.push(record);
    if(record.accepted){hyleg={status:"candidate",method:"Al-Biruni · Kitāb al-Tafhīm §522",kind:item.kind,planet:p,house:p.house,witnesses};break;}
@@ -688,7 +694,7 @@
   return{life,hyleg,alcocoden,anareta};
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
-  houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
+  houseOf,hylegHouseOf,biruniAphetic,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
