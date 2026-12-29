@@ -1542,3 +1542,23 @@ test("Biruni rejects an aphetic candidate when no dignified planet aspects it", 
   assert.equal(sunCandidate.accepted, false);
   assert.equal(result.hyleg.status, "none");
 });
+
+
+test("Biruni uses the calculated planetary-hour ruler as its first Hyleg candidate", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const jd = 2460390.0;
+  const timeLord = engine.calculatePlanetaryHour({jd,lat:0,lon:0,timeZone:"UTC"});
+  assert.equal(timeLord.status, "calculated");
+  const chart = {
+    jd, lat:0, lon:0, timeZone:"UTC", ASC:180, DSC:0,
+    houses:[180,210,240,270,300,330,0,30,60,90,120,150],
+    pos:["SUN","MOON","MERC","VEN","MARS","JUP","SAT"].map(k=>({k,lon:20}))
+  };
+  const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
+  assert.equal(result.hyleg.kind, "Владыка планетарного часа");
+  assert.equal(result.hyleg.planet.k, timeLord.planet);
+  assert.equal(result.trace[0].candidate, "Планетарный час");
+  assert.equal(result.trace[0].accepted, true);
+  assert.equal(result.trace[0].planet, timeLord.planet);
+});
