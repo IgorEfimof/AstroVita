@@ -690,7 +690,8 @@
   const life=calculateLifeContext(chart,syzygy);
   if(!life)return{method:"Biruni",status:"incomplete",reason:"Недостаточно данных карты."};
   const day=life.day,trace=[],candidates=[];
-  const timeLord=chart.timeLord?(typeof chart.timeLord==="string"?chart.timeLord:chart.timeLord.k):calculatePlanetaryHour(chart);
+  const suppliedTimeLord=chart.timeLord;
+  const timeLord=suppliedTimeLord?(typeof suppliedTimeLord==="string"?suppliedTimeLord:(suppliedTimeLord.k||suppliedTimeLord.planet)):calculatePlanetaryHour(chart);
   const timeLordKey=typeof timeLord==="string"?timeLord:timeLord?.planet;
   const timeLordBody=planet(chart,timeLordKey);
   if(timeLordBody){candidates.push({kind:"Владыка планетарного часа",point:{k:timeLordBody.k,n:timeLordBody.n||PLANET_NAMES[timeLordBody.k],lon:timeLordBody.lon},planetaryHour:typeof timeLord==="object"?timeLord:null});if(typeof timeLord==="object")trace.push({candidate:"Планетарный час",accepted:true,reason:timeLord.segment==="day"?"Дневной час №"+timeLord.hourNumber:"Ночной час №"+timeLord.hourNumber,planet:timeLord.planet,weekdayLord:timeLord.weekdayLord,startJD:timeLord.startJD,endJD:timeLord.endJD,method:timeLord.method});}
