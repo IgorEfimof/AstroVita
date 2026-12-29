@@ -496,7 +496,7 @@ svg{width:100%;height:130px;display:block}
 
 <!-- ТАБЛИЦА ПРОГНОЗОВ -->
 <div class="card">
- <details id="forecastDetails">
+ <details id="forecastDetails" open>
   <summary>📊 Таблица прогнозов · динамика аспектов</summary>
   <div class="row" style="margin-top:9px">
    <div style="flex:1"><label for="forecastPeriod">Период</label>
@@ -2012,6 +2012,9 @@ PLANETS.forEach(p=>{
 });
 DEF_ASPECTS.forEach(a=>gA.appendChild(new Option(`${a.sym} ${a.name}`,a.deg)));
 gT.value='SAT';gN.value='MOON';gA.value='180';
+// Постоянные предпочтения интерфейса при каждом запуске: график свернут, таблица открыта.
+$('sparkDetails').open=false;
+$('forecastDetails').open=true;
 [gT,gN,gA].forEach(el=>el.onchange=()=>{if($('sparkDetails').open)drawSpark();});
 $('sparkDetails').addEventListener('toggle',()=>{if($('sparkDetails').open)drawSpark();});
 $('calendarDetails').addEventListener('toggle',()=>{if($('calendarDetails').open&&last)renderCalendar(last.ch,last.r);});
