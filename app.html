@@ -1843,6 +1843,16 @@ function buildReportText(){
   L.push('');
   L.push('Результат символический. Не является прогнозом продолжительности жизни или медицинским заключением.');
   L.push('');
+  const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+  const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+  const methodPoint=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
+  L.push('СВЕРКА ИСТОРИЧЕСКИХ МЕТОДИК');
+  L.push('Уильям Лилли · Хилег: '+methodPoint(lillyProfile.hyleg)+'; Алькокоден: '+methodPoint(lillyProfile.alcocoden)+'; табличный ориентир: '+(lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет':'не рассчитан'));
+  (lillyProfile.hyleg?.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+x.reason));
+  L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+methodPoint(biruniProfile.alcocoden)+'; табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' ('+biruniProfile.alcocoden.unit+')':'не рассчитано'));
+  (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+x.house+' дом'));
+  L.push('У Бируни масштаб табличного числа может быть годами, месяцами, днями или часами; он не подменяется автоматическим коэффициентом.');
+  L.push('');
  }
  const deathLot=lotOfDeath(ch);
  if(deathLot){
