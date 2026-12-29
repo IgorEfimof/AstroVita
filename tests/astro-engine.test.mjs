@@ -967,7 +967,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
   assert.ok(html.includes("<b>✧ Жребий Смерти · отдельный расчёт</b>"), "The separate Lot of Death result must appear on the chart");
   assert.ok(report.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"), "The client report must include the separate Lot of Death result");
   assert.ok(!html.includes("Полный расчёт лет Алькокодена"), "Detailed life calculations must stay hidden from the report");
-  assert.ok(html.includes("Жизненный потенциал") && html.includes("Расчётный ориентир по Алькокодену с аспектными поправками"), "The report must show only the compact life-potential card");
+  assert.ok(html.includes("Жизненный потенциал") && html.includes("Сравнительный расчёт · прежний смешанный профиль"), "The chart must show the compact comparative life-potential card");
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
 });
 
@@ -1243,9 +1243,10 @@ test("life-years result and disclaimer are included in both chart output and cli
   assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
   assert.ok(html.includes("const anareta=lifeAnalysis.anareta;"));
   assert.match(html,/life-potential-card/);
-  assert.match(html,/Расчётный ориентир по Алькокодену с аспектными поправками/);
-  assert.match(report,/Расчётный ориентир по Алькокодену с аспектными поправками/);
-  assert.match(report,/Результат символический\. Не является прогнозом продолжительности жизни/);
+  assert.match(html,/Сравнительный расчёт · прежний смешанный профиль/);
+  assert.match(report,/Сравнительный расчёт · прежний смешанный профиль/);
+  assert.match(report,/Исторические методы ниже рассчитаны отдельно/);
+  assert.match(report,/не является научно подтверждённым прогнозом продолжительности жизни/);
 });
 
 
