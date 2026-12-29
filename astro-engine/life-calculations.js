@@ -668,7 +668,7 @@
   const timeLord=chart.timeLord?(typeof chart.timeLord==="string"?chart.timeLord:chart.timeLord.k):calculatePlanetaryHour(chart);
   const timeLordKey=typeof timeLord==="string"?timeLord:timeLord?.planet;
   const timeLordBody=planet(chart,timeLordKey);
-  if(timeLordBody)candidates.push({kind:"Владыка планетарного часа",point:{k:timeLordBody.k,n:timeLordBody.n||PLANET_NAMES[timeLordBody.k],lon:timeLordBody.lon},planetaryHour:typeof timeLord==="object"?timeLord:null});
+  if(timeLordBody){candidates.push({kind:"Владыка планетарного часа",point:{k:timeLordBody.k,n:timeLordBody.n||PLANET_NAMES[timeLordBody.k],lon:timeLordBody.lon},planetaryHour:typeof timeLord==="object"?timeLord:null});if(typeof timeLord==="object")trace.push({candidate:"Планетарный час",accepted:true,reason:timeLord.segment==="day"?"Дневной час №"+timeLord.hourNumber:"Ночной час №"+timeLord.hourNumber,planet:timeLord.planet,weekdayLord:timeLord.weekdayLord,startJD:timeLord.startJD,endJD:timeLord.endJD,method:timeLord.method});}
   else trace.push({candidate:"Владыка времени (планетарного часа)",accepted:false,reason:timeLord?.reason||"Планетарный час не рассчитан; кандидат не подменяется управителем дня."});
   const opposite=day?planet(chart,"MOON"):planet(chart,"SUN");
   if(opposite)candidates.push({kind:day?"Луна (дневная карта)":"Солнце (ночная карта)",point:{k:opposite.k,n:opposite.n||PLANET_NAMES[opposite.k],lon:opposite.lon}});
