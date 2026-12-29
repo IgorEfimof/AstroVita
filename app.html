@@ -1844,6 +1844,14 @@ function buildReportText(){
   L.push('Результат символический. Не является прогнозом продолжительности жизни или медицинским заключением.');
   L.push('');
  }
+ const deathLot=lotOfDeath(ch);
+ if(deathLot){
+  const sign=Math.floor(norm(deathLot.lon)/30);
+  L.push('','✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ');
+  L.push(`Положение: ${fmt(deathLot.lon)} · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом`);
+  L.push(`Формула: ${deathLot.formula}`);
+  L.push('');
+ }
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
   L.push('');L.push(`ХОРАР: ${r.qHouse} дом · кусп ${fmt(ch.houses[+r.qHouse-1])} (${SNAME[sc]})`);
   L.push(` Управитель: ${PLANETS[MOD_SIGN_RULER[sc]].n} | Сигнификатор: ${PLANETS.find(p=>p.k===sig)?.n||'—'}`);
