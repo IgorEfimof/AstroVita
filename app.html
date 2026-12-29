@@ -2053,7 +2053,7 @@ function run(){
  const r=current(),validatedA=validatedBirthJD(r,'А');
  if(validatedA.error){toast(validatedA.error);return;}
  const birthJD=validatedA.jd;
- let ch;try{ch=placidus(birthJD,r.lat,r.lon);}catch(e){toast("Не удалось рассчитать дома Плацидуса: "+e.message);return;}ch.birth=r.date;
+ let ch;try{ch=placidus(birthJD,r.lat,r.lon);}catch(e){toast("Не удалось рассчитать дома Плацидуса: "+e.message);return;}ch.birth=r.date;ch.timeZone=r.timeZone;
  let ov=null,hi=null,chB=null,rB=null,synAl=null,title='Натальная карта';
 
  let transitSettings=null;
