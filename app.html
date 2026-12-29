@@ -551,7 +551,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261229-1"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261229-2"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1096,8 +1096,8 @@ function natalNarrative(ch){
 */
 function signedAngle(a){return((a+180)%360+360)%360-180;}
 function solarLunarPhase(jd){return norm(planetPos('MOON',jd).lon-sunLon(jd));}
-function previousSyzygy(jd){
- const birthPhase=solarLunarPhase(jd),target=birthPhase<180?0:180;
+function previousSyzygy(jd,requestedType){
+ const birthPhase=solarLunarPhase(jd),target=requestedType?(requestedType==='Новолуние'?0:180):(birthPhase<180?0:180);
  let t=jd,phase=birthPhase,unwrapped=phase,previous=unwrapped,previousT=t;
  for(let i=0;i<140;i++){
   t-=.25;
@@ -1843,8 +1843,10 @@ function buildReportText(){
   L.push('');
   L.push('Результат символический. Не является прогнозом продолжительности жизни или медицинским заключением.');
   L.push('');
-  const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
-  const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
+  const currentSyzygy=previousSyzygy(ch.jd);
+  const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
+  const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
+  const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
   const methodPoint=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   L.push('СВЕРКА ИСТОРИЧЕСКИХ МЕТОДИК');
   L.push('Уильям Лилли · Хилег: '+methodPoint(lillyProfile.hyleg)+'; Алькокоден: '+methodPoint(lillyProfile.alcocoden)+'; табличный ориентир: '+(lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет':'не рассчитан'));
