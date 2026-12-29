@@ -1501,3 +1501,44 @@ test("Biruni planetary hour reports unavailable when the Sun does not rise", asy
   const result = engine.calculatePlanetaryHour({ jd: 2460676.5, lat: 78.2232, lon: 15.6469, timeZone: "Arctic/Longyearbyen" });
   assert.equal(result.status, "unavailable");
 });
+
+
+test("Biruni night chart tests the Sun before the Ascendant and Fortune", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 0,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:20},
+      {k:"MOON",n:"Луна",lon:200}
+    ]
+  };
+  const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
+  assert.equal(result.status, "no-hyleg");
+  assert.equal(result.trace[0].candidate, "Владыка времени (планетарного часа)");
+  assert.equal(result.trace[1].candidate, "Солнце (ночная карта)");
+  assert.equal(result.trace[1].aphetic, true);
+  assert.equal(result.trace[1].accepted, false, "an aphetic point without a dignified aspecting witness must be rejected");
+  assert.equal(result.trace[2].candidate, "Асцендент");
+  assert.equal(result.trace[3].candidate, "Жребий Фортуны");
+});
+
+test("Biruni rejects an aphetic candidate when no dignified planet aspects it", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 0,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:20},
+      {k:"MOON",n:"Луна",lon:200}
+    ]
+  };
+  const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
+  const sunCandidate = result.trace.find(x => x.candidate === "Солнце (ночная карта)");
+  assert.equal(sunCandidate.aphetic, true);
+  assert.deepEqual(Array.from(sunCandidate.witnesses), []);
+  assert.equal(sunCandidate.accepted, false);
+  assert.equal(result.hyleg.status, "none");
+});
