@@ -1442,7 +1442,7 @@ test("Lilly ranks Alcocoden by total essential dignity before tie-breaks", async
   assert.equal(sun.rank, 4);
   assert.equal(sun.score, 8, "Sun combines exaltation, daytime triplicity and its term dignity");
   assert.equal(mars.rank, 5);
-  assert.equal(mars.score, 6, "Mars combines domicile and face");
+  assert.equal(mars.score, 5, "Mars receives domicile dignity; no additional face point applies at this degree");
   assert.equal(result.planet.k, "SUN",
     "the greater total essential dignity must prevail over a single higher-ranked dignity");
 });
