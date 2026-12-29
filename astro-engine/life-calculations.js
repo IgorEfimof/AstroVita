@@ -660,7 +660,17 @@
    trace.push(record);
    if(record.accepted){hyleg={status:"candidate",method:"Al-Biruni · Kitāb al-Tafhīm §522",kind:item.kind,planet:p,house:p.house,witnesses};break;}
   }
-  if(!hyleg)return{method:"Biruni",status:"no-hyleg",life,hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Планетарный час требует отдельного расчёта."},alcocoden:{status:"none"},trace};
+  if(!hyleg){
+   const fortunes=chart.pos.filter(p=>p&&["VEN","JUP"].includes(p.k)&&Number.isFinite(p.lon)).map(body=>{
+    const house=hylegHouseOf(body.lon,chart.houses),angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house);
+    const yearClass=angular?"greater":succedent?"middle":"minor";
+    return{planet:body,house,yearClass,baseValue:YEARS[body.k][yearClass],dignityScore:essentialDignityScore(body,day)};
+   });
+   return{method:"Biruni",status:"no-hyleg",life,
+    hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Планетарный час требует отдельного расчёта."},
+    alcocoden:{status:"fallback",method:"Al-Biruni · Kitāb al-Tafhīm §522",reason:"Бируни предписывает при отсутствии Хилега оценивать числа присутствующих благоприятных планет.",fortunes},
+    trace};
+  }
   const alcCandidates=[];
   for(const body of chart.pos){
    if(!body||!Number.isFinite(body.lon)||body.k===hyleg.planet.k)continue;
