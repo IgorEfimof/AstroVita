@@ -1297,7 +1297,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
   assert.ok(html.includes("Сверка отдельных методов · Лилли и аль-Бируни"));
-  assert.ok(html.includes("life-calc-20261229-13"));
+  assert.ok(html.includes("life-calc-20261229-15"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
@@ -1442,11 +1442,12 @@ test("Biruni records only friendly benefic aspects or reception as potential add
 });
 
 
-test("Biruni planetary hours use unequal daylight/night intervals and weekday ruler", () => {
-  const { calculatePlanetaryHour } = require("../astro-engine/life-calculations.js");
+test("Biruni planetary hours use unequal daylight/night intervals and weekday ruler", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
   const jd = 2460390.0; // 2024-03-20 12:00 UTC
   const chart = { jd, lat: 0, lon: 0, timeZone: "UTC" };
-  const result = calculatePlanetaryHour(chart);
+  const result = engine.calculatePlanetaryHour(chart);
   assert.equal(result.status, "calculated");
   assert.equal(result.weekdayLord, "MERC"); // Wednesday
   assert.equal(result.segment, "day");
@@ -1461,12 +1462,13 @@ test("Biruni assigns pre-sunrise hours to the previous planetary day", async () 
   const result = engine.calculatePlanetaryHour({ jd: 2460389.6666667, lat: 0, lon: 0, timeZone: "UTC" });
   assert.equal(result.status, "calculated");
   assert.equal(result.segment, "night");
-  assert.equal(result.weekdayLord, "TUE");
+  assert.equal(result.weekdayLord, "MARS");
   assert.equal(result.weekdayIndex, 2);
 });
 
-test("Biruni planetary hour rejects missing timezone instead of guessing", () => {
-  const { calculatePlanetaryHour } = require("../astro-engine/life-calculations.js");
-  const result = calculatePlanetaryHour({ jd: 2460390, lat: 0, lon: 0 });
+test("Biruni planetary hour rejects missing timezone instead of guessing", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const result = engine.calculatePlanetaryHour({ jd: 2460390, lat: 0, lon: 0 });
   assert.equal(result.status, "incomplete");
 });
