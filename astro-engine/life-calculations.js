@@ -444,6 +444,125 @@
    method:"Сопоставляются только выбранный итог Алькокодена, первичные дирекции и символические зодиакальные направления. Малые/средние/большие годы — альтернативы одной техники; соляры и транзиты являются проверками дирекций и не считаются отдельными независимыми методами.",
    caveat:"Астрологические методы не являются статистически валидированной моделью жизненной продолжительности. Результат нельзя трактовать как дату смерти или медицинский прогноз."};
  }
+
+ // Independent source-based profiles. These do not alter the legacy Al-Qabisi comparison.
+ function lillyAphetic(point,chart){
+  const house=point.house||hylegHouseOf(point.lon,chart.houses);
+  return [1,7,9,10,11].includes(house)||distance(point.lon,chart.ASC)<=25;
+ }
+ function calculateLillyHyleg(chart,life,getOrb){
+  if(!chart||!life)return{status:"none",method:"William Lilly · Christian Astrology, III.CIV",trace:[],reason:"Недостаточно данных карты."};
+  const day=life.day,primary=day?planet(chart,"SUN"):planet(chart,"MOON"),secondary=day?planet(chart,"MOON"):planet(chart,"SUN");
+  const trace=[],tryPoint=(kind,point,type="point")=>{
+   if(!point||!Number.isFinite(point.lon))return null;
+   const candidate={k:point.k||type,n:point.n||kind,lon:wrap(point.lon),house:hylegHouseOf(point.lon,chart.houses)};
+   const eligible=lillyAphetic(candidate,chart);
+   const witnesses=eligible?witnessesFor(chart,candidate,day,getOrb):[];
+   trace.push({candidate:kind,house:candidate.house,eligible,reason:!eligible?"Не находится в апетическом месте Лилли.":witnesses.length?"Апетическое место и свидетельство управителя достоинства.":"Нет аспектирующего управителя достоинства.",witnesses});
+   return eligible&&witnesses.length?{status:"candidate",method:"William Lilly · Christian Astrology, Book III, ch. CIV",kind,planet:candidate,house:candidate.house,witnesses,trace}:null;
+  };
+  let result=tryPoint(day?"Солнце":"Луна",primary,"luminary");
+  if(result)return result;
+  result=tryPoint(day?"Луна":"Солнце",secondary,"luminary");
+  if(result)return result;
+  const syzygy=life.syzygy&&Number.isFinite(life.syzygy.longitude)?life.syzygy:null;
+  if(syzygy){
+   const points=day?[primary&&primary.lon,syzygy.longitude,chart.ASC]:[secondary&&secondary.lon,syzygy.longitude,life.fortune];
+   const totals=new Map();
+   for(const lon of points){
+    if(!Number.isFinite(lon))continue;
+    for(const r of dignityRulers(lon,day)){
+     const old=totals.get(r.index)||{score:0,places:0,kinds:[]};
+     old.score+=r.score||r.rank;old.places++;old.kinds.push(r.kind);totals.set(r.index,old);
+    }
+   }
+   const rulers=[...totals.entries()].filter(([,v])=>v.score>=3).sort((a,b)=>b[1].score-a[1].score);
+   for(const [index,proof] of rulers){
+    const body=chart.pos.find(p=>p.k===PLANET_KEYS[index]);if(!body)continue;
+    const candidate={k:body.k,n:body.n||PLANET_NAMES[body.k],lon:body.lon,house:hylegHouseOf(body.lon,chart.houses)};
+    const eligible=lillyAphetic(candidate,chart);
+    const witnesses=eligible?witnessesFor(chart,candidate,day,getOrb):[];
+    trace.push({candidate:"Планета-управитель трёх мест",planet:body.k,house:candidate.house,essentialDignityScore:proof.score,eligible,reason:!eligible?"Планета не в апетическом месте.":witnesses.length?"Найдены достоинства и аспект.":"Нет требуемого аспекта.",witnesses});
+    if(eligible&&witnesses.length)return{status:"candidate",method:"William Lilly · три места Хилега и управитель достоинств",kind:"Управитель мест светила/сизигии/жребия",planet:candidate,house:candidate.house,witnesses,trace};
+   }
+  }
+  const asc={k:"ASC",n:"Асцендент",lon:chart.ASC,house:1};
+  trace.push({candidate:"Асцендент",house:1,eligible:true,reason:"Резервный Хилег по правилу Лилли при отсутствии подходящего управителя."});
+  return{status:"candidate",method:"William Lilly · Christian Astrology, Book III, ch. CIV",kind:"Асцендент (резервный)",planet:asc,house:1,witnesses:[],trace};
+ }
+ function calculateLillyAlcocoden(chart,hyleg,life,getOrb){
+  if(!hyleg||hyleg.status!=="candidate")return{status:"none",reason:"Нет Хилега по профилю Лилли."};
+  const point=hyleg.planet,day=life.day,candidates=[];
+  if(["SUN","MOON"].includes(point.k)){
+   const own=planet(chart,point.k),score=essentialDignityScore(own,day);
+   if(score>=2)candidates.push({planet:own,score,rank:score,kind:"Светило в обители, экзальтации или терме",aspect:null,house:hylegHouseOf(own.lon,chart.houses),selfRuler:true});
+  }
+  const rulers=dignityRulers(point.lon,day);
+  for(const r of rulers){
+   const body=chart.pos.find(p=>p.k===PLANET_KEYS[r.index]);if(!body)continue;
+   const aspect=aspectBetween(point,body,getOrb);
+   if(!aspect)continue;
+   candidates.push({planet:body,score:r.score||r.rank,rank:r.rank,kind:r.kind,aspect,house:hylegHouseOf(body.lon,chart.houses),selfRuler:false});
+  }
+  candidates.sort((a,b)=>b.score-a.score||(a.aspect?0:1)-(b.aspect?0:1)||(day&&!!b.planet.east)-(day&&!!a.planet.east)||([1,4,7,10].includes(b.house)?1:0)-([1,4,7,10].includes(a.house)?1:0));
+  const chosen=candidates[0];
+  if(!chosen)return{status:"none",reason:"Не найден Алькокоден с достоинством и аспектом к Хилегу.",candidates};
+  const table=YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
+  const yearClass=angular?"greater":succedent?"middle":"minor";
+  const assessment=signCondition(chosen.planet);
+  const modifiers=[];
+  for(const other of chart.pos){
+   if(!other||other.k===chosen.planet.k)continue;
+   const aspect=aspectBetween(chosen.planet,other,getOrb);if(!aspect)continue;
+   const benefic=["VEN","JUP"].includes(other.k),malefic=["MARS","SAT"].includes(other.k);
+   if((benefic&&[0,60,120].includes(aspect.deg))||(malefic&&[0,90,180].includes(aspect.deg)))
+    modifiers.push({planet:other,operation:benefic?"add":"subtract",aspect:aspect.deg,orb:aspect.orb,years:YEARS[other.k].minor,months:YEARS[other.k].middle,applied:false,reason:"Аспектное свидетельство зафиксировано; точный масштаб поправки не автоматизирован."});
+  }
+  const baseYears=table[yearClass];
+  return{status:"calculated",method:"William Lilly · Christian Astrology, Book III, ch. CIV",planet:chosen.planet,chosen,candidates,yearClass,baseYears,years:baseYears,yearTable:{...table},modifiers,condition:assessment.condition,house:chosen.house,scale:"years",note:"Базовые годы выбраны по угловому/последующему/падающему дому. Поправки аспектов перечислены, но не прибавляются автоматически: масштаб зависит от силы и благоприятности Алькокодена."};
+ }
+ function calculateLillyLifeAnalysis(chart,syzygy,getOrb){
+  const life=calculateLifeContext(chart,syzygy),hyleg=calculateLillyHyleg(chart,life,getOrb),alcocoden=calculateLillyAlcocoden(chart,hyleg,life||{},getOrb);
+  return{method:"Lilly",life,hyleg,alcocoden};
+ }
+ function calculateBiruniLifeAnalysis(chart,syzygy,getOrb){
+  const life=calculateLifeContext(chart,syzygy);
+  if(!life)return{method:"Biruni",status:"incomplete",reason:"Недостаточно данных карты."};
+  const day=life.day,trace=[],candidates=[];
+  if(chart.timeLord){
+   const key=typeof chart.timeLord==="string"?chart.timeLord:chart.timeLord.k;
+   const body=planet(chart,key);
+   if(body)candidates.push({kind:"Владыка времени (передан в данных карты)",point:{k:body.k,n:body.n||PLANET_NAMES[body.k],lon:body.lon}});
+  }
+  const opposite=day?planet(chart,"MOON"):planet(chart,"SUN");
+  if(opposite)candidates.push({kind:day?"Луна (дневная карта)":"Солнце (ночная карта)",point:{k:opposite.k,n:opposite.n||PLANET_NAMES[opposite.k],lon:opposite.lon}});
+  candidates.push({kind:"Асцендент",point:{k:"ASC",n:"Асцендент",lon:chart.ASC}});
+  candidates.push({kind:"Жребий Фортуны",point:{k:"FORTUNE",n:"Жребий Фортуны",lon:life.fortune}});
+  if(life.syzygy&&Number.isFinite(life.syzygy.longitude))candidates.push({kind:"Предшествующая сизигия",point:{k:"SYZYGY",n:"Предшествующая сизигия",lon:life.syzygy.longitude}});
+  let hyleg=null;
+  for(const item of candidates){
+   const p={...item.point,house:hylegHouseOf(item.point.lon,chart.houses)};
+   const aphetic=[1,7,9,10,11].includes(p.house)||distance(p.lon,chart.ASC)<=25;
+   const witnesses=aphetic?witnessesFor(chart,p,day,getOrb):[];
+   const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted:aphetic&&witnesses.length>0};
+   trace.push(record);
+   if(record.accepted){hyleg={status:"candidate",method:"Al-Biruni · Kitāb al-Tafhīm §522",kind:item.kind,planet:p,house:p.house,witnesses};break;}
+  }
+  if(!hyleg)return{method:"Biruni",status:"no-hyleg",life,hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Владыка времени не рассчитывается без данных о планетарном часе."},alcocoden:{status:"none"},trace};
+  const rulers=dignityRulers(hyleg.planet.lon,day),alcCandidates=[];
+  for(const r of rulers){
+   const body=planet(chart,PLANET_KEYS[r.index]);if(!body)continue;
+   const aspect=aspectBetween(hyleg.planet,body,getOrb);if(!aspect)continue;
+   alcCandidates.push({planet:body,score:r.score||r.rank,dignity:r.kind,aspect,house:hylegHouseOf(body.lon,chart.houses)});
+  }
+  alcCandidates.sort((a,b)=>b.score-a.score||a.aspect.orb-b.aspect.orb);
+  const chosen=alcCandidates[0];
+  if(!chosen)return{method:"Biruni",status:"no-alcocoden",life,hyleg:{...hyleg,trace},alcocoden:{status:"none",candidates:[]},trace};
+  const table=YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
+  const yearClass=angular?"greater":succedent?"middle":"minor";
+  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,baseValue:table[yearClass],unit:"масштаб требует оценки силы/слабости",yearTable:{...table},note:"Бируни прямо указывает, что число может выражаться годами, месяцами, днями или часами. Программа показывает табличное число и дом, но не подменяет отсутствующее в источнике формализованное суждение произвольным коэффициентом."};
+  return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
+ }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
   const hyleg=calculateHyleg(chart,life,getOrb);
@@ -453,7 +572,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
   houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
