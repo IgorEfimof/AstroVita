@@ -636,30 +636,44 @@
   try{
    parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:chart.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date((chart.jd-2440587.5)*86400000)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
   }catch(e){return{status:"incomplete",reason:"Некорректный часовой пояс IANA."};}
-  const y=parts.year,m=parts.month,d=parts.day,dayIndex=new Date(Date.UTC(y,m-1,d)).getUTCDay();
-  const gamma=2*Math.PI/365*(Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/86400000)-1);
-  const eq=229.18*(0.000075+0.001868*Math.cos(gamma)-0.032077*Math.sin(gamma)-0.014615*Math.cos(2*gamma)-0.040849*Math.sin(2*gamma));
-  const decl=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)-0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)-0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma);
-  const lat=rad(chart.lat),cosH=(Math.cos(rad(90.833))/(Math.cos(lat)*Math.cos(decl)))-Math.tan(lat)*Math.tan(decl);
-  if(!Number.isFinite(cosH)||cosH < -1||cosH > 1)return{status:"unavailable",reason:"Для этой даты и широты восход/заход не определяются обычным способом."};
-  const ha=deg(Math.acos(clampUnit(cosH)));
-  const noon=720-4*chart.lon-eq, rise=noon-4*ha, set=noon+4*ha;
-  const midnightJD=2440587.5+Date.UTC(y,m-1,d)/86400000;
-  const sunrise=midnightJD+rise/1440,sunset=midnightJD+set/1440;
-  const birth=chart.jd;
-  const nightStart=sunset, nextSunrise=sunrise+1;
-  let segment,indexInSegment,start,end,night;
-  if(birth>=sunrise&&birth<sunset){segment="day";indexInSegment=Math.min(11,Math.floor((birth-sunrise)/(sunset-sunrise)*12));start=sunrise+indexInSegment*(sunset-sunrise)/12;end=start+(sunset-sunrise)/12;night=false;}
-  else{
-   let a=nightStart,b=nextSunrise;
-   if(birth<sunrise){a=sunset-1;b=sunrise;}
-   if(birth>=a&&birth<b){indexInSegment=Math.min(11,Math.floor((birth-a)/(b-a)*12));start=a+indexInSegment*(b-a)/12;end=start+(b-a)/12;}
-   else return{status:"unavailable",reason:"Момент рождения не попал в рассчитанный интервал местных суток."};
-   segment="night";night=true;
+  const dateParts=(y,m,d)=>({y,m,d});
+  const solarEvents=({y,m,d})=>{
+   const dateUTC=Date.UTC(y,m-1,d),dayOfYear=Math.floor((dateUTC-Date.UTC(y,0,0))/86400000);
+   const gamma=2*Math.PI/365*(dayOfYear-1);
+   const eq=229.18*(0.000075+0.001868*Math.cos(gamma)-0.032077*Math.sin(gamma)-0.014615*Math.cos(2*gamma)-0.040849*Math.sin(2*gamma));
+   const decl=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)-0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)-0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma);
+   const lat=rad(chart.lat),cosH=(Math.cos(rad(90.833))/(Math.cos(lat)*Math.cos(decl)))-Math.tan(lat)*Math.tan(decl);
+   if(!Number.isFinite(cosH)||cosH < -1||cosH > 1)return null;
+   const ha=deg(Math.acos(clampUnit(cosH))),noon=720-4*chart.lon-eq;
+   const midnightJD=2440587.5+dateUTC/86400000;
+   return{sunrise:midnightJD+(noon-4*ha)/1440,sunset:midnightJD+(noon+4*ha)/1440};
+  };
+  const date=dateParts(parts.year,parts.month,parts.day),events=solarEvents(date);
+  if(!events)return{status:"unavailable",reason:"Для этой даты и широты восход/заход не определяются обычным способом."};
+  const shiftDate=(value,delta)=>{
+   const d=new Date(Date.UTC(value.y,value.m-1,value.d+delta));
+   return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()};
+  };
+  const previous=solarEvents(shiftDate(date,-1)),next=solarEvents(shiftDate(date,1));
+  if(!previous||!next)return{status:"unavailable",reason:"Не удалось определить соседний восход или заход Солнца."};
+  const birth=chart.jd,sunrise=events.sunrise,sunset=events.sunset;
+  let segment,indexInSegment,start,end,weekdayIndex;
+  if(birth>=sunrise&&birth<sunset){
+   segment="day";indexInSegment=Math.min(11,Math.floor((birth-sunrise)/(sunset-sunrise)*12));
+   start=sunrise+indexInSegment*(sunset-sunrise)/12;end=start+(sunset-sunrise)/12;
+   weekdayIndex=new Date(Date.UTC(date.y,date.m-1,date.d)).getUTCDay();
+  }else{
+   const a=birth<sunrise?previous.sunset:sunset,b=birth<sunrise?sunrise:next.sunrise;
+   if(!(birth>=a&&birth<b))return{status:"unavailable",reason:"Момент рождения не попал в рассчитанный интервал местных суток."};
+   indexInSegment=Math.min(11,Math.floor((birth-a)/(b-a)*12));
+   start=a+indexInSegment*(b-a)/12;end=start+(b-a)/12;
+   segment="night";
+   const localDay=new Date(Date.UTC(date.y,date.m-1,date.d)).getUTCDay();
+   weekdayIndex=birth<sunrise?(localDay+6)%7:localDay;
   }
-  const sequence=["SAT","JUP","MARS","SUN","VEN","MERC","MOON"],weekdayIndex=night&&birth<sunrise?(dayIndex+6)%7:dayIndex,weekdayLord=["SUN","MOON","MARS","MERC","JUP","VEN","SAT"][weekdayIndex],startIndex=sequence.indexOf(weekdayLord);
-  const ordinal=(night?12:0)+indexInSegment,key=sequence[(startIndex+ordinal)%7];
-  return{status:"calculated",planet:key,weekdayLord,weekdayIndex,segment,hourNumber:indexInSegment+1,planetaryHourNumber:ordinal+1,startJD:start,endJD:end,sunriseJD:sunrise,sunsetJD:sunset,timeZone:chart.timeZone,method:"12 неравных дневных и 12 ночных часов от местного восхода/захода; халдейская последовательность."};
+  const sequence=["SAT","JUP","MARS","SUN","VEN","MERC","MOON"],weekdayLord=["SUN","MOON","MARS","MERC","JUP","VEN","SAT"][weekdayIndex],startIndex=sequence.indexOf(weekdayLord);
+  const ordinal=(segment==="night"?12:0)+indexInSegment,key=sequence[(startIndex+ordinal)%7];
+  return{status:"calculated",planet:key,weekdayLord,weekdayIndex,segment,hourNumber:indexInSegment+1,planetaryHourNumber:ordinal+1,startJD:start,endJD:end,sunriseJD:sunrise,sunsetJD:sunset,previousSunsetJD:previous.sunset,nextSunriseJD:next.sunrise,timeZone:chart.timeZone,method:"12 неравных дневных и 12 ночных часов; восход/заход рассчитаны для соседних местных дат, часовой пояс используется для календарного дня рождения."};
  }
  function calculateBiruniLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
