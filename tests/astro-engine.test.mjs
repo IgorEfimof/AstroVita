@@ -1455,6 +1455,16 @@ test("Biruni planetary hours use unequal daylight/night intervals and weekday ru
   assert.ok(result.sunsetJD > result.sunriseJD);
 });
 
+test("Biruni assigns pre-sunrise hours to the previous planetary day", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const result = engine.calculatePlanetaryHour({ jd: 2460389.6666667, lat: 0, lon: 0, timeZone: "UTC" });
+  assert.equal(result.status, "calculated");
+  assert.equal(result.segment, "night");
+  assert.equal(result.weekdayLord, "TUE");
+  assert.equal(result.weekdayIndex, 2);
+});
+
 test("Biruni planetary hour rejects missing timezone instead of guessing", () => {
   const { calculatePlanetaryHour } = require("../astro-engine/life-calculations.js");
   const result = calculatePlanetaryHour({ jd: 2460390, lat: 0, lon: 0 });
