@@ -1389,6 +1389,39 @@ test("Lilly compares both eligible lights when their common dispositor is also a
   assert.ok([ "Солнце", "Луна" ].includes(hyleg.kind));
 });
 
+test("Lilly assigns a planet within five degrees before a cusp to the following house", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const houses = Array.from({length:12}, (_, i) => i * 30);
+  assert.equal(engine.hylegHouseOf(265, houses), 10, "the five-degree cusp allowance includes the exact boundary");
+  assert.equal(engine.hylegHouseOf(264.99, houses), 9, "a point more than five degrees before the cusp remains in the previous house");
+});
+
+test("Lilly reduces the Alcocoden year class when the selected planet is retrograde", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 250,
+    houses: [250,280,310,340,10,40,70,100,130,160,190,220],
+    pos: [
+      {k:"SUN",n:"Солнце",lon:70},
+      {k:"MOON",n:"Луна",lon:20},
+      {k:"MERC",n:"Меркурий",lon:160},
+      {k:"VEN",n:"Венера",lon:190},
+      {k:"MARS",n:"Марс",lon:20}
+    ]
+  };
+  const direct = engine.calculateLillyLifeAnalysis(chart, null, () => 10);
+  chart.pos.find(p => p.k === "MERC").rx = true;
+  const retrograde = engine.calculateLillyLifeAnalysis(chart, null, () => 10);
+  assert.equal(direct.alcocoden.planet.k, "MERC");
+  assert.equal(retrograde.alcocoden.planet.k, "MERC");
+  assert.equal(direct.alcocoden.strength.direct, true);
+  assert.equal(retrograde.alcocoden.strength.direct, false);
+  assert.ok(retrograde.alcocoden.baseYears < direct.alcocoden.baseYears,
+    "retrograde motion must prevent the direct-and-strong greater-years classification");
+});
+
 test("Biruni accepts a Hyleg near the western angle even when it falls in house VI", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
