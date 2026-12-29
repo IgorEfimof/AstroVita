@@ -526,7 +526,7 @@
    if(dispositor){
     const houseRank={1:5,10:4,11:4,7:3,9:2};
     const ranked=lightRecords.filter(x=>x.eligible).map(x=>{
-     const aspect=aspectBetween(x.point,dispositor.planet,getOrb);
+     const aspect=x.body.k===dispositor.planet.k?null:aspectBetween(x.point,dispositor.planet,getOrb);
      return{...x,priority:(houseRank[x.point.house]||0)*100+
       dignityPointsAt(x.point.lon,PLANET_KEYS.indexOf(x.body.k),day)*10+
       (distance(x.point.lon,chart.ASC)<=25?20:0),
