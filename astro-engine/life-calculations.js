@@ -690,10 +690,13 @@
   const friendly=[],inimical=[];
   for(const other of chart.pos){
    if(!other||other.k===chosen.planet.k)continue;
-   const aspect=aspectBetween(chosen.planet,other,getOrb);if(!aspect)continue;
+   const aspect=aspectBetween(chosen.planet,other,getOrb);
    const benefic=["VEN","JUP"].includes(other.k),malefic=["MARS","SAT"].includes(other.k);
-   if(benefic)friendly.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential addition"});
-   if(malefic)inimical.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential deduction"});
+   const received=benefic&&dignityPointsAt(chosen.planet.lon,PLANET_KEYS.indexOf(other.k),day)>0;
+   const friendlyAspect=!!aspect&&[60,120].includes(aspect.deg);
+   const inimicalAspect=!!aspect&&[0,90,180].includes(aspect.deg);
+   if(benefic&&(friendlyAspect||received))friendly.push({planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,reception:received,operation:"potential addition"});
+   if(malefic&&inimicalAspect)inimical.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential deduction"});
   }
   const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,baseValue:table[yearClass],unit:"масштаб требует оценки силы/слабости",yearTable:{...table},friendly,inimical,
    note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое число. Масштаб (годы, месяцы, дни или часы) зависит от силы планеты и не угадывается автоматически."};
