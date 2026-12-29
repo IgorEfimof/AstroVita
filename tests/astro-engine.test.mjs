@@ -1279,3 +1279,14 @@ test("Lilly and Biruni longevity profiles are separate, traceable and independen
   assert.ok(Array.isArray(biruni.trace) && biruni.trace.length > 0);
   assert.notEqual(lilly.hyleg.planet.k, biruni.hyleg.planet.k, "the profiles must not silently share Hyleg selection rules");
 });
+
+test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
+  const html = await readFile(new URL("../app.html", import.meta.url), "utf8");
+  const engine = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  assert.ok(html.includes("LifeEngine.calculateLillyLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"));
+  assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"));
+  assert.ok(html.includes("Сверка отдельных методов · Лилли и аль-Бируни"));
+  assert.ok(html.includes("life-calc-20261229-1"));
+  assert.ok(engine.includes("calculateLillyLifeAnalysis"));
+  assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
+});
