@@ -1472,3 +1472,32 @@ test("Biruni planetary hour rejects missing timezone instead of guessing", async
   const result = engine.calculatePlanetaryHour({ jd: 2460390, lat: 0, lon: 0 });
   assert.equal(result.status, "incomplete");
 });
+
+
+test("Biruni planetary hours use the actual adjacent local-date sunset and sunrise", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const result = engine.calculatePlanetaryHour({ jd: 2460389.6666667, lat: 0, lon: 0, timeZone: "UTC" });
+  assert.equal(result.status, "calculated");
+  assert.ok(result.previousSunsetJD < result.sunriseJD);
+  assert.ok(result.nextSunriseJD > result.sunsetJD);
+  assert.ok(result.startJD >= result.previousSunsetJD);
+  assert.ok(result.endJD <= result.sunriseJD);
+});
+
+test("Biruni planetary hour follows the local weekday across a DST transition", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  // 2024-03-31 00:30 UTC is still Saturday locally in Berlin (01:30 CET).
+  const result = engine.calculatePlanetaryHour({ jd: 2460400.5208333, lat: 52.52, lon: 13.405, timeZone: "Europe/Berlin" });
+  assert.equal(result.status, "calculated");
+  assert.equal(result.weekdayIndex, 6);
+  assert.equal(result.weekdayLord, "SAT");
+});
+
+test("Biruni planetary hour reports unavailable when the Sun does not rise", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const result = engine.calculatePlanetaryHour({ jd: 2460676.5, lat: 78.2232, lon: 15.6469, timeZone: "Arctic/Longyearbyen" });
+  assert.equal(result.status, "unavailable");
+});
