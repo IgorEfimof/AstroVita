@@ -1420,5 +1420,5 @@ test("Biruni falls back to benefic planets when no Hyleg has a Kadkhuda", async 
   const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 8);
   assert.equal(result.status, "no-hyleg");
   assert.equal(result.alcocoden.status, "fallback");
-  assert.deepEqual(result.alcocoden.fortunes.map(x => x.planet.k).sort(), ["JUP","VEN"]);
+  assert.equal(result.alcocoden.fortunes.map(x => x.planet.k).sort().join(","), "JUP,VEN");
 });
