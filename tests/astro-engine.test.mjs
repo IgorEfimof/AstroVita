@@ -1422,3 +1422,21 @@ test("Biruni falls back to benefic planets when no Hyleg has a Kadkhuda", async 
   assert.equal(result.alcocoden.status, "fallback");
   assert.equal(result.alcocoden.fortunes.map(x => x.planet.k).sort().join(","), "JUP,VEN");
 });
+
+test("Biruni records only friendly benefic aspects or reception as potential additions", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 0,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:190},{k:"MOON",n:"Луна",lon:20},
+      {k:"MARS",n:"Марс",lon:20},{k:"JUP",n:"Юпитер",lon:140},
+      {k:"VEN",n:"Венера",lon:200}
+    ]
+  };
+  const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 10);
+  assert.equal(result.alcocoden.planet.k, "MARS");
+  assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "JUP" && x.aspect === 120));
+  assert.ok(!result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180));
+});
