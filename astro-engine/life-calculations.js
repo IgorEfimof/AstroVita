@@ -602,37 +602,54 @@
   if(chart.timeLord){
    const key=typeof chart.timeLord==="string"?chart.timeLord:chart.timeLord.k;
    const body=planet(chart,key);
-   if(body)candidates.push({kind:"Владыка времени (передан в данных карты)",point:{k:body.k,n:body.n||PLANET_NAMES[body.k],lon:body.lon}});
-  }
+   if(body)candidates.push({kind:"Владыка планетарного часа",point:{k:body.k,n:body.n||PLANET_NAMES[body.k],lon:body.lon}});
+  }else trace.push({candidate:"Владыка времени (планетарного часа)",accepted:false,reason:"Планетарный час пока не рассчитывается автоматически; кандидат не подменяется управителем дня."});
   const opposite=day?planet(chart,"MOON"):planet(chart,"SUN");
   if(opposite)candidates.push({kind:day?"Луна (дневная карта)":"Солнце (ночная карта)",point:{k:opposite.k,n:opposite.n||PLANET_NAMES[opposite.k],lon:opposite.lon}});
   candidates.push({kind:"Асцендент",point:{k:"ASC",n:"Асцендент",lon:chart.ASC}});
   candidates.push({kind:"Жребий Фортуны",point:{k:"FORTUNE",n:"Жребий Фортуны",lon:life.fortune}});
-  if(life.syzygy&&Number.isFinite(life.syzygy.longitude))candidates.push({kind:"Предшествующая сизигия",point:{k:"SYZYGY",n:"Предшествующая сизигия",lon:life.syzygy.longitude}});
+  if(life.syzygy&&Number.isFinite(life.syzygy.longitude)){
+   if(life.syzygy.type==="Полнолуние"){
+    const opposition=lillyOppositionLuminary(chart,life.syzygy);
+    if(opposition)candidates.push({kind:"Предшествующая оппозиция · светило над горизонтом",point:{k:"SYZYGY",n:"Предшествующая оппозиция",lon:opposition.longitude},opposition});
+    else trace.push({candidate:"Предшествующая оппозиция",accepted:false,reason:"Невозможно определить, какое светило было над горизонтом в момент оппозиции; точка не подменяется долготой Солнца."});
+   }else candidates.push({kind:"Предшествующее новолуние",point:{k:"SYZYGY",n:"Предшествующее новолуние",lon:life.syzygy.longitude}});
+  }
   let hyleg=null;
   for(const item of candidates){
    const p={...item.point,house:hylegHouseOf(item.point.lon,chart.houses)};
    const aphetic=[1,7,9,10,11].includes(p.house)||distance(p.lon,chart.ASC)<=25;
    const witnesses=aphetic?witnessesFor(chart,p,day,getOrb):[];
-   const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted:aphetic};
+   const record={candidate:item.kind,longitude:p.lon,house:p.house,aphetic,witnesses,accepted:aphetic,
+    reason:aphetic?"Точка находится в апетическом месте Бируни (около восточного/западного угла или в IX–XI домах).":"Точка вне допустимых апетических мест."};
+   if(item.opposition)record.opposition=item.opposition;
    trace.push(record);
    if(record.accepted){hyleg={status:"candidate",method:"Al-Biruni · Kitāb al-Tafhīm §522",kind:item.kind,planet:p,house:p.house,witnesses};break;}
   }
-  if(!hyleg)return{method:"Biruni",status:"no-hyleg",life,hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Владыка времени не рассчитывается без данных о планетарном часе."},alcocoden:{status:"none"},trace};
+  if(!hyleg)return{method:"Biruni",status:"no-hyleg",life,hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Планетарный час требует отдельного расчёта."},alcocoden:{status:"none"},trace};
   const alcCandidates=[];
   for(const body of chart.pos){
-   if(!body||!Number.isFinite(body.lon))continue;
-   const index=PLANET_KEYS.indexOf(body.k),score=dignityCountAt(hyleg.planet.lon,index,day);
+   if(!body||!Number.isFinite(body.lon)||body.k===hyleg.planet.k)continue;
+   const index=PLANET_KEYS.indexOf(body.k),score=dignityPointsAt(hyleg.planet.lon,index,day),count=dignityCountAt(hyleg.planet.lon,index,day);
    if(index<0||score===0)continue;
    const aspect=aspectBetween(hyleg.planet,body,getOrb);if(!aspect)continue;
-   alcCandidates.push({planet:body,score,dignity:"Число существенных достоинств в градусе Хилега",aspect,house:hylegHouseOf(body.lon,chart.houses)});
+   alcCandidates.push({planet:body,score,dignityCount:count,dignity:"Существенные достоинства в градусе Хилега",aspect,house:hylegHouseOf(body.lon,chart.houses)});
   }
-  alcCandidates.sort((a,b)=>b.score-a.score||a.aspect.orb-b.aspect.orb);
+  alcCandidates.sort((a,b)=>b.score-a.score||b.dignityCount-a.dignityCount||a.aspect.orb-b.aspect.orb);
   const chosen=alcCandidates[0];
   if(!chosen)return{method:"Biruni",status:"no-alcocoden",life,hyleg:{...hyleg,trace},alcocoden:{status:"none",candidates:[]},trace};
   const table=YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
   const yearClass=angular?"greater":succedent?"middle":"minor";
-  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,baseValue:table[yearClass],unit:"масштаб требует оценки силы/слабости",yearTable:{...table},note:"Бируни прямо указывает, что число может выражаться годами, месяцами, днями или часами. Программа показывает табличное число и дом, но не подменяет отсутствующее в источнике формализованное суждение произвольным коэффициентом."};
+  const friendly=[],inimical=[];
+  for(const other of chart.pos){
+   if(!other||other.k===chosen.planet.k)continue;
+   const aspect=aspectBetween(chosen.planet,other,getOrb);if(!aspect)continue;
+   const benefic=["VEN","JUP"].includes(other.k),malefic=["MARS","SAT"].includes(other.k);
+   if(benefic)friendly.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential addition"});
+   if(malefic)inimical.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential deduction"});
+  }
+  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,baseValue:table[yearClass],unit:"масштаб требует оценки силы/слабости",yearTable:{...table},friendly,inimical,
+   note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое число. Масштаб (годы, месяцы, дни или часы) зависит от силы планеты и не угадывается автоматически."};
   return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
  }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
