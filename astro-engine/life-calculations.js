@@ -450,6 +450,16 @@
   const house=point.house||hylegHouseOf(point.lon,chart.houses);
   return [1,7,9,10,11].includes(house)||distance(point.lon,chart.ASC)<=25;
  }
+ function dignityCountAt(lon,index,day){
+  const sign=Math.floor(wrap(lon)/30);
+  let count=0;
+  if(SIGN_RULER[sign]===index)count++;
+  if(EXALTATION_RULER[sign]===index)count++;
+  if(TRIPLICITY[ELEMENTS[sign]][day?0:1]===index)count++;
+  if(termRuler(lon)===index)count++;
+  if(faceRuler(lon)===index)count++;
+  return count;
+ }
  function calculateLillyHyleg(chart,life,getOrb){
   if(!chart||!life)return{status:"none",method:"William Lilly · Christian Astrology, III.CIV",trace:[],reason:"Недостаточно данных карты."};
   const day=life.day,primary=day?planet(chart,"SUN"):planet(chart,"MOON"),secondary=day?planet(chart,"MOON"):planet(chart,"SUN");
@@ -494,15 +504,17 @@
   if(!hyleg||hyleg.status!=="candidate")return{status:"none",reason:"Нет Хилега по профилю Лилли."};
   const point=hyleg.planet,day=life.day,candidates=[];
   if(["SUN","MOON"].includes(point.k)){
-   const own=planet(chart,point.k),score=essentialDignityScore(own,day);
-   if(score>=2)candidates.push({planet:own,score,rank:score,kind:"Светило в обители, экзальтации или терме",aspect:null,house:hylegHouseOf(own.lon,chart.houses),selfRuler:true});
+   const own=planet(chart,point.k),ownIndex=PLANET_KEYS.indexOf(point.k);
+   const sign=Math.floor(wrap(point.lon)/30);
+   const ownQualified=SIGN_RULER[sign]===ownIndex||EXALTATION_RULER[sign]===ownIndex||termRuler(point.lon)===ownIndex;
+   if(own&&ownQualified)candidates.push({planet:own,score:1,rank:1,kind:"Светило в обители, экзальтации или собственном терме",aspect:null,house:hylegHouseOf(own.lon,chart.houses),selfRuler:true});
   }
-  const rulers=dignityRulers(point.lon,day);
-  for(const r of rulers){
-   const body=chart.pos.find(p=>p.k===PLANET_KEYS[r.index]);if(!body)continue;
-   const aspect=aspectBetween(point,body,getOrb);
-   if(!aspect)continue;
-   candidates.push({planet:body,score:r.score||r.rank,rank:r.rank,kind:r.kind,aspect,house:hylegHouseOf(body.lon,chart.houses),selfRuler:false});
+  for(const body of chart.pos){
+   if(!body||!Number.isFinite(body.lon))continue;
+   const index=PLANET_KEYS.indexOf(body.k),score=dignityCountAt(point.lon,index,day);
+   if(index<0||score===0||body.k===point.k)continue;
+   const aspect=aspectBetween(point,body,getOrb);if(!aspect)continue;
+   candidates.push({planet:body,score,rank:score,kind:"Существенные достоинства в градусе Хилега",aspect,house:hylegHouseOf(body.lon,chart.houses),selfRuler:false});
   }
   candidates.sort((a,b)=>b.score-a.score||(a.aspect?0:1)-(b.aspect?0:1)||(day&&!!b.planet.east)-(day&&!!a.planet.east)||([1,4,7,10].includes(b.house)?1:0)-([1,4,7,10].includes(a.house)?1:0));
   const chosen=candidates[0];
@@ -549,11 +561,13 @@
    if(record.accepted){hyleg={status:"candidate",method:"Al-Biruni · Kitāb al-Tafhīm §522",kind:item.kind,planet:p,house:p.house,witnesses};break;}
   }
   if(!hyleg)return{method:"Biruni",status:"no-hyleg",life,hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Владыка времени не рассчитывается без данных о планетарном часе."},alcocoden:{status:"none"},trace};
-  const rulers=dignityRulers(hyleg.planet.lon,day),alcCandidates=[];
-  for(const r of rulers){
-   const body=planet(chart,PLANET_KEYS[r.index]);if(!body)continue;
+  const alcCandidates=[];
+  for(const body of chart.pos){
+   if(!body||!Number.isFinite(body.lon))continue;
+   const index=PLANET_KEYS.indexOf(body.k),score=dignityCountAt(hyleg.planet.lon,index,day);
+   if(index<0||score===0)continue;
    const aspect=aspectBetween(hyleg.planet,body,getOrb);if(!aspect)continue;
-   alcCandidates.push({planet:body,score:r.score||r.rank,dignity:r.kind,aspect,house:hylegHouseOf(body.lon,chart.houses)});
+   alcCandidates.push({planet:body,score,dignity:"Число существенных достоинств в градусе Хилега",aspect,house:hylegHouseOf(body.lon,chart.houses)});
   }
   alcCandidates.sort((a,b)=>b.score-a.score||a.aspect.orb-b.aspect.orb);
   const chosen=alcCandidates[0];
@@ -571,7 +585,7 @@
   return{life,hyleg,alcocoden,anareta};
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,
-  houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,calculateLifeContext,calculateHyleg,calculateAlcocoden,
+  houseOf,hylegHouseOf,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
