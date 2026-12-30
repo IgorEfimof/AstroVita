@@ -206,6 +206,8 @@ test("Placidus primary directions include all seven traditional promissors and r
  assert.ok(result.contacts.every(x=>["прямая","обратная"].includes(x.direction)));
  assert.deepEqual(result.promissors,["MOON","MERC","SUN","VEN","MARS","JUP","SAT"]);
  assert.ok(result.contacts.every(x=>result.promissors.includes(x.planet.k)));
+ const contactKeys=result.contacts.map(x=>[x.planet.k,x.aspect,x.ray,x.direction,Math.round(x.age*1e6)].join(":"));
+ assert.equal(new Set(contactKeys).size,contactKeys.length,"duplicate primary direction contacts must be removed");
  assert.match(result.method,/Плацидус/);
 });
 test("Placidus primary directions reject missing geographic data",()=>{
