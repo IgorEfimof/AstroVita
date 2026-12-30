@@ -1862,16 +1862,13 @@ function buildReportText(){
   (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+(x.house||'—')+' дом'));
   L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила.');
   const appendPrimaryDirections=(label,result)=>{
+   const summary=LifeEngine.summarizePrimaryDirections(result,12);
    L.push(label);
-   if(result?.status!=='calculated'){L.push('  Не рассчитаны: '+(result?.reason||'недостаточно данных.'));return;}
-   const contacts=Array.isArray(result.contacts)?result.contacts:[];
-   const directCount=contacts.filter(d=>d.direction==='прямая').length;
-   const converseCount=contacts.filter(d=>d.direction==='обратная').length;
-   L.push('  Всего контактов: '+contacts.length+' · прямых: '+directCount+' · классических обратных: '+converseCount+'.');
-   const rows=contacts.slice(0,12);
-   if(!rows.length){L.push('  Контактов в заданном диапазоне нет.');return;}
-   if(contacts.length>rows.length)L.push('  Показаны первые '+rows.length+' из '+contacts.length+' контактов по возрастанию возраста.');
-   rows.forEach(d=>{
+   if(summary.status!=='calculated'){L.push('  Не рассчитаны: '+(summary.reason||'недостаточно данных.'));return;}
+   L.push('  Всего контактов: '+summary.total+' · прямых: '+summary.directCount+' · классических обратных: '+summary.converseCount+'.');
+   if(!summary.shown.length){L.push('  Контактов в заданном диапазоне нет.');return;}
+   if(summary.truncated)L.push('  Показаны первые '+summary.shown.length+' из '+summary.total+' контактов по возрастанию возраста.');
+   summary.shown.forEach(d=>{
     const date=LifeEngine.addAgeToBirthDate(ch.birth,d.age);
     const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
     L.push('  '+d.age.toFixed(2)+' символического года · '+(date||'дата рождения не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction);
@@ -2174,15 +2171,15 @@ function run(){
    <p class="life-potential-note">Это итог исторических табличных расчётов, а не возраст, срок жизни или прогноз даты смерти. У Бируни временная единица не назначается без правила, подтверждённого источником.</p>
   </section>`;
   const primaryDirectionHtml=(label,result)=>{
-   if(result?.status!=='calculated')return '<div><b>'+label+'</b><p>Не рассчитаны: '+(result?.reason||'недостаточно данных.')+'</p></div>';
-   const rows=result.contacts.slice(0,12);
-   const total=result.contacts.length,directCount=result.contacts.filter(d=>d.direction==='прямая').length,converseCount=result.contacts.filter(d=>d.direction==='обратная').length;
+   const summary=LifeEngine.summarizePrimaryDirections(result,12);
+   if(summary.status!=='calculated')return '<div><b>'+label+'</b><p>Не рассчитаны: '+(summary.reason||'недостаточно данных.')+'</p></div>';
+   const rows=summary.shown;
    const promissors=(result.promissors||[]).map(key=>LifeEngine.PLANET_NAMES[key]||key).join(', ');
-   return '<div><b>'+label+'</b><p>Контактов: '+total+' · прямых: '+directCount+' · классических обратных: '+converseCount+'. Промиссоры: '+(promissors||'нет данных')+'. Метод: зодиакальные дирекции по полу дуге Плацидуса; 1° RAMC = 1 год.</p>'+(rows.length?'<ol>'+rows.map(d=>{
+   return '<div><b>'+label+'</b><p>Контактов: '+summary.total+' · прямых: '+summary.directCount+' · классических обратных: '+summary.converseCount+'. Промиссоры: '+(promissors||'нет данных')+'. Метод: зодиакальные дирекции по полу дуге Плацидуса; 1° RAMC = 1 год.</p>'+(rows.length?'<ol>'+rows.map(d=>{
     const date=LifeEngine.addAgeToBirthDate(ch.birth,d.age);
     const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
     return '<li><b>'+d.age.toFixed(2)+' года</b> · '+(date||'дата не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction+'</li>';
-   }).join('')+'</ol>'+(total>rows.length?'<p>Показаны первые '+rows.length+' из '+total+' контактов по возрастанию возраста.</p>':''):'<p>Контактов в заданном диапазоне нет.</p>')+'</div>';
+   }).join('')+'</ol>'+(summary.truncated?'<p>Показаны первые '+rows.length+' из '+summary.total+' контактов по возрастанию возраста.</p>':''):'<p>Контактов в заданном диапазоне нет.</p>')+'</div>';
   };
   const lillyYearTableHtml=lillyProfile.alcocoden?.status==='calculated'&&lillyProfile.alcocoden.reliableForDisplay?
    '<p><b>Табличные годы Лилли:</b> '+lillyProfile.alcocoden.baseYears+' · класс '+lillyProfile.alcocoden.yearClass+
