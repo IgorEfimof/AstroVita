@@ -460,7 +460,7 @@
   const lillyHyleg=lillyProfile?.hyleg||null,biruniHyleg=biruniProfile?.hyleg||null;
   const lillyValue=lillyAlc?.status==="calculated"&&lillyAlc.reliableForDisplay!==false&&lillyAlc.selectionMode!=="fallback-no-witness"
    ?{status:"calculated",value:lillyAlc.baseYears,yearClass:lillyAlc.yearClass,planet:lillyAlc.planet?.k||null}
-   :{status:"unavailable",reason:lillyAlc?.selectionNote||lillyAlc?.reason||"Надёжный итог по правилам Лилли не получен."};
+   :{status:"unavailable",reason:lillyAlc?.selectionNote||lillyAlc?.reason||"Надёжный итог по правилам Лилли не получен.",reserveCandidate:lillyAlc?.selectionMode==="fallback-no-witness"?(lillyAlc.planet?.k||null):null};
   const biruniValue=biruniAlc?.status==="calculated"
    ?{status:"calculated",value:biruniAlc.tableNumber??biruniAlc.baseValue,numberClass:biruniAlc.numberClassLabel,house:biruniAlc.kadhkhudaHouse,houseType:biruniAlc.kadhkhudaHouseType,planet:biruniAlc.planet?.k||null,timeUnit:"не определена"}
    :{status:biruniAlc?.status||"unavailable",reason:biruniAlc?.reason||"Итог Кадхкуды не получен; временная единица не назначается."};
@@ -794,7 +794,7 @@
  }
  function biruniRelationshipAudit(chart,kadhkhuda,getOrb){
   if(!chart||!Array.isArray(chart.pos)||!kadhkhuda||!PLANET_KEYS.includes(kadhkhuda.k))return[];
-  return chart.pos.filter(other=>other&&Number.isFinite(other.lon)&&other.k!==kadhkhuda.k).map(other=>{
+  return chart.pos.filter(other=>other&&Number.isFinite(other.lon)&&PLANET_KEYS.includes(other.k)&&other.k!==kadhkhuda.k).map(other=>{
    const aspect=aspectBetween(kadhkhuda,other,getOrb);
    return{planet:other,aspect:aspect?{degree:aspect.deg,orb:aspect.orb}:null,
     systems:["abul-qasim","hindu","domicile"].map(system=>biruni447Relation(chart,kadhkhuda.k,other.k,system)),
