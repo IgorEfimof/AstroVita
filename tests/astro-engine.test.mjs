@@ -1592,7 +1592,7 @@ test("Biruni records only friendly benefic aspects or reception as potential add
   assert.equal(result.alcocoden.planet.k, "MARS");
   assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "JUP" && x.aspect === 120));
   assert.equal(result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180), false, "opposition alone is not a friendly addition or reception");
-  assert.ok(result.alcocoden.inimical.some(x => x.planet.k === "VEN" && x.aspect === 180), "opposition may be listed only as an unverified inimical candidate");
+  assert.equal(result.alcocoden.inimical.some(x => x.planet.k === "VEN" && x.aspect === 180), false, "benefic Venus is not an inimical candidate");
 });
 
 
