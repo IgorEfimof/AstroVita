@@ -1840,6 +1840,18 @@ function buildReportText(){
   const lillyPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
   const biruniPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
   const methodPoint=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
+  const appendLillyTrace=items=>{
+   const groups=new Map();
+   for(const item of items||[]){const key=item.candidate||'Проверка';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);}
+   for(const [key,group] of groups){
+    if(group.length===1){L.push('  '+key+': '+(group[0].reason||'детали не указаны'));continue;}
+    L.push('  '+key+':');
+    for(const item of group){
+     const name=item.planet?(LifeEngine.PLANET_NAMES[item.planet]||item.planet):item.selected||'Кандидат';
+     L.push('    '+name+': '+(item.reason||'детали не указаны'));
+    }
+   }
+  };
   const lillySummaryText=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не получено: Алькокоден по правилу не найден':
    lillyProfile.alcocoden?.reliableForDisplay?'табличное число '+lillyProfile.alcocoden.baseYears+' ('+({minor:'малое',middle:'среднее',greater:'большое'}[lillyProfile.alcocoden.yearClass]||'класс не определён')+')':'не получено';
   const biruniSummaryText=biruniProfile.alcocoden?.status==='calculated'?'Кадхкуда '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
@@ -1848,7 +1860,7 @@ function buildReportText(){
   L.push('СВЕРКА ИСТОРИЧЕСКИХ МЕТОДИК');
   L.push('Уильям Лилли · Хилег: '+methodPoint(lillyProfile.hyleg)+'; Алькокоден: '+(lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не найден по правилу (резерв: '+methodPoint(lillyProfile.alcocoden)+')':methodPoint(lillyProfile.alcocoden))+'; табличный ориентир: '+(lillyProfile.alcocoden?.reliableForDisplay?lillyProfile.alcocoden.baseYears+' условных лет':'не показывается — нет надёжного Алькокодена'));
   if(lillyProfile.alcocoden?.selectionNote)L.push('  Выбор Алькокодена: '+lillyProfile.alcocoden.selectionNote);
-  (lillyProfile.hyleg?.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+x.reason));
+  appendLillyTrace(lillyProfile.hyleg?.trace);
   L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+(biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':methodPoint(biruniProfile.alcocoden))+'; итоговое табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'; единица времени не определена)':biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.baseValue+' ('+x.house+' дом)').join('; '):'не рассчитано'));
   if(biruniProfile.alcocoden?.status==='calculated'){
    L.push('  Кандидаты благоприятного свидетельства (не подтверждённая дружба): '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'кандидат рецепции':''].filter(Boolean).join(', ')).join(', '));
