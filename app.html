@@ -1864,8 +1864,13 @@ function buildReportText(){
   const appendPrimaryDirections=(label,result)=>{
    L.push(label);
    if(result?.status!=='calculated'){L.push('  Не рассчитаны: '+(result?.reason||'недостаточно данных.'));return;}
-   const rows=result.contacts.slice(0,12);
+   const contacts=Array.isArray(result.contacts)?result.contacts:[];
+   const directCount=contacts.filter(d=>d.direction==='прямая').length;
+   const converseCount=contacts.filter(d=>d.direction==='обратная').length;
+   L.push('  Всего контактов: '+contacts.length+' · прямых: '+directCount+' · классических обратных: '+converseCount+'.');
+   const rows=contacts.slice(0,12);
    if(!rows.length){L.push('  Контактов в заданном диапазоне нет.');return;}
+   if(contacts.length>rows.length)L.push('  Показаны первые '+rows.length+' из '+contacts.length+' контактов по возрастанию возраста.');
    rows.forEach(d=>{
     const date=LifeEngine.addAgeToBirthDate(ch.birth,d.age);
     const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
