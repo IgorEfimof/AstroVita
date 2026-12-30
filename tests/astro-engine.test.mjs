@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import life from "../astro-engine/life-calculations.js";
 import { createVSOP87AChartAdapter } from "../astro-engine/chart-adapter-vsop87.js";
 import { calculatePlacidusHouses, greenwichMeanSiderealTimeDeg, placidusPointFactor } from "../astro-engine/placidus-houses.js";
 import {
@@ -1798,17 +1799,8 @@ test("Biruni accepts an explicitly supplied planetary-hour ruler in either objec
 });
 
 
-test("Lot of Death formulas reproduce the 1985 Moscow reference chart", async()=>{
- const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
- const match=html.match(/function lotOfDeath\(ch\)\{[\s\S]*?\n\}/);
- assert.ok(match,"Lot of Death calculator must be present");
- const norm=x=>((x%360)+360)%360;
- const houseOf=(longitude,cusps)=>{
-  const lon=norm(longitude);
-  for(let i=0;i<12;i++){const span=norm(cusps[(i+1)%12]-cusps[i]);if(span>0&&norm(lon-cusps[i])<span)return i+1;}
-  return 1;
- };
- const calculate=vm.runInNewContext("("+match[0]+")",{norm,houseOf});
+test("Lot of Death formulas reproduce the 1985 Moscow reference chart",()=>{
+ const calculate=life.calculateLotOfDeath;
  // Independent Swiss Ephemeris reference positions for 05.11.1985 14:30 Moscow
  // (11:30 UT; rounded input values keep a small tolerance for ephemeris/cusp rounding).
  const chart={ASC:318.8411498819,
@@ -1822,7 +1814,6 @@ test("Lot of Death formulas reproduce the 1985 Moscow reference chart", async()=
  assert.equal(result.variants[0].formula,"ASC + куспид VIII дома − Луна");
  assert.equal(result.variants[1].formula,"Сатурн + куспид VIII дома − Луна");
 });
-
 
 
 test("client report and chart render use separate historical profiles without invoking the mixed legacy life profile", async()=>{
