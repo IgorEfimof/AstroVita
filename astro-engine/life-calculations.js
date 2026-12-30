@@ -807,11 +807,15 @@
   if(!chosen)return{method:"Biruni",status:"no-alcocoden",life,hyleg:{...hyleg,trace},alcocoden:{status:"none",candidates:[]},trace};
   const table=BIRUNI_YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
   const yearClass=angular?"greater":succedent?"middle":"minor";
-  const friendly=[],inimical=[];
+  const friendly=[],inimical=[],relationshipAudit=[];
   const kadhkhudaIndex=PLANET_KEYS.indexOf(chosen.planet.k);
   for(const other of chart.pos){
    if(!other||other.k===chosen.planet.k)continue;
    const aspect=aspectBetween(chosen.planet,other,getOrb);
+   const relationEvidence=["abul-qasim","hindu","domicile"].map(system=>
+    biruni447Relation(chart,chosen.planet.k,other.k,system));
+   relationshipAudit.push({planet:other,aspect:aspect?{degree:aspect.deg,orb:aspect.orb}:null,
+    systems:relationEvidence,automaticJudgement:false});
    const benefic=["VEN","JUP"].includes(other.k),malefic=["MARS","SAT"].includes(other.k);
    // §507: reception is directional. The receiving Kadhkhuda must own a
    // dignity at the benefic's position; application cannot be proven from
@@ -822,20 +826,20 @@
    if(benefic&&(friendlyAspectCandidate||receptionByDignity))friendly.push({
     planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,
     reception:receptionByDignity,receptionApplicationVerified:false,
-    relationshipStatus:"кандидат; дружба по §447 и приложение по §507 требуют отдельного подтверждения",
-    operation:"potential addition"
+    relationshipStatus:"аспект/рецепция — только кандидат; итоговая дружба зависит от выбранной системы §447",
+    relationEvidence,operation:"potential addition"
    });
    if(malefic&&inimicalAspectCandidate)inimical.push({
     planet:other,aspect:aspect.deg,orb:aspect.orb,
-    relationshipStatus:"кандидат; вражда по §447 не выводится только из типа аспекта",
-    operation:"potential deduction"
+    relationshipStatus:"тип аспекта сам по себе не доказывает вражду; проверены отдельные системы §447",
+    relationEvidence,operation:"potential deduction"
    });
   }
   const numberClassLabel={minor:"малое",middle:"среднее",greater:"большое"}[yearClass];
   const kadhkhudaHouseType=angular?"угловой":succedent?"последующий":"падающий";
   const scaleNote="§522 связывает единицу времени с силой или слабостью Кадхкуды, а §394 предупреждает, что табличные числа не следует автоматически читать как годы. В тексте нет воспроизводимого числового порога для выбора между годами, месяцами, неделями, днями и часами; единица не назначается.";
   const strengthAssessment=assessBiruniKadhkhudaStrength(chart,chosen.planet,getOrb,day);
-  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,numberClassLabel,kadhkhudaHouse:chosen.house,kadhkhudaHouseType,baseValue:table[yearClass],tableNumber:table[yearClass],unit:null,scaleStatus:"undetermined",scaleNote,yearTable:{...table},friendly,inimical,strengthAssessment,
+  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,numberClassLabel,kadhkhudaHouse:chosen.house,kadhkhudaHouseType,baseValue:table[yearClass],tableNumber:table[yearClass],unit:null,scaleStatus:"undetermined",scaleNote,yearTable:{...table},friendly,inimical,relationshipAudit,strengthAssessment,
    note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое табличное число. §512 требует учитывать совокупность достоинств и слабостей; факторы показаны раздельно, без выдуманного балла или порога единицы времени."};
   return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
  }
