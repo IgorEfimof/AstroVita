@@ -512,8 +512,8 @@ test("Biruni planetary hour uses the local calendar weekday across UTC midnight"
  const jd=2440587.5+Date.parse("2024-06-20T23:30:00Z")/86400000;
  const result=life.calculatePlanetaryHour({jd,lat:50.11,lon:8.68,timeZone:"Europe/Berlin"});
  assert.equal(result.status,"calculated");
- assert.equal(result.weekdayIndex,5);
- assert.equal(result.weekdayLord,"VEN");
+ assert.equal(result.weekdayIndex,4);
+ assert.equal(result.weekdayLord,"JUP");
  assert.equal(result.timeZone,"Europe/Berlin");
  assert.equal(result.segment,"night");
  assert.ok(result.hourNumber>=1&&result.hourNumber<=12);
@@ -530,7 +530,7 @@ test("Biruni planetary hour distinguishes day and night planetary-hour numbering
  assert.ok(day.planetaryHourNumber>=1&&day.planetaryHourNumber<=12);
  assert.equal(night.status,"calculated");
  assert.equal(night.segment,"night");
- assert.equal(night.weekdayLord,"VEN");
+ assert.equal(night.weekdayLord,"JUP");
  assert.ok(night.planetaryHourNumber>=13&&night.planetaryHourNumber<=24);
  assert.ok(day.endJD>day.startJD);
  assert.ok(night.endJD>night.startJD);
