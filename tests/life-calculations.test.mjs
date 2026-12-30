@@ -614,3 +614,11 @@ test("Biruni §447 domicile enmity uses the directed twelfth-sign rule",()=>{
  const neutral=life.biruni447Relation(ch,"SAT","MERC","domicile");
  assert.equal(neutral.relation,"не установлена");
 });
+
+
+test("Biruni §447 relationship audit excludes lunar nodes from planetary friendship tables",()=>{
+ const ch=chart([body("SUN",120),body("MOON",20),body("MERC",165),body("VEN",200),body("MARS",90),body("JUP",45),body("SAT",270),body("NORTH_NODE",15),body("SOUTH_NODE",195)]);
+ const audit=life.biruniRelationshipAudit(ch,ch.pos.find(p=>p.k==="SAT"),null);
+ assert.equal(audit.some(x=>x.planet.k==="NORTH_NODE"||x.planet.k==="SOUTH_NODE"),false);
+ assert.equal(audit.length,6);
+});
