@@ -551,7 +551,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-07"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-08"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1847,7 +1847,7 @@ function buildReportText(){
   const methodPoint=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const lillySummaryText=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не получено: Алькокоден по правилу не найден':
    lillyProfile.alcocoden?.reliableForDisplay?'табличное число '+lillyProfile.alcocoden.baseYears+' ('+({minor:'малое',middle:'среднее',greater:'большое'}[lillyProfile.alcocoden.yearClass]||'класс не определён')+')':'не получено';
-  const biruniSummaryText=biruniProfile.alcocoden?.status==='calculated'?'табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
+  const biruniSummaryText=biruniProfile.alcocoden?.status==='calculated'?'Кадхкуда '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
    biruniProfile.alcocoden?.status==='fallback'?'табличные ориентиры благоприятных планет; Хилег не найден':'не получено';
   L.push('ИТОГ МЕТОДОВ · Лилли: '+lillySummaryText+'. Аль-Бируни: '+biruniSummaryText+'. Сопоставимого общего числа нет.');
   L.push('СВЕРКА ИСТОРИЧЕСКИХ МЕТОДИК');
@@ -2148,7 +2148,7 @@ function run(){
   const biruniKadkhuda=biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':profileName(biruniProfile.alcocoden);
   const lillySummary=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не получено: Алькокоден по правилу не найден':
    lillyProfile.alcocoden?.reliableForDisplay?'табличное число '+lillyProfile.alcocoden.baseYears+' ('+({minor:'малое',middle:'среднее',greater:'большое'}[lillyProfile.alcocoden.yearClass]||'класс не определён')+')':'не получено';
-  const biruniSummary=biruniProfile.alcocoden?.status==='calculated'?'табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
+  const biruniSummary=biruniProfile.alcocoden?.status==='calculated'?'Кадхкуда '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
    biruniProfile.alcocoden?.status==='fallback'?'табличные ориентиры благоприятных планет; Хилег не найден':'не получено';
   const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. Сопоставимого общего числа нет.';
   h+=`<hr><section class="life-potential-card">
