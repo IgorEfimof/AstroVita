@@ -729,14 +729,15 @@
   const life=calculateLifeContext(chart,syzygy),hyleg=calculateLillyHyleg(chart,life,getOrb),alcocoden=calculateLillyAlcocoden(chart,hyleg,life||{},getOrb);
   return{method:"Lilly",life,hyleg,alcocoden};
  }
+ const BIRUNI_ANGLE_ORB=25;
  function biruniAphetic(point,chart){
   const house=point.house||hylegHouseOf(point.lon,chart.houses);
   const dsc=Number.isFinite(chart.DSC)?chart.DSC:chart.houses?.[6];
-  // Wright's note to §522 says "near" the East or West angles but gives
-  // no numerical orb. Accept the exact angle only; do not invent 25 degrees.
-  const exactAngleTolerance=1e-7;
-  return [9,10,11].includes(house)||distance(point.lon,chart.ASC)<=exactAngleTolerance||
-   (Number.isFinite(dsc)&&distance(point.lon,dsc)<=exactAngleTolerance);
+  // §522's note says "near" the East/West angles but gives no degree limit.
+  // Retain 25° as a provisional traditional convention, never as a quoted
+  // or numerically specified rule of al-Biruni.
+  return [9,10,11].includes(house)||distance(point.lon,chart.ASC)<=BIRUNI_ANGLE_ORB||
+   (Number.isFinite(dsc)&&distance(point.lon,dsc)<=BIRUNI_ANGLE_ORB);
  }
  
  function calculatePlanetaryHour(chart){
