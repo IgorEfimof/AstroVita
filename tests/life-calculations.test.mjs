@@ -397,3 +397,18 @@ test("Placidus direct and classical converse preserve their own semi-arc phases 
   }
  }
 });
+
+test("Biruni Kadhkhuda strength assessment reports source-based factors without inventing a score",()=>{
+ const ch=chart([body("SUN",10),body("MOON",230),body("MERC",165,true),body("JUP",45),body("VEN",300),body("MARS",90),body("SAT",270)]);
+ const assessment=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),null,true);
+ assert.equal(assessment.house,6);
+ assert.equal(assessment.houseType,"падающий");
+ assert.equal(assessment.direct,false);
+ assert.equal(assessment.underBeams,false);
+ assert.ok(assessment.positive.includes("вне лучей Солнца"));
+ assert.ok(assessment.negative.includes("ретроградность"));
+ assert.ok(assessment.negative.includes("падающий дом"));
+ assert.equal(assessment.score,undefined);
+ assert.ok(assessment.notAssessed.includes("скорость и её увеличение"));
+ assert.match(assessment.interpretation,/не задаёт числовых весов/);
+});
