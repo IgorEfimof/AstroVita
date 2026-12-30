@@ -696,12 +696,13 @@
    !assessment.combust&&!assessment.underBeams&&assessment.direct&&!maleficAffliction;
   const weak=assessment.cadent||assessment.detriment||assessment.fall||assessment.combust;
   const yearClass=strong?"greater":weak?"minor":"middle";
+  const yearClassNote="Класс лет предварительный: Лилли связывает большие годы с угловым, сильным и благоприятным Алькокоденом (особенно в I или X доме), но не задаёт в главе CIV числового порога для автоматического разделения всех трёх классов. Программа показывает качественную оценку по перечисленным признакам, а не дословное правило автора.";
   return{status:"calculated",method:"William Lilly · Christian Astrology, Book III, ch. CIV",planet:chosen.planet,chosen,candidates,
-   selectionMode,witnessed,selectionNote,yearClass,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
+   selectionMode,witnessed,selectionNote,yearClass,yearClassBasis:"provisional-qualitative",yearClassNote,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
    strength:{...assessment,strong,weak,maleficAffliction},scale:"years",modifiers:[],
    reliableForDisplay:selectionMode!=="fallback-no-witness"&&reliableSymbolicYearValue(table[yearClass]),
-   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":(reliableSymbolicYearValue(table[yearClass])?"Табличное значение — исторический символический ориентир.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
-   note:"Класс лет выбран по качеству Алькокодена: большие — при угловом, существенно сильном и не поражённом положении; малые — при выраженной слабости; средние — промежуточный случай. Аспектные поправки не применяются без надёжно установленного масштаба."};
+   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":(reliableSymbolicYearValue(table[yearClass])?"Табличное значение — исторический символический ориентир; класс лет является предварительной качественной оценкой.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
+   note:yearClassNote+" Аспектные поправки не применяются без надёжно установленного масштаба."};
  }
  function calculateLillyLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy),hyleg=calculateLillyHyleg(chart,life,getOrb),alcocoden=calculateLillyAlcocoden(chart,hyleg,life||{},getOrb);
