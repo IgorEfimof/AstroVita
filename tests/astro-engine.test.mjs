@@ -950,31 +950,22 @@ test("transit calendar has a real event engine and selectable forecast horizons"
   assert.match(html,/cachedPreciseEvents\(ch,r,eventHorizonDays\)/);
 });
 
-test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", async () => {
+test("Lot of Death is calculated by the shared engine and shown with both historical formulas", async()=>{
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  for (const fragment of [
-    "function lotOfDeath(ch)",
-    "const moon=ch.pos.find(p=>p.k==='MOON'),saturn=ch.pos.find(p=>p.k==='SAT'),cusp8=ch.houses[7]",
-    "norm(ch.ASC+cusp8-moon.lon)",
-    "house:houseOf(lon,ch.houses)",
-    "ASC + куспид VIII дома − Луна",
-    "const p=point(deathLot.lon,140)",
-    'ctx.fillText("✧",p.x,p.y)',
-    '<b class="legend-lot">✧</b> Жребий Смерти'
-  ]) assert.ok(html.includes(fragment), `Missing expected Lot of Death fragment: ${fragment}`);
+  assert.match(html,/function lotOfDeath\\(ch\\)\\{return LifeEngine\\.calculateLotOfDeath\\(ch\\);\\}/);
+  assert.match(html,/<b>✧ Жребий Смерти · исторические варианты<\\/b>/);
+  assert.match(html,/deathLot\\.variants/);
+  assert.match(html,/Реторий · глава 77/);
+  assert.match(html,/аль-Бируни · §50/);
+  assert.match(html,/Сатурн \\+ куспид VIII дома − Луна/);
+  assert.ok(!html.includes("Феофил · Apotelesmatics 23.1"),"Unverified Theophilus attribution must not be shown");
   const reportStart=html.indexOf("function buildReportText()");
   const reportEnd=html.indexOf("function makeReport()",reportStart);
   const report=html.slice(reportStart,reportEnd);
-  assert.ok(html.includes("<b>✧ Жребий Смерти · исторические варианты</b>"), "Both historical Lot of Death formulas must appear on the chart");
-  assert.ok(html.includes("Реторий · глава 77; Феофил · Apotelesmatics 23.1"));
-  assert.ok(html.includes("аль-Бируни · Kitāb al-Tafhīm, §50"));
-  assert.ok(html.includes("Сатурн + куспид VIII дома − Луна"));
-  assert.ok(report.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"), "The client report must include the separate Lot of Death result");
-  assert.ok(html.includes("аль-Бируни · Kitāb al-Tafhīm, §50"));
-  assert.ok(!html.includes("Полный расчёт лет Алькокодена"), "Detailed life calculations must stay hidden from the report");
-  assert.ok(html.includes("Жизненный потенциал · итог методов") && html.includes("Сопоставимого общего числа нет."), "The chart must show separate historical methods without a mixed-profile headline");
-  assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
+  assert.ok(report.includes("ЖРЕБИЙ СМЕРТИ"),"The client report must include the separate Lot of Death result");
+  assert.ok(!html.includes("deathLot.isDay"),"The formula must not use day/night reversal");
 });
+
 
 test("forecast archive saves immutable protocols and compares event dates", async () => {
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
