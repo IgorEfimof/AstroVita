@@ -2152,7 +2152,8 @@ function run(){
   const primaryDirectionHtml=(label,result)=>{
    if(result?.status!=='calculated')return '<div><b>'+label+'</b><p>Не рассчитаны: '+(result?.reason||'недостаточно данных.')+'</p></div>';
    const rows=result.contacts.slice(0,12);
-   return '<div><b>'+label+'</b>'+(rows.length?'<ol>'+rows.map(d=>{
+   const promissors=(result.promissors||[]).map(key=>LifeEngine.PLANET_NAMES[key]||key).join(', ');
+   return '<div><b>'+label+'</b><p>Промиссоры: '+(promissors||'нет данных')+'. Метод: зодиакальные дирекции по полу дуге Плацидуса, прямое и классическое обратное направление; 1° RAMC = 1 год.</p>'+(rows.length?'<ol>'+rows.map(d=>{
     const date=LifeEngine.addAgeToBirthDate(ch.birth,d.age);
     const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
     return '<li><b>'+d.age.toFixed(2)+' года</b> · '+(date||'дата не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction+'</li>';
