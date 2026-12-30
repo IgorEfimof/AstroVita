@@ -646,10 +646,13 @@
  function calculateLillyAlcocoden(chart,hyleg,life,getOrb){
   if(!hyleg||hyleg.status!=="candidate")return{status:"none",reason:"Нет Хилега по профилю Лилли."};
   const point=hyleg.planet,day=life?.day,candidates=[];
-  if(["SUN","MOON"].includes(point.k)){
+  const luminary=["SUN","MOON"].includes(point.k),signRulerIndex=SIGN_RULER[Math.floor(wrap(point.lon)/30)];
+  let luminaryHasSpecialDignity=false;
+  if(luminary){
    const index=PLANET_KEYS.indexOf(point.k);
    const ownDignity=dignityRulers(point.lon,!!day).find(r=>r.index===index&&
     (r.kinds.includes("обитель")||r.kinds.includes("экзальтация")||r.term));
+   luminaryHasSpecialDignity=!!ownDignity;
    if(ownDignity){
     const body=planet(chart,point.k);
     if(body)candidates.push({planet:body,score:ownDignity.score,rank:ownDignity.rank,
@@ -657,18 +660,26 @@
      house:hylegHouseOf(body.lon,chart.houses),selfRuler:true});
    }
   }
-  const rulers=dignityRulers(point.lon,!!day);
-  for(const r of rulers){
-   const body=chart.pos.find(p=>PLANET_KEYS[r.index]===p.k);
-   if(!body||body.k===point.k)continue;
-   const aspect=aspectBetween(point,body,getOrb);
-   candidates.push({planet:body,score:r.score||r.rank,rank:r.rank,kind:r.kind,aspect,house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,
-    signRuler:r.index===SIGN_RULER[Math.floor(wrap(point.lon)/30)]});
-  }
-  const signRulerIndex=SIGN_RULER[Math.floor(wrap(point.lon)/30)];
-  if(!candidates.some(x=>x.planet.k===PLANET_KEYS[signRulerIndex])){
+  if(luminary&&!luminaryHasSpecialDignity){
+   // Lilly's special rule: when the Hyleg is a luminary outside its own
+   // domicile, exaltation and proper term, its sign ruler is the Alcocoden.
    const body=chart.pos.find(p=>p.k===PLANET_KEYS[signRulerIndex]);
-   if(body)candidates.push({planet:body,score:5,rank:5,kind:"Управитель знака Хилега (правило Лилли)",aspect:aspectBetween(point,body,getOrb),house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,signRuler:true});
+   if(body)candidates.push({planet:body,score:5,rank:5,
+    kind:"Управитель знака Хилега (специальное правило Лилли)",aspect:aspectBetween(point,body,getOrb),
+    house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,signRuler:true,specialLuminarySignRuler:true});
+  }else{
+   const rulers=dignityRulers(point.lon,!!day);
+   for(const r of rulers){
+    const body=chart.pos.find(p=>PLANET_KEYS[r.index]===p.k);
+    if(!body||body.k===point.k)continue;
+    const aspect=aspectBetween(point,body,getOrb);
+    candidates.push({planet:body,score:r.score||r.rank,rank:r.rank,kind:r.kind,aspect,house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,
+     signRuler:r.index===signRulerIndex});
+   }
+   if(!candidates.some(x=>x.planet.k===PLANET_KEYS[signRulerIndex])){
+    const body=chart.pos.find(p=>p.k===PLANET_KEYS[signRulerIndex]);
+    if(body)candidates.push({planet:body,score:5,rank:5,kind:"Управитель знака Хилега (правило Лилли)",aspect:aspectBetween(point,body,getOrb),house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,signRuler:true});
+   }
   }
   // Lilly: essential dignity determines the candidate's testimony first.
   // An aspect is a preference only when testimonies are equal; a luminary
