@@ -748,6 +748,15 @@
    interpretation:"Перечень факторов, а не суммарный балл. §512 не задаёт числовых весов или порогов для перевода табличного числа в годы, месяцы, дни или часы."
   };
  }
+ function biruniRelationshipAudit(chart,kadhkhuda,getOrb){
+  if(!chart||!Array.isArray(chart.pos)||!kadhkhuda||!PLANET_KEYS.includes(kadhkhuda.k))return[];
+  return chart.pos.filter(other=>other&&Number.isFinite(other.lon)&&other.k!==kadhkhuda.k).map(other=>{
+   const aspect=aspectBetween(kadhkhuda,other,getOrb);
+   return{planet:other,aspect:aspect?{degree:aspect.deg,orb:aspect.orb}:null,
+    systems:["abul-qasim","hindu","domicile"].map(system=>biruni447Relation(chart,kadhkhuda.k,other.k,system)),
+    automaticJudgement:false};
+  });
+ }
  function calculateBiruniLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
   if(!life)return{method:"Biruni",status:"incomplete",reason:"Недостаточно данных карты."};
@@ -807,15 +816,13 @@
   if(!chosen)return{method:"Biruni",status:"no-alcocoden",life,hyleg:{...hyleg,trace},alcocoden:{status:"none",candidates:[]},trace};
   const table=BIRUNI_YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
   const yearClass=angular?"greater":succedent?"middle":"minor";
-  const friendly=[],inimical=[],relationshipAudit=[];
+  const friendly=[],inimical=[];
+  const relationshipAudit=biruniRelationshipAudit(chart,chosen.planet,getOrb);
   const kadhkhudaIndex=PLANET_KEYS.indexOf(chosen.planet.k);
   for(const other of chart.pos){
    if(!other||other.k===chosen.planet.k)continue;
    const aspect=aspectBetween(chosen.planet,other,getOrb);
-   const relationEvidence=["abul-qasim","hindu","domicile"].map(system=>
-    biruni447Relation(chart,chosen.planet.k,other.k,system));
-   relationshipAudit.push({planet:other,aspect:aspect?{degree:aspect.deg,orb:aspect.orb}:null,
-    systems:relationEvidence,automaticJudgement:false});
+   const relationEvidence=relationshipAudit.find(item=>item.planet.k===other.k)?.systems||[];
    const benefic=["VEN","JUP"].includes(other.k),malefic=["MARS","SAT"].includes(other.k);
    // §507: reception is directional. The receiving Kadhkhuda must own a
    // dignity at the benefic's position; application cannot be proven from
@@ -864,7 +871,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
