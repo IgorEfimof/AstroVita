@@ -473,6 +473,20 @@
    summary:"Общий числовой показатель не формируется; табличное число Бируни не получает единицу времени без подтверждённого правила."
   };
  }
+ function summarizePrimaryDirections(result,limit=12){
+  const status=result?.status||"unavailable";
+  const contacts=status==="calculated"&&Array.isArray(result.contacts)?result.contacts:[];
+  const safeLimit=Number.isFinite(limit)?Math.max(0,Math.floor(limit)):12;
+  return{
+   status,total:contacts.length,
+   directCount:contacts.filter(item=>item.direction==="прямая").length,
+   converseCount:contacts.filter(item=>item.direction==="обратная").length,
+   shown:contacts.slice(0,safeLimit),
+   truncated:contacts.length>safeLimit,
+   limit:safeLimit,
+   reason:result?.reason||null
+  };
+ }
  function calculateLifePotentialSynthesis(timeline,alcocoden){
   if(!timeline||timeline.status!=="calculated")return{status:"incomplete",clusters:[],summary:"Недостаточно данных для сопоставления методов."};
   const relevant=(timeline.markers||[]).filter(m=>m.source==="alcocoden"||m.source==="primary-direction"||m.source==="zodiacal-direction");
@@ -901,7 +915,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
