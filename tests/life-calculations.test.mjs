@@ -126,6 +126,8 @@ test("Lilly keeps a dignified Hyleg luminary eligible and ranks essential dignit
  assert.equal(a.witnessed,true);
  assert.equal(a.chosen.score,8);
  assert.ok(a.candidates.some(x=>x.planet.k==="VEN"&&x.aspect));
+ assert.equal(a.yearClassBasis,"provisional-qualitative");
+ assert.match(a.yearClassNote,/не задаёт в главе CIV числового порога/);
 });
 
 test("planetary year tables preserve the traditional lesser, middle and greater values",()=>{
