@@ -105,6 +105,15 @@ test("planetary year tables preserve the traditional lesser, middle and greater 
  assert.deepEqual(life.YEARS.VEN,{minor:8,middle:45,greater:82});
  assert.deepEqual(life.YEARS.MERC,{minor:20,middle:48,greater:76});
  assert.deepEqual(life.YEARS.MOON,{minor:25,middle:66.5,greater:108});
+ // Al-Biruni §437 / Wright: Sun and Moon use 39.5 as the middle value,
+ // not the alternative Valens-derived 69.5 / 66.5 values.
+ assert.deepEqual(life.BIRUNI_YEARS.SAT,{minor:30,middle:43.5,greater:57});
+ assert.deepEqual(life.BIRUNI_YEARS.JUP,{minor:12,middle:45.5,greater:79});
+ assert.deepEqual(life.BIRUNI_YEARS.MARS,{minor:15,middle:40.5,greater:66});
+ assert.deepEqual(life.BIRUNI_YEARS.SUN,{minor:19,middle:39.5,greater:120});
+ assert.deepEqual(life.BIRUNI_YEARS.VEN,{minor:8,middle:45,greater:82});
+ assert.deepEqual(life.BIRUNI_YEARS.MERC,{minor:20,middle:48,greater:76});
+ assert.deepEqual(life.BIRUNI_YEARS.MOON,{minor:25,middle:39.5,greater:108});
 });
 
 test("zodiacal directions find direct and converse Mars/Saturn conjunctions across 0 degrees",()=>{
