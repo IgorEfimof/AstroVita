@@ -495,6 +495,53 @@ test("Placidus direct and classical converse preserve their own semi-arc phases 
  }
 });
 
+test("Biruni planetary hour requires a valid IANA timezone and geographic coordinates",()=>{
+ const base={jd:2451545,lat:50.11,lon:8.68,timeZone:"Europe/Berlin"};
+ for(const chartInput of [
+  {...base,timeZone:""},
+  {...base,timeZone:"Not/A_Timezone"},
+  {...base,lat:90.1},
+  {...base,lat:-90.1},
+  {...base,lon:180.1},
+  {...base,lon:-180.1}
+ ]){
+  assert.equal(life.calculatePlanetaryHour(chartInput).status,"incomplete");
+ }
+});
+test("Biruni planetary hour uses the local calendar weekday across UTC midnight",()=>{
+ const jd=2440587.5+Date.parse("2024-06-20T23:30:00Z")/86400000;
+ const result=life.calculatePlanetaryHour({jd,lat:50.11,lon:8.68,timeZone:"Europe/Berlin"});
+ assert.equal(result.status,"calculated");
+ assert.equal(result.weekdayIndex,5);
+ assert.equal(result.weekdayLord,"VEN");
+ assert.equal(result.timeZone,"Europe/Berlin");
+ assert.equal(result.segment,"night");
+ assert.ok(result.hourNumber>=1&&result.hourNumber<=12);
+ assert.ok(result.endJD>result.startJD);
+});
+test("Biruni planetary hour distinguishes day and night planetary-hour numbering",()=>{
+ const make=iso=>2440587.5+Date.parse(iso)/86400000;
+ const base={lat:50.11,lon:8.68,timeZone:"Europe/Berlin"};
+ const day=life.calculatePlanetaryHour({...base,jd:make("2024-06-21T10:00:00Z")});
+ const night=life.calculatePlanetaryHour({...base,jd:make("2024-06-21T00:00:00Z")});
+ assert.equal(day.status,"calculated");
+ assert.equal(day.segment,"day");
+ assert.equal(day.weekdayLord,"VEN");
+ assert.ok(day.planetaryHourNumber>=1&&day.planetaryHourNumber<=12);
+ assert.equal(night.status,"calculated");
+ assert.equal(night.segment,"night");
+ assert.equal(night.weekdayLord,"VEN");
+ assert.ok(night.planetaryHourNumber>=13&&night.planetaryHourNumber<=24);
+ assert.ok(day.endJD>day.startJD);
+ assert.ok(night.endJD>night.startJD);
+});
+test("Biruni planetary hour reports unavailable at a latitude with no ordinary sunrise or sunset",()=>{
+ const jd=2440587.5+Date.parse("2024-06-21T12:00:00Z")/86400000;
+ const result=life.calculatePlanetaryHour({jd,lat:89.9,lon:0,timeZone:"UTC"});
+ assert.equal(result.status,"unavailable");
+ assert.match(result.reason,/восход\/заход не определяются/);
+});
+
 test("Biruni Kadhkhuda strength assessment reports source-based factors without inventing a score",()=>{
  const ch=chart([body("SUN",10),body("MOON",230),body("MERC",165,true),body("JUP",45),body("VEN",300),body("MARS",90),body("SAT",270)]);
  const assessment=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),null,true);
