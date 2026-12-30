@@ -647,11 +647,14 @@
   if(!hyleg||hyleg.status!=="candidate")return{status:"none",reason:"Нет Хилега по профилю Лилли."};
   const point=hyleg.planet,day=life?.day,candidates=[];
   if(["SUN","MOON"].includes(point.k)){
-   const index=PLANET_KEYS.indexOf(point.k),sign=Math.floor(wrap(point.lon)/30);
-   const ownQualified=SIGN_RULER[sign]===index||EXALTATION_RULER[sign]===index||termRuler(point.lon)===index;
-   if(ownQualified){
+   const index=PLANET_KEYS.indexOf(point.k);
+   const ownDignity=dignityRulers(point.lon,!!day).find(r=>r.index===index&&
+    (r.kinds.includes("обитель")||r.kinds.includes("экзальтация")||r.term));
+   if(ownDignity){
     const body=planet(chart,point.k);
-    candidates.push({planet:body,score:99,rank:99,kind:"Само светило: обитель, экзальтация или собственный терм",aspect:null,house:hylegHouseOf(body.lon,chart.houses),selfRuler:true});
+    if(body)candidates.push({planet:body,score:ownDignity.score,rank:ownDignity.rank,
+     kind:"Само светило: "+ownDignity.kind,aspect:null,
+     house:hylegHouseOf(body.lon,chart.houses),selfRuler:true});
    }
   }
   const rulers=dignityRulers(point.lon,!!day);
@@ -667,12 +670,13 @@
    const body=chart.pos.find(p=>p.k===PLANET_KEYS[signRulerIndex]);
    if(body)candidates.push({planet:body,score:5,rank:5,kind:"Управитель знака Хилега (правило Лилли)",aspect:aspectBetween(point,body,getOrb),house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,signRuler:true});
   }
-  // Lilly's Alcocoden must witness the Hyleg. Rank by essential dignity
-  // among witnessing planets; only when none aspects the Hyleg use the
-  // strongest dignity ruler as an explicitly marked fallback.
+  // Lilly: essential dignity determines the candidate's testimony first.
+  // An aspect is a preference only when testimonies are equal; a luminary
+  // in its own domicile, exaltation or term remains eligible without aspect.
   const aspecting=candidates.filter(x=>!!x.aspect);
-  const selectionPool=aspecting.length?aspecting:candidates;
+  const selectionPool=[...candidates];
   selectionPool.sort((a,b)=>b.score-a.score||b.rank-a.rank||
+   Number(!!b.aspect)-Number(!!a.aspect)||
    (day?Number(!!b.planet.east)-Number(!!a.planet.east):0)||
    Number([1,4,7,10].includes(b.house))-Number([1,4,7,10].includes(a.house)));
   const chosen=selectionPool[0];
