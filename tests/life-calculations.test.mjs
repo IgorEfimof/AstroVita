@@ -310,3 +310,38 @@ test("Placidus primary directions match the equatorial right-ascension invariant
    `${contact.planet.k} ${contact.aspect}° ${contact.direction}: ${contact.age} != ${expected}`);
  }
 });
+
+test("Placidus primary directions preserve the semi-arc phase away from the equator",()=>{
+ const ch=chart([
+  body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
+  body("JUP",80),body("VEN",10),body("MERC",20)
+ ]);
+ ch.lat=47.5;ch.ramc=123;ch.obliquity=23.4393;
+ const h={status:"candidate",planet:{k:"SUN",lon:200}};
+ const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+ const wrap=x=>(x%360+360)%360;
+ const signed=x=>((x+180)%360+360)%360-180;
+ const phase=(lon,ramc)=>{
+  const l=rad(wrap(lon)),e=rad(ch.obliquity),phi=rad(ch.lat);
+  const ra=wrap(deg(Math.atan2(Math.sin(l)*Math.cos(e),Math.cos(l))));
+  const dec=deg(Math.asin(Math.max(-1,Math.min(1,Math.sin(e)*Math.sin(l)))));
+  const ad=deg(Math.asin(Math.tan(rad(dec))*Math.tan(phi)));
+  const dsa=90+ad,nsa=90-ad,hour=signed(ramc-ra);
+  if(Math.abs(hour)<=dsa)return hour/dsa;
+  return Math.sign(hour)*(1+(Math.abs(hour)-dsa)/nsa);
+ };
+ const sigPhase=phase(h.planet.lon,ch.ramc);
+ assert.ok(result.contacts.length>0);
+ for(const contact of result.contacts){
+  const promRA=wrap(deg(Math.atan2(
+   Math.sin(rad(contact.longitude))*Math.cos(rad(ch.obliquity)),
+   Math.cos(rad(contact.longitude))
+  )));
+  const targetRAMC=wrap(ch.ramc+(contact.direction==="прямая"?contact.arc:-contact.arc));
+  const targetPhase=phase(contact.longitude,targetRAMC);
+  assert.ok(Math.abs(targetPhase-sigPhase)<1e-7,
+   `${contact.planet.k} ${contact.aspect}° ${contact.direction}: phase ${targetPhase} != ${sigPhase}`);
+  assert.ok(Number.isFinite(promRA));
+ }
+});
