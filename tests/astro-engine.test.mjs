@@ -1317,7 +1317,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("Жизненный потенциал · итог методов"));
   assert.ok(html.includes("Сопоставимого общего числа нет."));
   assert.ok(html.includes("табличное число "));
-  assert.ok(html.includes("life-calc-20261230-09"));
+  assert.ok(html.includes("life-calc-20261230-10"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
@@ -1591,7 +1591,7 @@ test("Biruni records only friendly benefic aspects or reception as potential add
   const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 10);
   assert.equal(result.alcocoden.planet.k, "MARS");
   assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "JUP" && x.aspect === 120));
-  assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180 && x.reception === true));
+  assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180 && x.reception === false && x.receptionApplicationVerified === false), "opposition alone must not be mislabeled as reception");
 });
 
 
