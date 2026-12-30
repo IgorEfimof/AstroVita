@@ -665,6 +665,45 @@
   const ordinal=(segment==="night"?12:0)+indexInSegment,key=sequence[(startIndex+ordinal)%7];
   return{status:"calculated",planet:key,weekdayLord,weekdayIndex,segment,hourNumber:indexInSegment+1,planetaryHourNumber:ordinal+1,startJD:start,endJD:end,sunriseJD:sunrise,sunsetJD:sunset,previousSunsetJD:previous.sunset,nextSunriseJD:next.sunrise,timeZone:chart.timeZone,method:"12 неравных дневных и 12 ночных часов; восход/заход рассчитаны для соседних местных дат, часовой пояс используется для календарного дня рождения."};
  }
+ function assessBiruniKadhkhudaStrength(chart,body,getOrb,day){
+  const house=hylegHouseOf(body.lon,chart.houses);
+  const angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house),cadent=[3,6,9,12].includes(house);
+  const sun=planet(chart,"SUN"),moon=planet(chart,"MOON");
+  const solarDistance=sun?distance(body.lon,sun.lon):null;
+  const combust=solarDistance!==null&&solarDistance<=8.5;
+  const underBeams=solarDistance!==null&&solarDistance<=15;
+  const condition=signCondition(body),dignityScore=essentialDignityScore(body,day);
+  const sunAspect=sun&&body.k!=="SUN"?aspectBetween(body,sun,getOrb):null;
+  const moonAspect=moon&&body.k!=="MOON"?aspectBetween(body,moon,getOrb):null;
+  const beneficContacts=[],maleficContacts=[];
+  for(const other of chart.pos){
+   if(!other||other.k===body.k)continue;
+   const aspect=aspectBetween(body,other,getOrb);
+   if(!aspect)continue;
+   if(["VEN","JUP"].includes(other.k))beneficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb});
+   if(["MARS","SAT"].includes(other.k))maleficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb});
+  }
+  const positive=[],negative=[];
+  if(!body.rx)positive.push("прямое движение");else negative.push("ретроградность");
+  if(solarDistance!==null&&!underBeams)positive.push("вне лучей Солнца");
+  if(combust)negative.push("сожжение");else if(underBeams)negative.push("под лучами Солнца");
+  if(angular)positive.push("угловой дом");else if(succedent)positive.push("последующий дом");else if(cadent)negative.push("падающий дом");
+  if(dignityScore>0)positive.push("существенное достоинство ("+dignityScore+" балл.)");
+  if(condition.detriment||condition.fall)negative.push(condition.condition);
+  if(beneficContacts.length)positive.push("аспектные связи с благоприятными планетами");
+  if(maleficContacts.length)negative.push("аспектные связи с неблагоприятными планетами");
+  return{
+   source:"Al-Biruni · §512; supporting context §§486, 498–499",
+   house,houseType:angular?"угловой":succedent?"последующий":"падающий",
+   direct:!body.rx,solarDistance,combust,underBeams,dignityScore,
+   zodiacalCondition:condition.condition,
+   sunAspect:sunAspect?{degree:sunAspect.deg,orb:sunAspect.orb}:null,
+   moonAspect:moonAspect?{degree:moonAspect.deg,orb:moonAspect.orb}:null,
+   beneficContacts,maleficContacts,positive,negative,
+   notAssessed:["скорость и её увеличение","ориентальность/западность с учётом типа планеты","широта и её изменение","связи с неподвижными звёздами","положение относительно других планет по орбите","хайз и радости по полной системе §§496, 498"],
+   interpretation:"Перечень факторов, а не суммарный балл. §512 не задаёт числовых весов или порогов для перевода табличного числа в годы, месяцы, дни или часы."
+  };
+ }
  function calculateBiruniLifeAnalysis(chart,syzygy,getOrb){
   const life=calculateLifeContext(chart,syzygy);
   if(!life)return{method:"Biruni",status:"incomplete",reason:"Недостаточно данных карты."};
@@ -725,21 +764,35 @@
   const table=BIRUNI_YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
   const yearClass=angular?"greater":succedent?"middle":"minor";
   const friendly=[],inimical=[];
+  const kadhkhudaIndex=PLANET_KEYS.indexOf(chosen.planet.k);
   for(const other of chart.pos){
    if(!other||other.k===chosen.planet.k)continue;
    const aspect=aspectBetween(chosen.planet,other,getOrb);
    const benefic=["VEN","JUP"].includes(other.k),malefic=["MARS","SAT"].includes(other.k);
-   const received=benefic&&dignityPointsAt(chosen.planet.lon,PLANET_KEYS.indexOf(other.k),day)>0;
-   const friendlyAspect=!!aspect&&[60,120].includes(aspect.deg);
-   const inimicalAspect=!!aspect&&[0,90,180].includes(aspect.deg);
-   if(benefic&&(friendlyAspect||received))friendly.push({planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,reception:received,operation:"potential addition"});
-   if(malefic&&inimicalAspect)inimical.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential deduction"});
+   // §507: reception is directional. The receiving Kadhkhuda must own a
+   // dignity at the benefic's position; application cannot be proven from
+   // longitude alone, so this is recorded only as a reception candidate.
+   const receptionByDignity=benefic&&!!aspect&&dignityPointsAt(other.lon,kadhkhudaIndex,day)>0;
+   const friendlyAspectCandidate=!!aspect&&[60,120].includes(aspect.deg);
+   const inimicalAspectCandidate=!!aspect&&[0,90,180].includes(aspect.deg);
+   if(benefic&&(friendlyAspectCandidate||receptionByDignity))friendly.push({
+    planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,
+    reception:receptionByDignity,receptionApplicationVerified:false,
+    relationshipStatus:"кандидат; дружба по §447 и приложение по §507 требуют отдельного подтверждения",
+    operation:"potential addition"
+   });
+   if(malefic&&inimicalAspectCandidate)inimical.push({
+    planet:other,aspect:aspect.deg,orb:aspect.orb,
+    relationshipStatus:"кандидат; вражда по §447 не выводится только из типа аспекта",
+    operation:"potential deduction"
+   });
   }
   const numberClassLabel={minor:"малое",middle:"среднее",greater:"большое"}[yearClass];
   const kadhkhudaHouseType=angular?"угловой":succedent?"последующий":"падающий";
   const scaleNote="§522 связывает единицу времени с силой или слабостью Кадхкуды, а §394 предупреждает, что табличные числа не следует автоматически читать как годы. В тексте нет воспроизводимого числового порога для выбора между годами, месяцами, неделями, днями и часами; единица не назначается.";
-  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,numberClassLabel,kadhkhudaHouse:chosen.house,kadhkhudaHouseType,baseValue:table[yearClass],tableNumber:table[yearClass],unit:null,scaleStatus:"undetermined",scaleNote,yearTable:{...table},friendly,inimical,
-   note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое табличное число. Временная единица не выводится без подтверждённого правила."};
+  const strengthAssessment=assessBiruniKadhkhudaStrength(chart,chosen.planet,getOrb,day);
+  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,numberClassLabel,kadhkhudaHouse:chosen.house,kadhkhudaHouseType,baseValue:table[yearClass],tableNumber:table[yearClass],unit:null,scaleStatus:"undetermined",scaleNote,yearTable:{...table},friendly,inimical,strengthAssessment,
+   note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое табличное число. §512 требует учитывать совокупность достоинств и слабостей; факторы показаны раздельно, без выдуманного балла или порога единицы времени."};
   return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
  }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
