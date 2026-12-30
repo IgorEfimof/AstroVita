@@ -234,7 +234,7 @@
    const fromSigns=PLANET_DOMICILES[fromKey],to=chart?.pos?.find(p=>p.k===toKey);
    if(!to||!Number.isFinite(to.lon))return{system,from:fromKey,to:toKey,relation:"не определено",reason:"Нет положения второй планеты."};
    const toSign=Math.floor(wrap(to.lon)/30);
-   const evidence=fromSigns.filter(sign=>wrap(sign-toSign)===330);
+   const evidence=fromSigns.filter(sign=>wrap((sign-toSign)*30)===330);
    return{system,from:fromKey,to:toKey,relation:evidence.length?"вражда":"не установлена",evidence:evidence.map(s=>s+1),source:"Al-Biruni §447 · правило двенадцатого знака"};
   }
   return{system,status:"unavailable",relation:"не определено",reason:"Неизвестная система §447."};
