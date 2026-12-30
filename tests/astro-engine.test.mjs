@@ -1829,7 +1829,7 @@ test("AstroVita displays primary directions separately for Lilly and Biruni Hyle
 
 test("AstroVita states the limited scope of its longevity primary directions", async()=>{
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
- assert.ok(html.includes("только промиссоры Марс и Сатурн"));
+ assert.ok(html.includes("семь традиционных планет как промиссоры"));
  assert.ok(html.includes("эклиптическая широта не учитывается"));
  assert.ok(html.includes("не полный каталог первичных дирекций"));
 });
