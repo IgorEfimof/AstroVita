@@ -238,48 +238,18 @@
   return buildAlcocodenResult(chart,chosen.planet,chosen,assessment,YEARS[chosen.planet.k],candidates,day,getOrb);
  }
  function buildAlcocodenResult(chart,body,chosen,assessment,years,candidates,day,getOrb){
+  // Historical source rule for the former month/day aspect conversions has not
+  // been established. Keep the primary table value only; do not invent fractions.
   const modifiers=[];
-  for(const other of chart.pos){
-   if(!other||other.k===body.k||!Number.isFinite(other.lon)||!yearsFor(other.k))continue;
-   const role=aspectClassForAlcocoden(other);
-   if(role==="variable")continue;
-   const aspect=aspectBetween(body,other,getOrb);
-   if(!aspect)continue;
-   const supportive=role==="benefic"&&[0,60,120].includes(aspect.deg);
-   const challenging=role==="malefic"&&[0,90,180].includes(aspect.deg);
-   if(!supportive&&!challenging)continue;
-   const condition=conditionTier(chart,other,day,getOrb);
-   const tier=condition.tier;
-   const pYears=YEARS[other.k];
-   let yearsPart=0,subYearPart=0,unit="years";
-   if(tier==="good"){
-    yearsPart=pYears.minor;
-    subYearPart=pYears.middle/12;
-    unit="месяцы";
-   }else if(tier==="moderate"){
-    yearsPart=pYears.minor;
-    subYearPart=pYears.middle/365.2425;
-    unit="дни";
-   }else{
-    yearsPart=other.rx?pYears.minor/52:pYears.minor/12;
-    subYearPart=0;
-    unit=other.rx?"недели":"месяцы";
-   }
-   const amount=yearsPart+subYearPart;
-   modifiers.push({planet:other,role,aspect:aspect.deg,orb:aspect.orb,tier,
-    operation:supportive?"add":"subtract",yearsPart,subYearPart,subYearUnit:unit,
-    amount,description:(supportive?"Добавляет ":"Вычитает ")+
-     (tier==="good"?pYears.minor+" лет и "+pYears.middle+" месяцев":
-      tier==="moderate"?pYears.minor+" лет и "+pYears.middle+" дней":
-      (other.rx?pYears.minor+" недель":pYears.minor+" месяцев"))+
-     " ("+(other.n||PLANET_NAMES[other.k]||other.k)+", "+aspect.deg+"°; "+condition.conditionLabel+"; "+amount.toFixed(2)+" условных лет)."});
-  }
   const baseYears=years[assessment.yearClass];
-  const adjustmentYears=modifiers.reduce((sum,m)=>sum+(m.operation==="add"?m.amount:-m.amount),0);
-  const adjustedYears=Math.max(0,baseYears+adjustmentYears);
+  const adjustmentYears=0;
+  const adjustedYears=baseYears;
+  const reliableForDisplay=Number.isFinite(adjustedYears)&&adjustedYears>0&&adjustedYears<=120;
   return{status:"calculated",planet:body,...chosen,...assessment,
    dignity:chosen.dignity||"собственное достоинство",dignityScore:chosen.score||chosen.rank||assessment.dignity,
-   baseYears,adjustmentYears,adjustedYears,years:adjustedYears,yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
+   baseYears,adjustmentYears,adjustedYears,years:adjustedYears,reliableForDisplay,
+   reliabilityNote:reliableForDisplay?"Табличное значение показано только как исторический символический ориентир.":"Значение вне допустимого диапазона 0–120; результат метода ненадёжен и не показывается как возраст.",
+   yearTable:{minor:years.minor,middle:years.middle,greater:years.greater},
    modifiers,candidates,method:"Хилег — профиль Аль-Кабиси; Алькокоден — суммирование баллов пяти достоинств в градусе Хилега (обитель 5, экзальтация 4, триплицитет 3, терм 2, лицо 1), при равенстве — меньший орб. Базовые годы — правило Бернадетт Брэди по дому и изгнанию/падению; аспекты Венеры/Юпитера добавляют, Марса/Сатурна вычитают годы по отдельным поправкам."};
  }
  function yearsFor(key){return Object.prototype.hasOwnProperty.call(YEARS,key);}
