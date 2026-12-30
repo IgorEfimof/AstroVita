@@ -2178,6 +2178,14 @@ function run(){
   const biruniWitnesses=biruniProfile.alcocoden?.status==='calculated'?
    'Дружественные свидетельства: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')+')').join(', ')+'; неблагоприятные: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', '):'';
 
+  const relationSystemLabels={ "abul-qasim":"Абу-ль-Касим",hindu:"Индуистская таблица",domicile:"Правило двенадцатого знака" };
+  const biruniRelationAudit=biruniProfile.alcocoden?.status==='calculated'?
+   (biruniProfile.alcocoden.relationshipAudit||[]).map(item=>{
+    const name=item.planet.n||LifeEngine.PLANET_NAMES[item.planet.k]||item.planet.k;
+    const aspect=item.aspect?item.aspect.degree+'° · орб '+Number(item.aspect.orb).toFixed(2)+'°':'точного аспекта нет';
+    const systems=item.systems.map(entry=>(relationSystemLabels[entry.system]||entry.system)+': '+entry.relation).join(' · ');
+    return '<li><b>'+name+'</b> — '+aspect+'<br>'+systems+'</li>';
+   }).join(''):'';
   const lillyTrace=(lillyProfile.hyleg?.trace||[]).map(x=>'<li>'+x.candidate+': '+x.reason+'</li>').join('');
   const biruniTrace=(biruniProfile.trace||[]).map(x=>'<li>'+x.candidate+' · '+(x.accepted?'принят':'не принят')+' · '+(x.house||'—')+' дом</li>').join('');
   h+=`<details class="life-method-details">
@@ -2195,6 +2203,9 @@ function run(){
     Кадхкуда: ${biruniKadkhuda}<br>
     Итоговое табличное число: ${biruniYears}<br>
     ${biruniWitnesses}
+    <p><b>Отношения планет по §447 · три системы отдельно</b></p>
+    <ul>${biruniRelationAudit||'<li>Нет доступных данных для сопоставления.</li>'}</ul>
+    <p class="life-potential-note">Таблицы показываются раздельно. Они не объединяются в общий вердикт и пока не меняют табличное число: правила §522 и §507 требуют дополнительных условий.</p>
     <ul>${biruniTrace}</ul>
     <p class="life-potential-note">У Бируни масштаб табличного числа здесь не определён. Оно не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила. Расчёты исторические, символические и не предсказывают дату смерти.</p>
    </div>
