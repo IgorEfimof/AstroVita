@@ -285,6 +285,57 @@ test("symbolic year display rejects zero and values above 120",()=>{
  assert.equal(life.reliableSymbolicYearValue(120.01),false);
 });
 
+test("Placidus directions agree with an independent signed semi-arc reference",()=>{
+ const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+ const wrap=x=>(x%360+360)%360;
+ const signed=x=>((x+180)%360+360)%360-180;
+ const eq=(lon,eps)=>{
+  const l=rad(wrap(lon)),e=rad(eps);
+  return{
+   ra:wrap(deg(Math.atan2(Math.sin(l)*Math.cos(e),Math.cos(l)))),
+   dec:deg(Math.asin(Math.max(-1,Math.min(1,Math.sin(e)*Math.sin(l)))))
+  };
+ };
+ const referenceArc=(promLon,sigLon,ramc,latitude,obliquity)=>{
+  const p=eq(promLon,obliquity),s=eq(sigLon,obliquity);
+  const ad=dec=>deg(Math.asin(Math.tan(rad(dec))*Math.tan(rad(latitude))));
+  const pDsa=90+ad(p.dec),pNsa=90-ad(p.dec);
+  const sDsa=90+ad(s.dec),sNsa=90-ad(s.dec);
+  const sigAbove=Math.abs(signed(ramc-s.ra))<=sDsa;
+  const meridian=sigAbove?ramc:wrap(ramc+180);
+  const pSemi=sigAbove?pDsa:pNsa,sSemi=sigAbove?sDsa:sNsa;
+  let pDistance=signed(p.ra-meridian);
+  const sDistance=signed(s.ra-meridian);
+  if(pDistance<sDistance)pDistance+=360;
+  return wrap((pDistance/pSemi-sDistance/sSemi)*pSemi);
+ };
+ const fixtures=[
+  {lat:0,ramc:123,obliquity:23.4393},
+  {lat:23.5,ramc:211,obliquity:23.4393},
+  {lat:47.5,ramc:123,obliquity:23.4393},
+  {lat:-35,ramc:287,obliquity:23.4393},
+  {lat:60,ramc:42,obliquity:23.4393}
+ ];
+ for(const fixture of fixtures){
+  const ch=chart([
+   body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
+   body("JUP",80),body("VEN",10),body("MERC",20)
+  ]);
+  Object.assign(ch,fixture);
+  const h={status:"candidate",planet:{k:"SUN",lon:200}};
+  const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+  assert.equal(result.status,"calculated");
+  assert.ok(result.contacts.length>0,`no contacts at latitude ${fixture.lat}`);
+  for(const contact of result.contacts){
+   const expected=contact.direction==="прямая"
+    ?referenceArc(contact.longitude,h.planet.lon,ch.ramc,ch.lat,ch.obliquity)
+    :referenceArc(h.planet.lon,contact.longitude,ch.ramc,ch.lat,ch.obliquity);
+   assert.ok(Math.abs(contact.age-expected)<1e-7,
+    `lat ${fixture.lat}: ${contact.planet.k} ${contact.aspect}° ${contact.direction}: ${contact.age} != ${expected}`);
+  }
+ }
+});
+
 test("Placidus direct and classical converse directions coincide at the equator",()=>{
  const ch=chart([
   body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
