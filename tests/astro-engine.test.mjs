@@ -954,7 +954,7 @@ test("Lot of Death is calculated by the shared engine and shown with both histor
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const engine=await readFile(new URL("../astro-engine/life-calculations.js",import.meta.url),"utf8");
   assert.match(html,/function lotOfDeath\\(ch\\)\\{return LifeEngine\\.calculateLotOfDeath\\(ch\\);\\}/);
-  assert.match(html,/<b>✧ Жребий Смерти · исторические варианты<\\/b>/);
+  assert.match(html,/<b>✧ Жребий Смерти · исторические варианты<\/b>/);
   assert.match(html,/deathLot\\.variants/);
   assert.match(engine,/Реторий · глава 77/);
   assert.match(engine,/аль-Бируни · §50/);
