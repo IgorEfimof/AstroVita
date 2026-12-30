@@ -54,6 +54,18 @@
   }
   return 1;
  }
+ function calculateLotOfDeath(chart){
+  if(!chart||!Array.isArray(chart.pos)||!Array.isArray(chart.houses)||chart.houses.length!==12||!Number.isFinite(chart.ASC))return null;
+  const moon=planet(chart,"MOON"),saturn=planet(chart,"SAT"),cusp8=chart.houses[7];
+  if(!moon||!Number.isFinite(moon.lon)||!Number.isFinite(cusp8))return null;
+  const ascLon=wrap(chart.ASC+cusp8-moon.lon);
+  const variants=[{name:"Реторий · глава 77",source:"Rhetorius, chapter 77",lon:ascLon,house:houseOf(ascLon,chart.houses),formula:"ASC + куспид VIII дома − Луна"}];
+  if(saturn&&Number.isFinite(saturn.lon)){
+   const saturnLon=wrap(saturn.lon+cusp8-moon.lon);
+   variants.push({name:"аль-Бируни · §50",source:"Al-Biruni, Kitāb al-Tafhīm, §50",lon:saturnLon,house:houseOf(saturnLon,chart.houses),formula:"Сатурн + куспид VIII дома − Луна"});
+  }
+  return{lon:ascLon,house:houseOf(ascLon,chart.houses),cusp8,moon:moon.lon,formula:"ASC + куспид VIII дома − Луна",variants};
+ }
  function hylegHouseOf(lon,houses){
   const base=houseOf(lon,houses);
   if(!base)return null;
@@ -870,7 +882,7 @@
   return{life,hyleg,alcocoden,anareta};
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
-  houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
+  houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
