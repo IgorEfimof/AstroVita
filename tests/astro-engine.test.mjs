@@ -953,7 +953,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   for (const fragment of [
     "function lotOfDeath(ch)",
-    "const moon=ch.pos.find(p=>p.k==='MOON'),cusp8=ch.houses[7]",
+    "const moon=ch.pos.find(p=>p.k==='MOON'),saturn=ch.pos.find(p=>p.k==='SAT'),cusp8=ch.houses[7]",
     "norm(ch.ASC+cusp8-moon.lon)",
     "house:houseOf(lon,ch.houses)",
     "ASC + куспид VIII дома − Луна",
@@ -1033,7 +1033,7 @@ test("forecast text report includes Lot of Death and supports lunar-node event t
   assert.ok(start>=0 && end>start,"forecast report builder must exist");
   const report=html.slice(start,end);
   assert.ok(report.includes("L.push('','✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ')"));
-  assert.ok(report.includes("L.push(`Формула: ${deathLot.formula}`)"));
+  assert.ok(report.includes("(deathLot.variants||[deathLot]).forEach(v=>"));
   assert.ok(report.includes("ch.pos.find(p=>p.k===e.to)?.n.split(' ')[0]"));
   assert.ok(!report.includes("h+="),"report builder must not append HTML to an unrelated variable");
   assert.ok(!report.includes("PLANETS.find(p=>p.k===e.to)"),"event targets include lunar nodes, not only planets");
@@ -1250,7 +1250,7 @@ test("life-years result and disclaimer are included in both chart output and cli
   assert.match(html,/Жизненный потенциал · сопоставление методов/);
   assert.match(report,/Жизненный потенциал · сопоставление исторических методов/);
   assert.match(report,/Смешанный сравнительный профиль не используется как итоговый показатель/);
-  assert.match(report,/не является научно подтверждённым прогнозом продолжительности жизни/);
+  assert.match(report,/не являются возрастом, сроком жизни или прогнозом даты смерти/);
 });
 
 
