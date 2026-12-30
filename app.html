@@ -551,7 +551,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-04"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-05"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1855,7 +1855,7 @@ function buildReportText(){
    L.push('  Неблагоприятные аспекты: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
   }
   (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+(x.house||'—')+' дом'));
-  L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы или дни без подтверждённого правила.');
+  L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила.');
   const appendPrimaryDirections=(label,result)=>{
    L.push(label);
    if(result?.status!=='calculated'){L.push('  Не рассчитаны: '+(result?.reason||'недостаточно данных.'));return;}
@@ -2186,7 +2186,7 @@ function run(){
     Итоговое табличное число: ${biruniYears}<br>
     ${biruniWitnesses}
     <ul>${biruniTrace}</ul>
-    <p class="life-potential-note">У Бируни масштаб табличного числа здесь не определён. Оно не переводится в годы, месяцы или дни без подтверждённого правила. Расчёты исторические, символические и не предсказывают дату смерти.</p>
+    <p class="life-potential-note">У Бируни масштаб табличного числа здесь не определён. Оно не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила. Расчёты исторические, символические и не предсказывают дату смерти.</p>
    </div>
   </details>`;
   h+=`<section class="life-method-details">
