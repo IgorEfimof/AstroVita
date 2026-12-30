@@ -1887,3 +1887,38 @@ test("one-minute local birth-time change propagates through UTC, VSOP87A positio
   assert.match(html,/ch=placidus\(birthJD,r\.lat,r\.lon\)/);
   assert.match(html,/\$\('build'\)\.onclick=run/);
 });
+
+
+test("one-minute birth-time change recalculates the Lot of Fortune from the updated chart", async () => {
+  const source=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(source,context);
+  const adapter=createVSOP87AChartAdapter(context.vsop87a);
+  const makeChart=minute=>{
+    const jd=localDateTimeToJDUTC(
+      {year:1990,month:6,day:15,hour:12,minute},"Europe/Moscow"
+    ).jdUTC;
+    const sun=adapter.chartBodyAtUTC("SUN",jd);
+    const houses=calculatePlacidusHouses({
+      ramcDeg:greenwichMeanSiderealTimeDeg(sun.jdUT1)+40.9819,
+      latitudeDeg:56.99658,
+      obliquityDeg:sun.obliquityDeg
+    });
+    const pos=["SUN","MOON","MERC","VEN","MARS","JUP","SAT"].map(k=>{
+      const body=adapter.chartBodyAtUTC(k,jd);
+      return{k,lon:body.lon,spd:body.spd};
+    });
+    return{jd,ASC:houses.ASC,DSC:houses.DSC,houses:houses.houses,pos};
+  };
+  const first=makeChart(30),second=makeChart(31);
+  const lifeA=life.calculateLifeContext(first),lifeB=life.calculateLifeContext(second);
+  assert.ok(lifeA&&lifeB,"both birth times must produce valid life contexts");
+  assert.equal(lifeA.day,lifeB.day,"the test interval must preserve the chart sect");
+  const expectedA=(first.ASC+(lifeA.day
+    ? first.pos.find(p=>p.k==="MOON").lon-first.pos.find(p=>p.k==="SUN").lon
+    : first.pos.find(p=>p.k==="SUN").lon-first.pos.find(p=>p.k==="MOON").lon)+360)%360;
+  assert.ok(Math.abs(((lifeA.fortune-expectedA+540)%360)-180)<1e-9,
+    "Fortune must follow the sect-correct formula using the updated chart");
+  assert.ok(Math.abs(((lifeB.fortune-lifeA.fortune+540)%360)-180)>0.05,
+    "Fortune must change when the birth minute changes the Ascendant and luminary positions");
+});
