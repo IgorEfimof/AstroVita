@@ -1850,6 +1850,8 @@ function buildReportText(){
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
   const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
   const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
+  const lillyPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
+  const biruniPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
   const methodPoint=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   L.push('СВЕРКА ИСТОРИЧЕСКИХ МЕТОДИК');
   L.push('Уильям Лилли · Хилег: '+methodPoint(lillyProfile.hyleg)+'; Алькокоден: '+methodPoint(lillyProfile.alcocoden)+'; табличный ориентир: '+(lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет':'не рассчитан'));
@@ -1862,6 +1864,25 @@ function buildReportText(){
   }
   (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+(x.house||'—')+' дом'));
   L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы или дни без подтверждённого правила.');
+  const appendPrimaryDirections=(label,result)=>{
+   L.push(label);
+   if(result?.status!=='calculated'){L.push('  Не рассчитаны: '+(result?.reason||'недостаточно данных.'));return;}
+   const rows=result.contacts.slice(0,12);
+   if(!rows.length){L.push('  Контактов в заданном диапазоне нет.');return;}
+   rows.forEach(d=>{
+    const date=LifeEngine.addAgeToBirthDate(ch.birth,d.age);
+    const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
+    L.push('  '+d.age.toFixed(2)+' символического года · '+(date||'дата рождения не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction);
+   });
+  };
+  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПЛАЦИДУСА · ХИЛЕГ ЛИЛЛИ',lillyPrimaryDirections);
+  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПЛАЦИДУСА · ХИЛЕГ АЛЬ-БИРУНИ',biruniPrimaryDirections);
+  if(lillyProfile.alcocoden?.status==='calculated'&&lillyProfile.alcocoden.reliableForDisplay){
+   const a=lillyProfile.alcocoden;
+   L.push('ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ · '+(a.planet.n||LifeEngine.PLANET_NAMES[a.planet.k])+' · класс '+a.yearClass+' · '+a.baseYears);
+  }else{
+   L.push('ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ: итог не получен — Алькокоден по правилу не найден либо результат ненадёжен.');
+  }
   L.push('');
  }
  const deathLot=lotOfDeath(ch);
@@ -2132,12 +2153,27 @@ function run(){
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
   const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
   const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
+  const lillyPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
+  const biruniPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
   const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const lillyYears=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не показываются — Алькокоден по правилу не найден':lillyProfile.alcocoden?.reliableForDisplay?lillyProfile.alcocoden.baseYears+' условных лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'ненадёжный результат / не рассчитаны';
   const lillySelection=lillyProfile.alcocoden?.selectionNote||'Статус свидетельства не определён.';
   const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · масштаб не определён':
    biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' — '+x.baseValue+' (масштаб не определён; '+({minor:'малое',middle:'среднее',greater:'большое'}[x.yearClass])+', '+x.house+' дом)').join('; ')||'благоприятные планеты не найдены':'не рассчитаны';
   const biruniKadkhuda=biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':profileName(biruniProfile.alcocoden);
+  const primaryDirectionHtml=(label,result)=>{
+   if(result?.status!=='calculated')return '<div><b>'+label+'</b><p>Не рассчитаны: '+(result?.reason||'недостаточно данных.')+'</p></div>';
+   const rows=result.contacts.slice(0,12);
+   return '<div><b>'+label+'</b>'+(rows.length?'<ol>'+rows.map(d=>{
+    const date=LifeEngine.addAgeToBirthDate(ch.birth,d.age);
+    const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
+    return '<li><b>'+d.age.toFixed(2)+' года</b> · '+(date||'дата не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction+'</li>';
+   }).join('')+'</ol>':'<p>Контактов в заданном диапазоне нет.</p>')+'</div>';
+  };
+  const lillyYearTableHtml=lillyProfile.alcocoden?.status==='calculated'&&lillyProfile.alcocoden.reliableForDisplay?
+   '<p><b>Табличные годы Лилли:</b> '+lillyProfile.alcocoden.baseYears+' · класс '+lillyProfile.alcocoden.yearClass+
+   ' (малые '+lillyProfile.alcocoden.yearTable.minor+', средние '+lillyProfile.alcocoden.yearTable.middle+', большие '+lillyProfile.alcocoden.yearTable.greater+')</p>':
+   '<p><b>Табличные годы Лилли:</b> итог не получен — Алькокоден по правилу не найден либо результат ненадёжен.</p>';
   const biruniWitnesses=biruniProfile.alcocoden?.status==='calculated'?
    'Дружественные свидетельства: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')+')').join(', ')+'; неблагоприятные: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', '):'';
 
@@ -2162,6 +2198,14 @@ function run(){
     <p class="life-potential-note">У Бируни масштаб табличного числа здесь не определён. Оно не переводится в годы, месяцы или дни без подтверждённого правила. Расчёты исторические, символические и не предсказывают дату смерти.</p>
    </div>
   </details>`;
+  h+=`<section class="life-method-details">
+   <b>Символические годы и первичные дирекции</b>
+   <p class="life-potential-note">Дирекции рассчитаны отдельно от Хилега каждого метода. Возраст контакта — символический астрологический показатель, не срок жизни и не дата смерти.</p>
+   ${lillyYearTableHtml}
+   ${primaryDirectionHtml('Первичные дирекции Плацидуса · Хилег Лилли',lillyPrimaryDirections)}
+   <hr>
+   ${primaryDirectionHtml('Первичные дирекции Плацидуса · Хилег аль-Бируни',biruniPrimaryDirections)}
+  </section>`;
  }
  const deathLot=lotOfDeath(ch);
  if(deathLot){
