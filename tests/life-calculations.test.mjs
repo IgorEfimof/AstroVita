@@ -170,6 +170,26 @@ test("life timeline converts all planetary-year alternatives and symbolic direct
  assert.equal(life.addAgeToBirthDate("2000-01-01",12),"2012-01-01");
  assert.equal(life.addAgeToBirthDate("2000-01-01",0.5),"2000-07-01");
 });
+test("primary direction timeline dates use the same age-to-calendar conversion as the report",()=>{
+ const birthDate="2000-01-01";
+ const directions={status:"calculated",contacts:[
+  {age:12.5,planet:{k:"SUN"},direction:"прямая",aspect:0,method:"Плацидус"}
+ ]};
+ const timeline=life.calculateLifeTimeline(
+  {birth:birthDate},{}, {status:"candidate",planet:{k:"SUN"}},null,null,directions
+ );
+ const marker=timeline.markers.find(item=>item.source==="primary-direction");
+ assert.ok(marker);
+ assert.equal(marker.age,12.5);
+ assert.equal(marker.date,life.addAgeToBirthDate(birthDate,12.5));
+ assert.equal(marker.date,"2012-07-01");
+});
+test("age-to-calendar conversion rejects negative and non-finite ages but accepts zero",()=>{
+ assert.equal(life.addAgeToBirthDate("2000-01-01",0),"2000-01-01");
+ assert.equal(life.addAgeToBirthDate("2000-01-01",-0.1),null);
+ assert.equal(life.addAgeToBirthDate("2000-01-01",NaN),null);
+ assert.equal(life.addAgeToBirthDate("2000-01-01",Infinity),null);
+});
 test("life timeline does not invent calendar dates when birth date is invalid",()=>{
  assert.equal(life.addAgeToBirthDate("2000-02-30",12),null);
  assert.equal(life.addAgeToBirthDate("not-a-date",12),null);
