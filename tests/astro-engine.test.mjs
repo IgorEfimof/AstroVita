@@ -1814,8 +1814,8 @@ test("client report and chart render use separate historical profiles without in
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  assert.equal(html.split("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)").length-1,0);
  assert.equal(html.split("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))").length-1,2);
- assert.doesNotMatch(html,/const lifeYears=lifeAnalysis\\.alcocoden/);
- assert.doesNotMatch(html,/last\\?\\.lifeChecks/);
+ assert.ok(!html.includes("const lifeYears=lifeAnalysis.alcocoden"));
+ assert.ok(!html.includes("last?.lifeChecks"));
 });
 
 test("AstroVita displays primary directions separately for Lilly and Biruni Hylegs", async()=>{
