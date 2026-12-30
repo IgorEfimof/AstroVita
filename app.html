@@ -2142,7 +2142,8 @@ function run(){
    lillyProfile.alcocoden?.reliableForDisplay?'табличное число '+lillyProfile.alcocoden.baseYears+' ('+({minor:'малое',middle:'среднее',greater:'большое'}[lillyProfile.alcocoden.yearClass]||'класс не определён')+')':'не получено';
   const biruniSummary=biruniProfile.alcocoden?.status==='calculated'?'Кадхкуда '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
    biruniProfile.alcocoden?.status==='fallback'?'табличные ориентиры благоприятных планет; Хилег не найден':'не получено';
-  const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. Сопоставимого общего числа нет.';
+  const profileComparison=LifeEngine.compareTraditionalProfiles(lillyProfile,biruniProfile,lillyPrimaryDirections,biruniPrimaryDirections);
+  const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. '+profileComparison.summary;
   h+=`<hr><section class="life-potential-card">
    <div class="life-potential-title">Жизненный потенциал · итог методов</div>
    <div class="life-potential-subtitle">Лилли и аль-Бируни — раздельно</div>
