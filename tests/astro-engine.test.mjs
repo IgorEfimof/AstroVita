@@ -971,7 +971,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
   assert.ok(report.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"), "The client report must include the separate Lot of Death result");
   assert.ok(html.includes("аль-Бируни · Kitāb al-Tafhīm, §50"));
   assert.ok(!html.includes("Полный расчёт лет Алькокодена"), "Detailed life calculations must stay hidden from the report");
-  assert.ok(html.includes("Жизненный потенциал · сопоставление методов") && html.includes("Смешанный сравнительный профиль не используется как итоговый показатель"), "The chart must show separate historical methods without a mixed-profile headline");
+  assert.ok(html.includes("Жизненный потенциал · итог методов") && html.includes("Сопоставимого общего числа нет."), "The chart must show separate historical methods without a mixed-profile headline");
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
 });
 
@@ -1230,7 +1230,7 @@ test("traditional life calculation engine is loaded and integrated separately fr
  assert.ok(!html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"),"The legacy mixed profile must not be used by the client");
  assert.ok(html.includes("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))"));
  assert.ok(html.includes("LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg"));
- assert.ok(html.includes("Жизненный потенциал · сопоставление методов"));
+ assert.ok(html.includes("Жизненный потенциал · итог методов"));
  assert.ok(html.includes("life-potential-card") && html.includes("Жизненный потенциал"), "The compact life-potential card must be integrated");
  assert.ok(html.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"));
  assert.ok(engine.includes("calculateHyleg"));
@@ -1248,9 +1248,9 @@ test("life-years result and disclaimer are included in both chart output and cli
   assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))"));
   assert.match(html,/life-potential-card/);
-  assert.match(html,/Жизненный потенциал · сопоставление методов/);
+  assert.match(html,/Жизненный потенциал · итог методов/);
   assert.match(report,/Жизненный потенциал · сопоставление исторических методов/);
-  assert.match(report,/Смешанный сравнительный профиль не используется как итоговый показатель/);
+  assert.match(report,/Сопоставимого общего числа нет/);
   assert.match(report,/не являются возрастом, сроком жизни или прогнозом даты смерти/);
 });
 
@@ -1314,7 +1314,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("Жизненный потенциал · итог методов"));
   assert.ok(html.includes("Сопоставимого общего числа нет."));
   assert.ok(html.includes("табличное число "));
-  assert.ok(html.includes("life-calc-20261230-05"));
+  assert.ok(html.includes("life-calc-20261230-06"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
