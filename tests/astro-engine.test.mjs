@@ -1922,3 +1922,41 @@ test("one-minute birth-time change recalculates the Lot of Fortune from the upda
   assert.ok(Math.abs(((lifeB.fortune-lifeA.fortune+540)%360)-180)>0.05,
     "Fortune must change when the birth minute changes the Ascendant and luminary positions");
 });
+
+
+test("one-minute birth-time change recalculates the Lot of Death from updated ASC, eighth cusp and Moon", async () => {
+  const source=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(source,context);
+  const adapter=createVSOP87AChartAdapter(context.vsop87a);
+  const makeChart=minute=>{
+    const jd=localDateTimeToJDUTC(
+      {year:1990,month:6,day:15,hour:12,minute},"Europe/Moscow"
+    ).jdUTC;
+    const sun=adapter.chartBodyAtUTC("SUN",jd);
+    const houses=calculatePlacidusHouses({
+      ramcDeg:greenwichMeanSiderealTimeDeg(sun.jdUT1)+40.9819,
+      latitudeDeg:56.99658,
+      obliquityDeg:sun.obliquityDeg
+    });
+    const pos=["SUN","MOON","MERC","VEN","MARS","JUP","SAT"].map(k=>{
+      const body=adapter.chartBodyAtUTC(k,jd);
+      return{k,lon:body.lon,spd:body.spd};
+    });
+    return{jd,ASC:houses.ASC,DSC:houses.DSC,houses:houses.houses,pos};
+  };
+  const first=makeChart(30),second=makeChart(31);
+  const lotA=life.calculateLotOfDeath(first),lotB=life.calculateLotOfDeath(second);
+  assert.ok(lotA&&lotB,"both birth times must produce a Lot of Death");
+  const moonA=first.pos.find(p=>p.k==="MOON").lon;
+  const moonB=second.pos.find(p=>p.k==="MOON").lon;
+  const expectedA=(first.ASC+first.houses[7]-moonA+720)%360;
+  const expectedB=(second.ASC+second.houses[7]-moonB+720)%360;
+  const delta=(a,b)=>Math.abs(((a-b+540)%360)-180);
+  assert.ok(delta(lotA.lon,expectedA)<1e-9,
+    "first Lot of Death must use ASC + eighth cusp − Moon");
+  assert.ok(delta(lotB.lon,expectedB)<1e-9,
+    "updated Lot of Death must use the same formula on the updated chart");
+  assert.ok(delta(lotB.lon,lotA.lon)>0.05,
+    "Lot of Death must change when one minute changes the chart inputs");
+});
