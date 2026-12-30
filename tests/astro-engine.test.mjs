@@ -1293,6 +1293,13 @@ test("Lilly and Biruni longevity profiles are separate, traceable and independen
   assert.equal(biruni.hyleg.planet.k, "MOON", "Biruni's §522 candidate order tests Moon in a day chart");
   assert.equal(biruni.alcocoden.planet.k, "MARS");
   assert.equal(biruni.alcocoden.baseValue, 66);
+  assert.equal(biruni.alcocoden.tableNumber, 66);
+  assert.equal(biruni.alcocoden.numberClassLabel, "большое");
+  assert.equal(biruni.alcocoden.kadhkhudaHouse, 1);
+  assert.equal(biruni.alcocoden.kadhkhudaHouseType, "угловой");
+  assert.equal(biruni.alcocoden.scaleStatus, "undetermined");
+  assert.equal(biruni.alcocoden.unit, null);
+  assert.match(biruni.alcocoden.scaleNote, /не назначается/);
   assert.ok(Array.isArray(biruni.trace) && biruni.trace.length > 0);
   assert.notEqual(lilly.hyleg.planet.k, biruni.hyleg.planet.k, "the profiles must not silently share Hyleg selection rules");
 });
@@ -1303,7 +1310,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
   assert.ok(html.includes("Сверка отдельных методов · Лилли и аль-Бируни"));
-  assert.ok(html.includes("life-calc-20261230-02"));
+  assert.ok(html.includes("life-calc-20261230-03"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
