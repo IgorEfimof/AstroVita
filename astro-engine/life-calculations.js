@@ -540,6 +540,16 @@
   if(faceRuler(lon)===index)score+=1;
   return score;
  }
+ function biruniDignityProfile(lon,index,day){
+  const sign=Math.floor(wrap(lon)/30),evidence=[];
+  if(SIGN_RULER[sign]===index)evidence.push({name:"обитель",rank:5});
+  if(EXALTATION_RULER[sign]===index)evidence.push({name:"экзальтация",rank:4});
+  if(TRIPLICITY[ELEMENTS[sign]][day?0:1]===index)evidence.push({name:"триплицитет",rank:3});
+  if(termRuler(lon)===index)evidence.push({name:"терм",rank:2});
+  if(faceRuler(lon)===index)evidence.push({name:"лицо",rank:1});
+  return{dignities:evidence.map(x=>x.name),dignityCount:evidence.length,
+   strongestDignityRank:evidence.reduce((max,x)=>Math.max(max,x.rank),0)};
+ }
  function lillyOppositionLuminary(chart,syzygy){
   if(!syzygy||syzygy.type!=="Полнолуние"||!Number.isFinite(syzygy.jd)||
      !Number.isFinite(chart.jd)||!Number.isFinite(chart.ramc)||
@@ -871,12 +881,16 @@
   const alcCandidates=[];
   for(const body of chart.pos){
    if(!body||!Number.isFinite(body.lon)||body.k===hyleg.planet.k)continue;
-   const index=PLANET_KEYS.indexOf(body.k),score=dignityPointsAt(hyleg.planet.lon,index,day),count=dignityCountAt(hyleg.planet.lon,index,day);
-   if(index<0||score===0)continue;
+   const index=PLANET_KEYS.indexOf(body.k);
+   if(index<0)continue;
+   const dignity=biruniDignityProfile(hyleg.planet.lon,index,day);
+   if(dignity.dignityCount===0)continue;
    const aspect=aspectBetween(hyleg.planet,body,getOrb);if(!aspect)continue;
-   alcCandidates.push({planet:body,score,dignityCount:count,dignity:"Существенные достоинства в градусе Хилега",aspect,house:hylegHouseOf(body.lon,chart.houses)});
+   alcCandidates.push({planet:body,...dignity,dignity:"Существенные достоинства в градусе Хилега",aspect,house:hylegHouseOf(body.lon,chart.houses)});
   }
-  alcCandidates.sort((a,b)=>b.score-a.score||b.dignityCount-a.dignityCount||a.aspect.orb-b.aspect.orb);
+  // §522 supplies no numerical point weights: compare visible testimonies
+  // and their traditional dignity order, not a weighted 5–4–3–2–1 sum.
+  alcCandidates.sort((a,b)=>b.dignityCount-a.dignityCount||b.strongestDignityRank-a.strongestDignityRank);
   const chosen=alcCandidates[0];
   if(!chosen)return{method:"Biruni",status:"no-alcocoden",life,hyleg:{...hyleg,trace},alcocoden:{status:"none",candidates:[]},trace};
   const table=BIRUNI_YEARS[chosen.planet.k],angular=[1,4,7,10].includes(chosen.house),succedent=[2,5,8,11].includes(chosen.house);
@@ -912,7 +926,8 @@
   const scaleNote="§522 связывает единицу времени с силой или слабостью Кадхкуды, а §394 предупреждает, что табличные числа не следует автоматически читать как годы. В тексте нет воспроизводимого числового порога для выбора между годами, месяцами, неделями, днями и часами; единица не назначается.";
   const strengthAssessment=assessBiruniKadhkhudaStrength(chart,chosen.planet,getOrb,day);
   const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,numberClassLabel,kadhkhudaHouse:chosen.house,kadhkhudaHouseType,baseValue:table[yearClass],tableNumber:table[yearClass],unit:null,scaleStatus:"undetermined",scaleNote,yearTable:{...table},friendly,inimical,relationshipAudit,strengthAssessment,
-   note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое табличное число. §512 требует учитывать совокупность достоинств и слабостей; факторы показаны раздельно, без выдуманного балла или порога единицы времени."};
+   selectionBasis:"Число различных достоинств в градусе Хилега; при равенстве — старшая категория достоинства. Числовые веса и орб не используются как неподтверждённые правила выбора.",
+   note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по числу свидетельств существенного достоинства (обитель, экзальтация, триплицитет, терм, лицо); при равенстве учитывается старшая категория достоинства. Это прозрачное качественное сравнение, а не историческая сумма баллов: §522 не задаёт весов. Угловой/последующий/падающий дом задаёт большое/среднее/малое табличное число. §512 требует учитывать совокупность достоинств и слабостей; факторы показаны раздельно, без выдуманного балла или порога единицы времени."};
   return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
  }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
