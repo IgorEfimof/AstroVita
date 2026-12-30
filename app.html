@@ -1136,11 +1136,18 @@ function zodiacalAnaretaDirections(ch,hyleg){return LifeEngine.calculateZodiacal
    Дом результата определяется по куспидам Плацидуса.
 */
 function lotOfDeath(ch){
- const moon=ch.pos.find(p=>p.k==='MOON'),cusp8=ch.houses[7];
+ const moon=ch.pos.find(p=>p.k==='MOON'),saturn=ch.pos.find(p=>p.k==='SAT'),cusp8=ch.houses[7];
  if(!moon||!Number.isFinite(cusp8)||!Number.isFinite(ch.ASC))return null;
  const lon=norm(ch.ASC+cusp8-moon.lon);
+ const variants=[{name:'Реторий · глава 77; Феофил · Apotelesmatics 23.1',
+  lon,house:houseOf(lon,ch.houses),formula:'ASC + куспид VIII дома − Луна'}];
+ if(saturn&&Number.isFinite(saturn.lon)){
+  const saturnLon=norm(saturn.lon+cusp8-moon.lon);
+  variants.push({name:'аль-Бируни · Kitāb al-Tafhīm, §50',
+   lon:saturnLon,house:houseOf(saturnLon,ch.houses),formula:'Сатурн + куспид VIII дома − Луна'});
+ }
  return{lon,house:houseOf(lon,ch.houses),cusp8,moon:moon.lon,
-  formula:'ASC + куспид VIII дома − Луна'};
+  formula:'ASC + куспид VIII дома − Луна',variants};
 }
 
 /* 🏙 ГОРОДА · Иваново базовый, точные координаты */
@@ -1860,8 +1867,7 @@ function buildReportText(){
  if(deathLot){
   const sign=Math.floor(norm(deathLot.lon)/30);
   L.push('','✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ');
-  L.push(`Положение: ${fmt(deathLot.lon)} · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом`);
-  L.push(`Формула: ${deathLot.formula}`);
+  (deathLot.variants||[deathLot]).forEach(v=>{const s=Math.floor(norm(v.lon)/30);L.push(`${v.name||'Вариант'}: ${fmt(v.lon)} · ${SIGNS[s]} ${SNAME[s]} · ${v.house} дом`);L.push(`Формула: ${v.formula}`);});
   L.push('');
  }
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
@@ -2159,10 +2165,8 @@ function run(){
  const deathLot=lotOfDeath(ch);
  if(deathLot){
   const sign=Math.floor(norm(deathLot.lon)/30);
-  h+=`<hr><b>✧ Жребий Смерти · отдельный расчёт</b><div class="shp">
-   <b>${fmt(deathLot.lon)}</b> · ${SIGNS[sign]} ${SNAME[sign]} · ${deathLot.house} дом<br>
-   Формула жребия: ${deathLot.formula}.
-  </div>`;
+  h+=`<hr><b>✧ Жребий Смерти · исторические варианты</b><div class="shp">`+
+   (deathLot.variants||[deathLot]).map(v=>{const s=Math.floor(norm(v.lon)/30);return `<b>${v.name||'Вариант'}:</b> ${fmt(v.lon)} · ${SIGNS[s]} ${SNAME[s]} · ${v.house} дом<br>Формула: ${v.formula}.`;}).join('<hr>')+`</div>`;
  }
 
  if(mode==='horar'&&r.qHouse){const sc=Math.floor(ch.houses[+r.qHouse-1]/30);
