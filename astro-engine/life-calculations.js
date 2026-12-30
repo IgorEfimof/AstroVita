@@ -709,7 +709,7 @@
  }
  
  function calculatePlanetaryHour(chart){
-  if(!chart||!Number.isFinite(chart.jd)||!Number.isFinite(chart.lat)||!Number.isFinite(chart.lon)||typeof chart.timeZone!=="string"||!chart.timeZone)return{status:"incomplete",reason:"Нужны момент рождения, координаты и часовой пояс IANA."};
+  if(!chart||!Number.isFinite(chart.jd)||!Number.isFinite(chart.lat)||chart.lat< -90||chart.lat>90||!Number.isFinite(chart.lon)||chart.lon< -180||chart.lon>180||typeof chart.timeZone!=="string"||!chart.timeZone)return{status:"incomplete",reason:"Нужны корректный момент рождения, широта от −90° до 90°, долгота от −180° до 180° и часовой пояс IANA."};
   let parts;
   try{
    parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:chart.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date((chart.jd-2440587.5)*86400000)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
