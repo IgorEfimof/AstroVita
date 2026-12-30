@@ -1591,7 +1591,8 @@ test("Biruni records only friendly benefic aspects or reception as potential add
   const result = engine.calculateBiruniLifeAnalysis(chart, null, () => 10);
   assert.equal(result.alcocoden.planet.k, "MARS");
   assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "JUP" && x.aspect === 120));
-  assert.ok(result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180 && x.reception === false && x.receptionApplicationVerified === false), "opposition alone must not be mislabeled as reception");
+  assert.equal(result.alcocoden.friendly.some(x => x.planet.k === "VEN" && x.aspect === 180), false, "opposition alone is not a friendly addition or reception");
+  assert.ok(result.alcocoden.inimical.some(x => x.planet.k === "VEN" && x.aspect === 180), "opposition may be listed only as an unverified inimical candidate");
 });
 
 
