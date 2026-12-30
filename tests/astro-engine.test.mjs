@@ -952,12 +952,12 @@ test("transit calendar has a real event engine and selectable forecast horizons"
 
 test("Lot of Death is calculated by the shared engine and shown with both historical formulas", async()=>{
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  assert.match(html,/function lotOfDeath\\(ch\\)\\{return LifeEngine\\.calculateLotOfDeath\\(ch\\);\\}/);
-  assert.match(html,/<b>✧ Жребий Смерти · исторические варианты<\\/b>/);
-  assert.match(html,/deathLot\\.variants/);
+  assert.match(html,/function lotOfDeath\(ch\)\{return LifeEngine\.calculateLotOfDeath\(ch\);\}/);
+  assert.match(html,/<b>✧ Жребий Смерти · исторические варианты<\/b>/);
+  assert.match(html,/deathLot\.variants/);
   assert.match(html,/Реторий · глава 77/);
   assert.match(html,/аль-Бируни · §50/);
-  assert.match(html,/Сатурн \\+ куспид VIII дома − Луна/);
+  assert.match(html,/Сатурн \+ куспид VIII дома − Луна/);
   assert.ok(!html.includes("Феофил · Apotelesmatics 23.1"),"Unverified Theophilus attribution must not be shown");
   const reportStart=html.indexOf("function buildReportText()");
   const reportEnd=html.indexOf("function makeReport()",reportStart);
@@ -1037,8 +1037,8 @@ test("saving a report to the client note uses real line breaks", async () => {
   const end=html.indexOf("function shareReport()",start);
   assert.ok(start>=0 && end>start,"save-to-note function must exist");
   const fn=html.slice(start,end);
-  assert.ok(fn.includes("noteBox.value?'\\n\\n':''"),"existing notes must be separated by actual newline characters");
-  assert.ok(!fn.includes("noteBox.value?'\\\\n\\\\n':''"),"do not store literal backslash-n text");
+  assert.ok(fn.includes("noteBox.value?'\n\n':''"),"existing notes must be separated by actual newline characters");
+  assert.ok(!fn.includes("noteBox.value?'\\n\\n':''"),"do not store literal backslash-n text");
 });
 
 test("opening a forecast snapshot safely handles a damaged archive", async () => {
@@ -1113,7 +1113,7 @@ test("chart runner validates both people and forecast target dates before calcul
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/const r=current\(\),validatedA=validatedBirthJD\(r,'А'\)/);
   assert.match(html,/rB=currentB\(\);const validatedB=validatedBirthJD\(rB,'Б'\)/);
-  assert.ok(html.includes("if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(tgt))"));
+  assert.ok(html.includes("if(!/^\d{4}-\d{2}-\d{2}$/.test(tgt))"));
   assert.match(html,/try\{tjd=localJD\(ty,tm,td,12,0,r\.timeZone\);\}catch\(e\)/);
 });
 
