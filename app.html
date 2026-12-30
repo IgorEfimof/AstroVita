@@ -551,7 +551,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-02"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-03"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1849,7 +1849,7 @@ function buildReportText(){
   L.push('Уильям Лилли · Хилег: '+methodPoint(lillyProfile.hyleg)+'; Алькокоден: '+(lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не найден по правилу (резерв: '+methodPoint(lillyProfile.alcocoden)+')':methodPoint(lillyProfile.alcocoden))+'; табличный ориентир: '+(lillyProfile.alcocoden?.reliableForDisplay?lillyProfile.alcocoden.baseYears+' условных лет':'не показывается — нет надёжного Алькокодена'));
   if(lillyProfile.alcocoden?.selectionNote)L.push('  Выбор Алькокодена: '+lillyProfile.alcocoden.selectionNote);
   (lillyProfile.hyleg?.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+x.reason));
-  L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+(biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':methodPoint(biruniProfile.alcocoden))+'; табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' ('+biruniProfile.alcocoden.unit+')':biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.baseValue+' ('+x.house+' дом)').join('; '):'не рассчитано'));
+  L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+(biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':methodPoint(biruniProfile.alcocoden))+'; итоговое табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'; единица времени не определена)':biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.baseValue+' ('+x.house+' дом)').join('; '):'не рассчитано'));
   if(biruniProfile.alcocoden?.status==='calculated'){
    L.push('  Дружественные аспекты/рецепции: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')).join(', '));
    L.push('  Неблагоприятные аспекты: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
@@ -2141,7 +2141,7 @@ function run(){
   const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const lillyYears=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не показываются — Алькокоден по правилу не найден':lillyProfile.alcocoden?.reliableForDisplay?lillyProfile.alcocoden.baseYears+' условных лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'ненадёжный результат / не рассчитаны';
   const lillySelection=lillyProfile.alcocoden?.selectionNote||'Статус свидетельства не определён.';
-  const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · масштаб не определён':
+  const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · '+biruniProfile.alcocoden.numberClassLabel+' табличное число · '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом ('+biruniProfile.alcocoden.kadhkhudaHouse+') · единица времени не определена':
    biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' — '+x.baseValue+' (масштаб не определён; '+({minor:'малое',middle:'среднее',greater:'большое'}[x.yearClass])+', '+x.house+' дом)').join('; ')||'благоприятные планеты не найдены':'не рассчитаны';
   const biruniKadkhuda=biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':profileName(biruniProfile.alcocoden);
   const primaryDirectionHtml=(label,result)=>{
@@ -2175,7 +2175,7 @@ function run(){
     <b>Аль-Бируни · Kitāb al-Tafhīm, §522</b><br>
     Хилег: ${profileName(biruniProfile.hyleg)} · ${biruniProfile.hyleg?.house||'—'} дом<br>
     Кадхкуда: ${biruniKadkhuda}<br>
-    Табличное число: ${biruniYears}<br>
+    Итоговое табличное число: ${biruniYears}<br>
     ${biruniWitnesses}
     <ul>${biruniTrace}</ul>
     <p class="life-potential-note">У Бируни масштаб табличного числа здесь не определён. Оно не переводится в годы, месяцы или дни без подтверждённого правила. Расчёты исторические, символические и не предсказывают дату смерти.</p>
