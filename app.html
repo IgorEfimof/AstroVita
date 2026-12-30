@@ -551,7 +551,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-09"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261230-10"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1856,8 +1856,13 @@ function buildReportText(){
   (lillyProfile.hyleg?.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+x.reason));
   L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+(biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':methodPoint(biruniProfile.alcocoden))+'; итоговое табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'; единица времени не определена)':biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.baseValue+' ('+x.house+' дом)').join('; '):'не рассчитано'));
   if(biruniProfile.alcocoden?.status==='calculated'){
-   L.push('  Дружественные аспекты/рецепции: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')).join(', '));
-   L.push('  Неблагоприятные аспекты: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
+   L.push('  Кандидаты благоприятного свидетельства (не подтверждённая дружба): '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'кандидат рецепции':''].filter(Boolean).join(', ')).join(', '));
+   L.push('  Кандидаты неблагоприятного свидетельства (вражда по §447 не подтверждена одним аспектом): '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
+   const strength=biruniProfile.alcocoden.strengthAssessment;
+   if(strength){L.push('  Состояние Кадхкуды по §512 · усиливающие факторы: '+(strength.positive.join('; ')||'не выявлены по доступным данным'));
+    L.push('  Ослабляющие факторы: '+(strength.negative.join('; ')||'не выявлены по доступным данным'));
+    L.push('  Не оценены из-за отсутствия надёжных исходных данных: '+strength.notAssessed.join('; '));
+   }
   }
   (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+(x.house||'—')+' дом'));
   L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила.');
