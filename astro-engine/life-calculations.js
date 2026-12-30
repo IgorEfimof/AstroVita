@@ -792,7 +792,7 @@
   const solarDistance=sun?distance(body.lon,sun.lon):null;
   const combust=solarDistance!==null&&solarDistance<=8.5;
   const underBeams=solarDistance!==null&&solarDistance<=15;
-  const condition=signCondition(body),dignityScore=essentialDignityScore(body,day);
+  const condition=signCondition(body),dignityProfile=biruniDignityProfile(body.lon,PLANET_KEYS.indexOf(body.k),day);
   const sunAspect=sun&&body.k!=="SUN"?aspectBetween(body,sun,getOrb):null;
   const moonAspect=moon&&body.k!=="MOON"?aspectBetween(body,moon,getOrb):null;
   const beneficContacts=[],maleficContacts=[];
@@ -808,14 +808,14 @@
   if(solarDistance!==null&&!underBeams)positive.push("вне лучей Солнца");
   if(combust)negative.push("сожжение");else if(underBeams)negative.push("под лучами Солнца");
   if(angular)positive.push("угловой дом");else if(succedent)positive.push("последующий дом");else if(cadent)negative.push("падающий дом");
-  if(dignityScore>0)positive.push("существенное достоинство ("+dignityScore+" балл.)");
+  if(dignityProfile.dignityCount>0)positive.push("существенное достоинство: "+dignityProfile.dignities.join(", "));
   if(condition.detriment||condition.fall)negative.push(condition.condition);
   if(beneficContacts.length)positive.push("аспектные связи с благоприятными планетами");
   if(maleficContacts.length)negative.push("аспектные связи с неблагоприятными планетами");
   return{
    source:"Al-Biruni · §512; supporting context §§486, 498–499",
    house,houseType:angular?"угловой":succedent?"последующий":"падающий",
-   direct:!body.rx,solarDistance,combust,underBeams,dignityScore,
+   direct:!body.rx,solarDistance,combust,underBeams,dignities:dignityProfile.dignities,dignityCount:dignityProfile.dignityCount,
    zodiacalCondition:condition.condition,
    sunAspect:sunAspect?{degree:sunAspect.deg,orb:sunAspect.orb}:null,
    moonAspect:moonAspect?{degree:moonAspect.deg,orb:moonAspect.orb}:null,
