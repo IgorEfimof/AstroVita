@@ -1225,11 +1225,11 @@ test("traditional life calculation engine is loaded and integrated separately fr
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  const engine=await readFile(new URL("../astro-engine/life-calculations.js",import.meta.url),"utf8");
  assert.ok(/<script src="\.\/astro-engine\/life-calculations\.js(?:\?[^\"]*)?"><\/script>/.test(html));
- assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
- assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
+ assert.ok(html.includes("LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor)"));
+ assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
  assert.ok(!html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"),"The legacy mixed profile must not be used by the client");
  assert.ok(html.includes("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))"));
- assert.ok(html.includes("LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears)"));
+ assert.ok(html.includes("LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg"));
  assert.ok(html.includes("Жизненный потенциал · сопоставление методов"));
  assert.ok(html.includes("life-potential-card") && html.includes("Жизненный потенциал"), "The compact life-potential card must be integrated");
  assert.ok(html.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"));
@@ -1244,8 +1244,8 @@ test("life-years result and disclaimer are included in both chart output and cli
   const reportStart=html.indexOf("function buildReportText()");
   const reportEnd=html.indexOf("function makeReport()",reportStart);
   const report=html.slice(reportStart,reportEnd);
-  assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
-  assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
+  assert.ok(html.includes("LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor)"));
+  assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))"));
   assert.match(html,/life-potential-card/);
   assert.match(html,/Жизненный потенциал · сопоставление методов/);
