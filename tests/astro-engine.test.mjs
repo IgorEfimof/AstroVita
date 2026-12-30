@@ -1850,3 +1850,40 @@ test("AstroVita states the limited scope of its longevity primary directions", a
  assert.ok(html.includes("эклиптическая широта не учитывается"));
  assert.ok(html.includes("не полный каталог первичных дирекций"));
 });
+
+
+test("one-minute local birth-time change propagates through UTC, VSOP87A positions and Placidus houses", async () => {
+  const source=await readFile(new URL("../vendor/vsop87a.min.js",import.meta.url),"utf8");
+  const context={};
+  vm.runInNewContext(source,context);
+  const adapter=createVSOP87AChartAdapter(context.vsop87a);
+  const civil={year:1990,month:6,day:15,hour:12,minute:30};
+  const first=localDateTimeToJDUTC(civil,"Europe/Moscow").jdUTC;
+  const second=localDateTimeToJDUTC({...civil,minute:31},"Europe/Moscow").jdUTC;
+  assert.ok(Math.abs((second-first)*1440-1)<1e-7,"one civil minute must become one UTC minute");
+
+  const buildHouses=jd=>{
+    const sun=adapter.chartBodyAtUTC("SUN",jd);
+    return calculatePlacidusHouses({
+      ramcDeg:greenwichMeanSiderealTimeDeg(sun.jdUT1)+40.9819,
+      latitudeDeg:56.99658,
+      obliquityDeg:sun.obliquityDeg
+    });
+  };
+  const moonA=adapter.chartBodyAtUTC("MOON",first);
+  const moonB=adapter.chartBodyAtUTC("MOON",second);
+  const housesA=buildHouses(first),housesB=buildHouses(second);
+  const angularDifference=(a,b)=>Math.abs(((a-b+540)%360)-180);
+
+  assert.ok(angularDifference(moonA.lon,moonB.lon)>0.001,
+    "the Moon longitude must be recalculated for the changed birth minute");
+  assert.ok(angularDifference(housesA.ASC,housesB.ASC)>0.05,
+    "the Ascendant must be recalculated for the changed birth minute");
+  assert.ok(angularDifference(housesA.MC,housesB.MC)>0.05,
+    "the Midheaven must be recalculated for the changed birth minute");
+
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+  assert.match(html,/const birthJD=validatedA\.jd/);
+  assert.match(html,/ch=placidus\(birthJD,r\.lat,r\.lon\)/);
+  assert.match(html,/\$\('build'\)\.onclick=run/);
+});
