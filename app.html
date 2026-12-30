@@ -2160,7 +2160,7 @@ function run(){
   const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. '+profileComparison.summary;
   const comparisonRowsHtml='<table class="life-comparison-table"><thead><tr><th>Параметр</th><th>Лилли</th><th>Аль-Бируни</th></tr></thead><tbody>'+
    '<tr><td>Хилег</td><td>'+profileName(lillyProfile.hyleg)+'</td><td>'+profileName(biruniProfile.hyleg)+'</td></tr>'+
-   '<tr><td>Алькокоден / Кадхкуда</td><td>'+(lillyProfile.alcocoden?.status==='calculated'?profileName(lillyProfile.alcocoden):'не определён')+'</td><td>'+(biruniProfile.alcocoden?.status==='calculated'?profileName(biruniProfile.alcocoden):'не определён')+'</td></tr>'+
+   '<tr><td>Алькокоден / Кадхкуда</td><td>'+(profileComparison.lilly.alcocoden.status==='calculated'?profileName(lillyProfile.alcocoden):'не найден'+(profileComparison.lilly.alcocoden.reserveCandidate?' · резервный кандидат: '+(LifeEngine.PLANET_NAMES[profileComparison.lilly.alcocoden.reserveCandidate]||profileComparison.lilly.alcocoden.reserveCandidate):''))+'</td><td>'+(biruniProfile.alcocoden?.status==='calculated'?profileName(biruniProfile.alcocoden):'не определён')+'</td></tr>'+
    '<tr><td>Табличный показатель метода (отдельно от дирекций)</td><td>'+lillySummary+'</td><td>'+biruniSummary+'</td></tr>'+
    '<tr><td>Источник</td><td>Уильям Лилли · Christian Astrology, книга III, гл. CIV</td><td>Аль-Бируни · Kitāb al-Tafhīm, §§437, 522</td></tr>'+'<tr><td>Первичные дирекции · отдельный расчёт возраста контактов</td><td>'+directionSummary(profileComparison.lilly)+'</td><td>'+directionSummary(profileComparison.biruni)+'</td></tr>'+
    '</tbody></table>';
@@ -2186,13 +2186,13 @@ function run(){
    ' (малые '+lillyProfile.alcocoden.yearTable.minor+', средние '+lillyProfile.alcocoden.yearTable.middle+', большие '+lillyProfile.alcocoden.yearTable.greater+')</p>':
    '<p><b>Табличные годы Лилли:</b> итог не получен — Алькокоден по правилу не найден либо результат ненадёжен.</p>';
   const biruniWitnesses=biruniProfile.alcocoden?.status==='calculated'?
-   'Дружественные свидетельства: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')+')').join(', ')+'; неблагоприятные: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', '):'';
+   'Дружественные свидетельства: '+((biruniProfile.alcocoden.friendly||[]).length?(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'кандидат на рецепцию':''].filter(Boolean).join(', ')+')').join(', '):'не выявлены по текущим критериям')+'; неблагоприятные: '+((biruniProfile.alcocoden.inimical||[]).length?(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', '):'не выявлены по текущим критериям'):'не рассчитаны';
 
   const relationSystemLabels={ "abul-qasim":"Абу-ль-Касим",hindu:"Индуистская таблица",domicile:"Правило двенадцатого знака" };
   const biruniRelationAudit=biruniProfile.alcocoden?.status==='calculated'?
    (biruniProfile.alcocoden.relationshipAudit||[]).map(item=>{
     const name=item.planet.n||LifeEngine.PLANET_NAMES[item.planet.k]||item.planet.k;
-    const aspect=item.aspect?item.aspect.degree+'° · орб '+Number(item.aspect.orb).toFixed(2)+'°':'точного аспекта нет';
+    const aspect=item.aspect?'аспект '+item.aspect.degree+'° · орб '+Number(item.aspect.orb).toFixed(2)+'° (в пределах принятого орба)':'аспект в принятом орбе не найден';
     const systems=item.systems.map(entry=>(relationSystemLabels[entry.system]||entry.system)+': '+entry.relation).join(' · ');
     return '<li><b>'+name+'</b> — '+aspect+'<br>'+systems+'</li>';
    }).join(''):'';
