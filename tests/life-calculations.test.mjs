@@ -130,6 +130,20 @@ test("Lilly keeps a dignified Hyleg luminary eligible and ranks essential dignit
  assert.match(a.yearClassNote,/не задаёт в главе CIV числового порога/);
 });
 
+test("Lilly assigns a luminary Hyleg without domicile, exaltation or proper term to its sign ruler",()=>{
+ const ch=chart([
+  body("SUN",100),body("MOON",190),body("JUP",10),body("VEN",220),
+  body("MARS",300),body("SAT",250),body("MERC",280)
+ ]);
+ const h={status:"candidate",planet:{k:"SUN",lon:100}};
+ const a=life.calculateLillyAlcocoden(ch,h,{day:true});
+ assert.equal(a.status,"calculated");
+ assert.equal(a.planet.k,"MOON");
+ assert.equal(a.chosen.specialLuminarySignRuler,true);
+ assert.equal(a.candidates.length,1);
+ assert.equal(a.chosen.aspect.deg,90);
+});
+
 test("planetary year tables preserve the traditional lesser, middle and greater values",()=>{
  assert.deepEqual(life.YEARS.SAT,{minor:30,middle:43.5,greater:57});
  assert.deepEqual(life.YEARS.JUP,{minor:12,middle:45.5,greater:79});
