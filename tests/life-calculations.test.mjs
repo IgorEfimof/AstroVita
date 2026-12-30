@@ -539,6 +539,20 @@ test("Biruni profile returns an explicit incomplete status when the chart lacks 
  assert.equal(life.calculateBiruniLifeAnalysis(null,null).status,"incomplete");
  assert.equal(life.calculateBiruniLifeAnalysis({pos:[],houses,ASC:0},null).status,"incomplete");
 });
+test("Biruni checks the lord of the time first and accepts it only with an aphetic place and a dignity witness",()=>{
+ const ch=chart([
+  body("SUN",200),body("MOON",30),body("VEN",280),body("SAT",100),
+  body("JUP",150),body("MARS",250),body("MERC",180)
+ ],0);
+ ch.timeLord="VEN";
+ const result=life.calculateBiruniLifeAnalysis(ch,null);
+ assert.equal(result.status,"calculated");
+ assert.equal(result.hyleg.kind,"Владыка планетарного часа");
+ assert.equal(result.hyleg.planet.k,"VEN");
+ assert.equal(result.trace.find(x=>x.candidate==="Владыка планетарного часа").accepted,true);
+ assert.ok(result.hyleg.witnesses.some(x=>x.planet.k==="SAT"));
+});
+
 test("Biruni profile does not invent a Kadhkhuda or tabular number when no Hyleg is found",()=>{
  const ch=chart([body("SUN",10),body("MOON",190)],0);
  const result=life.calculateBiruniLifeAnalysis(ch,null);
