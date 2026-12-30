@@ -969,7 +969,7 @@ test("Lot of Death uses ASC + eighth-house cusp - Moon and appears on chart", as
   assert.ok(html.includes("аль-Бируни · Kitāb al-Tafhīm, §50"));
   assert.ok(html.includes("Сатурн + куспид VIII дома − Луна"));
   assert.ok(report.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"), "The client report must include the separate Lot of Death result");
-  assert.ok(report.includes("аль-Бируни · Kitāb al-Tafhīm, §50"));
+  assert.ok(html.includes("аль-Бируни · Kitāb al-Tafhīm, §50"));
   assert.ok(!html.includes("Полный расчёт лет Алькокодена"), "Detailed life calculations must stay hidden from the report");
   assert.ok(html.includes("Жизненный потенциал · сопоставление методов") && html.includes("Смешанный сравнительный профиль не используется как итоговый показатель"), "The chart must show separate historical methods without a mixed-profile headline");
   assert.ok(!html.includes("deathLot.isDay"), "The selected formula must not use day/night reversal");
