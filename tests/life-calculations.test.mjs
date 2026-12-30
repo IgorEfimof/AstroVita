@@ -535,6 +535,16 @@ test("Biruni planetary hour distinguishes day and night planetary-hour numbering
  assert.ok(day.endJD>day.startJD);
  assert.ok(night.endJD>night.startJD);
 });
+test("Biruni planetary hour handles the local daylight-saving transition without changing the pre-sunrise weekday",()=>{
+ const jd=2440587.5+Date.parse("2024-03-31T02:30:00Z")/86400000;
+ const result=life.calculatePlanetaryHour({jd,lat:50.11,lon:8.68,timeZone:"Europe/Berlin"});
+ assert.equal(result.status,"calculated");
+ assert.equal(result.timeZone,"Europe/Berlin");
+ assert.equal(result.segment,"night");
+ assert.equal(result.weekdayIndex,6);
+ assert.equal(result.weekdayLord,"SAT");
+ assert.ok(result.hourNumber>=1&&result.hourNumber<=12);
+});
 test("Biruni planetary hour reports unavailable at a latitude with no ordinary sunrise or sunset",()=>{
  const jd=2440587.5+Date.parse("2024-06-21T12:00:00Z")/86400000;
  const result=life.calculatePlanetaryHour({jd,lat:89.9,lon:0,timeZone:"UTC"});
