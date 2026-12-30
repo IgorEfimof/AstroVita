@@ -2126,10 +2126,10 @@ function run(){
   const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
   const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
   const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
-  const lillyYears=lillyProfile.alcocoden?.status==='calculated'?lillyProfile.alcocoden.baseYears+' лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'не рассчитаны';
+  const lillyYears=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не показываются — Алькокоден по правилу не найден':lillyProfile.alcocoden?.reliableForDisplay?lillyProfile.alcocoden.baseYears+' условных лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'ненадёжный результат / не рассчитаны';
   const lillySelection=lillyProfile.alcocoden?.selectionNote||'Статус свидетельства не определён.';
-  const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · '+biruniProfile.alcocoden.unit:
-   biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' — '+x.baseValue+' ('+({minor:'малое',middle:'среднее',greater:'большое'}[x.yearClass])+', '+x.house+' дом)').join('; ')||'благоприятные планеты не найдены':'не рассчитаны';
+  const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · масштаб не определён':
+   biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' — '+x.baseValue+' (масштаб не определён; '+({minor:'малое',middle:'среднее',greater:'большое'}[x.yearClass])+', '+x.house+' дом)').join('; ')||'благоприятные планеты не найдены':'не рассчитаны';
   const biruniKadkhuda=biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':profileName(biruniProfile.alcocoden);
   const biruniWitnesses=biruniProfile.alcocoden?.status==='calculated'?
    'Дружественные свидетельства: '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'рецепция':''].filter(Boolean).join(', ')+')').join(', ')+'; неблагоприятные: '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', '):'';
