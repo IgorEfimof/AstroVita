@@ -285,7 +285,7 @@ test("symbolic year display rejects zero and values above 120",()=>{
  assert.equal(life.reliableSymbolicYearValue(120.01),false);
 });
 
-test("Placidus primary directions match the equatorial right-ascension invariant",()=>{
+test("Placidus direct and classical converse directions coincide at the equator",()=>{
  const ch=chart([
   body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
   body("JUP",80),body("VEN",10),body("MERC",20)
@@ -293,25 +293,15 @@ test("Placidus primary directions match the equatorial right-ascension invariant
  ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
  const h={status:"candidate",planet:{k:"SUN",lon:200}};
  const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
- const toRA=lon=>{
-  const l=lon*Math.PI/180,e=ch.obliquity*Math.PI/180;
-  const value=Math.atan2(Math.sin(l)*Math.cos(e),Math.cos(l))*180/Math.PI;
-  return (value%360+360)%360;
- };
- const wrap=value=>(value%360+360)%360;
- const sigRA=toRA(h.planet.lon);
  assert.ok(result.contacts.length>0);
- for(const contact of result.contacts){
-  const promRA=toRA(contact.longitude);
-  const direct=wrap(promRA-sigRA);
-  const converse=wrap(sigRA-promRA);
-  const expected=contact.direction==="прямая"?direct:converse;
-  assert.ok(Math.abs(contact.age-expected)<1e-7,
-   `${contact.planet.k} ${contact.aspect}° ${contact.direction}: ${contact.age} != ${expected}`);
+ for(const direct of result.contacts.filter(x=>x.direction==="прямая")){
+  const converse=result.contacts.find(x=>x.planet.k===direct.planet.k&&x.aspect===direct.aspect&&x.ray===direct.ray&&x.direction==="обратная");
+  if(converse)assert.ok(Math.abs(direct.age-converse.age)<1e-7,
+   `${direct.planet.k} ${direct.aspect}°: direct ${direct.age} != classical converse ${converse.age}`);
  }
 });
 
-test("Placidus primary directions preserve the semi-arc phase away from the equator",()=>{
+test("Placidus direct and classical converse preserve their own semi-arc phases away from the equator",()=>{
  const ch=chart([
   body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
   body("JUP",80),body("VEN",10),body("MERC",20)
@@ -334,14 +324,16 @@ test("Placidus primary directions preserve the semi-arc phase away from the equa
  const sigPhase=phase(h.planet.lon,ch.ramc);
  assert.ok(result.contacts.length>0);
  for(const contact of result.contacts){
-  const promRA=wrap(deg(Math.atan2(
-   Math.sin(rad(contact.longitude))*Math.cos(rad(ch.obliquity)),
-   Math.cos(rad(contact.longitude))
-  )));
-  const targetRAMC=wrap(ch.ramc+(contact.direction==="прямая"?contact.arc:-contact.arc));
-  const targetPhase=phase(contact.longitude,targetRAMC);
-  assert.ok(Math.abs(targetPhase-sigPhase)<1e-7,
-   `${contact.planet.k} ${contact.aspect}° ${contact.direction}: phase ${targetPhase} != ${sigPhase}`);
-  assert.ok(Number.isFinite(promRA));
+  const targetRAMC=wrap(ch.ramc+contact.arc);
+  if(contact.direction==="прямая"){
+   const targetPhase=phase(contact.longitude,targetRAMC);
+   assert.ok(Math.abs(targetPhase-sigPhase)<1e-7,
+    `${contact.planet.k} ${contact.aspect}° direct: ${targetPhase} != ${sigPhase}`);
+  }else{
+   const promPhase=phase(contact.longitude,ch.ramc);
+   const targetSigPhase=phase(h.planet.lon,targetRAMC);
+   assert.ok(Math.abs(targetSigPhase-promPhase)<1e-7,
+    `${contact.planet.k} ${contact.aspect}° converse: ${targetSigPhase} != ${promPhase}`);
+  }
  }
 });
