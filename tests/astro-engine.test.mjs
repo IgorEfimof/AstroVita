@@ -1815,7 +1815,9 @@ test("Lilly report groups repeated three-place ruler candidates under one trace 
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  assert.match(html,/const appendLillyTrace=items=>\{/);
  assert.match(html,/appendLillyTrace\(lillyProfile\.hyleg\?\.trace\)/);
- assert.doesNotMatch(html,/\(lillyProfile\.hyleg\?\.trace\|\|\[\]\)\.forEach/);
+ assert.match(html,/const lillyTraceGroups=new Map\(\)/);
+ assert.match(html,/\[\.\.\.lillyTraceGroups\]\.map\(\(\[candidate,items\]\)/);
+ assert.doesNotMatch(html,/\(lillyProfile\.hyleg\?\.trace\|\|\[\]\)\.map\(x=>'<li>'\+x\.candidate/);
 });
  
 test("client report and chart render use separate historical profiles without invoking the mixed legacy life profile", async()=>{
