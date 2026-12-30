@@ -1811,6 +1811,13 @@ test("Lot of Death formulas reproduce the 1985 Moscow reference chart",()=>{
 });
 
 
+test("Lilly report groups repeated three-place ruler candidates under one trace heading",async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ assert.match(html,/const appendLillyTrace=items=>\{/);
+ assert.match(html,/appendLillyTrace\(lillyProfile\.hyleg\?\.trace\)/);
+ assert.doesNotMatch(html,/\(lillyProfile\.hyleg\?\.trace\|\|\[\]\)\.forEach/);
+});
+ 
 test("client report and chart render use separate historical profiles without invoking the mixed legacy life profile", async()=>{
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  assert.equal(html.split("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)").length-1,0);
