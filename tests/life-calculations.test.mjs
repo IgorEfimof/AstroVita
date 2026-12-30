@@ -495,6 +495,20 @@ test("Placidus direct and classical converse preserve their own semi-arc phases 
  }
 });
 
+test("Biruni profile returns an explicit incomplete status when the chart lacks required data",()=>{
+ assert.equal(life.calculateBiruniLifeAnalysis(null,null).status,"incomplete");
+ assert.equal(life.calculateBiruniLifeAnalysis({pos:[],houses,ASC:0},null).status,"incomplete");
+});
+test("Biruni profile does not invent a Kadhkhuda or tabular number when no Hyleg is found",()=>{
+ const ch=chart([body("SUN",10),body("MOON",190)],0);
+ const result=life.calculateBiruniLifeAnalysis(ch,null);
+ assert.equal(result.status,"no-hyleg");
+ assert.equal(result.hyleg.status,"none");
+ assert.equal(result.alcocoden.status,"fallback");
+ assert.deepEqual(result.alcocoden.fortunes,[]);
+ assert.equal(result.alcocoden.baseValue,undefined);
+ assert.equal(result.alcocoden.tableNumber,undefined);
+});
 test("Biruni planetary hour requires a valid IANA timezone and geographic coordinates",()=>{
  const base={jd:2451545,lat:50.11,lon:8.68,timeZone:"Europe/Berlin"};
  for(const chartInput of [
