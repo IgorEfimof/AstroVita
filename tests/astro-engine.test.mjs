@@ -1808,6 +1808,15 @@ test("Lot of Death formulas reproduce the 1985 Moscow reference chart", async()=
 });
 
 
+
+test("client report and chart render use separate historical profiles without invoking the mixed legacy life profile", async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ assert.equal((html.match(/LifeEngine\\.calculateLifeAnalysis\\(ch,previousSyzygy\\(ch\\.jd\\),orbFor\\)/g)||[]).length,0);
+ assert.equal((html.match(/LifeEngine\\.calculateLifeContext\\(ch,previousSyzygy\\(ch\\.jd\\)\\)/g)||[]).length,2);
+ assert.doesNotMatch(html,/const lifeYears=lifeAnalysis\\.alcocoden/);
+ assert.doesNotMatch(html,/last\\?\\.lifeChecks/);
+});
+
 test("AstroVita displays primary directions separately for Lilly and Biruni Hylegs", async()=>{
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  assert.ok(html.includes("calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg"));
