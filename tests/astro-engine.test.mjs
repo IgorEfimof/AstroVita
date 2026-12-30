@@ -1037,7 +1037,7 @@ test("saving a report to the client note uses real line breaks", async () => {
   const end=html.indexOf("function shareReport()",start);
   assert.ok(start>=0 && end>start,"save-to-note function must exist");
   const fn=html.slice(start,end);
-  assert.ok(fn.includes("noteBox.value?'\n\n':''"),"existing notes must be separated by actual newline characters");
+  assert.ok(fn.includes("noteBox.value?'\\n\\n':''"),"existing notes must be separated by actual newline characters");
   assert.ok(!fn.includes("noteBox.value?'\\\\n\\\\n':''"),"do not store literal backslash-n text");
 });
 
