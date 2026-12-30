@@ -308,13 +308,19 @@
     for(const ray of rays){
      const promLon=wrap(body.lon+ray),prom=placidusPhase(promLon,ramc,latitude,obliquity);
      if(!prom)continue;
-     const targetHour=hourForPhase(sig.phase,prom.dsa,prom.nsa);
-     const targetRamc=wrap(prom.eq.ra+targetHour);
-     const directArc=wrap(targetRamc-ramc);
-     const converseArc=wrap(ramc-targetRamc);
-     for(const [direction,arc] of [["прямая",directArc],["обратная",converseArc]]){
-      if(arc<1e-7||arc>maxAge)continue;
-      contacts.push({planet:body,aspect,ray,longitude:promLon,direction,arc,age:arc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Зодиакальная первичная дирекция Плацидуса по полу дуге, без эклиптической широты"});
+     // Direct: move the promissor to the natal mundane phase of the significator.
+     const directHour=hourForPhase(sig.phase,prom.dsa,prom.nsa);
+     const directRamc=wrap(prom.eq.ra+directHour);
+     const directArc=wrap(directRamc-ramc);
+     if(directArc>=1e-7&&directArc<=maxAge){
+      contacts.push({planet:body,aspect,ray,longitude:promLon,direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Зодиакальная первичная дирекция Плацидуса по полу дуге, без эклиптической широты"});
+     }
+     // Classical converse: exchange roles, retaining the same primary motion.
+     const converseHour=hourForPhase(prom.phase,sig.dsa,sig.nsa);
+     const converseRamc=wrap(sig.eq.ra+converseHour);
+     const converseArc=wrap(converseRamc-ramc);
+     if(converseArc>=1e-7&&converseArc<=maxAge){
+      contacts.push({planet:body,aspect,ray,longitude:promLon,direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Классическая обратная первичная дирекция Плацидуса: роли обменены; без эклиптической широты"});
      }
     }
    }
