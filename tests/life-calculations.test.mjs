@@ -690,9 +690,10 @@ test("Biruni Hyleg responds to a one-minute Ascendant shift at the provisional n
  };
  const before=life.calculateBiruniLifeAnalysis(makeChart(0),null,()=>8);
  const after=life.calculateBiruniLifeAnalysis(makeChart(1),null,()=>8);
- assert.equal(before.status,"no-hyleg");
+ assert.equal(before.status,"calculated");
  assert.equal(before.trace[0].candidate,"Владыка планетарного часа");
  assert.equal(before.trace[0].aphetic,false);
+ assert.equal(before.hyleg.kind,"Асцендент");
  assert.equal(after.status,"calculated");
  assert.equal(after.hyleg.kind,"Владыка планетарного часа");
  assert.equal(after.hyleg.planet.k,"VEN");
