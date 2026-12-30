@@ -425,6 +425,19 @@ test("Biruni §447 keeps Abu al-Qasim and Hindu friendship tables distinct and d
  assert.equal(hinduOpposite.relation,"вражда");
 });
 
+test("Biruni relationship audit keeps three §447 systems separate and never auto-judges an aspect",()=>{
+ const ch=chart([body("SUN",120),body("MOON",20),body("MERC",165),body("VEN",200),body("MARS",90),body("JUP",45),body("SAT",270)]);
+ const audit=life.biruniRelationshipAudit(ch,ch.pos.find(p=>p.k==="SAT"),null);
+ assert.equal(audit.length,6);
+ const venus=audit.find(x=>x.planet.k==="VEN");
+ assert.equal(venus.systems.length,3);
+ assert.deepEqual(venus.systems.map(x=>x.system),["abul-qasim","hindu","domicile"]);
+ assert.equal(venus.automaticJudgement,false);
+ assert.equal(venus.systems[0].relation,"первая ищет дружбу");
+ assert.equal(venus.systems[1].relation,"дружба");
+ assert.equal(venus.systems[2].relation,"не установлена");
+});
+
 test("Biruni §447 domicile enmity uses the directed twelfth-sign rule",()=>{
  const ch=chart([body("SUN",120),body("MOON",20),body("MERC",165),body("VEN",200),body("MARS",90),body("JUP",45),body("SAT",270)]);
  const hostile=life.biruni447Relation(ch,"SUN","MERC","domicile");
