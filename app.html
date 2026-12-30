@@ -1863,6 +1863,7 @@ function buildReportText(){
   appendLillyTrace(lillyProfile.hyleg?.trace);
   L.push('Аль-Бируни · Хилег: '+methodPoint(biruniProfile.hyleg)+'; Кадхкуда: '+(biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':methodPoint(biruniProfile.alcocoden))+'; итоговое табличное число: '+(biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'; единица времени не определена)':biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.baseValue+' ('+x.house+' дом)').join('; '):'не рассчитано'));
   if(biruniProfile.alcocoden?.status==='calculated'){
+   L.push('  Выбор Кадхкуды: '+biruniProfile.alcocoden.selectionBasis);
    L.push('  Кандидаты благоприятного свидетельства (не подтверждённая дружба): '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'кандидат рецепции':''].filter(Boolean).join(', ')).join(', '));
    L.push('  Кандидаты неблагоприятного свидетельства (вражда по §447 не подтверждена одним аспектом): '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
    const strength=biruniProfile.alcocoden.strengthAssessment;
