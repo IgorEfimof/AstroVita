@@ -365,7 +365,7 @@
  function calculateLifeTimeline(chart,life,hyleg,alcocoden,anareta,primaryDirections){
   if(!chart||!life||!hyleg||hyleg.status!=="candidate")return{status:"incomplete",reason:"Для хронологии необходимы рассчитанные секта и Хилег.",markers:[],convergences:[]};
   const birthDate=chart.birth||null,markers=[];
-  if(alcocoden&&alcocoden.status==="calculated"&&alcocoden.yearTable){
+  if(alcocoden&&alcocoden.status==="calculated"&&alcocoden.yearTable&&alcocoden.reliableForDisplay!==false){
    for(const [kind,label] of [["minor","Малые планетарные годы"],["middle","Средние планетарные годы"],["greater","Большие планетарные годы"]]){
     const age=alcocoden.yearTable[kind];
     markers.push({source:"alcocoden-alternative",label,planet:alcocoden.planet.k,age,date:addAgeToBirthDate(birthDate,age),category:kind,selected:kind===alcocoden.yearClass,interpretation:"Альтернативное табличное значение; не отдельное подтверждение."});
