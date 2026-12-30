@@ -1806,3 +1806,14 @@ test("Lot of Death formulas reproduce the 1985 Moscow reference chart", async()=
  assert.equal(result.variants[0].formula,"ASC + куспид VIII дома − Луна");
  assert.equal(result.variants[1].formula,"Сатурн + куспид VIII дома − Луна");
 });
+
+
+test("AstroVita displays primary directions separately for Lilly and Biruni Hylegs", async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ assert.ok(html.includes("calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg"));
+ assert.ok(html.includes("calculatePlacidusPrimaryDirections(ch,biruniProfile.hyleg"));
+ assert.ok(html.includes("Первичные дирекции Плацидуса · Хилег Лилли"));
+ assert.ok(html.includes("Первичные дирекции Плацидуса · Хилег аль-Бируни"));
+ assert.ok(html.includes("ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ"));
+ assert.ok(html.includes("не показывается — нет надёжного Алькокодена"));
+});
