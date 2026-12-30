@@ -218,19 +218,18 @@ test("cadent Alcocoden without detriment or fall receives middle years",()=>{
   assert.equal(a.cadent,true);
 });
 
-test("Alcocoden calculation itemizes benefic additions and malefic deductions",()=>{
+test("mixed-profile Alcocoden disables unverified aspect-to-time adjustments",()=>{
   const ch=chart([body("SUN",200),body("MOON",30),body("MARS",153.47),body("SAT",300),body("JUP",100),body("VEN",33),body("MERC",20)]);
   const h={status:"candidate",planet:{k:"FORTUNE",lon:268.37}};
   const a=life.calculateAlcocoden(ch,h,{day:true});
-  assert.equal(a.modifiers.length,1);
-  assert.equal(a.modifiers[0].planet.k,"VEN");
-  assert.equal(a.modifiers[0].operation,"add");
-  assert.equal(a.modifiers[0].yearsPart,8);
-  assert.equal(a.modifiers[0].subYearUnit,"месяцы");
-  assert.equal(a.adjustedYears,40.5+8+45/12);
+  assert.deepEqual(a.modifiers,[]);
+  assert.equal(a.adjustmentYears,0);
+  assert.equal(a.adjustedYears,a.baseYears);
+  assert.equal(a.reliableForDisplay,true);
+  assert.match(a.method,/Аспектные поправки отключены/);
 });
 
-test("detriment overrides triplicity when scaling a benefic Alcocoden aspect",()=>{
+test("mixed-profile aspect scaling does not invent months for a benefic witness",()=>{
   const ch=chart([
     body("SUN",100),body("MOON",50),body("JUP",213.88),body("VEN",211.88),
     body("MARS",153.47),body("SAT",20),body("MERC",10)
@@ -239,13 +238,9 @@ test("detriment overrides triplicity when scaling a benefic Alcocoden aspect",()
   const a=life.calculateAlcocoden(ch,h,{day:true});
   assert.equal(a.planet.k,"JUP");
   assert.equal(a.baseYears,79);
-  assert.equal(a.modifiers.length,1);
-  assert.equal(a.modifiers[0].planet.k,"VEN");
-  assert.equal(a.modifiers[0].tier,"moderate");
-  assert.equal(a.modifiers[0].yearsPart,8);
-  assert.equal(a.modifiers[0].subYearPart,45/365.2425);
-  assert.match(a.modifiers[0].description,/изгнание/);
-  assert.equal(a.adjustedYears,79+8+45/365.2425);
+  assert.deepEqual(a.modifiers,[]);
+  assert.equal(a.adjustedYears,79);
+  assert.equal(a.adjustmentYears,0);
 });
 
 test("life-potential synthesis counts independent method families, not repeated markers",()=>{
