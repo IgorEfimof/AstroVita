@@ -2147,7 +2147,7 @@ function run(){
    <div class="life-method-content">
     <b>Уильям Лилли · Christian Astrology, книга III</b><br>
     Хилег: ${profileName(lillyProfile.hyleg)} · ${lillyProfile.hyleg?.house||'—'} дом<br>
-    Алькокоден: ${profileName(lillyProfile.alcocoden)}<br>
+    Алькокоден: ${lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'по правилу не найден (резервная планета: '+profileName(lillyProfile.alcocoden)+')':profileName(lillyProfile.alcocoden)}<br>
     Табличный ориентир: ${lillyYears}<br>
     Основание выбора: ${lillySelection}
     <ul>${lillyTrace}</ul>
