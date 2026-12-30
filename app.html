@@ -2151,12 +2151,16 @@ function run(){
   const biruniSummary=biruniProfile.alcocoden?.status==='calculated'?'Кадхкуда '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
    biruniProfile.alcocoden?.status==='fallback'?'табличные ориентиры благоприятных планет; Хилег не найден':'не получено';
   const profileComparison=LifeEngine.compareTraditionalProfiles(lillyProfile,biruniProfile,lillyPrimaryDirections,biruniPrimaryDirections);
+  const directionSummary=profile=>profile.primaryDirectionStatus==='calculated'?profile.primaryDirectionCount+' контактов':
+   profile.primaryDirectionStatus==='unsupported'?'не поддерживаются для этой карты':
+   profile.primaryDirectionStatus==='incomplete'?'недостаточно данных':
+   profile.primaryDirectionStatus==='none'?'не рассчитаны':'статус не определён';
   const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. '+profileComparison.summary;
   const comparisonRowsHtml='<table class="life-comparison-table"><thead><tr><th>Параметр</th><th>Лилли</th><th>Аль-Бируни</th></tr></thead><tbody>'+
    '<tr><td>Хилег</td><td>'+profileName(lillyProfile.hyleg)+'</td><td>'+profileName(biruniProfile.hyleg)+'</td></tr>'+
    '<tr><td>Алькокоден / Кадхкуда</td><td>'+(lillyProfile.alcocoden?.status==='calculated'?profileName(lillyProfile.alcocoden):'не определён')+'</td><td>'+(biruniProfile.alcocoden?.status==='calculated'?profileName(biruniProfile.alcocoden):'не определён')+'</td></tr>'+
    '<tr><td>Табличный результат</td><td>'+lillySummary+'</td><td>'+biruniSummary+'</td></tr>'+
-   '<tr><td>Источник</td><td>Уильям Лилли · Christian Astrology, книга III, гл. CIV</td><td>Аль-Бируни · Kitāb al-Tafhīm, §§437, 522</td></tr>'+'<tr><td>Первичные дирекции</td><td>'+profileComparison.lilly.primaryDirectionCount+'</td><td>'+profileComparison.biruni.primaryDirectionCount+'</td></tr>'+
+   '<tr><td>Источник</td><td>Уильям Лилли · Christian Astrology, книга III, гл. CIV</td><td>Аль-Бируни · Kitāb al-Tafhīm, §§437, 522</td></tr>'+'<tr><td>Первичные дирекции</td><td>'+directionSummary(profileComparison.lilly)+'</td><td>'+directionSummary(profileComparison.biruni)+'</td></tr>'+
    '</tbody></table>';
   h+=`<hr><section class="life-potential-card">
    <div class="life-potential-title">Жизненный потенциал · итог методов</div>
