@@ -313,7 +313,7 @@
  function calculateZodiacalAnaretaDirections(chart,hyleg,maxAge=120){
   if(!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon))return{status:"none",contacts:[]};
   const contacts=[];
-  for(const key of ["MARS","SAT"]){
+  for(const key of PLANET_KEYS){
    const body=planet(chart,key);if(!body)continue;
    const direct=wrap(body.lon-hyleg.planet.lon),converse=wrap(hyleg.planet.lon-body.lon);
    if(direct<=maxAge)contacts.push({planet:body,direction:"прямая",arc:direct,age:direct,aspect:"соединение"});
@@ -387,7 +387,7 @@
    const key=[item.planet.k,item.aspect,item.ray,item.direction,Math.round(item.age*1e6)].join(":");
    if(!seen.has(key)){seen.add(key);unique.push(item);}
   }
-  return{status:"calculated",method:"Плацидус · зодиакальные первичные дирекции по полу дуге; эклиптическая широта промиссоров опущена; ключ Птолемея 1° RAMC = 1 год.",latitude,ramc,obliquity,maxAge,contacts:unique};
+  return{status:"calculated",method:"Плацидус · зодиакальные первичные дирекции по полу дуге; семь традиционных планет как промиссоры; эклиптическая широта промиссоров опущена; ключ Птолемея 1° RAMC = 1 год.",promissors:PLANET_KEYS.filter(key=>planet(chart,key)),latitude,ramc,obliquity,maxAge,contacts:unique};
  }
  function findNearestSolarReturnJD(natalSunLon,centerJD,sunLonAtJD,maxDays=185){
   if(!Number.isFinite(natalSunLon)||!Number.isFinite(centerJD)||typeof sunLonAtJD!=="function"||!Number.isFinite(maxDays)||maxDays<=0)return null;
