@@ -1757,7 +1757,7 @@ test("Biruni accepts an explicitly supplied planetary-hour ruler in either objec
 
 test("Lot of Death formulas reproduce the 1985 Moscow reference chart", async()=>{
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
- const match=html.match(/function lotOfDeath\\(ch\\)\\{[\\s\\S]*?\\n\\}/);
+ const match=html.match(/function lotOfDeath\(ch\)\{[\s\S]*?\n\}/);
  assert.ok(match,"Lot of Death calculator must be present");
  const norm=x=>((x%360)+360)%360;
  const houseOf=(longitude,cusps)=>{
