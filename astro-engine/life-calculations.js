@@ -686,7 +686,9 @@
   const selectionNote=chosen.selfRuler?
    "Хилег-светило одновременно принято за Алькокоден по собственному достоинству (обитель, экзальтация или терм).":
    witnessed?"Выбран среди планет, аспектирующих Хилег, по существенным достоинствам.":
-   "Резервный выбор: ни одна планета с достоинством не аспектирует Хилег; выбран сильнейший управитель без свидетельства.";
+   aspecting.length?
+    "Выбранный по более сильному существенному достоинству управитель сам не аспектирует Хилег; аспектирующие планеты имеют более слабые свидетельства.":
+    "Резервный выбор: ни одна планета с достоинством не аспектирует Хилег; выбран сильнейший управитель без свидетельства.";
   const table=YEARS[chosen.planet.k],assessment=yearAssessment(chart,chosen.planet,chosen.house,!!day,getOrb);
   const maleficAffliction=chart.pos.some(other=>["MARS","SAT"].includes(other.k)&&other.k!==chosen.planet.k&&
    aspectBetween(chosen.planet,other,getOrb)&&[0,90,180].includes(aspectBetween(chosen.planet,other,getOrb).deg));
