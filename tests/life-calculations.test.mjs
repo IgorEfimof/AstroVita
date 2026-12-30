@@ -272,6 +272,34 @@ test("mixed-profile aspect scaling does not invent months for a benefic witness"
   assert.equal(a.adjustmentYears,0);
 });
 
+test("primary direction report summary keeps counts, order and truncation in one source",()=>{
+ const contacts=[
+  {age:2,direction:"прямая"},
+  {age:3,direction:"обратная"},
+  {age:4,direction:"прямая"},
+  {age:5,direction:"обратная"},
+  {age:6,direction:"прямая"}
+ ];
+ const summary=life.summarizePrimaryDirections({status:"calculated",contacts},3);
+ assert.equal(summary.total,5);
+ assert.equal(summary.directCount,3);
+ assert.equal(summary.converseCount,2);
+ assert.deepEqual(summary.shown,contacts.slice(0,3));
+ assert.equal(summary.truncated,true);
+ assert.equal(summary.limit,3);
+});
+test("primary direction report summary preserves non-calculated statuses without fake contacts",()=>{
+ for(const status of ["incomplete","unsupported","none"]){
+  const summary=life.summarizePrimaryDirections({status,reason:"Тест",contacts:[{direction:"прямая"}]});
+  assert.equal(summary.status,status);
+  assert.equal(summary.total,0);
+  assert.equal(summary.directCount,0);
+  assert.equal(summary.converseCount,0);
+  assert.equal(summary.shown.length,0);
+  assert.equal(summary.truncated,false);
+  assert.equal(summary.reason,"Тест");
+ }
+});
 test("traditional profile comparison preserves Lilly and Biruni outputs without a combined value",()=>{
  const lilly={hyleg:{status:"candidate",planet:{k:"SUN"}},alcocoden:{status:"calculated",reliableForDisplay:true,selectionMode:"witnessed",baseYears:40.5,yearClass:"middle",planet:{k:"JUP"}}};
  const biruni={hyleg:{status:"candidate",planet:{k:"MOON"}},alcocoden:{status:"calculated",tableNumber:39.5,numberClassLabel:"среднее",kadhkhudaHouse:5,kadhkhudaHouseType:"последующий",planet:{k:"VEN"}}};
