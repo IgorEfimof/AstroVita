@@ -1833,15 +1833,10 @@ function buildReportText(){
  const lifeSynthesis=lifeContext?LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears):null;
  const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(lifeContext){
-  const hasLifeResult=lifeYears?.status==='calculated';
-  const displayYears=hasLifeResult?Math.round(lifeYears.adjustedYears):null;
-  L.push('Жизненный потенциал');
-  L.push('Сравнительный расчёт · прежний смешанный профиль');
-  L.push('');
-  L.push(hasLifeResult?displayYears+' лет':'Расчёт недоступен');
-  L.push('Не является отдельной реализацией Лилли или Бируни');
-  L.push('');
-  L.push('Исторические методы ниже рассчитаны отдельно. Ни один из них не является научно подтверждённым прогнозом продолжительности жизни.');
+  L.push('Жизненный потенциал · сопоставление исторических методов');
+  L.push('Расчёты Лилли и аль-Бируни приведены раздельно: их правила и шкалы не взаимозаменяемы.');
+  L.push('Числа этих методов не являются возрастом, сроком жизни или прогнозом даты смерти.');
+  L.push('Смешанный сравнительный профиль не используется как итоговый показатель.');
   L.push('');
   const currentSyzygy=previousSyzygy(ch.jd);
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
@@ -2122,14 +2117,9 @@ function run(){
  const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(last)last.lifeChecks=lifeChecks;
  if(lifeContext){
-  const hasLifeResult=lifeYears?.status==='calculated';
-  const displayYears=hasLifeResult?Math.round(lifeYears.adjustedYears):null;
   h+=`<hr><section class="life-potential-card">
-   <div class="life-potential-title">Жизненный потенциал</div>
-   <div class="life-potential-kicker">Сравнительный расчёт · прежний смешанный профиль</div>
-   <div class="life-potential-value">${hasLifeResult?displayYears+' лет':'Расчёт недоступен'}</div>
-   <div class="life-potential-subtitle">Не является отдельной реализацией Лилли или Бируни</div>
-   <p class="life-potential-note">Исторические методы ниже рассчитаны отдельно. Ни один из них не является научно подтверждённым прогнозом продолжительности жизни.</p>
+   <div class="life-potential-title">Жизненный потенциал · сопоставление методов</div>
+   <p class="life-potential-note">Методы Лилли и аль-Бируни рассчитываются раздельно: их правила и шкалы не взаимозаменяемы. Числа ниже — исторические символические показатели, а не возраст, срок жизни или прогноз даты смерти. Смешанный сравнительный профиль не используется как итоговый показатель.</p>
   </section>`;
   const currentSyzygy=previousSyzygy(ch.jd);
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
