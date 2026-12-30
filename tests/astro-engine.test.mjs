@@ -1252,6 +1252,7 @@ test("life-years result and disclaimer are included in both chart output and cli
   assert.match(report,/Жизненный потенциал · сопоставление исторических методов/);
   assert.match(report,/Сопоставимого общего числа нет/);
   assert.match(report,/ИТОГ МЕТОДОВ · Лилли:/);
+  assert.match(report,/Кадхкуда .*табличное число/);
   assert.match(report,/Аль-Бируни: .*единица времени не определена/);
   assert.match(report,/не являются возрастом, сроком жизни или прогнозом даты смерти/);
 });
@@ -1316,7 +1317,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("Жизненный потенциал · итог методов"));
   assert.ok(html.includes("Сопоставимого общего числа нет."));
   assert.ok(html.includes("табличное число "));
-  assert.ok(html.includes("life-calc-20261230-07"));
+  assert.ok(html.includes("life-calc-20261230-08"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
