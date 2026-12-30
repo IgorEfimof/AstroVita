@@ -272,6 +272,31 @@ test("mixed-profile aspect scaling does not invent months for a benefic witness"
   assert.equal(a.adjustmentYears,0);
 });
 
+test("traditional profile comparison preserves Lilly and Biruni outputs without a combined value",()=>{
+ const lilly={hyleg:{status:"candidate",planet:{k:"SUN"}},alcocoden:{status:"calculated",reliableForDisplay:true,selectionMode:"witnessed",baseYears:40.5,yearClass:"middle",planet:{k:"JUP"}}};
+ const biruni={hyleg:{status:"candidate",planet:{k:"MOON"}},alcocoden:{status:"calculated",tableNumber:39.5,numberClassLabel:"среднее",kadhkhudaHouse:5,kadhkhudaHouseType:"последующий",planet:{k:"VEN"}}};
+ const directions={status:"calculated",contacts:[{},{}]};
+ const result=life.compareTraditionalProfiles(lilly,biruni,directions,{status:"calculated",contacts:[{}]});
+ assert.equal(result.status,"compared");
+ assert.equal(result.lilly.hyleg,"SUN");
+ assert.equal(result.lilly.alcocoden.value,40.5);
+ assert.equal(result.biruni.hyleg,"MOON");
+ assert.equal(result.biruni.kadhkhuda.value,39.5);
+ assert.equal(result.biruni.kadhkhuda.timeUnit,"не определена");
+ assert.equal(result.lilly.primaryDirectionCount,2);
+ assert.equal(result.biruni.primaryDirectionCount,1);
+ assert.equal(result.commonValue,null);
+});
+test("traditional profile comparison does not expose Lilly fallback as a valid year result",()=>{
+ const result=life.compareTraditionalProfiles(
+  {hyleg:{status:"candidate",planet:{k:"SUN"}},alcocoden:{status:"calculated",selectionMode:"fallback-no-witness",reliableForDisplay:false,selectionNote:"Аспектного свидетеля нет."}},
+  {hyleg:{status:"none"},alcocoden:{status:"fallback",reason:"Хилег не найден."}},
+  {status:"none",contacts:[]},{status:"none",contacts:[]}
+ );
+ assert.equal(result.lilly.alcocoden.status,"unavailable");
+ assert.equal(result.biruni.kadhkhuda.status,"fallback");
+ assert.equal(result.commonValue,null);
+});
 test("life-potential synthesis counts independent method families, not repeated markers",()=>{
   const timeline={status:"calculated",markers:[
     {source:"alcocoden-alternative",age:15,label:"minor"},
