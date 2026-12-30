@@ -455,6 +455,24 @@
   }
   return{status:"calculated",birthDate,method:"Календарные даты получены прибавлением расчётного возраста к дате рождения; дробная часть года переведена по средней тропической длительности года.",markers,convergences};
  }
+ function compareTraditionalProfiles(lillyProfile,biruniProfile,lillyDirections,biruniDirections){
+  const lillyAlc=lillyProfile?.alcocoden||null,biruniAlc=biruniProfile?.alcocoden||null;
+  const lillyHyleg=lillyProfile?.hyleg||null,biruniHyleg=biruniProfile?.hyleg||null;
+  const lillyValue=lillyAlc?.status==="calculated"&&lillyAlc.reliableForDisplay!==false&&lillyAlc.selectionMode!=="fallback-no-witness"
+   ?{status:"calculated",value:lillyAlc.baseYears,yearClass:lillyAlc.yearClass,planet:lillyAlc.planet?.k||null}
+   :{status:"unavailable",reason:lillyAlc?.selectionNote||lillyAlc?.reason||"Надёжный итог по правилам Лилли не получен."};
+  const biruniValue=biruniAlc?.status==="calculated"
+   ?{status:"calculated",value:biruniAlc.tableNumber??biruniAlc.baseValue,numberClass:biruniAlc.numberClassLabel,house:biruniAlc.kadhkhudaHouse,houseType:biruniAlc.kadhkhudaHouseType,planet:biruniAlc.planet?.k||null,timeUnit:"не определена"}
+   :{status:biruniAlc?.status||"unavailable",reason:biruniAlc?.reason||"Итог Кадхкуды не получен; временная единица не назначается."};
+  const directionCount=result=>result?.status==="calculated"?(result.contacts||[]).length:0;
+  return{
+   status:"compared",
+   lilly:{hylegStatus:lillyHyleg?.status||"unavailable",hyleg:lillyHyleg?.planet?.k||null,alcocoden:lillyValue,primaryDirectionStatus:lillyDirections?.status||"unavailable",primaryDirectionCount:directionCount(lillyDirections)},
+   biruni:{hylegStatus:biruniHyleg?.status||"unavailable",hyleg:biruniHyleg?.planet?.k||null,kadhkhuda:biruniValue,primaryDirectionStatus:biruniDirections?.status||"unavailable",primaryDirectionCount:directionCount(biruniDirections)},
+   commonValue:null,
+   summary:"Методы Лилли и аль-Бируни рассчитаны и представлены раздельно. Общий числовой показатель не формируется; табличное число Бируни не получает единицу времени без подтверждённого правила."
+  };
+ }
  function calculateLifePotentialSynthesis(timeline,alcocoden){
   if(!timeline||timeline.status!=="calculated")return{status:"incomplete",clusters:[],summary:"Недостаточно данных для сопоставления методов."};
   const relevant=(timeline.markers||[]).filter(m=>m.source==="alcocoden"||m.source==="primary-direction"||m.source==="zodiacal-direction");
@@ -883,7 +901,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
