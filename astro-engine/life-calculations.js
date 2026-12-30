@@ -470,7 +470,7 @@
    lilly:{hylegStatus:lillyHyleg?.status||"unavailable",hyleg:lillyHyleg?.planet?.k||null,alcocoden:lillyValue,primaryDirectionStatus:lillyDirections?.status||"unavailable",primaryDirectionCount:directionCount(lillyDirections)},
    biruni:{hylegStatus:biruniHyleg?.status||"unavailable",hyleg:biruniHyleg?.planet?.k||null,kadhkhuda:biruniValue,primaryDirectionStatus:biruniDirections?.status||"unavailable",primaryDirectionCount:directionCount(biruniDirections)},
    commonValue:null,
-   summary:"Методы Лилли и аль-Бируни рассчитаны и представлены раздельно. Общий числовой показатель не формируется; табличное число Бируни не получает единицу времени без подтверждённого правила."
+   summary:"Общий числовой показатель не формируется; табличное число Бируни не получает единицу времени без подтверждённого правила."
   };
  }
  function calculateLifePotentialSynthesis(timeline,alcocoden){
