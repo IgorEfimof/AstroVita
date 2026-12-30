@@ -1728,7 +1728,7 @@ test("Biruni uses the calculated planetary-hour ruler as its first Hyleg candida
 });
 
 
-test("Biruni Kadkhuda selection prefers the strongest combined dignity score over a tighter aspect", async () => {
+test("Biruni Kadkhuda selection compares dignity testimonies without invented point weights", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
   const chart = {
@@ -1746,8 +1746,11 @@ test("Biruni Kadkhuda selection prefers the strongest combined dignity score ove
   assert.ok(result.alcocoden.candidates.some(x => x.planet.k === "MARS"));
   const sun = result.alcocoden.candidates.find(x => x.planet.k === "SUN");
   const mars = result.alcocoden.candidates.find(x => x.planet.k === "MARS");
-  assert.ok(sun.score > mars.score, "Sun should hold more combined essential dignity in 10° Aries");
+  assert.equal(sun.dignityCount, 3, "Sun has exaltation, triplicity and face in 10° Aries");
+  assert.equal(mars.dignityCount, 1, "Mars has domicile in 10° Aries");
+  assert.equal(sun.score, undefined, "Biruni profile must not expose invented 5–4–3–2–1 points");
   assert.equal(result.alcocoden.planet.k, "SUN");
+  assert.match(result.alcocoden.selectionBasis,/Число различных достоинств/);
 });
 
 
