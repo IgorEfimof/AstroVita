@@ -598,6 +598,8 @@
   return{status:"calculated",method:"William Lilly · Christian Astrology, Book III, ch. CIV",planet:chosen.planet,chosen,candidates,
    selectionMode,witnessed,selectionNote,yearClass,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
    strength:{...assessment,strong,weak,maleficAffliction},scale:"years",modifiers:[],
+   reliableForDisplay:selectionMode!=="fallback-no-witness"&&Number.isFinite(table[yearClass])&&table[yearClass]>0&&table[yearClass]<=120,
+   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":(table[yearClass]>0&&table[yearClass]<=120?"Табличное значение — исторический символический ориентир.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
    note:"Класс лет выбран по качеству Алькокодена: большие — при угловом, существенно сильном и не поражённом положении; малые — при выраженной слабости; средние — промежуточный случай. Аспектные поправки не применяются без надёжно установленного масштаба."};
  }
  function calculateLillyLifeAnalysis(chart,syzygy,getOrb){
@@ -695,7 +697,7 @@
    const fortunes=chart.pos.filter(p=>p&&["VEN","JUP"].includes(p.k)&&Number.isFinite(p.lon)).map(body=>{
     const house=hylegHouseOf(body.lon,chart.houses),angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house);
     const yearClass=angular?"greater":succedent?"middle":"minor";
-    return{planet:body,house,yearClass,baseValue:BIRUNI_YEARS[body.k][yearClass],dignityScore:essentialDignityScore(body,day)};
+    return{planet:body,house,yearClass,baseValue:BIRUNI_YEARS[body.k][yearClass],unit:"масштаб не определён",dignityScore:essentialDignityScore(body,day)};
    });
    return{method:"Biruni",status:"no-hyleg",life,
     hyleg:{status:"none",trace,reason:"Не найден допустимый Хилег среди доступных кандидатов. Планетарный час требует отдельного расчёта."},
@@ -726,7 +728,7 @@
    if(benefic&&(friendlyAspect||received))friendly.push({planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,reception:received,operation:"potential addition"});
    if(malefic&&inimicalAspect)inimical.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential deduction"});
   }
-  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,baseValue:table[yearClass],unit:"масштаб требует оценки силы/слабости",yearTable:{...table},friendly,inimical,
+  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,baseValue:table[yearClass],unit:"масштаб не определён",yearTable:{...table},friendly,inimical,
    note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое число. Масштаб (годы, месяцы, дни или часы) зависит от силы планеты и не угадывается автоматически."};
   return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
  }
