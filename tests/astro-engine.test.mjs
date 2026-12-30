@@ -1751,6 +1751,8 @@ test("Biruni Kadkhuda selection compares dignity testimonies without invented po
   assert.equal(sun.score, undefined, "Biruni profile must not expose invented 5–4–3–2–1 points");
   assert.equal(result.alcocoden.planet.k, "SUN");
   assert.match(result.alcocoden.selectionBasis,/Число различных достоинств/);
+  assert.equal(result.alcocoden.strengthAssessment.dignityScore, undefined);
+  assert.ok(Array.isArray(result.alcocoden.strengthAssessment.dignities));
 });
 
 
