@@ -1830,16 +1830,8 @@ function buildReportText(){
  L.push(`ASC ${fmt(ch.ASC)} · DSC ${fmt(ch.DSC)} · MC ${fmt(ch.MC)} · IC ${fmt(ch.IC)}`);L.push('');
  if(title==='Натальная карта'){L.push('ВАША ВИТАСФЕРА · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...natalNarrative(ch));L.push('');}
  if(title.startsWith('Транзит')){L.push('ВАШ ТЕКУЩИЙ ПЕРИОД · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
- const lifeAnalysis=LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
- const lifeContext=lifeAnalysis.life;
+ const lifeContext=LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd));
  if(lifeContext?.syzygy?.type==="Полнолуние"&&lifeContext.syzygy.selectionNote)L.push("Предшествующее полнолуние: "+lifeContext.syzygy.selectionNote);
- const hylegCheck=lifeAnalysis.hyleg;
- const lifeYears=lifeAnalysis.alcocoden;
- const anareta=lifeAnalysis.anareta;
- const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
- const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
- const lifeSynthesis=lifeContext?LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears):null;
- const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
  if(lifeContext){
   L.push('Жизненный потенциал · сопоставление исторических методов');
   L.push('Расчёты Лилли и аль-Бируни приведены раздельно: их правила и шкалы не взаимозаменяемы.');
@@ -2134,16 +2126,7 @@ function run(){
   h+='<hr><b>Ваша витасфера · текстовое описание натальной карты</b><div class="shp">'+clientNarrativeHtml(narrative)+'</div>';
 
  }
- const lifeAnalysis=LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
- const lifeContext=lifeAnalysis.life;
- const hylegCheck=lifeAnalysis.hyleg;
- const lifeYears=lifeAnalysis.alcocoden;
- const anareta=lifeAnalysis.anareta;
- const primaryDirections=lifeContext?LifeEngine.calculatePlacidusPrimaryDirections(ch,hylegCheck,{maxAge:120}):null;
- const lifeTimeline=lifeContext?LifeEngine.calculateLifeTimeline(ch,lifeContext,hylegCheck,lifeYears,anareta,primaryDirections):null;
- const lifeSynthesis=lifeContext?LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears):null;
- const lifeChecks=last?.lifeChecks||lifePrimaryPeriodChecks(ch,hylegCheck,lifeYears,primaryDirections);
- if(last)last.lifeChecks=lifeChecks;
+ const lifeContext=LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd));
  if(lifeContext){
   h+=`<hr><section class="life-potential-card">
    <div class="life-potential-title">Жизненный потенциал · сопоставление методов</div>
