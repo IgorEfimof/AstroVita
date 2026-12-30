@@ -1451,6 +1451,33 @@ test("Lilly ranks Alcocoden by total essential dignity before tie-breaks", async
     "the greater total essential dignity must prevail over a single higher-ranked dignity");
 });
 
+test("Lilly resolves equal total dignities by the stronger dignity rank before orb", async () => {
+  const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
+  const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
+  const chart = {
+    ASC: 270,
+    houses: Array.from({length:12}, (_, i) => i * 30),
+    pos: [
+      {k:"SUN",n:"Солнце",lon:110},
+      {k:"MOON",n:"Луна",lon:250},
+      {k:"MARS",n:"Марс",lon:81},
+      {k:"VEN",n:"Венера",lon:200}
+    ]
+  };
+  const hyleg = {status:"candidate",planet:{k:"ASC",n:"Асцендент",lon:20}};
+  const rulers = engine.dignityRulers(20,true);
+  const sunRuler = rulers.find(x=>x.index===2);
+  const marsRuler = rulers.find(x=>x.index===4);
+  assert.equal(sunRuler.score,7);
+  assert.equal(marsRuler.score,7,"Sun and Mars have equal total essential-dignity points at 20° Aries");
+  assert.equal(sunRuler.rank,4);
+  assert.equal(marsRuler.rank,5);
+  const result = engine.calculateLillyAlcocoden(chart,hyleg,{day:true},()=>10);
+  assert.equal(result.candidates.find(x=>x.planet.k==="SUN").aspect.deg,90);
+  assert.equal(result.candidates.find(x=>x.planet.k==="MARS").aspect.deg,60);
+  assert.equal(result.planet.k,"MARS","the higher dignity rank wins even when the equal-score rival has a tighter aspect");
+});
+
 test("Lilly selects an aspecting Alcocoden before a stronger non-witnessing ruler", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
