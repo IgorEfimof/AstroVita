@@ -1135,20 +1135,7 @@ function zodiacalAnaretaDirections(ch,hyleg){return LifeEngine.calculateZodiacal
    Дневная/ночная инверсия к этой формуле не применяется.
    Дом результата определяется по куспидам Плацидуса.
 */
-function lotOfDeath(ch){
- const moon=ch.pos.find(p=>p.k==='MOON'),saturn=ch.pos.find(p=>p.k==='SAT'),cusp8=ch.houses[7];
- if(!moon||!Number.isFinite(cusp8)||!Number.isFinite(ch.ASC))return null;
- const lon=norm(ch.ASC+cusp8-moon.lon);
- const variants=[{name:'Реторий · глава 77; Феофил · Apotelesmatics 23.1',
-  lon,house:houseOf(lon,ch.houses),formula:'ASC + куспид VIII дома − Луна'}];
- if(saturn&&Number.isFinite(saturn.lon)){
-  const saturnLon=norm(saturn.lon+cusp8-moon.lon);
-  variants.push({name:'аль-Бируни · Kitāb al-Tafhīm, §50',
-   lon:saturnLon,house:houseOf(saturnLon,ch.houses),formula:'Сатурн + куспид VIII дома − Луна'});
- }
- return{lon,house:houseOf(lon,ch.houses),cusp8,moon:moon.lon,
-  formula:'ASC + куспид VIII дома − Луна',variants};
-}
+function lotOfDeath(ch){return LifeEngine.calculateLotOfDeath(ch);}
 
 /* 🏙 ГОРОДА · Иваново базовый, точные координаты */
 const CITIES=[
