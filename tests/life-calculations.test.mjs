@@ -48,10 +48,10 @@ test("Lot of Death exposes the two independently attributed historical formulas"
  const ch=chart([body("MOON",30),body("SAT",210)],10,[0,30,60,90,120,150,180,210,240,270,300,330]);
  const result=life.calculateLotOfDeath(ch);
  assert.equal(result.variants.length,2);
- assert.equal(result.variants[0].lon,70);
+ assert.equal(result.variants[0].lon,190);
  assert.equal(result.variants[0].formula,"ASC + куспид VIII дома − Луна");
  assert.equal(result.variants[0].source,"Rhetorius, chapter 77");
- assert.equal(result.variants[1].lon,190);
+ assert.equal(result.variants[1].lon,30);
  assert.equal(result.variants[1].formula,"Сатурн + куспид VIII дома − Луна");
  assert.equal(result.variants[1].source,"Al-Biruni, Kitāb al-Tafhīm, §50");
 });
@@ -60,7 +60,7 @@ test("Lot of Death rejects incomplete chart data and permits missing Saturn",()=
  assert.equal(life.calculateLotOfDeath(chart([body("SUN",10)])),null);
  const result=life.calculateLotOfDeath(chart([body("MOON",350)],20));
  assert.equal(result.variants.length,1);
- assert.equal(result.lon,30);
+ assert.equal(result.lon,240);
 });
  
 test("day chart calculates Fortune and Spirit with opposite formulas",()=>{
