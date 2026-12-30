@@ -284,3 +284,29 @@ test("symbolic year display rejects zero and values above 120",()=>{
  assert.equal(life.reliableSymbolicYearValue(120),true);
  assert.equal(life.reliableSymbolicYearValue(120.01),false);
 });
+
+test("Placidus primary directions match the equatorial right-ascension invariant",()=>{
+ const ch=chart([
+  body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
+  body("JUP",80),body("VEN",10),body("MERC",20)
+ ]);
+ ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
+ const h={status:"candidate",planet:{k:"SUN",lon:200}};
+ const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const toRA=lon=>{
+  const l=lon*Math.PI/180,e=ch.obliquity*Math.PI/180;
+  const value=Math.atan2(Math.sin(l)*Math.cos(e),Math.cos(l))*180/Math.PI;
+  return (value%360+360)%360;
+ };
+ const wrap=value=>(value%360+360)%360;
+ const sigRA=toRA(h.planet.lon);
+ assert.ok(result.contacts.length>0);
+ for(const contact of result.contacts){
+  const promRA=toRA(contact.longitude);
+  const direct=wrap(promRA-sigRA);
+  const converse=wrap(sigRA-promRA);
+  const expected=contact.direction==="прямая"?direct:converse;
+  assert.ok(Math.abs(contact.age-expected)<1e-7,
+   `${contact.planet.k} ${contact.aspect}° ${contact.direction}: ${contact.age} != ${expected}`);
+ }
+});
