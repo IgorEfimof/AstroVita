@@ -2144,10 +2144,16 @@ function run(){
    biruniProfile.alcocoden?.status==='fallback'?'табличные ориентиры благоприятных планет; Хилег не найден':'не получено';
   const profileComparison=LifeEngine.compareTraditionalProfiles(lillyProfile,biruniProfile,lillyPrimaryDirections,biruniPrimaryDirections);
   const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. '+profileComparison.summary;
+  const comparisonRowsHtml='<table class="life-comparison-table"><thead><tr><th>Параметр</th><th>Лилли</th><th>Аль-Бируни</th></tr></thead><tbody>'+
+   '<tr><td>Хилег</td><td>'+profileName(lillyProfile.hyleg)+'</td><td>'+profileName(biruniProfile.hyleg)+'</td></tr>'+
+   '<tr><td>Управитель</td><td>'+(lillyProfile.alcocoden?.status==='calculated'?profileName(lillyProfile.alcocoden):'не определён')+'</td><td>'+(biruniProfile.alcocoden?.status==='calculated'?profileName(biruniProfile.alcocoden):'не определён')+'</td></tr>'+
+   '<tr><td>Табличный результат</td><td>'+lillySummary+'</td><td>'+biruniSummary+'</td></tr>'+
+   '<tr><td>Первичные дирекции</td><td>'+profileComparison.lilly.primaryDirectionCount+'</td><td>'+profileComparison.biruni.primaryDirectionCount+'</td></tr>'+
+   '</tbody></table>';
   h+=`<hr><section class="life-potential-card">
    <div class="life-potential-title">Жизненный потенциал · итог методов</div>
    <div class="life-potential-subtitle">Лилли и аль-Бируни — раздельно</div>
-   <div class="life-potential-value" style="font-size:15px;line-height:1.45;letter-spacing:0;font-weight:700">${overallSummary}</div>
+   <div class="life-potential-value" style="font-size:15px;line-height:1.45;letter-spacing:0;font-weight:700">${overallSummary}</div>\n   ${comparisonRowsHtml}
    <p class="life-potential-note">Это итог исторических табличных расчётов, а не возраст, срок жизни или прогноз даты смерти. У Бируни временная единица не назначается без правила, подтверждённого источником.</p>
   </section>`;
   const primaryDirectionHtml=(label,result)=>{
