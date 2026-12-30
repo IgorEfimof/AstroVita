@@ -1300,6 +1300,7 @@ test("Lilly and Biruni longevity profiles are separate, traceable and independen
   assert.equal(biruni.alcocoden.scaleStatus, "undetermined");
   assert.equal(biruni.alcocoden.unit, null);
   assert.match(biruni.alcocoden.scaleNote, /не назначается/);
+  assert.match(biruni.alcocoden.scaleNote, /неделями/);
   assert.ok(Array.isArray(biruni.trace) && biruni.trace.length > 0);
   assert.notEqual(lilly.hyleg.planet.k, biruni.hyleg.planet.k, "the profiles must not silently share Hyleg selection rules");
 });
@@ -1313,7 +1314,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("Жизненный потенциал · итог методов"));
   assert.ok(html.includes("Сопоставимого общего числа нет."));
   assert.ok(html.includes("табличное число "));
-  assert.ok(html.includes("life-calc-20261230-04"));
+  assert.ok(html.includes("life-calc-20261230-05"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
