@@ -735,8 +735,11 @@
    if(benefic&&(friendlyAspect||received))friendly.push({planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,reception:received,operation:"potential addition"});
    if(malefic&&inimicalAspect)inimical.push({planet:other,aspect:aspect.deg,orb:aspect.orb,operation:"potential deduction"});
   }
-  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,baseValue:table[yearClass],unit:"масштаб не определён",yearTable:{...table},friendly,inimical,
-   note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое число. Масштаб (годы, месяцы, дни или часы) зависит от силы планеты и не угадывается автоматически."};
+  const numberClassLabel={minor:"малое",middle:"среднее",greater:"большое"}[yearClass];
+  const kadhkhudaHouseType=angular?"угловой":succedent?"последующий":"падающий";
+  const scaleNote="§522 связывает единицу времени с силой или слабостью Кадхкуды, а §394 предупреждает, что табличные числа не следует автоматически читать как годы. В тексте нет воспроизводимого числового порога для выбора между годами, месяцами, неделями, днями и часами; единица не назначается.";
+  const alcocoden={status:"calculated",method:"Al-Biruni · Kitāb al-Tafhīm §522",planet:chosen.planet,chosen,candidates:alcCandidates,yearClass,numberClassLabel,kadhkhudaHouse:chosen.house,kadhkhudaHouseType,baseValue:table[yearClass],tableNumber:table[yearClass],unit:null,scaleStatus:"undetermined",scaleNote,yearTable:{...table},friendly,inimical,
+   note:"Кадхкуда выбран среди планет, аспектирующих Хилег, по сумме существенных достоинств (обитель, экзальтация, триплицитет, терм, лицо); при равенстве сравнивается точность аспекта. Угловой/последующий/падающий дом задаёт большое/среднее/малое табличное число. Временная единица не выводится без подтверждённого правила."};
   return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
  }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
