@@ -1310,7 +1310,10 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
   assert.ok(html.includes("Сверка отдельных методов · Лилли и аль-Бируни"));
-  assert.ok(html.includes("life-calc-20261230-03"));
+  assert.ok(html.includes("Жизненный потенциал · итог методов"));
+  assert.ok(html.includes("Сопоставимого общего числа нет."));
+  assert.ok(html.includes("табличное число "));
+  assert.ok(html.includes("life-calc-20261230-04"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
