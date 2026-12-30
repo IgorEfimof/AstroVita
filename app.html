@@ -2171,12 +2171,13 @@ function run(){
   const primaryDirectionHtml=(label,result)=>{
    if(result?.status!=='calculated')return '<div><b>'+label+'</b><p>Не рассчитаны: '+(result?.reason||'недостаточно данных.')+'</p></div>';
    const rows=result.contacts.slice(0,12);
+   const total=result.contacts.length,directCount=result.contacts.filter(d=>d.direction==='прямая').length,converseCount=result.contacts.filter(d=>d.direction==='обратная').length;
    const promissors=(result.promissors||[]).map(key=>LifeEngine.PLANET_NAMES[key]||key).join(', ');
-   return '<div><b>'+label+'</b><p>Промиссоры: '+(promissors||'нет данных')+'. Метод: зодиакальные дирекции по полу дуге Плацидуса, прямое и классическое обратное направление; 1° RAMC = 1 год.</p>'+(rows.length?'<ol>'+rows.map(d=>{
+   return '<div><b>'+label+'</b><p>Контактов: '+total+' · прямых: '+directCount+' · классических обратных: '+converseCount+'. Промиссоры: '+(promissors||'нет данных')+'. Метод: зодиакальные дирекции по полу дуге Плацидуса; 1° RAMC = 1 год.</p>'+(rows.length?'<ol>'+rows.map(d=>{
     const date=LifeEngine.addAgeToBirthDate(ch.birth,d.age);
     const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
     return '<li><b>'+d.age.toFixed(2)+' года</b> · '+(date||'дата не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction+'</li>';
-   }).join('')+'</ol>':'<p>Контактов в заданном диапазоне нет.</p>')+'</div>';
+   }).join('')+'</ol>'+(total>rows.length?'<p>Показаны первые '+rows.length+' из '+total+' контактов по возрастанию возраста.</p>':''):'<p>Контактов в заданном диапазоне нет.</p>')+'</div>';
   };
   const lillyYearTableHtml=lillyProfile.alcocoden?.status==='calculated'&&lillyProfile.alcocoden.reliableForDisplay?
    '<p><b>Табличные годы Лилли:</b> '+lillyProfile.alcocoden.baseYears+' · класс '+lillyProfile.alcocoden.yearClass+
