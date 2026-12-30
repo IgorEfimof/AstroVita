@@ -195,6 +195,50 @@
   return{yearClass,dignity,angular,succedent,cadent,direct,solarDistance,combust,underBeams,
    detriment:condition.detriment,fall:condition.fall,zodiacalCondition:condition.condition};
  }
+ const BIRUNI_ABUL_QASIM_RELATIONS={
+  SAT:{mutuallyHurtful:["SUN","MOON"],injurious:["JUP"],offers:["MARS"],asks:["VEN"]},
+  JUP:{mutuallyHurtful:["MARS","MERC"],injurious:["MERC"],offers:["VEN"],asks:["MOON"]},
+  MARS:{mutuallyHurtful:["JUP","VEN"],injurious:["MOON"],offers:["SUN"],asks:["SAT"]},
+  SUN:{mutuallyHurtful:["SAT"],injurious:["VEN"],offers:[],asks:["MARS"]},
+  VEN:{mutuallyHurtful:["MARS","MERC"],injurious:[],offers:["SAT"],asks:["JUP"]},
+  MERC:{mutuallyHurtful:["JUP","VEN"],injurious:["VEN"],offers:[],asks:[]},
+  MOON:{mutuallyHurtful:["SAT"],injurious:["MARS"],offers:["JUP"],asks:["VEN"]}
+ };
+ const BIRUNI_HINDU_RELATIONS={
+  SUN:{friends:["JUP","MARS","MOON"],enemies:["SAT","VEN"],indifferent:["MERC"]},
+  MOON:{friends:["SUN","MERC"],enemies:[],indifferent:["SAT","JUP","MARS","VEN"]},
+  MARS:{friends:["JUP","SUN","MOON"],enemies:["MERC"],indifferent:["SAT","VEN"]},
+  MERC:{friends:["SUN","VEN"],enemies:["MOON"],indifferent:["SAT","JUP","MARS"]},
+  JUP:{friends:["MARS","SUN","MOON"],enemies:["VEN","MERC"],indifferent:["SAT"]},
+  VEN:{friends:["SAT","MERC"],enemies:["SUN","MOON"],indifferent:["JUP","MARS"]},
+  SAT:{friends:["VEN","MERC"],enemies:["MARS","SUN","MOON"],indifferent:["JUP"]}
+ };
+ const PLANET_DOMICILES={SAT:[9,10],JUP:[8,11],MARS:[0,7],SUN:[4],VEN:[1,6],MERC:[2,5],MOON:[3]};
+ function biruni447Relation(chart,fromKey,toKey,system="abul-qasim"){
+  const valid=PLANET_KEYS.includes(fromKey)&&PLANET_KEYS.includes(toKey)&&fromKey!==toKey;
+  if(!valid)return{system,status:"unavailable",relation:"не определено",reason:"Нужны две разные традиционные планеты."};
+  if(system==="hindu"){
+   const row=BIRUNI_HINDU_RELATIONS[fromKey];
+   const relation=row.friends.includes(toKey)?"дружба":row.enemies.includes(toKey)?"вражда":"нейтральность";
+   return{system,from:fromKey,to:toKey,relation,source:"Al-Biruni §447 · индуистская таблица"};
+  }
+  if(system==="abul-qasim"){
+   const row=BIRUNI_ABUL_QASIM_RELATIONS[fromKey];
+   const relation=row.mutuallyHurtful.includes(toKey)?"взаимный вред":
+    row.injurious.includes(toKey)?"вред со стороны первой планеты":
+    row.offers.includes(toKey)?"первая предлагает дружбу":
+    row.asks.includes(toKey)?"первая ищет дружбу":"не указано в таблице";
+   return{system,from:fromKey,to:toKey,relation,source:"Al-Biruni §447 · таблица Абу-ль-Касима"};
+  }
+  if(system==="domicile"){
+   const fromSigns=PLANET_DOMICILES[fromKey],to=chart?.pos?.find(p=>p.k===toKey);
+   if(!to||!Number.isFinite(to.lon))return{system,from:fromKey,to:toKey,relation:"не определено",reason:"Нет положения второй планеты."};
+   const toSign=Math.floor(wrap(to.lon)/30);
+   const evidence=fromSigns.filter(sign=>wrap(sign-toSign)===330);
+   return{system,from:fromKey,to:toKey,relation:evidence.length?"вражда":"не установлена",evidence:evidence.map(s=>s+1),source:"Al-Biruni §447 · правило двенадцатого знака"};
+  }
+  return{system,status:"unavailable",relation:"не определено",reason:"Неизвестная система §447."};
+ }
  function aspectClassForAlcocoden(body){
   if(["VEN","JUP"].includes(body.k))return"benefic";
   if(["MARS","SAT"].includes(body.k))return"malefic";
