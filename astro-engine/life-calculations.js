@@ -816,7 +816,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis};
+  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
