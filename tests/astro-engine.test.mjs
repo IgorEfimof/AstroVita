@@ -953,12 +953,12 @@ test("transit calendar has a real event engine and selectable forecast horizons"
 test("Lot of Death is calculated by the shared engine and shown with both historical formulas", async()=>{
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const engine=await readFile(new URL("../astro-engine/life-calculations.js",import.meta.url),"utf8");
-  assert.match(html,/function lotOfDeath\\(ch\\)\\{return LifeEngine\\.calculateLotOfDeath\\(ch\\);\\}/);
+  assert.ok(html.includes("function lotOfDeath(ch){return LifeEngine.calculateLotOfDeath(ch);}"));
   assert.match(html,/<b>✧ Жребий Смерти · исторические варианты<\/b>/);
-  assert.match(html,/deathLot\\.variants/);
+  assert.ok(html.includes("deathLot.variants"));
   assert.match(engine,/Реторий · глава 77/);
   assert.match(engine,/аль-Бируни · §50/);
-  assert.match(engine,/Сатурн \\+ куспид VIII дома − Луна/);
+  assert.ok(engine.includes("Сатурн + куспид VIII дома − Луна"));
   assert.ok(!engine.includes("Феофил · Apotelesmatics 23.1"),"Unverified Theophilus attribution must not be shown");
   const reportStart=html.indexOf("function buildReportText()");
   const reportEnd=html.indexOf("function makeReport()",reportStart);
