@@ -226,7 +226,7 @@ test("mixed-profile Alcocoden disables unverified aspect-to-time adjustments",()
   assert.equal(a.adjustmentYears,0);
   assert.equal(a.adjustedYears,a.baseYears);
   assert.equal(a.reliableForDisplay,true);
-  assert.match(a.method,/Аспектные поправки отключены/);
+  assert.match(a.method,/аспектные поправки отключены/);
 });
 
 test("mixed-profile aspect scaling does not invent months for a benefic witness",()=>{
