@@ -116,6 +116,18 @@ test("Alcocoden selects the aspecting planet with the strongest combined dignity
  assert.deepEqual(a.yearTable,{minor:12,middle:45.5,greater:79});
 });
 
+test("Lilly keeps a dignified Hyleg luminary eligible and ranks essential dignity before aspect",()=>{
+ const ch=chart([body("SUN",130),body("MOON",200),body("VEN",10)]);
+ const h={status:"candidate",planet:{k:"SUN",lon:130}};
+ const a=life.calculateLillyAlcocoden(ch,h,{day:true});
+ assert.equal(a.status,"calculated");
+ assert.equal(a.planet.k,"SUN");
+ assert.equal(a.selectionMode,"self-dignity");
+ assert.equal(a.witnessed,true);
+ assert.equal(a.chosen.score,8);
+ assert.ok(a.candidates.some(x=>x.planet.k==="VEN"&&x.aspect));
+});
+
 test("planetary year tables preserve the traditional lesser, middle and greater values",()=>{
  assert.deepEqual(life.YEARS.SAT,{minor:30,middle:43.5,greater:57});
  assert.deepEqual(life.YEARS.JUP,{minor:12,middle:45.5,greater:79});
