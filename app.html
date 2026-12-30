@@ -1892,6 +1892,7 @@ function buildReportText(){
   if(lillyProfile.alcocoden?.status==='calculated'&&lillyProfile.alcocoden.reliableForDisplay){
    const a=lillyProfile.alcocoden;
    L.push('ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ · '+(a.planet.n||LifeEngine.PLANET_NAMES[a.planet.k])+' · класс '+a.yearClass+' · '+a.baseYears);
+   if(a.yearClassNote)L.push('  Примечание к классу лет: '+a.yearClassNote);
   }else{
    L.push('ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ: итог не получен — Алькокоден по правилу не найден либо результат ненадёжен.');
   }
