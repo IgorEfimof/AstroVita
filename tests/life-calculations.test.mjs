@@ -676,3 +676,26 @@ test("Biruni §447 relationship audit excludes lunar nodes from planetary friend
  assert.equal(audit.some(x=>x.planet.k==="NORTH_NODE"||x.planet.k==="SOUTH_NODE"),false);
  assert.equal(audit.length,6);
 });
+
+test("Biruni Hyleg responds to a one-minute Ascendant shift at the provisional near-angle boundary",()=>{
+ const makeChart=minutes=>{
+  const asc=minutes*0.25;
+  const cusps=houses.map(x=>(x+asc)%360);
+  const ch=chart([
+   body("SUN",145.1),body("MOON",190),body("VEN",25.1),
+   body("MARS",220),body("JUP",300),body("SAT",80),body("MERC",250)
+  ],asc,cusps);
+  ch.timeLord="VEN";
+  return ch;
+ };
+ const before=life.calculateBiruniLifeAnalysis(makeChart(0),null,()=>8);
+ const after=life.calculateBiruniLifeAnalysis(makeChart(1),null,()=>8);
+ assert.equal(before.status,"no-hyleg");
+ assert.equal(before.trace[0].candidate,"Владыка планетарного часа");
+ assert.equal(before.trace[0].aphetic,false);
+ assert.equal(after.status,"calculated");
+ assert.equal(after.hyleg.kind,"Владыка планетарного часа");
+ assert.equal(after.hyleg.planet.k,"VEN");
+ assert.equal(after.trace[0].aphetic,true);
+ assert.ok(after.hyleg.witnesses.some(w=>w.planet.k==="SUN"&&w.aspect===120));
+});
