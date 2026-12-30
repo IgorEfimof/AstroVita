@@ -313,7 +313,7 @@
  function calculateZodiacalAnaretaDirections(chart,hyleg,maxAge=120){
   if(!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon))return{status:"none",contacts:[]};
   const contacts=[];
-  for(const key of PLANET_KEYS){
+  for(const key of ["MARS","SAT"]){
    const body=planet(chart,key);if(!body)continue;
    const direct=wrap(body.lon-hyleg.planet.lon),converse=wrap(hyleg.planet.lon-body.lon);
    if(direct<=maxAge)contacts.push({planet:body,direction:"прямая",arc:direct,age:direct,aspect:"соединение"});
@@ -357,7 +357,7 @@
   const sig=placidusPhase(hyleg.planet.lon,ramc,latitude,obliquity);
   if(!sig)return{status:"unsupported",reason:"Хилег находится в циркумполярной области или не имеет определимой полу дуги Плацидуса.",contacts:[]};
   const contacts=[],aspects=[0,60,90,120,180];
-  for(const key of ["MARS","SAT"]){
+  for(const key of PLANET_KEYS){
    const body=planet(chart,key);if(!body)continue;
    for(const aspect of aspects){
     const rays=(aspect===0||aspect===180)?[aspect]:[aspect,-aspect];
