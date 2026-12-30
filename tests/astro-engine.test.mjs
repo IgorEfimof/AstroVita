@@ -1227,9 +1227,10 @@ test("traditional life calculation engine is loaded and integrated separately fr
  assert.ok(/<script src="\.\/astro-engine\/life-calculations\.js(?:\?[^\"]*)?"><\/script>/.test(html));
  assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
  assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
- assert.ok(html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"));
+ assert.ok(!html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"),"The legacy mixed profile must not be used by the client");
+ assert.ok(html.includes("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))"));
  assert.ok(html.includes("LifeEngine.calculateLifePotentialSynthesis(lifeTimeline,lifeYears)"));
- assert.ok(html.includes("const anareta=lifeAnalysis.anareta;"));
+ assert.ok(html.includes("Жизненный потенциал · сопоставление методов"));
  assert.ok(html.includes("life-potential-card") && html.includes("Жизненный потенциал"), "The compact life-potential card must be integrated");
  assert.ok(html.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"));
  assert.ok(engine.includes("calculateHyleg"));
@@ -1245,7 +1246,7 @@ test("life-years result and disclaimer are included in both chart output and cli
   const report=html.slice(reportStart,reportEnd);
   assert.ok(html.includes("LifeEngine.calculateHyleg(ch,life,orbFor)"));
   assert.ok(html.includes("LifeEngine.calculateAlcocoden(ch,hyleg,life,orbFor)"));
-  assert.ok(html.includes("const anareta=lifeAnalysis.anareta;"));
+  assert.ok(html.includes("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))"));
   assert.match(html,/life-potential-card/);
   assert.match(html,/Жизненный потенциал · сопоставление методов/);
   assert.match(report,/Жизненный потенциал · сопоставление исторических методов/);
@@ -1811,8 +1812,8 @@ test("Lot of Death formulas reproduce the 1985 Moscow reference chart", async()=
 
 test("client report and chart render use separate historical profiles without invoking the mixed legacy life profile", async()=>{
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
- assert.equal((html.match(/LifeEngine\.calculateLifeAnalysis\\(ch,previousSyzygy\\(ch\.jd\\),orbFor\\)/g)||[]).length,0);
- assert.equal((html.match(/LifeEngine\.calculateLifeContext\\(ch,previousSyzygy\\(ch\.jd\\)\\)/g)||[]).length,2);
+ assert.equal((html.split("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)").length-1,0);
+ assert.equal((html.split("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))").length-1,2);
  assert.doesNotMatch(html,/const lifeYears=lifeAnalysis\.alcocoden/);
  assert.doesNotMatch(html,/last\\?\.lifeChecks/);
 });
