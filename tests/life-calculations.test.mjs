@@ -525,6 +525,16 @@ test("Placidus direct and classical converse preserve their own semi-arc phases 
  }
 });
 
+test("Biruni aphetic places do not invent a 25-degree orb around the East and West angles",()=>{
+ const ch=chart([body("SUN",10),body("MOON",190)],0);
+ assert.equal(life.biruniAphetic({lon:0,house:1},ch),true);
+ assert.equal(life.biruniAphetic({lon:180,house:7},ch),true);
+ assert.equal(life.biruniAphetic({lon:24,house:1},ch),false);
+ assert.equal(life.biruniAphetic({lon:156,house:7},ch),false);
+ assert.equal(life.biruniAphetic({lon:250,house:9},ch),true);
+ assert.equal(life.biruniAphetic({lon:310,house:11},ch),true);
+});
+
 test("Biruni profile returns an explicit incomplete status when the chart lacks required data",()=>{
  assert.equal(life.calculateBiruniLifeAnalysis(null,null).status,"incomplete");
  assert.equal(life.calculateBiruniLifeAnalysis({pos:[],houses,ASC:0},null).status,"incomplete");
