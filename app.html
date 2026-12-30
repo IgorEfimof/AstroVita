@@ -2128,10 +2128,7 @@ function run(){
  }
  const lifeContext=LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd));
  if(lifeContext){
-  h+=`<hr><section class="life-potential-card">
-   <div class="life-potential-title">Жизненный потенциал · сопоставление методов</div>
-   <p class="life-potential-note">Методы Лилли и аль-Бируни рассчитываются раздельно: их правила и шкалы не взаимозаменяемы. Числа ниже — исторические символические показатели, а не возраст, срок жизни или прогноз даты смерти. Смешанный сравнительный профиль не используется как итоговый показатель.</p>
-  </section>`;
+
   const currentSyzygy=previousSyzygy(ch.jd);
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
   const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
@@ -2144,6 +2141,17 @@ function run(){
   const biruniYears=biruniProfile.alcocoden?.status==='calculated'?biruniProfile.alcocoden.baseValue+' · '+biruniProfile.alcocoden.numberClassLabel+' табличное число · '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом ('+biruniProfile.alcocoden.kadhkhudaHouse+') · единица времени не определена':
    biruniProfile.alcocoden?.status==='fallback'?(biruniProfile.alcocoden.fortunes||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' — '+x.baseValue+' (масштаб не определён; '+({minor:'малое',middle:'среднее',greater:'большое'}[x.yearClass])+', '+x.house+' дом)').join('; ')||'благоприятные планеты не найдены':'не рассчитаны';
   const biruniKadkhuda=biruniProfile.alcocoden?.status==='fallback'?'не применяется — Хилег не найден':profileName(biruniProfile.alcocoden);
+  const lillySummary=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не получено: Алькокоден по правилу не найден':
+   lillyProfile.alcocoden?.reliableForDisplay?'табличное число '+lillyProfile.alcocoden.baseYears+' ('+({minor:'малое',middle:'среднее',greater:'большое'}[lillyProfile.alcocoden.yearClass]||'класс не определён')+')':'не получено';
+  const biruniSummary=biruniProfile.alcocoden?.status==='calculated'?'табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+', '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'); единица времени не определена':
+   biruniProfile.alcocoden?.status==='fallback'?'табличные ориентиры благоприятных планет; Хилег не найден':'не получено';
+  const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. Сопоставимого общего числа нет.';
+  h+=`<hr><section class="life-potential-card">
+   <div class="life-potential-title">Жизненный потенциал · итог методов</div>
+   <div class="life-potential-subtitle">Лилли и аль-Бируни — раздельно</div>
+   <div class="life-potential-value" style="font-size:15px;line-height:1.45;letter-spacing:0;font-weight:700">${overallSummary}</div>
+   <p class="life-potential-note">Это итог исторических табличных расчётов, а не возраст, срок жизни или прогноз даты смерти. У Бируни временная единица не назначается без правила, подтверждённого источником.</p>
+  </section>`;
   const primaryDirectionHtml=(label,result)=>{
    if(result?.status!=='calculated')return '<div><b>'+label+'</b><p>Не рассчитаны: '+(result?.reason||'недостаточно данных.')+'</p></div>';
    const rows=result.contacts.slice(0,12);
