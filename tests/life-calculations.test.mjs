@@ -295,6 +295,10 @@ test("traditional profile comparison does not expose Lilly fallback as a valid y
  );
  assert.equal(result.lilly.alcocoden.status,"unavailable");
  assert.equal(result.biruni.kadhkhuda.status,"fallback");
+ assert.equal(result.lilly.primaryDirectionStatus,"none");
+ assert.equal(result.biruni.primaryDirectionStatus,"none");
+ assert.equal(result.lilly.primaryDirectionCount,0);
+ assert.equal(result.biruni.primaryDirectionCount,0);
  assert.equal(result.commonValue,null);
 });
 test("life-potential synthesis counts independent method families, not repeated markers",()=>{
