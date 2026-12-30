@@ -267,3 +267,20 @@ test("combined dignity score adds rulership, exaltation and term points",()=>{
   assert.ok(mercury.kind.includes("экзальтация"));
   assert.ok(mercury.kind.includes("терм"));
 });
+
+
+test("mixed-profile Full Moon Hyleg uses the luminary above the horizon",()=>{
+ const ch=chart([body("SUN",0),body("MOON",180),body("MARS",80),body("SAT",250),body("JUP",100),body("VEN",30),body("MERC",20)],0);
+ ch.ramc=180;ch.lat=0;ch.obliquity=0;
+ const result=life.calculateLifeAnalysis(ch,{jd:ch.jd,type:"Полнолуние",longitude:0},()=>2);
+ assert.equal(result.life.syzygy.longitude,180);
+ assert.equal(result.life.syzygy.selectedLuminary,"Луна");
+ assert.match(result.life.syzygy.selectionNote,/светила над горизонтом/);
+});
+
+test("symbolic year display rejects zero and values above 120",()=>{
+ assert.equal(life.reliableSymbolicYearValue(0),false);
+ assert.equal(life.reliableSymbolicYearValue(-1),false);
+ assert.equal(life.reliableSymbolicYearValue(120),true);
+ assert.equal(life.reliableSymbolicYearValue(120.01),false);
+});

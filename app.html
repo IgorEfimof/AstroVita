@@ -1832,6 +1832,7 @@ function buildReportText(){
  if(title.startsWith('Транзит')){L.push('ВАШ ТЕКУЩИЙ ПЕРИОД · ТЕКСТОВОЕ ОПИСАНИЕ');L.push(...transitNarrative(ch,ov));if(r.note)L.push('','Личная заметка: '+r.note);return L.join('\n');}
  const lifeAnalysis=LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor);
  const lifeContext=lifeAnalysis.life;
+ if(lifeContext?.syzygy?.type==="Полнолуние"&&lifeContext.syzygy.selectionNote)L.push("Предшествующее полнолуние: "+lifeContext.syzygy.selectionNote);
  const hylegCheck=lifeAnalysis.hyleg;
  const lifeYears=lifeAnalysis.alcocoden;
  const anareta=lifeAnalysis.anareta;

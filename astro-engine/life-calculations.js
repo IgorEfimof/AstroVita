@@ -105,6 +105,7 @@
   }
   return out.sort((a,b)=>b.rank-a.rank||a.orb-b.orb);
  }
+ function reliableSymbolicYearValue(value){return Number.isFinite(value)&&value>0&&value<=120;}
  function calculateLifeContext(chart,syzygy){
   if(!chart||!Array.isArray(chart.pos)||!Array.isArray(chart.houses)||!Number.isFinite(chart.ASC))return null;
   const sun=planet(chart,"SUN"),moon=planet(chart,"MOON");
@@ -146,7 +147,7 @@
    {kind:day?"Солнце":"Луна",point:{k:primary.k,n:PLANET_NAMES[primary.k],lon:primary.lon},type:"luminary",primary:true},
    {kind:day?"Луна":"Солнце",point:{k:secondary.k,n:PLANET_NAMES[secondary.k],lon:secondary.lon},type:"luminary",primary:false}
   ];
-  if(life.syzygy)candidates.push({kind:"Предшествующая сизигия",point:{k:"SYZYGY",n:"Предшествующая сизигия",lon:life.syzygy.longitude},type:"lot"});
+  if(life.syzygy&&Number.isFinite(life.syzygy.longitude))candidates.push({kind:"Предшествующая сизигия",point:{k:"SYZYGY",n:"Предшествующая сизигия",lon:life.syzygy.longitude},type:"lot"});
   candidates.push({kind:"Жребий Фортуны",point:{k:"FORTUNE",n:"Жребий Фортуны",lon:life.fortune},type:"lot"});
   candidates.push({kind:"Асцендент",point:{k:"ASC",n:"Асцендент",lon:chart.ASC},type:"asc"});
   const eligibleHouses=new Set([1,2,4,5,7,8,10,11]);
@@ -244,7 +245,7 @@
   const baseYears=years[assessment.yearClass];
   const adjustmentYears=0;
   const adjustedYears=baseYears;
-  const reliableForDisplay=Number.isFinite(adjustedYears)&&adjustedYears>0&&adjustedYears<=120;
+  const reliableForDisplay=reliableSymbolicYearValue(adjustedYears);
   return{status:"calculated",planet:body,...chosen,...assessment,
    dignity:chosen.dignity||"собственное достоинство",dignityScore:chosen.score||chosen.rank||assessment.dignity,
    baseYears,adjustmentYears,adjustedYears,years:adjustedYears,reliableForDisplay,
@@ -598,8 +599,8 @@
   return{status:"calculated",method:"William Lilly · Christian Astrology, Book III, ch. CIV",planet:chosen.planet,chosen,candidates,
    selectionMode,witnessed,selectionNote,yearClass,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
    strength:{...assessment,strong,weak,maleficAffliction},scale:"years",modifiers:[],
-   reliableForDisplay:selectionMode!=="fallback-no-witness"&&Number.isFinite(table[yearClass])&&table[yearClass]>0&&table[yearClass]<=120,
-   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":(table[yearClass]>0&&table[yearClass]<=120?"Табличное значение — исторический символический ориентир.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
+   reliableForDisplay:selectionMode!=="fallback-no-witness"&&reliableSymbolicYearValue(table[yearClass]),
+   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":(reliableSymbolicYearValue(table[yearClass])?"Табличное значение — исторический символический ориентир.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
    note:"Класс лет выбран по качеству Алькокодена: большие — при угловом, существенно сильном и не поражённом положении; малые — при выраженной слабости; средние — промежуточный случай. Аспектные поправки не применяются без надёжно установленного масштаба."};
  }
  function calculateLillyLifeAnalysis(chart,syzygy,getOrb){
@@ -733,13 +734,25 @@
   return{method:"Biruni",status:"calculated",life,hyleg:{...hyleg,trace},alcocoden,trace};
  }
  function calculateLifeAnalysis(chart,syzygy,getOrb){
-  const life=calculateLifeContext(chart,syzygy);
+  let profileSyzygy=syzygy||null;
+  if(profileSyzygy?.type==="Полнолуние"){
+   // Al-Qabisi IV.3 explains the degree of the prevention by the luminary above
+   // the earth (following Ptolemy); do not silently keep the Sun's longitude.
+   const opposition=lillyOppositionLuminary(chart,profileSyzygy);
+   profileSyzygy=opposition?.aboveHorizon?{...profileSyzygy,longitude:opposition.longitude,
+    selectedLuminary:opposition.selected,
+    selectionNote:"Для предшествующего полнолуния взята долгота светила над горизонтом согласно правилу аль-Кабиси IV.3 (со ссылкой на Птолемея)."}:
+    {...profileSyzygy,longitude:NaN,selectedLuminary:null,
+     selectionNote:"Степень предшествующего полнолуния не использована: по данным карты нельзя надёжно определить светило над горизонтом."};
+  }
+  const life=calculateLifeContext(chart,profileSyzygy);
   const hyleg=calculateHyleg(chart,life,getOrb);
+  if(life?.syzygy?.selectionNote)hyleg.syzygySelection=life.syzygy.selectionNote;
   const alcocoden=calculateAlcocoden(chart,hyleg,life,getOrb);
   const anareta=calculateZodiacalAnaretaDirections(chart,hyleg);
   return{life,hyleg,alcocoden,anareta};
  }
- const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,
+ const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateHyleg,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;

@@ -1753,3 +1753,29 @@ test("Biruni accepts an explicitly supplied planetary-hour ruler in either objec
     assert.equal(result.trace[0].longitude, 190);
   }
 });
+
+
+test("Lot of Death formulas reproduce the 1985 Moscow reference chart", async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ const match=html.match(/function lotOfDeath\\(ch\\)\\{[\\s\\S]*?\\n\\}/);
+ assert.ok(match,"Lot of Death calculator must be present");
+ const norm=x=>((x%360)+360)%360;
+ const houseOf=(longitude,cusps)=>{
+  const lon=norm(longitude);
+  for(let i=0;i<12;i++){const span=norm(cusps[(i+1)%12]-cusps[i]);if(span>0&&norm(lon-cusps[i])<span)return i+1;}
+  return 1;
+ };
+ const calculate=vm.runInNewContext("("+match[0]+")",{norm,houseOf});
+ // Independent Swiss Ephemeris reference positions for 05.11.1985 14:30 Moscow
+ // (11:30 UT; rounded input values keep a small tolerance for ephemeris/cusp rounding).
+ const chart={ASC:318.8411498819,
+  houses:[318.8411498819,27.2393554466,57.5560357619,75.9638566002,91.4437843433,108.7452038517,138.8411498819,207.2393554466,237.5560357619,255.9638566002,271.4437843433,288.7452038517],
+  pos:[{k:"MOON",lon:128.7213581990},{k:"SAT",lon:238.6337953173}]};
+ const result=calculate(chart);
+ assert.equal(result.variants[0].house,2);
+ assert.equal(result.variants[1].house,12);
+ assert.ok(Math.abs(result.variants[0].lon-(30+7+23/60))<0.04,"ASC formula should be about 7°23′ Taurus");
+ assert.ok(Math.abs(result.variants[1].lon-(300+17+11/60))<0.04,"Saturn formula should be about 17°11′ Aquarius");
+ assert.equal(result.variants[0].formula,"ASC + куспид VIII дома − Луна");
+ assert.equal(result.variants[1].formula,"Сатурн + куспид VIII дома − Луна");
+});
