@@ -412,3 +412,24 @@ test("Biruni Kadhkhuda strength assessment reports source-based factors without 
  assert.ok(assessment.notAssessed.includes("скорость и её увеличение"));
  assert.match(assessment.interpretation,/не задаёт числовых весов/);
 });
+
+
+test("Biruni §447 keeps Abu al-Qasim and Hindu friendship tables distinct and directional",()=>{
+ const aq=life.biruni447Relation(null,"SAT","VEN","abul-qasim");
+ assert.equal(aq.relation,"первая ищет дружбу");
+ const aqReverse=life.biruni447Relation(null,"VEN","SAT","abul-qasim");
+ assert.equal(aqReverse.relation,"первая предлагает дружбу");
+ const hindu=life.biruni447Relation(null,"SAT","VEN","hindu");
+ assert.equal(hindu.relation,"дружба");
+ const hinduOpposite=life.biruni447Relation(null,"SUN","VEN","hindu");
+ assert.equal(hinduOpposite.relation,"вражда");
+});
+
+test("Biruni §447 domicile enmity uses the directed twelfth-sign rule",()=>{
+ const ch=chart([body("SUN",120),body("MOON",20),body("MERC",165),body("VEN",200),body("MARS",90),body("JUP",45),body("SAT",270)]);
+ const hostile=life.biruni447Relation(ch,"SUN","MERC","domicile");
+ assert.equal(hostile.relation,"вражда");
+ assert.deepEqual(hostile.evidence,[5]);
+ const neutral=life.biruni447Relation(ch,"SAT","MERC","domicile");
+ assert.equal(neutral.relation,"не установлена");
+});
