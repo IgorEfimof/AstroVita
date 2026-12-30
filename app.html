@@ -2210,7 +2210,16 @@ function run(){
     const systems=item.systems.map(entry=>(relationSystemLabels[entry.system]||entry.system)+': '+entry.relation).join(' · ');
     return '<li><b>'+name+'</b> — '+aspect+'<br>'+systems+'</li>';
    }).join(''):'';
-  const lillyTrace=(lillyProfile.hyleg?.trace||[]).map(x=>'<li>'+x.candidate+': '+x.reason+'</li>').join('');
+  const lillyTraceGroups=new Map();
+  for(const item of lillyProfile.hyleg?.trace||[]){
+   const key=item.candidate||'Проверка';
+   if(!lillyTraceGroups.has(key))lillyTraceGroups.set(key,[]);
+   lillyTraceGroups.get(key).push(item);
+  }
+  const lillyTrace=[...lillyTraceGroups].map(([candidate,items])=>items.length===1?
+   '<li><b>'+candidate+'</b>: '+items[0].reason+'</li>':
+   '<li><b>'+candidate+'</b><ul>'+items.map(item=>'<li>'+(item.planet?(LifeEngine.PLANET_NAMES[item.planet]||item.planet):item.selected||'Кандидат')+': '+item.reason+'</li>').join('')+'</ul></li>'
+  ).join('');
   const biruniTrace=(biruniProfile.trace||[]).map(x=>'<li>'+x.candidate+' · '+(x.accepted?'принят':'не принят')+' · '+(x.house||'—')+' дом</li>').join('');
   h+=`<details class="life-method-details">
    <summary>Сверка отдельных методов · Лилли и аль-Бируни</summary>
