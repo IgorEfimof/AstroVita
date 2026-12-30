@@ -722,8 +722,11 @@
  function biruniAphetic(point,chart){
   const house=point.house||hylegHouseOf(point.lon,chart.houses);
   const dsc=Number.isFinite(chart.DSC)?chart.DSC:chart.houses?.[6];
-  return [9,10,11].includes(house)||distance(point.lon,chart.ASC)<=25||
-   (Number.isFinite(dsc)&&distance(point.lon,dsc)<=25);
+  // Wright's note to §522 says "near" the East or West angles but gives
+  // no numerical orb. Accept the exact angle only; do not invent 25 degrees.
+  const exactAngleTolerance=1e-7;
+  return [9,10,11].includes(house)||distance(point.lon,chart.ASC)<=exactAngleTolerance||
+   (Number.isFinite(dsc)&&distance(point.lon,dsc)<=exactAngleTolerance);
  }
  
  function calculatePlanetaryHour(chart){
