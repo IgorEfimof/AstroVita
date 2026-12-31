@@ -802,8 +802,24 @@
   const angular=[1,4,7,10].includes(house),succedent=[2,5,8,11].includes(house),cadent=[3,6,9,12].includes(house);
   const sun=planet(chart,"SUN"),moon=planet(chart,"MOON");
   const solarDistance=sun?distance(body.lon,sun.lon):null;
+  const solarElongation=sun?signed(body.lon-sun.lon):null;
   const combust=solarDistance!==null&&solarDistance<=8.5;
   const underBeams=solarDistance!==null&&solarDistance<=15;
+  const superior=["MARS","JUP","SAT"].includes(body.k);
+  const oriental=solarElongation!==null&&solarElongation<0;
+  const orientationFavorable=solarElongation===null?null:(superior?oriental:!oriental);
+  const speedBefore=Number.isFinite(body.spdBefore)?body.spdBefore:null;
+  const speedAfter=Number.isFinite(body.spdAfter)?body.spdAfter:null;
+  const speedIncreasing=speedBefore!==null&&speedAfter!==null?Math.abs(speedAfter)>Math.abs(speedBefore):null;
+  const latitude=Number.isFinite(body.lat)?body.lat:null;
+  const latitudeBefore=Number.isFinite(body.latBefore)?body.latBefore:null;
+  const latitudeAfter=Number.isFinite(body.latAfter)?body.latAfter:null;
+  const northLatitudeIncreasing=latitude!==null&&latitude>0&&latitudeBefore!==null&&latitudeAfter!==null?latitudeAfter>latitudeBefore:null;
+  const aboveHorizon=house>=7;
+  const diurnalNature=["SUN","MERC","JUP","SAT"].includes(body.k);
+  const masculinePlanet=["SUN","MERC","MARS","JUP","SAT"].includes(body.k);
+  const inHalb=diurnalNature?(day?aboveHorizon:!aboveHorizon):(day?!aboveHorizon:aboveHorizon);
+  const inHayz=inHalb&&(isMasculine(body.lon)===masculinePlanet);
   const condition=signCondition(body),dignityProfile=biruniDignityProfile(body.lon,PLANET_KEYS.indexOf(body.k),day);
   const sunAspect=sun&&body.k!=="SUN"?aspectBetween(body,sun,getOrb):null;
   const moonAspect=moon&&body.k!=="MOON"?aspectBetween(body,moon,getOrb):null;
@@ -816,32 +832,45 @@
    if(["MARS","SAT"].includes(other.k)){
     const relationEvidence=["abul-qasim","hindu","domicile"].map(system=>biruni447Relation(chart,body.k,other.k,system));
     const relationshipHostility=relationEvidence.some(item=>["вражда","взаимный вред","вред со стороны первой планеты"].includes(item.relation));
-    // A malefic's mere trine/sextile is not an inimical testimony in §512.
-    // Square/opposition are hostile; conjunction needs independent §447 evidence.
     const inimical=[90,180].includes(aspect.deg)||(aspect.deg===0&&relationshipHostility);
     if(inimical)maleficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb,relationshipHostility});
    }
   }
-  const positive=[],negative=[];
+  const positive=[],negative=[],notAssessed=[];
   if(!body.rx)positive.push("прямое движение");else negative.push("ретроградность");
   if(solarDistance!==null&&!underBeams)positive.push("вне лучей Солнца");
   if(combust)negative.push("сожжение");else if(underBeams)negative.push("под лучами Солнца");
   if(angular)positive.push("угловой дом");else if(succedent)positive.push("последующий дом");else if(cadent)negative.push("падающий дом");
   if(dignityProfile.dignityCount>0)positive.push("существенное достоинство: "+dignityProfile.dignities.join(", "));
   if(condition.detriment||condition.fall)negative.push(condition.condition);
+  if(orientationFavorable===true)positive.push(superior?"восточное положение высшей планеты":"западное положение низшей планеты");
+  else if(orientationFavorable===false)negative.push(superior?"западное положение высшей планеты":"восточное положение низшей планеты");
+  if(speedIncreasing===true)positive.push("скорость движения возрастает");
+  else if(speedIncreasing===false)negative.push("скорость движения уменьшается");
+  if(northLatitudeIncreasing===true)positive.push("северная широта увеличивается");
+  else if(northLatitudeIncreasing===false)negative.push("северная широта не увеличивается");
+  if(inHayz)positive.push("планета находится в своём хайзе");
+  else negative.push("планета вне своего хайза");
   if(beneficContacts.length)positive.push("аспектные связи с благоприятными планетами");
   if(maleficContacts.length)negative.push("аспектные связи с неблагоприятными планетами");
+  if(!Number.isFinite(body.spd)||speedIncreasing===null)notAssessed.push("скорость и её увеличение");
+  notAssessed.push("быстрота относительно средней скорости планеты");
+  if(orientationFavorable===null)notAssessed.push("ориентальность/западность с учётом типа планеты");
+  if(latitude===null||northLatitudeIncreasing===null)notAssessed.push("широта и её изменение");
+  notAssessed.push("связи с неподвижными звёздами","положение относительно других планет по орбите","радости и полная система хайза по §§496, 498");
   return{
-   source:"Al-Biruni · §512; supporting context §§486, 498–499",
+   source:"Al-Biruni · §512; supporting context §§486, 496, 498–499",
    house,houseType:angular?"угловой":succedent?"последующий":"падающий",
-   direct:!body.rx,solarDistance,combust,underBeams,dignities:dignityProfile.dignities,dignityCount:dignityProfile.dignityCount,
+   direct:!body.rx,solarDistance,solarElongation,combust,underBeams,dignities:dignityProfile.dignities,dignityCount:dignityProfile.dignityCount,
+   speed:Number.isFinite(body.spd)?body.spd:null,speedBefore,speedAfter,speedIncreasing,
+   orientation:orientationFavorable===null?null:orientationFavorable?"благоприятная":"неблагоприятная",
+   oriental,superior,latitude,latitudeBefore,latitudeAfter,northLatitudeIncreasing,aboveHorizon,inHalb,inHayz,
    zodiacalCondition:condition.condition,
    sunAspect:sunAspect?{degree:sunAspect.deg,orb:sunAspect.orb}:null,
    moonAspect:moonAspect?{degree:moonAspect.deg,orb:moonAspect.orb}:null,
-   beneficContacts,maleficContacts,positive,negative,
-   notAssessed:["скорость и её увеличение","ориентальность/западность с учётом типа планеты","широта и её изменение","связи с неподвижными звёздами","положение относительно других планет по орбите","хайз и радости по полной системе §§496, 498"],
+   beneficContacts,maleficContacts,positive,negative,notAssessed,
    thresholdNote:"Пороги сожжения 8,5° и нахождения под лучами 15° — рабочие астрологические критерии программы; они не представлены здесь как точные пороги, установленные самим §512 Аль-Бируни.",
-   interpretation:"Перечень факторов, а не суммарный балл. §512 не задаёт числовых весов или порогов для перевода табличного числа в годы, месяцы, дни или часы."
+   interpretation:"Проверяемые показатели вычисляются отдельно; §512 не задаёт числовых весов или точных порогов, автоматически переводящих табличное число в годы, месяцы, дни или часы."
   };
  }
  function biruniRelationshipAudit(chart,kadhkhuda,getOrb){
