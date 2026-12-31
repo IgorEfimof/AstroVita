@@ -2210,11 +2210,11 @@ function run(){
    '<tr><td>Хилег</td><td>'+profileName(lillyProfile.hyleg)+'</td><td>'+profileName(biruniProfile.hyleg)+'</td></tr>'+
    '<tr><td>Алькокоден / Кадхкуда</td><td>'+(profileComparison.lilly.alcocoden.status==='calculated'?profileName(lillyProfile.alcocoden):'не найден'+(profileComparison.lilly.alcocoden.reserveCandidate?' · резервный кандидат: '+(LifeEngine.PLANET_NAMES[profileComparison.lilly.alcocoden.reserveCandidate]||profileComparison.lilly.alcocoden.reserveCandidate):''))+'</td><td>'+(biruniProfile.alcocoden?.status==='calculated'?profileName(biruniProfile.alcocoden):'не определён')+'</td></tr>'+
    '<tr><td>Табличный показатель метода (отдельно от дирекций)</td><td>'+lillySummary+'</td><td>'+biruniSummary+'</td></tr>'+
-   '<tr><td>Источник</td><td>Уильям Лилли · Christian Astrology, книга III, гл. CIV</td><td>Аль-Бируни · Kitāb al-Tafhīm, §§437, 522</td></tr>'+'<tr><td>Первичные дирекции · отдельный расчёт возраста контактов</td><td>'+directionSummary(profileComparison.lilly)+'</td><td>'+directionSummary(profileComparison.biruni)+'</td></tr>'+
+   '<tr><td>Источник</td><td>Уильям Лилли · Christian Astrology, книга III, гл. CIV</td><td>Аль-Бируни · Kitāb al-Tafhīm, §§437, 522</td></tr>'+'<tr><td>Птолемей · возраст контактов от Хилега каждого метода</td><td>'+directionSummary(profileComparison.lilly)+'</td><td>'+directionSummary(profileComparison.biruni)+'</td></tr>'+
    '</tbody></table>';
   h+=`<hr><section class="life-potential-card">
    <div class="life-potential-title">Жизненный потенциал · итог методов</div>
-   <div class="life-potential-subtitle">Лилли и аль-Бируни — раздельно</div>
+   <div class="life-potential-subtitle">Лилли и аль-Бируни — раздельно; дирекции Птолемея — самостоятельный расчёт</div>
    <div class="life-potential-value" style="font-size:15px;line-height:1.45;letter-spacing:0;font-weight:700">${overallSummary}</div>\n   ${comparisonRowsHtml}
    <p class="life-potential-note">Табличные показатели Лилли и аль-Бируни не объединяются с возрастами контактов первичных дирекций: это разные расчётные величины. У Бируни временная единица табличного числа не назначается без правила, подтверждённого источником. Ни один показатель не является сроком жизни или прогнозом даты смерти.</p>
   </section>`;
