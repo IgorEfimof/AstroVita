@@ -559,7 +559,7 @@ svg{width:100%;height:130px;display:block}
 <script src="./astro-engine/placidus-houses-browser.js"></script>
 <script src="./astro-engine/aspect-events-browser.js"></script>
 <script src="./astro-engine/aspects-browser.js"></script>
-<script src="./astro-engine/life-calculations.js?v=life-calc-20261231-11"></script>
+<script src="./astro-engine/life-calculations.js?v=life-calc-20261231-12"></script>
 <script>
 /* =====================================================================
    АСТРО-ДВИЖОК · Meeus / кеплер · точный Плацидус · 1970–2030 · IANA time zones
@@ -1837,8 +1837,8 @@ function buildReportText(){
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
   const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
   const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
-  const lillyPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
-  const biruniPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
+  const lillyPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
+  const biruniPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
   const methodPoint=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const appendLillyTrace=items=>{
    const groups=new Map();
@@ -1901,8 +1901,8 @@ function buildReportText(){
     L.push('  '+shownAge.toFixed(2)+' символического года · '+(date||'дата рождения не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction);
    });
   };
-  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПЛАЦИДУСА · ХИЛЕГ ЛИЛЛИ',lillyPrimaryDirections);
-  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПЛАЦИДУСА · ХИЛЕГ АЛЬ-БИРУНИ',biruniPrimaryDirections);
+  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ ЛИЛЛИ',lillyPrimaryDirections);
+  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ АЛЬ-БИРУНИ',biruniPrimaryDirections);
   if(lillyProfile.alcocoden?.status==='calculated'&&lillyProfile.alcocoden.reliableForDisplay){
    const a=lillyProfile.alcocoden;
    L.push('ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ · '+(a.planet.n||LifeEngine.PLANET_NAMES[a.planet.k])+' · класс '+a.yearClass+' · '+a.baseYears);
@@ -2168,8 +2168,8 @@ function run(){
   const lillySyzygy={...currentSyzygy,newMoon:currentSyzygy?.type==='Новолуние'?currentSyzygy:previousSyzygy(ch.jd,'Новолуние')};
   const lillyProfile=LifeEngine.calculateLillyLifeAnalysis(ch,lillySyzygy,orbFor);
   const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
-  const lillyPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
-  const biruniPrimaryDirections=LifeEngine.calculatePlacidusPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
+  const lillyPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
+  const biruniPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
   const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const lillyYears=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не показываются — Алькокоден по правилу не найден':lillyProfile.alcocoden?.reliableForDisplay?lillyProfile.alcocoden.baseYears+' условных лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'ненадёжный результат / не рассчитаны';
   const lillySelection=lillyProfile.alcocoden?.selectionNote||'Статус свидетельства не определён.';
@@ -2223,7 +2223,7 @@ function run(){
    if(summary.status!=='calculated')return '<div><b>'+label+'</b><p>Не рассчитаны: '+(summary.reason||'недостаточно данных.')+'</p></div>';
    const rows=summary.shown;
    const promissors=(result.promissors||[]).map(key=>LifeEngine.PLANET_NAMES[key]||key).join(', ');
-   return '<div><b>'+label+'</b><p>Контактов: '+summary.total+' · прямых: '+summary.directCount+' · классических обратных: '+summary.converseCount+'. Промиссоры: '+(promissors||'нет данных')+'. Метод: зодиакальные дирекции по полу дуге Плацидуса; 1° RAMC = 1 год.</p>'+(rows.length?'<ol>'+rows.map(d=>{
+   return '<div><b>'+label+'</b><p>Контактов: '+summary.total+' · прямых: '+summary.directCount+' · классических обратных: '+summary.converseCount+'. Промиссоры: '+(promissors||'нет данных')+'. Метод: метод Птолемея: пропорциональные временные часы по дневной/ночной полу дуге; 1° экваториальной дуги = 1 солнечный год.</p>'+(rows.length?'<ol>'+rows.map(d=>{
     const shownAge=Number(d.age.toFixed(2));
     const date=LifeEngine.addAgeToBirthDate(ch.birth,shownAge);
     const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
@@ -2304,9 +2304,9 @@ function run(){
    <b>Символические годы и первичные дирекции</b>
    <p class="life-potential-note">Дирекции рассчитаны отдельно от Хилега каждого метода. В текущем модуле рассматриваются семь традиционных планет как промиссоры и их зодиакальные аспекты к Хилегу; эклиптическая широта не учитывается. Это ограниченный набор дирекций, а не полный каталог первичных дирекций. Возраст контакта — символический астрологический показатель, не срок жизни и не дата смерти.</p>
    ${lillyYearTableHtml}
-   ${primaryDirectionHtml('Первичные дирекции Плацидуса · Хилег Лилли',lillyPrimaryDirections)}
+   ${primaryDirectionHtml('Первичные дирекции Птолемея · Хилег Лилли',lillyPrimaryDirections)}
    <hr>
-   ${primaryDirectionHtml('Первичные дирекции Плацидуса · Хилег аль-Бируни',biruniPrimaryDirections)}
+   ${primaryDirectionHtml('Первичные дирекции Птолемея · Хилег аль-Бируни',biruniPrimaryDirections)}
   </section>`;
  }
  const deathLot=lotOfDeath(ch);
