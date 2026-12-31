@@ -1915,6 +1915,10 @@ function buildReportText(){
   };
   appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ ЛИЛЛИ',lillyPrimaryDirections);
   appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ АЛЬ-БИРУНИ',biruniPrimaryDirections);
+  if(profileComparison.closestPrimaryDirectionConvergence){
+   const c=profileComparison.closestPrimaryDirectionConvergence;
+   L.push('СБЛИЖЕНИЕ ПЕРВИЧНЫХ ДИРЕКЦИЙ ДВУХ ХИЛЕГОВ: '+c.biruniAge.toFixed(2)+' года (Бируни) и '+c.lillyAge.toFixed(2)+' года (Лилли); разница '+c.difference.toFixed(2)+' года. Это близкие контакты одной техники Птолемея от разных Хилегов, а не независимые подтверждения и не оценка продолжительности жизни.');
+  }
   if(lillyProfile.alcocoden?.status==='calculated'&&lillyProfile.alcocoden.reliableForDisplay){
    const a=lillyProfile.alcocoden;
    L.push('ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ · '+(a.planet.n||LifeEngine.PLANET_NAMES[a.planet.k])+' · класс '+a.yearClass+' · '+a.baseYears);
@@ -2231,7 +2235,8 @@ function run(){
    '<tr><td>Алькокоден / Кадхкуда</td><td>'+(profileComparison.lilly.alcocoden.status==='calculated'?profileName(lillyProfile.alcocoden):'не найден'+(profileComparison.lilly.alcocoden.reserveCandidate?' · резервный кандидат: '+(LifeEngine.PLANET_NAMES[profileComparison.lilly.alcocoden.reserveCandidate]||profileComparison.lilly.alcocoden.reserveCandidate):''))+'</td><td>'+(biruniProfile.alcocoden?.status==='calculated'?profileName(biruniProfile.alcocoden):'не определён')+'</td></tr>'+
    '<tr><td>Табличный показатель метода (отдельно от дирекций)</td><td>'+lillySummary+'</td><td>'+biruniSummary+'</td></tr>'+
    '<tr><td>Источник</td><td>Уильям Лилли · Christian Astrology, книга III, гл. CIV</td><td>Аль-Бируни · Kitāb al-Tafhīm, §§437, 522</td></tr>'+'<tr><td>Птолемей · возраст контактов от Хилега каждого метода</td><td>'+directionSummary(profileComparison.lilly)+'</td><td>'+directionSummary(profileComparison.biruni)+'</td></tr>'+
-   '</tbody></table>';
+   '</tbody></table>'+
+   (profileComparison.closestPrimaryDirectionConvergence?'<p><b>Сближение первичных дирекций двух Хилегов:</b> '+profileComparison.closestPrimaryDirectionConvergence.biruniAge.toFixed(2)+' года (Бируни) и '+profileComparison.closestPrimaryDirectionConvergence.lillyAge.toFixed(2)+' года (Лилли); разница '+profileComparison.closestPrimaryDirectionConvergence.difference.toFixed(2)+' года. Это близкие контакты одной техники Птолемея от разных Хилегов, не независимые подтверждения и не оценка продолжительности жизни.</p>':'');
   h+=`<hr><section class="life-potential-card">
    <div class="life-potential-title">Жизненный потенциал · итог методов</div>
    <div class="life-potential-subtitle">Лилли и аль-Бируни — раздельно; дирекции Птолемея — самостоятельный расчёт</div>
