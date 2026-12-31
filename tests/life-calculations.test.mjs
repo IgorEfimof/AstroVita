@@ -222,7 +222,14 @@ test("life timeline does not invent calendar dates when birth date is invalid",(
  assert.equal(life.addAgeToBirthDate("not-a-date",12),null);
 });
 
-test("Ptolemy API exposes the explicit name while preserving the legacy alias",()=>{\n assert.equal(life.calculatePtolemaicPrimaryDirections,life.calculatePlacidusPrimaryDirections);\n const result=life.calculatePtolemaicPrimaryDirections({lat:0,ramc:123,obliquity:23.4393,pos:[body("SUN",200)]},{status:"candidate",planet:{k:"SUN",lon:200}});\n assert.match(result.method,/Tetrabiblos III\\.11/);\n assert.match(result.method,/1° = 1 солнечный год/);\n});\n\ntest("Ptolemaic primary directions include all seven traditional promissors and return finite direct and converse arcs",()=>{
+test("Ptolemy API exposes the explicit name while preserving the legacy alias",()=>{
+ assert.equal(life.calculatePtolemaicPrimaryDirections,life.calculatePlacidusPrimaryDirections);
+ const result=life.calculatePtolemaicPrimaryDirections({lat:0,ramc:123,obliquity:23.4393,pos:[body("SUN",200)]},{status:"candidate",planet:{k:"SUN",lon:200}});
+ assert.match(result.method,/Tetrabiblos III\.11/);
+ assert.match(result.method,/1° = 1 солнечный год/);
+});
+
+test("Ptolemaic primary directions include all seven traditional promissors and return finite direct and converse arcs",()=>{
  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),body("JUP",80),body("VEN",10),body("MERC",20)]);
  ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
  const h={status:"candidate",planet:{k:"SUN",lon:200}};
