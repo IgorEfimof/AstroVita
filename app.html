@@ -1870,6 +1870,7 @@ function buildReportText(){
    if(strength){L.push('  Состояние Кадхкуды по §512 · усиливающие факторы: '+(strength.positive.join('; ')||'не выявлены по доступным данным'));
     L.push('  Ослабляющие факторы: '+(strength.negative.join('; ')||'не выявлены по доступным данным'));
     L.push('  Не оценены из-за отсутствия надёжных исходных данных: '+strength.notAssessed.join('; '));
+    if(strength.thresholdNote)L.push('  Примечание о порогах солнечного расстояния: '+strength.thresholdNote);
    }
   }
   (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+(x.house||'—')+' дом'));
