@@ -1870,6 +1870,8 @@ function buildReportText(){
    const strength=biruniProfile.alcocoden.strengthAssessment;
    if(strength){L.push('  Состояние Кадхкуды по §512 · усиливающие факторы: '+(strength.positive.join('; ')||'не выявлены по доступным данным'));
     L.push('  Ослабляющие факторы: '+(strength.negative.join('; ')||'не выявлены по доступным данным'));
+    const luminaryAspectLabel=a=>a?`аспект ${a.degree}° (орб ${Number(a.orb).toFixed(2)}°)`:'аспект в принятом орбе не найден';
+    L.push('  Связи Кадхкуды со светилами: Солнце — '+luminaryAspectLabel(strength.sunAspect)+'; Луна — '+luminaryAspectLabel(strength.moonAspect)+'. По §512 это отдельные свидетельства; их благоприятность не определяется без оценки состояния обоих светил.');
     L.push('  Не оценены из-за отсутствия надёжных исходных данных: '+strength.notAssessed.join('; '));
     if(strength.thresholdNote)L.push('  Примечание о порогах солнечного расстояния: '+strength.thresholdNote);
    }
