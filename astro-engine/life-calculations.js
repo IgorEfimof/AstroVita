@@ -918,7 +918,7 @@
    // §507: reception is directional. The receiving Kadhkhuda must own a
    // dignity at the benefic's position; application cannot be proven from
    // longitude alone, so this is recorded only as a reception candidate.
-   const receptionByDignity=benefic&&!!aspect&&dignityPointsAt(other.lon,kadhkhudaIndex,day)>0;
+   const receptionByDignity=benefic&&dignityPointsAt(other.lon,kadhkhudaIndex,day)>0;
    const friendlyAspectCandidate=!!aspect&&[60,120].includes(aspect.deg);
    const relationshipHostility=relationEvidence.some(item=>["вражда","взаимный вред","вред со стороны первой планеты"].includes(item.relation));
    // Square/opposition are the hostile configurations described in §374.
