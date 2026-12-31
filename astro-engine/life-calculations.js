@@ -420,8 +420,14 @@
   const specialRelation=classifyPtolemaicSpecialSignRelation(significatorLongitude,promissorLongitude);
   const isSextilePair=aspect===60&&specialRelation.status==="classified"&&specialRelation.relations.length>0;
   if(isSextilePair)return{status:"candidate",rule:"секстиль в специальных знаках Птолемея: "+specialRelation.rule,specialSignRelation:specialRelation,requiresAffliction:false};
+  // At the terrestrial equator the signs have equal ascensional times:
+  // do not classify any sign as long- or short-ascending.
+  if(Math.abs(latitude)<=1e-9)return{status:"conditional",rule:aspect===60
+    ?"на экваторе нет знаков долгого восхождения; для секстиля требуется отдельное подтверждение поражения"
+    :"на экваторе нет знаков короткого восхождения; правило тринов короткого восхождения не применяется",
+    longAscension:false,shortAscension:false,ascensionClass:"equal",requiresAffliction:aspect===60};
   const sign=Math.floor(wrap(promissorLongitude)/30);
-  const northern=latitude>=0;
+  const northern=latitude>0;
   const longAscension=northern?(sign>=3&&sign<=8):(sign>=9||sign<=2);
   const shortAscension=northern?(sign>=9||sign<=2):(sign>=3&&sign<=8);
   if(aspect===60)return{status:"conditional",rule:longAscension
