@@ -433,13 +433,30 @@ test("Placidus cusps reproduce the Astrodienst RAMC 170 latitude 60 reference ta
   }
 });
 
-test("Placidus cusps are exactly opposite in house pairs and reject unvalidated polar latitudes", () => {
+test("Placidus cusps are exactly opposite in house pairs and reject only latitudes with no unique cusp solution", () => {
   const result=calculatePlacidusHouses({ramcDeg:123.4,latitudeDeg:48.8,obliquityDeg:23.4});
   for(let i=0;i<6;i++) {
     const opposite=((result.houses[i+6]-result.houses[i]+180)%360+360)%360-180;
     assert.ok(Math.abs(Math.abs(opposite)-180)<1e-8);
   }
-  assert.throws(()=>calculatePlacidusHouses({ramcDeg:100,latitudeDeg:66,obliquityDeg:23.4}),RangeError);
+  const highLatitude=calculatePlacidusHouses({ramcDeg:100,latitudeDeg:66,obliquityDeg:23.4});
+  assert.equal(highLatitude.houses.length,12);
+  assert.ok(highLatitude.houses.every(Number.isFinite));
+  assert.throws(()=>calculatePlacidusHouses({ramcDeg:20,latitudeDeg:67,obliquityDeg:23.4}),/unique Placidus cusp/);
+});
+
+test("Placidus supports high-latitude charts when all four intermediate cusps have unique solutions", () => {
+  for(const latitudeDeg of [61,63,66,66.5,-61,-63,-66,-66.5]) {
+    for(let ramcDeg=0;ramcDeg<360;ramcDeg+=10) {
+      const result=calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg:23.439291});
+      assert.equal(result.houses.length,12);
+      assert.ok(result.houses.every(Number.isFinite));
+      for(let i=0;i<6;i++) {
+        const opposite=((result.houses[i+6]-result.houses[i]+360)%360);
+        assert.ok(Math.abs(opposite-180)<1e-8);
+      }
+    }
+  }
 });
 
 test("Placidus cusp solver remains defined through the Ivanovo latitude across the full sidereal cycle", () => {
