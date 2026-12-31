@@ -597,7 +597,7 @@ function placidus(jd,lat,lon){
    ramcDeg:lst,latitudeDeg:lat,obliquityDeg:sun.obliquityDeg
   });
  const pos=PLANETS.map(p=>{const a=planetPos(p.k,jd);
-  return{k:p.k,n:p.n,lon:a.lon,spd:a.spd,rx:a.rx};});
+  return{k:p.k,n:p.n,...a};});
  for(const node of [{k:"NORTH_NODE",n:"☊ Северный узел"},{k:"SOUTH_NODE",n:"☋ Южный узел"}]){
   const p=AstroVSOPChartAdapter.chartBodyAtUTC(node.k,jd);
   pos.push({...node,lon:p.lon,spd:p.spd,rx:p.rx});
