@@ -691,25 +691,24 @@
     if(body)candidates.push({planet:body,score:5,rank:5,kind:"Управитель знака Хилега (правило Лилли)",aspect:aspectBetween(point,body,getOrb),house:hylegHouseOf(body.lon,chart.houses),selfRuler:false,signRuler:true});
    }
   }
-  // Lilly: essential dignity determines the candidate's testimony first.
-  // An aspect is a preference only when testimonies are equal; a luminary
-  // in its own domicile, exaltation or term remains eligible without aspect.
+  // Lilly's definition requires essential dignity at the Hyleg and an aspect
+  // to its place. A dignified luminary may itself serve as Alcocoden under
+  // the explicit special rule. If no planet witnesses the Hyleg, retain the
+  // strongest dignity only as a clearly marked fallback, not as Alcocoden.
   const aspecting=candidates.filter(x=>!!x.aspect);
-  const selectionPool=[...candidates];
+  const eligible=candidates.filter(x=>!!x.selfRuler||!!x.aspect);
+  const selectionPool=[...(eligible.length?eligible:candidates)];
   selectionPool.sort((a,b)=>b.score-a.score||b.rank-a.rank||
-   Number(!!b.aspect)-Number(!!a.aspect)||
    (day?Number(!!b.planet.east)-Number(!!a.planet.east):0)||
    Number([1,4,7,10].includes(b.house))-Number([1,4,7,10].includes(a.house)));
   const chosen=selectionPool[0];
   if(!chosen)return{status:"none",reason:"Не найден управитель знака или планета с существенным достоинством в градусе Хилега.",candidates};
-  const selectionMode=chosen.selfRuler?"self-dignity":chosen.aspect?"witnessed":aspecting.length?"stronger-no-witness":"fallback-no-witness";
+  const selectionMode=chosen.selfRuler?"self-dignity":chosen.aspect?"witnessed":"fallback-no-witness";
   const witnessed=!!chosen.selfRuler||!!chosen.aspect;
   const selectionNote=chosen.selfRuler?
    "Хилег-светило одновременно принято за Алькокоден по собственному достоинству (обитель, экзальтация или терм).":
    witnessed?"Выбран среди планет, аспектирующих Хилег, по существенным достоинствам.":
-   aspecting.length?
-    "Выбранный по более сильному существенному достоинству управитель сам не аспектирует Хилег; аспектирующие планеты имеют более слабые свидетельства.":
-    "Резервный выбор: ни одна планета с достоинством не аспектирует Хилег; выбран сильнейший управитель без свидетельства.";
+    "Алькокоден по правилу не найден: ни одна планета с существенным достоинством не аспектирует Хилег; сильнейшая планета показана только как резервный ориентир.";
   const table=YEARS[chosen.planet.k],assessment=yearAssessment(chart,chosen.planet,chosen.house,!!day,getOrb);
   const maleficAffliction=chart.pos.some(other=>["MARS","SAT"].includes(other.k)&&other.k!==chosen.planet.k&&
    aspectBetween(chosen.planet,other,getOrb)&&[0,90,180].includes(aspectBetween(chosen.planet,other,getOrb).deg));
@@ -721,8 +720,8 @@
   return{status:"calculated",method:"William Lilly · Christian Astrology, Book III, ch. CIV",planet:chosen.planet,chosen,candidates,
    selectionMode,witnessed,selectionNote,yearClass,yearClassBasis:"provisional-qualitative",yearClassNote,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
    strength:{...assessment,strong,weak,maleficAffliction},scale:"years",modifiers:[],
-   reliableForDisplay:!["fallback-no-witness","stronger-no-witness"].includes(selectionMode)&&reliableSymbolicYearValue(table[yearClass]),
-   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":selectionMode==="stronger-no-witness"?"Выбран кандидат с большим достоинством, но без аспекта к Хилегу при наличии других аспектирующих кандидатов; статус требует отдельной методологической сверки.":(reliableSymbolicYearValue(table[yearClass])?"Табличное значение — исторический символический ориентир; класс лет является предварительной качественной оценкой.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
+   reliableForDisplay:selectionMode!=="fallback-no-witness"&&reliableSymbolicYearValue(table[yearClass]),
+   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":(reliableSymbolicYearValue(table[yearClass])?"Табличное значение — исторический символический ориентир; класс лет является предварительной качественной оценкой.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
    note:yearClassNote+" Аспектные поправки не применяются без надёжно установленного масштаба."};
  }
  function calculateLillyLifeAnalysis(chart,syzygy,getOrb){
