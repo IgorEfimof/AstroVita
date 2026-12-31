@@ -700,3 +700,18 @@ test("Biruni Hyleg responds to a one-minute Ascendant shift at the provisional n
  assert.equal(after.trace[0].aphetic,true);
  assert.ok(after.hyleg.witnesses.some(w=>w.planet.k==="SUN"&&w.aspect===120));
 });
+
+
+test("Biruni §437 uses its own least, mean and great planetary numbers, not the generic years table",()=>{
+ assert.deepEqual(life.BIRUNI_YEARS,{
+  SAT:{minor:25,middle:33.5,greater:108},
+  JUP:{minor:50,middle:43,greater:57},
+  MARS:{minor:12,middle:45,greater:79},
+  SUN:{minor:13,middle:40,greater:66},
+  VEN:{minor:19,middle:39,greater:120},
+  MERC:{minor:8,middle:45,greater:82},
+  MOON:{minor:20,middle:48,greater:76}
+ });
+ assert.equal(life.BIRUNI_YEARS.MERC.minor,8);
+ assert.equal(life.BIRUNI_YEARS.MOON.minor,20);
+});
