@@ -414,6 +414,20 @@
     :"трин: условие короткого восхождения не выполнено",longAscension,shortAscension};
   return{status:"not-applicable",rule:"не предусмотрено"};
  }
+ function assessPtolemaicProtection(chart,hyleg,contact){
+  const degree=contact.longitude,term=termRuler(degree);
+  const termProtection=term===3||term===5?{status:"protected",ruler:PLANET_NAMES[term],rule:"разрушительный градус находится в терме благодетеля"}:{status:"none",ruler:PLANET_NAMES[term],rule:"терм не принадлежит Юпитеру или Венере"};
+  const rays=[];
+  for(const [key,orb] of [["JUP",12],["VEN",8]]){
+   const body=planet(chart,key);
+   if(!body||!Number.isFinite(body.lon)){rays.push({planet:PLANET_NAMES[key],status:"not-assessed",orb});continue;}
+   const separation=distance(body.lon,degree),nearest=[90,120,180].map(angle=>({angle,delta:Math.abs(separation-angle)})).sort((a,b)=>a.delta-b.delta)[0];
+   rays.push({planet:PLANET_NAMES[key],status:nearest.delta<=orb?"protected":"none",aspect:nearest.angle,orb:nearest.delta,limit:orb,rule:nearest.delta<=orb?"защитный луч благодетеля попадает в заданный орб":"защитный луч в пределах заданного орба не найден"});
+  }
+  const sigLat=Number.isFinite(hyleg.planet.lat)?hyleg.planet.lat:null,promBody=planet(chart,contact.planet.k),promLat=promBody&&Number.isFinite(promBody.lat)?promBody.lat:null;
+  const latitudeImpediment=contact.aspect===0&&sigLat!==null&&promLat!==null?{status:Math.abs(sigLat-promLat)>1e-6?"possible-impediment":"none",significatorLatitude:sigLat,promissorLatitude:promLat,rule:"различие широт при телесном соединении отмечено как возможная помеха, не автоматическая отмена"}:{status:"not-assessed",rule:"сравнение широт применимо только к телесному соединению при наличии обеих широт"};
+  return{term:termProtection,beneficRays:rays,latitude:latitudeImpediment};
+ }
  function calculatePtolemaicPrimaryDirections(chart,hyleg,options={}){
   if(!chart||!Number.isFinite(chart.lat)||!Number.isFinite(chart.ramc)||!Number.isFinite(chart.obliquity)||!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon)){
    return{status:"incomplete",reason:"Нужны географическая широта, RAMC, наклон эклиптики и рассчитанный Хилег.",contacts:[]};
@@ -436,7 +450,7 @@
      const directRamc=wrap(prom.eq.ra+directHour);
      const directArc=wrap(directRamc-ramc);
      if(directArc>=1e-7&&directArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude),direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
+      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude),protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
      }
      // Classical converse: exchange roles, retaining the same primary motion.
      const converseHour=equatorialHourAngleForPhase(prom.phase,sig.dsa,sig.nsa);
@@ -1103,7 +1117,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,classifyPtolemaicProrogation,classifyPtolemaicZodiacalRelation,ptolemaicContactEligibility,classifyPtolemaicAnareticAspect,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
+  calculateZodiacalAnaretaDirections,classifyPtolemaicProrogation,classifyPtolemaicZodiacalRelation,ptolemaicContactEligibility,classifyPtolemaicAnareticAspect,assessPtolemaicProtection,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
