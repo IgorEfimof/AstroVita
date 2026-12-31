@@ -2227,7 +2227,7 @@ function run(){
    const name=item.planet?.n||LifeEngine.PLANET_NAMES[item.planet?.k]||item.planet?.k||'Планета';
    const dignity=item.kind||item.dignity||'существенное достоинство';
    const aspect=item.aspect?'аспект '+item.aspect.deg+'° · орб '+Number(item.aspect.orb).toFixed(2)+'°':'аспект не найден';
-   const chosen=item.planet?.k===lillyProfile.alcocoden?.planet?.k?' · выбранный кандидат':'';
+   const chosen=item.planet?.k===lillyProfile.alcocoden?.planet?.k?(lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?' · резервный ориентир, не Алькокоден':' · выбранный Алькокоден'):'';
    return '<li><b>'+name+'</b> — '+dignity+'; '+aspect+chosen+'</li>';
   }).join('')||'<li>Кандидаты с достоинствами не обнаружены.</li>';
   const biruniKadkhudaAudit=(biruniProfile.alcocoden?.candidates||[]).map(item=>{
