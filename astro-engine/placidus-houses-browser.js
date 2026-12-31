@@ -7,7 +7,7 @@ const R2D=180/Math.PI;
 const wrap=value=>((value%360)+360)%360;
 const signed=value=>((value+180)%360+360)%360-180;
 
-function greenwichMeanSiderealTimeDeg(jdUT1) {
+export function greenwichMeanSiderealTimeDeg(jdUT1) {
   if(!Number.isFinite(jdUT1)) throw new TypeError("jdUT1 must be finite");
   const T=(jdUT1-2451545.0)/36525;
   return wrap(280.46061837+360.98564736629*(jdUT1-2451545.0)
@@ -35,12 +35,12 @@ function pointState(longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg) {
   return {paf:hourAngle/diurnalSemiArc,altitude};
 }
 
-function placidusPointFactor(longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg) {
+export function placidusPointFactor(longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg) {
   if(![longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg].every(Number.isFinite)) {
     throw new TypeError("Placidus point inputs must be finite numbers");
   }
-  if(Math.abs(latitudeDeg)>60) {
-    throw new RangeError("This Placidus implementation is validated through 60 degrees latitude");
+  if(latitudeDeg<=-90 || latitudeDeg>=90) {
+    throw new RangeError("Placidus latitude must be between −90 and +90 degrees");
   }
   const state=pointState(wrap(longitudeDeg),wrap(ramcDeg),latitudeDeg,obliquityDeg);
   return state && state.altitude>=0 ? state.paf : null;
@@ -86,12 +86,9 @@ function findAboveHorizonCusp(target,ramcDeg,latitudeDeg,obliquityDeg) {
   return roots[0];
 }
 
-function calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg}) {
+export function calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg}) {
   if(![ramcDeg,latitudeDeg,obliquityDeg].every(Number.isFinite)) {
     throw new TypeError("RAMC, latitude and obliquity must be finite numbers");
-  }
-  if(Math.abs(latitudeDeg)>60) {
-    throw new RangeError("This Placidus implementation is validated through 60 degrees latitude");
   }
   if(latitudeDeg<=-90 || latitudeDeg>=90 || obliquityDeg<=0 || obliquityDeg>=45) {
     throw new RangeError("Latitude or obliquity is outside the supported range");
