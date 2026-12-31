@@ -287,6 +287,18 @@ test("Ptolemy contact eligibility follows the significator's prorogation mode",(
  assert.equal(eligible(classify(225,45),east).status,"boundary");
  assert.equal(eligible(classify(225,225),east).status,"boundary");
 });
+test("Ptolemy protection assessment separates benefic rays, terms and latitude",()=>{
+ const chart={pos:[{k:"JUP",lon:100,lat:1},{k:"VEN",lon:120,lat:0},{k:"MARS",lon:10,lat:3}]};
+ const hyleg={planet:{k:"SUN",lon:10,lat:1}},contact={planet:chart.pos[2],aspect:0,longitude:10};
+ const result=life.assessPtolemaicProtection(chart,hyleg,contact);
+ assert.equal(result.term.status,"none");
+ assert.equal(result.beneficRays[0].status,"protected");
+ assert.equal(result.beneficRays[1].status,"protected");
+ assert.equal(result.latitude.status,"possible-impediment");
+ const missing=life.assessPtolemaicProtection({pos:[]},hyleg,contact);
+ assert.equal(missing.beneficRays[0].status,"not-assessed");
+ assert.equal(missing.latitude.status,"not-assessed");
+});
 test("Ptolemy anaretic aspects distinguish primary and conditional Saturn-Mars contacts",()=>{
  const classify=life.classifyPtolemaicAnareticAspect;
  assert.equal(classify("SAT",0,10,40).status,"candidate");
