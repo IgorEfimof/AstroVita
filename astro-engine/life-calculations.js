@@ -408,7 +408,7 @@
   const shortAscension=northern?(sign>=9||sign<=2):(sign>=3&&sign<=8);
   if(aspect===60)return{status:"conditional",rule:longAscension
     ?"секстиль в знаке долгого восхождения: требуется отдельное подтверждение поражения или специального отношения знаков"
-    :"секстиль: условие долгого восхождения не выполнено",longAscension,shortAscension,requiresAffliction:true};
+    :"секстиль: условие долгого восхождения не выполнено",longAscension,shortAscension,requiresAffliction:longAscension};
   if(aspect===120)return{status:"conditional",rule:shortAscension
     ?"трин в знаке короткого восхождения: кандидат по дополнительному правилу Птолемея"
     :"трин: условие короткого восхождения не выполнено",longAscension,shortAscension};
