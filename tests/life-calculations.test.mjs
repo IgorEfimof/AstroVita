@@ -326,6 +326,20 @@ test("Ptolemy special sign relationships require exact equal distances from equi
  assert.equal(ordinary.status,"conditional");
  assert.equal(ordinary.requiresAffliction,true);
 });
+test("Ptolemy does not assign long or short ascension at the equator",()=>{
+ const classify=life.classifyPtolemaicAnareticAspect;
+ const sextile=classify("MARS",60,155,0,95);
+ assert.equal(sextile.status,"conditional");
+ assert.equal(sextile.ascensionClass,"equal");
+ assert.equal(sextile.longAscension,false);
+ assert.equal(sextile.shortAscension,false);
+ assert.equal(sextile.requiresAffliction,true);
+ const trine=classify("SAT",120,300,0,180);
+ assert.equal(trine.status,"conditional");
+ assert.equal(trine.ascensionClass,"equal");
+ assert.equal(trine.longAscension,false);
+ assert.equal(trine.shortAscension,false);
+});
 test("Ptolemy anaretic aspects distinguish primary and conditional Saturn-Mars contacts",()=>{
  const classify=life.classifyPtolemaicAnareticAspect;
  assert.equal(classify("SAT",0,10,40).status,"candidate");
