@@ -377,7 +377,8 @@
   const latitude=chart.lat,ramc=wrap(chart.ramc),obliquity=chart.obliquity;
   const sig=temporalHourPhase(hyleg.planet.lon,ramc,latitude,obliquity);
   if(!sig)return{status:"unsupported",reason:"Хилег находится в циркумполярной области или не имеет определимой временной полу дуги.",contacts:[]};
-  const prorogation=classifyPtolemaicProrogation(sig.phase);\n  const contacts=[],aspects=[0,60,90,120,180];
+  const prorogation=classifyPtolemaicProrogation(sig.phase);
+  const contacts=[],aspects=[0,60,90,120,180];
   for(const key of PLANET_KEYS){
    const body=planet(chart,key);if(!body)continue;
    for(const aspect of aspects){
