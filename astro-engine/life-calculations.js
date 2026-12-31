@@ -399,16 +399,17 @@
  function classifyPtolemaicSpecialSignRelation(significatorLongitude,promissorLongitude){
   if(!Number.isFinite(significatorLongitude)||!Number.isFinite(promissorLongitude))
    return{status:"unsupported",relations:[],rule:"долготы знаков не заданы"};
-  const a=Math.floor(wrap(significatorLongitude)/30),b=Math.floor(wrap(promissorLongitude)/30);
+  const sig=wrap(significatorLongitude),prom=wrap(promissorLongitude);
+  const a=Math.floor(sig/30),b=Math.floor(prom/30);
   if(a===b)return{status:"none",signs:[a,b],relations:[],rule:"один и тот же знак"};
-  const sum=(a+b)%12,relations=[];
-  // Ptolemy, Tetrabiblos I.14: signs equally distant from an equinoctial sign.
-  if(sum===0)relations.push("commanding-obeying");
-  // Ptolemy, Tetrabiblos I.15: signs equally distant from a tropical sign.
-  if(sum===6)relations.push("beholding-equal-power");
+  const eps=1e-7,sum=wrap(sig+prom),relations=[];
+  // Ptolemy, Tetrabiblos I.14: exact zodiacal parts equally distant from an equinoctial point.
+  if(Math.min(sum,360-sum)<=eps)relations.push("commanding-obeying");
+  // Ptolemy, Tetrabiblos I.15: exact zodiacal parts equally distant from a tropical point.
+  if(Math.abs(sum-180)<=eps)relations.push("beholding-equal-power");
   const names=["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"];
-  return{status:relations.length?"classified":"none",signs:[a,b],signNames:[names[a],names[b]],relations,
-   rule:relations.length?relations.map(x=>x==="commanding-obeying"?"знаки повелевающий/подчиняющийся":"знаки взирающие друг на друга, равной силы").join("; "):"специальное отношение знаков по I.14–15 не найдено"};
+  return{status:relations.length?"classified":"none",signs:[a,b],signNames:[names[a],names[b]],longitudes:[sig,prom],relations,
+   rule:relations.length?relations.map(x=>x==="commanding-obeying"?"точные градусы повелевающего/подчиняющегося отношения":"точные градусы взирающих знаков равной силы").join("; "):"точное равенство расстояний от равноденственной или тропической точки не найдено"};
  }
  function classifyPtolemaicAnareticAspect(promissorKey,aspect,promissorLongitude,latitude,significatorLongitude){
   if(!["MARS","SAT"].includes(promissorKey)||![0,60,90,120,180].includes(aspect)||!Number.isFinite(promissorLongitude)||!Number.isFinite(latitude)||Math.abs(latitude)>90)
