@@ -20,6 +20,8 @@ test("Biruni §512 strength audit uses natal speed, orientation, latitude trend 
  assert.equal(result.speedIncreasing,true);
  assert.equal(result.northLatitudeIncreasing,true);
  assert.equal(result.inHayz,false);
+ assert.ok(!result.negative.includes("планета вне своего хайза"));
+ assert.ok(result.notAssessed.some(x=>x.includes("противный хайз")));
  assert.ok(result.positive.includes("скорость движения возрастает"));
  assert.ok(result.negative.includes("падающий дом"));
 });
