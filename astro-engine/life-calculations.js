@@ -702,7 +702,7 @@
    Number([1,4,7,10].includes(b.house))-Number([1,4,7,10].includes(a.house)));
   const chosen=selectionPool[0];
   if(!chosen)return{status:"none",reason:"Не найден управитель знака или планета с существенным достоинством в градусе Хилега.",candidates};
-  const selectionMode=chosen.selfRuler?"self-dignity":aspecting.length?"witnessed":"fallback-no-witness";
+  const selectionMode=chosen.selfRuler?"self-dignity":chosen.aspect?"witnessed":aspecting.length?"stronger-no-witness":"fallback-no-witness";
   const witnessed=!!chosen.selfRuler||!!chosen.aspect;
   const selectionNote=chosen.selfRuler?
    "Хилег-светило одновременно принято за Алькокоден по собственному достоинству (обитель, экзальтация или терм).":
@@ -721,8 +721,8 @@
   return{status:"calculated",method:"William Lilly · Christian Astrology, Book III, ch. CIV",planet:chosen.planet,chosen,candidates,
    selectionMode,witnessed,selectionNote,yearClass,yearClassBasis:"provisional-qualitative",yearClassNote,baseYears:table[yearClass],years:table[yearClass],yearTable:{...table},house:chosen.house,
    strength:{...assessment,strong,weak,maleficAffliction},scale:"years",modifiers:[],
-   reliableForDisplay:selectionMode!=="fallback-no-witness"&&reliableSymbolicYearValue(table[yearClass]),
-   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":(reliableSymbolicYearValue(table[yearClass])?"Табличное значение — исторический символический ориентир; класс лет является предварительной качественной оценкой.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
+   reliableForDisplay:!["fallback-no-witness","stronger-no-witness"].includes(selectionMode)&&reliableSymbolicYearValue(table[yearClass]),
+   reliabilityNote:selectionMode==="fallback-no-witness"?"Алькокоден по правилу не найден; планета показана только как резервный ориентир.":selectionMode==="stronger-no-witness"?"Выбран кандидат с большим достоинством, но без аспекта к Хилегу при наличии других аспектирующих кандидатов; статус требует отдельной методологической сверки.":(reliableSymbolicYearValue(table[yearClass])?"Табличное значение — исторический символический ориентир; класс лет является предварительной качественной оценкой.":"Значение вне диапазона 0–120; результат метода ненадёжен."),
    note:yearClassNote+" Аспектные поправки не применяются без надёжно установленного масштаба."};
  }
  function calculateLillyLifeAnalysis(chart,syzygy,getOrb){
