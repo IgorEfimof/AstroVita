@@ -365,9 +365,9 @@
   const p=Math.max(-2,Math.min(2,phase)),eps=1e-8;
   if(Math.abs(p)<=eps)return{status:"boundary",phase:p,quadrant:"MC",mode:"граница: режим не выбирается автоматически"};
   if(Math.abs(Math.abs(p)-1)<=eps)return{status:"boundary",phase:p,quadrant:p>0?"ASC":"DESC",mode:"граница горизонта: режим не выбирается автоматически"};
-  if(p>0&&p<1)return{status:"classified",phase:p,quadrant:"между MC и ASC",mode:"только пророгация в последующие знаки"};
-  if(p<0&&p>-1)return{status:"classified",phase:p,quadrant:"между MC и DSC",mode:"пророгация в предшествующие и последующие знаки"};
-  return{status:"outside-upper-quadrants",phase:p,quadrant:p>0?"ниже горизонта, восточная сторона":"ниже горизонта, западная сторона",mode:"правило главы III.14 не назначено для этого положения"};
+  if(p<0&&p>-1)return{status:"classified",phase:p,quadrant:"между MC и ASC",mode:"только пророгация в последующие знаки"};
+  if(p>0&&p<1)return{status:"classified",phase:p,quadrant:"между MC и DSC",mode:"пророгация в предшествующие и последующие знаки"};
+  return{status:"outside-upper-quadrants",phase:p,quadrant:p<0?"ниже горизонта, восточная сторона":"ниже горизонта, западная сторона",mode:"правило главы III.14 не назначено для этого положения"};
  }
  function calculatePtolemaicPrimaryDirections(chart,hyleg,options={}){
   if(!chart||!Number.isFinite(chart.lat)||!Number.isFinite(chart.ramc)||!Number.isFinite(chart.obliquity)||!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon)){
