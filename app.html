@@ -2185,7 +2185,27 @@ function run(){
    profile.primaryDirectionStatus==='unsupported'?'не поддерживаются для этой карты':
    profile.primaryDirectionStatus==='incomplete'?'недостаточно данных':
    profile.primaryDirectionStatus==='none'?'не рассчитаны':'статус не определён';
-  const overallSummary='Лилли: '+lillySummary+'. Аль-Бируни: '+biruniSummary+'. '+profileComparison.summary;
+  const biruniStrength=biruniProfile.alcocoden?.strengthAssessment||null;
+  const biruniQualitativeResult=biruniProfile.alcocoden?.status==='calculated'
+   ?(biruniProfile.alcocoden.yearClass==='minor'&&biruniProfile.alcocoden.kadhkhudaHouseType==='падающий'
+     ?'Пониженный показатель жизненного потенциала по методу аль-Бируни'
+     :biruniProfile.alcocoden.yearClass==='minor'
+      ?'Малый показатель жизненного потенциала по методу аль-Бируни'
+      :biruniProfile.alcocoden.yearClass==='greater'
+       ?'Большой табличный показатель по методу аль-Бируни'
+       :'Средний табличный показатель по методу аль-Бируни')
+   :'Качественный итог по методу аль-Бируни не получен';
+  const biruniStrengthText=biruniStrength
+   ?'Усиливающие свидетельства: '+(biruniStrength.positive||[]).join(', ')+'. Ослабляющие свидетельства: '+(biruniStrength.negative||[]).join(', ')+'.'
+   :'Состояние Кадхкуды не оценено полностью.';
+  const lillyQualitativeResult=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'
+   ?'По Лилли итоговый табличный показатель не определяется: Алькокоден не найден; резервный Марс не подменяет его.'
+   :lillyProfile.alcocoden?.reliableForDisplay
+    ?'По Лилли получен отдельный табличный ориентир: '+lillyProfile.alcocoden.baseYears+' условных лет ('+({minor:'малый',middle:'средний',greater:'большой'}[lillyProfile.alcocoden.yearClass]||'класс не определён')+').'
+    :'По Лилли надёжный итоговый табличный показатель не получен.';
+  const overallSummary=biruniProfile.alcocoden?.status==='calculated'
+   ?biruniQualitativeResult+'. Кадхкуда — '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+'), '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'. '+biruniStrengthText+' '+lillyQualitativeResult+' Численная продолжительность не выводится: единица времени по источнику не установлена.'
+   :lillyQualitativeResult+' '+biruniSummary+'. '+profileComparison.summary;
   const comparisonRowsHtml='<table class="life-comparison-table"><thead><tr><th>Параметр</th><th>Лилли</th><th>Аль-Бируни</th></tr></thead><tbody>'+
    '<tr><td>Хилег</td><td>'+profileName(lillyProfile.hyleg)+'</td><td>'+profileName(biruniProfile.hyleg)+'</td></tr>'+
    '<tr><td>Алькокоден / Кадхкуда</td><td>'+(profileComparison.lilly.alcocoden.status==='calculated'?profileName(lillyProfile.alcocoden):'не найден'+(profileComparison.lilly.alcocoden.reserveCandidate?' · резервный кандидат: '+(LifeEngine.PLANET_NAMES[profileComparison.lilly.alcocoden.reserveCandidate]||profileComparison.lilly.alcocoden.reserveCandidate):''))+'</td><td>'+(biruniProfile.alcocoden?.status==='calculated'?profileName(biruniProfile.alcocoden):'не определён')+'</td></tr>'+
