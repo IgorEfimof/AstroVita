@@ -1243,7 +1243,7 @@ test("life-years result and disclaimer are included in both chart output and cli
   assert.match(html,/life-potential-card/);
   assert.match(html,/Жизненный потенциал · итог методов/);
   assert.ok(html.includes("Табличный показатель метода (отдельно от дирекций)"));
-  assert.ok(html.includes("Первичные дирекции · отдельный расчёт возраста контактов"));
+  assert.ok(html.includes("Птолемей · возраст контактов от Хилега каждого метода"));
   assert.ok(html.includes("не объединяются с возрастами контактов первичных дирекций"));
   assert.match(report,/Жизненный потенциал · сопоставление исторических методов/);
   assert.match(report,/Сопоставимого общего числа нет/);
