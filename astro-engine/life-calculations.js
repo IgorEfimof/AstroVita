@@ -827,12 +827,19 @@
   const condition=signCondition(body),dignityProfile=biruniDignityProfile(body.lon,PLANET_KEYS.indexOf(body.k),day);
   const sunAspect=sun&&body.k!=="SUN"?aspectBetween(body,sun,getOrb):null;
   const moonAspect=moon&&body.k!=="MOON"?aspectBetween(body,moon,getOrb):null;
-  const beneficContacts=[],maleficContacts=[];
+  const beneficContacts=[],beneficReceptions=[],maleficContacts=[];
   for(const other of chart.pos){
    if(!other||other.k===body.k)continue;
    const aspect=aspectBetween(body,other,getOrb);
+   if(["VEN","JUP"].includes(other.k)){
+    if(aspect)beneficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb});
+    // §522 allows a fortune in reception as well as a friendly aspect.
+    // The benefic receives the Kadhkhuda when it occupies a dignity of the Kadhkhuda.
+    if(dignityPointsAt(other.lon,PLANET_KEYS.indexOf(body.k),day)>0){
+     beneficReceptions.push({planet:other.k,aspect:aspect?.deg??null,orb:aspect?.orb??null,applicationVerified:false});
+    }
+   }
    if(!aspect)continue;
-   if(["VEN","JUP"].includes(other.k))beneficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb});
    if(["MARS","SAT"].includes(other.k)){
     const relationEvidence=["abul-qasim","hindu","domicile"].map(system=>biruni447Relation(chart,body.k,other.k,system));
     const relationshipHostility=relationEvidence.some(item=>["вражда","взаимный вред","вред со стороны первой планеты"].includes(item.relation));
@@ -856,6 +863,7 @@
   if(inHayz)positive.push("планета находится в своём хайзе");
   else notAssessed.push("противный хайз: отсутствие собственного хайза само по себе не доказывает противный хайз");
   if(beneficContacts.length)positive.push("аспектные связи с благоприятными планетами");
+  if(beneficReceptions.length)positive.push("рецепция Кадхкуды благоприятными планетами");
   if(maleficContacts.length)negative.push("аспектные связи с неблагоприятными планетами");
   if(!Number.isFinite(body.spd)||speedIncreasing===null)notAssessed.push("скорость и её увеличение");
   notAssessed.push("быстрота относительно средней скорости планеты");
@@ -872,7 +880,7 @@
    zodiacalCondition:condition.condition,
    sunAspect:sunAspect?{degree:sunAspect.deg,orb:sunAspect.orb}:null,
    moonAspect:moonAspect?{degree:moonAspect.deg,orb:moonAspect.orb}:null,
-   beneficContacts,maleficContacts,positive,negative,notAssessed,
+   beneficContacts,beneficReceptions,maleficContacts,positive,negative,notAssessed,
    thresholdNote:"Пороги сожжения 8,5° и нахождения под лучами 15° — рабочие астрологические критерии программы; они не представлены здесь как точные пороги, установленные самим §512 Аль-Бируни.",
    interpretation:"Проверяемые показатели вычисляются отдельно; §512 не задаёт числовых весов или точных порогов, автоматически переводящих табличное число в годы, месяцы, дни или часы."
   };
