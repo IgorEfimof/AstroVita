@@ -827,6 +827,18 @@
   const condition=signCondition(body),dignityProfile=biruniDignityProfile(body.lon,PLANET_KEYS.indexOf(body.k),day);
   const sunAspect=sun&&body.k!=="SUN"?aspectBetween(body,sun,getOrb):null;
   const moonAspect=moon&&body.k!=="MOON"?aspectBetween(body,moon,getOrb):null;
+  // §512 distinguishes hard luminary contacts without reception from contacts
+  // where reception is present. Keep the receiving direction explicit:
+  // the luminary receives the Kadhkhuda if the latter occupies its dignity.
+  const luminaryContacts=[{key:"SUN",point:sun,aspect:sunAspect},{key:"MOON",point:moon,aspect:moonAspect}]
+   .filter(x=>x.point&&x.aspect).map(x=>{
+    const receptionByLuminary=dignityPointsAt(body.lon,PLANET_KEYS.indexOf(x.key),day)>0;
+    const hard=[0,90,180].includes(x.aspect.deg);
+    return{planet:x.key,aspect:x.aspect.deg,orb:x.aspect.orb,receptionByLuminary,
+     classification:hard&&!receptionByLuminary?"неблагоприятный контакт без рецепции":
+      hard&&receptionByLuminary?"жёсткий контакт с рецепцией; итог не автоматический":
+      "мягкий контакт; благоприятность светила отдельно не установлена"};
+   });
   const beneficContacts=[],beneficReceptions=[],maleficContacts=[];
   for(const other of chart.pos){
    if(!other||other.k===body.k)continue;
@@ -865,6 +877,12 @@
   if(beneficContacts.length)positive.push("аспектные связи с благоприятными планетами");
   if(beneficReceptions.length)positive.push("рецепция Кадхкуды благоприятными планетами");
   if(maleficContacts.length)negative.push("аспектные связи с неблагоприятными планетами");
+  if(luminaryContacts.some(x=>[0,90,180].includes(x.aspect)&&!x.receptionByLuminary))
+   negative.push("соединение/жёсткий аспект со светилом без рецепции");
+  if(luminaryContacts.some(x=>x.receptionByLuminary))
+   notAssessed.push("рецепция светила подтверждена по достоинству; смягчение аспекта не переводится автоматически в положительный показатель");
+  if(luminaryContacts.some(x=>[60,120].includes(x.aspect)))
+   notAssessed.push("мягкий аспект к светилу найден, но его благоприятное состояние не подтверждено");
   if(!Number.isFinite(body.spd)||speedIncreasing===null)notAssessed.push("скорость и её увеличение");
   notAssessed.push("быстрота относительно средней скорости планеты");
   if(orientationFavorable===null)notAssessed.push("ориентальность/западность с учётом типа планеты");
@@ -880,7 +898,7 @@
    zodiacalCondition:condition.condition,
    sunAspect:sunAspect?{degree:sunAspect.deg,orb:sunAspect.orb}:null,
    moonAspect:moonAspect?{degree:moonAspect.deg,orb:moonAspect.orb}:null,
-   beneficContacts,beneficReceptions,maleficContacts,positive,negative,notAssessed,
+   luminaryContacts,beneficContacts,beneficReceptions,maleficContacts,positive,negative,notAssessed,
    thresholdNote:"Пороги сожжения 8,5° и нахождения под лучами 15° — рабочие астрологические критерии программы; они не представлены здесь как точные пороги, установленные самим §512 Аль-Бируни.",
    interpretation:"Проверяемые показатели вычисляются отдельно; §512 не задаёт числовых весов или точных порогов, автоматически переводящих табличное число в годы, месяцы, дни или часы."
   };
