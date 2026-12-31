@@ -35,8 +35,8 @@ export function placidusPointFactor(longitudeDeg,ramcDeg,latitudeDeg,obliquityDe
   if(![longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg].every(Number.isFinite)) {
     throw new TypeError("Placidus point inputs must be finite numbers");
   }
-  if(Math.abs(latitudeDeg)>60) {
-    throw new RangeError("This Placidus implementation is validated through 60 degrees latitude");
+  if(latitudeDeg<=-90 || latitudeDeg>=90) {
+    throw new RangeError("Placidus latitude must be between −90 and +90 degrees");
   }
   const state=pointState(wrap(longitudeDeg),wrap(ramcDeg),latitudeDeg,obliquityDeg);
   return state && state.altitude>=0 ? state.paf : null;
@@ -85,9 +85,6 @@ function findAboveHorizonCusp(target,ramcDeg,latitudeDeg,obliquityDeg) {
 export function calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg}) {
   if(![ramcDeg,latitudeDeg,obliquityDeg].every(Number.isFinite)) {
     throw new TypeError("RAMC, latitude and obliquity must be finite numbers");
-  }
-  if(Math.abs(latitudeDeg)>60) {
-    throw new RangeError("This Placidus implementation is validated through 60 degrees latitude");
   }
   if(latitudeDeg<=-90 || latitudeDeg>=90 || obliquityDeg<=0 || obliquityDeg>=45) {
     throw new RangeError("Latitude or obliquity is outside the supported range");
