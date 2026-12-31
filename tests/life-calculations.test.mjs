@@ -287,6 +287,20 @@ test("Ptolemy contact eligibility follows the significator's prorogation mode",(
  assert.equal(eligible(classify(225,45),east).status,"boundary");
  assert.equal(eligible(classify(225,225),east).status,"boundary");
 });
+test("Ptolemy anaretic aspects distinguish primary and conditional Saturn-Mars contacts",()=>{
+ const classify=life.classifyPtolemaicAnareticAspect;
+ assert.equal(classify("SAT",0,10,40).status,"candidate");
+ assert.equal(classify("MARS",90,10,40).status,"candidate");
+ assert.equal(classify("SAT",180,10,40).status,"candidate");
+ const longSextile=classify("MARS",60,120,40);
+ assert.equal(longSextile.status,"conditional");
+ assert.equal(longSextile.longAscension,true);
+ assert.equal(longSextile.requiresAffliction,true);
+ const shortTrine=classify("SAT",120,300,40);
+ assert.equal(shortTrine.status,"conditional");
+ assert.equal(shortTrine.shortAscension,true);
+ assert.equal(classify("VEN",90,10,40).status,"not-applicable");
+});
 test("Ptolemy API exposes the explicit name while preserving the legacy alias",()=>{
  assert.equal(life.calculatePtolemaicPrimaryDirections,life.calculatePlacidusPrimaryDirections);
  const result=life.calculatePtolemaicPrimaryDirections({lat:0,ramc:123,obliquity:23.4393,pos:[body("SUN",200)]},{status:"candidate",planet:{k:"SUN",lon:200}});
