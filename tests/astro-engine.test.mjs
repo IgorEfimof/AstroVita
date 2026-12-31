@@ -1964,3 +1964,13 @@ test("one-minute birth-time change recalculates the Lot of Death from updated AS
   assert.ok(delta(lotB.lon,lotA.lon)>0.05,
     "Lot of Death must change when one minute changes the chart inputs");
 });
+
+
+test("Biruni report distinguishes planetary-hour calculation from house-based Hyleg candidates", async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ assert.match(html,/if\(x\.candidate==='Планетарный час'\)/);
+ assert.match(html,/Планетарный час: рассчитан/);
+ assert.match(html,/дом к самому часу не применяется/);
+ assert.match(html,/const houseLabel=Number\.isInteger\(x\.house\)/);
+ assert.doesNotMatch(html,/x\.accepted\?'принят':'не принят'\)\+', '\+\(x\.house\|\|'—'\)\+' дом'/);
+});
