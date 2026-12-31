@@ -836,7 +836,7 @@
     // §522 allows a fortune in reception as well as a friendly aspect.
     // The benefic receives the Kadhkhuda when it occupies a dignity of the Kadhkhuda.
     if(dignityPointsAt(other.lon,PLANET_KEYS.indexOf(body.k),day)>0){
-     beneficReceptions.push({planet:other.k,aspect:aspect?.deg??null,orb:aspect?.orb??null,applicationVerified:false});
+     beneficReceptions.push({planet:other.k,aspect:aspect?.deg??null,orb:aspect?.orb??null,receptionApplicationVerified:false});
     }
    }
    if(!aspect)continue;
