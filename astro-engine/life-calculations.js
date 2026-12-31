@@ -812,7 +812,14 @@
    const aspect=aspectBetween(body,other,getOrb);
    if(!aspect)continue;
    if(["VEN","JUP"].includes(other.k))beneficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb});
-   if(["MARS","SAT"].includes(other.k))maleficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb});
+   if(["MARS","SAT"].includes(other.k)){
+    const relationEvidence=["abul-qasim","hindu","domicile"].map(system=>biruni447Relation(chart,body.k,other.k,system));
+    const relationshipHostility=relationEvidence.some(item=>["вражда","взаимный вред","вред со стороны первой планеты"].includes(item.relation));
+    // A malefic's mere trine/sextile is not an inimical testimony in §512.
+    // Square/opposition are hostile; conjunction needs independent §447 evidence.
+    const inimical=[90,180].includes(aspect.deg)||(aspect.deg===0&&relationshipHostility);
+    if(inimical)maleficContacts.push({planet:other.k,aspect:aspect.deg,orb:aspect.orb,relationshipHostility});
+   }
   }
   const positive=[],negative=[];
   if(!body.rx)positive.push("прямое движение");else negative.push("ретроградность");
