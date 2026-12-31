@@ -821,3 +821,20 @@ test("Biruni §512 records luminary reception without automatically calling the 
  assert.ok(!result.negative.includes("соединение/жёсткий аспект со светилом без рецепции"));
  assert.ok(result.notAssessed.some(x=>x.includes("рецепция светила подтверждена")));
 });
+
+
+test("Lilly and Biruni primary directions expose their closest age convergence without merging methods",()=>{
+ const contact=(age,planet,aspect,direction)=>({age,planet:{k:planet,n:planet},aspect,direction});
+ const lilly={status:"calculated",contacts:[contact(8.39,"SUN",90,"обратная"),contact(18,"VEN",60,"прямая")]};
+ const biruni={status:"calculated",contacts:[contact(7.88,"MARS",0,"обратная"),contact(25,"SAT",120,"прямая")]};
+ const compared=life.compareTraditionalProfiles(
+  {hyleg:{status:"candidate",planet:{k:"JUP"}},alcocoden:{status:"unavailable"}},
+  {hyleg:{status:"candidate",planet:{k:"SAT"}},alcocoden:{status:"unavailable"}},
+  lilly,biruni
+ );
+ assert.equal(compared.closestPrimaryDirectionConvergence.difference,0.51);
+ assert.equal(compared.closestPrimaryDirectionConvergence.lillyAge,8.39);
+ assert.equal(compared.closestPrimaryDirectionConvergence.biruniAge,7.88);
+ assert.equal(compared.primaryDirectionConvergences.length,1);
+ assert.equal(compared.commonValue,null);
+});
