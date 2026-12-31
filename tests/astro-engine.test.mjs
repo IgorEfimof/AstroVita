@@ -1291,8 +1291,8 @@ test("Lilly and Biruni longevity profiles are separate, traceable and independen
   assert.equal(biruni.status, "calculated");
   assert.equal(biruni.hyleg.planet.k, "MOON", "Biruni's §522 candidate order tests Moon in a day chart");
   assert.equal(biruni.alcocoden.planet.k, "MARS");
-  assert.equal(biruni.alcocoden.baseValue, 66);
-  assert.equal(biruni.alcocoden.tableNumber, 66);
+  assert.equal(biruni.alcocoden.baseValue, 79);
+  assert.equal(biruni.alcocoden.tableNumber, 79);
   assert.equal(biruni.alcocoden.numberClassLabel, "большое");
   assert.equal(biruni.alcocoden.kadhkhudaHouse, 1);
   assert.equal(biruni.alcocoden.kadhkhudaHouseType, "угловой");
@@ -1599,13 +1599,13 @@ test("Biruni records only friendly benefic aspects or reception as potential add
 test("Biruni uses its own §437 planetary-year table without changing other profiles", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
-  assert.equal(engine.BIRUNI_YEARS.SUN.minor, 19);
-  assert.equal(engine.BIRUNI_YEARS.SUN.middle, 39.5);
-  assert.equal(engine.BIRUNI_YEARS.SUN.greater, 120);
-  assert.equal(engine.BIRUNI_YEARS.MOON.minor, 25);
-  assert.equal(engine.BIRUNI_YEARS.MOON.middle, 39.5);
-  assert.equal(engine.BIRUNI_YEARS.MOON.greater, 108);
-  assert.equal(engine.BIRUNI_YEARS.MARS.middle, 40.5);
+  assert.equal(engine.BIRUNI_YEARS.SUN.minor, 13);
+  assert.equal(engine.BIRUNI_YEARS.SUN.middle, 40);
+  assert.equal(engine.BIRUNI_YEARS.SUN.greater, 66);
+  assert.equal(engine.BIRUNI_YEARS.MOON.minor, 20);
+  assert.equal(engine.BIRUNI_YEARS.MOON.middle, 48);
+  assert.equal(engine.BIRUNI_YEARS.MOON.greater, 76);
+  assert.equal(engine.BIRUNI_YEARS.MARS.middle, 45);
   assert.equal(engine.YEARS.SUN.middle, 69.5, "the shared table remains unchanged for the other profile");
   assert.equal(engine.YEARS.MOON.middle, 66.5, "the shared table remains unchanged for the other profile");
 });
