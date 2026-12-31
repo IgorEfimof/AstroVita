@@ -244,8 +244,8 @@ test("life timeline does not invent calendar dates when birth date is invalid",(
 
 test("Ptolemy prorogation mode follows the significator's quadrant and leaves boundaries explicit",()=>{
  const classify=life.classifyPtolemaicProrogation;
- assert.deepEqual(classify(0.5),{status:"classified",phase:0.5,quadrant:"между MC и ASC",mode:"только пророгация в последующие знаки"});
- assert.deepEqual(classify(-0.5),{status:"classified",phase:-0.5,quadrant:"между MC и DSC",mode:"пророгация в предшествующие и последующие знаки"});
+ assert.deepEqual(classify(-0.5),{status:"classified",phase:-0.5,quadrant:"между MC и ASC",mode:"только пророгация в последующие знаки"});
+ assert.deepEqual(classify(0.5),{status:"classified",phase:0.5,quadrant:"между MC и DSC",mode:"пророгация в предшествующие и последующие знаки"});
  assert.equal(classify(1).status,"boundary");
  assert.equal(classify(-1).status,"boundary");
  assert.equal(classify(0).status,"boundary");
