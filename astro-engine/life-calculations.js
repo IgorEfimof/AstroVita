@@ -39,7 +39,19 @@
   JUP:{minor:12,middle:45.5,greater:79},
   SAT:{minor:30,middle:43.5,greater:57}
  };
- const BIRUNI_YEARS={...YEARS,SUN:{...YEARS.SUN,middle:39.5},MOON:{...YEARS.MOON,middle:39.5}};
+ // Al-Biruni's own planetary table, §437 (least / mean / great).
+ // Do not reuse the generic YEARS table: its values belong to another
+ // traditional compilation. §394 excludes the greatest years for life
+ // judgments and warns that these numbers are not automatically literal years.
+ const BIRUNI_YEARS={
+  SAT:{minor:25,middle:33.5,greater:108},
+  JUP:{minor:50,middle:43,greater:57},
+  MARS:{minor:12,middle:45,greater:79},
+  SUN:{minor:13,middle:40,greater:66},
+  VEN:{minor:19,middle:39,greater:120},
+  MERC:{minor:8,middle:45,greater:82},
+  MOON:{minor:20,middle:48,greater:76}
+ };
  const ASPECTS=[{deg:0,orb:8},{deg:60,orb:6},{deg:90,orb:7},{deg:120,orb:8},{deg:180,orb:9}];
  const wrap=x=>((x%360)+360)%360;
  const signed=x=>((x+540)%360)-180;
