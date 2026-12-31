@@ -242,6 +242,17 @@ test("life timeline does not invent calendar dates when birth date is invalid",(
  assert.equal(life.addAgeToBirthDate("not-a-date",12),null);
 });
 
+test("Ptolemy prorogation mode follows the significator's quadrant and leaves boundaries explicit",()=>{
+ const classify=life.classifyPtolemaicProrogation;
+ assert.deepEqual(classify(0.5),{status:"classified",phase:0.5,quadrant:"между MC и ASC",mode:"только пророгация в последующие знаки"});
+ assert.deepEqual(classify(-0.5),{status:"classified",phase:-0.5,quadrant:"между MC и DSC",mode:"пророгация в предшествующие и последующие знаки"});
+ assert.equal(classify(1).status,"boundary");
+ assert.equal(classify(-1).status,"boundary");
+ assert.equal(classify(0).status,"boundary");
+ assert.equal(classify(1.5).status,"outside-upper-quadrants");
+ assert.equal(classify(-1.5).status,"outside-upper-quadrants");
+ assert.equal(classify(NaN).status,"unsupported");
+});
 test("Ptolemy API exposes the explicit name while preserving the legacy alias",()=>{
  assert.equal(life.calculatePtolemaicPrimaryDirections,life.calculatePlacidusPrimaryDirections);
  const result=life.calculatePtolemaicPrimaryDirections({lat:0,ramc:123,obliquity:23.4393,pos:[body("SUN",200)]},{status:"candidate",planet:{k:"SUN",lon:200}});
