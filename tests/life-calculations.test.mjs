@@ -287,6 +287,15 @@ test("Ptolemy contact eligibility follows the significator's prorogation mode",(
  assert.equal(eligible(classify(225,45),east).status,"boundary");
  assert.equal(eligible(classify(225,225),east).status,"boundary");
 });
+test("Ptolemy final evaluator separates eligible, protected, excluded and conditional contacts",()=>{
+ const base={prorogationEligibility:{status:"eligible"},anareticRule:{status:"candidate",rule:"square"},protection:{term:{status:"none"},beneficRays:[{status:"none"},{status:"none"}],latitude:{status:"not-assessed"}}};
+ assert.equal(life.evaluatePtolemaicContact({...base,aspect:90}).status,"candidate");
+ assert.equal(life.evaluatePtolemaicContact({...base,aspect:90,protection:{...base.protection,term:{status:"protected",ruler:"Юпитер"}}}).status,"impeded");
+ assert.equal(life.evaluatePtolemaicContact({...base,aspect:90,prorogationEligibility:{status:"excluded",reason:"wrong direction"}}).status,"excluded");
+ assert.equal(life.evaluatePtolemaicContact({...base,aspect:60,anareticRule:{status:"conditional",requiresAffliction:true,rule:"sextile needs affliction"}}).status,"conditional");
+ assert.equal(life.evaluatePtolemaicContact({...base,aspect:120,anareticRule:{status:"conditional",shortAscension:true,rule:"short ascension trine"}}).status,"candidate");
+ assert.deepEqual(life.summarizePtolemaicContacts([{ptolemaicAssessment:{status:"candidate"}},{ptolemaicAssessment:{status:"impeded"}}]).counts,{candidate:1,impeded:1,excluded:0,conditional:0,"not-assessed":0,"not-anaretic":0});
+});
 test("Ptolemy protection assessment separates benefic rays, terms and latitude",()=>{
  const chart={pos:[{k:"JUP",lon:104,lat:1},{k:"VEN",lon:104,lat:0},{k:"MARS",lon:14,lat:3}]};
  const hyleg={planet:{k:"SUN",lon:14,lat:1}},contact={planet:chart.pos[2],aspect:0,longitude:14};
