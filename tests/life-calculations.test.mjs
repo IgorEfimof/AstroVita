@@ -233,7 +233,7 @@ test("Ptolemy Book III worked example reproduces the Alexandria Aries-to-Gemini 
  // Ashmand, Book III, Chapter XV: latitude 30°22′ N, obliquity 23°51′,
  // Aries on the Ascendant, Gemini as the succeeding place.
  // The tabular result is 45°05′ (45.0833°) of equatorial arc.
- const ch=chart([body("MERC",60)]);
+ const ch=chart([body("MERC",0)]);
  ch.lat=30+22/60;ch.ramc=270;ch.obliquity=23+51/60;
  const h={status:"candidate",planet:{k:"SUN",lon:0}};
  const result=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
