@@ -396,12 +396,29 @@
    return{status:"eligible",reason:"Для данного положения Хилега Птолемей допускает оба зодиакальных направления."};
   return{status:"unsupported",reason:"Правило пророгации не назначено."};
  }
- function classifyPtolemaicAnareticAspect(promissorKey,aspect,promissorLongitude,latitude){
+ function classifyPtolemaicSpecialSignRelation(significatorLongitude,promissorLongitude){
+  if(!Number.isFinite(significatorLongitude)||!Number.isFinite(promissorLongitude))
+   return{status:"unsupported",relations:[],rule:"долготы знаков не заданы"};
+  const a=Math.floor(wrap(significatorLongitude)/30),b=Math.floor(wrap(promissorLongitude)/30);
+  if(a===b)return{status:"none",signs:[a,b],relations:[],rule:"один и тот же знак"};
+  const sum=(a+b)%12,relations=[];
+  // Ptolemy, Tetrabiblos I.14: signs equally distant from an equinoctial sign.
+  if(sum===0)relations.push("commanding-obeying");
+  // Ptolemy, Tetrabiblos I.15: signs equally distant from a tropical sign.
+  if(sum===6)relations.push("beholding-equal-power");
+  const names=["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"];
+  return{status:relations.length?"classified":"none",signs:[a,b],signNames:[names[a],names[b]],relations,
+   rule:relations.length?relations.map(x=>x==="commanding-obeying"?"знаки повелевающий/подчиняющийся":"знаки взирающие друг на друга, равной силы").join("; "):"специальное отношение знаков по I.14–15 не найдено"};
+ }
+ function classifyPtolemaicAnareticAspect(promissorKey,aspect,promissorLongitude,latitude,significatorLongitude){
   if(!["MARS","SAT"].includes(promissorKey)||![0,60,90,120,180].includes(aspect)||!Number.isFinite(promissorLongitude)||!Number.isFinite(latitude)||Math.abs(latitude)>90)
    return{status:"not-applicable",rule:"не анаретический кандидат по базовому правилу"};
   if(aspect===0)return{status:"candidate",rule:"телесное соединение Сатурна/Марса"};
   if(aspect===90)return{status:"candidate",rule:"квадрат Сатурна/Марса"};
   if(aspect===180)return{status:"candidate",rule:"оппозиция Сатурна/Марса"};
+  const specialRelation=classifyPtolemaicSpecialSignRelation(significatorLongitude,promissorLongitude);
+  const isSextilePair=aspect===60&&specialRelation.status==="classified"&&specialRelation.relations.length>0;
+  if(isSextilePair)return{status:"candidate",rule:"секстиль в специальных знаках Птолемея: "+specialRelation.rule,specialSignRelation:specialRelation,requiresAffliction:false};
   const sign=Math.floor(wrap(promissorLongitude)/30);
   const northern=latitude>=0;
   const longAscension=northern?(sign>=3&&sign<=8):(sign>=9||sign<=2);
@@ -482,7 +499,7 @@
      const directRamc=wrap(prom.eq.ra+directHour);
      const directArc=wrap(directRamc-ramc);
      if(directArc>=1e-7&&directArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude),protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
+      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude,hyleg.planet.lon),protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
      }
      // Classical converse: exchange roles, retaining the same primary motion.
      const converseHour=equatorialHourAngleForPhase(prom.phase,sig.dsa,sig.nsa);
@@ -1150,7 +1167,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,classifyPtolemaicProrogation,classifyPtolemaicZodiacalRelation,ptolemaicContactEligibility,classifyPtolemaicAnareticAspect,assessPtolemaicProtection,evaluatePtolemaicContact,summarizePtolemaicContacts,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
+  calculateZodiacalAnaretaDirections,classifyPtolemaicProrogation,classifyPtolemaicZodiacalRelation,ptolemaicContactEligibility,classifyPtolemaicSpecialSignRelation,classifyPtolemaicAnareticAspect,assessPtolemaicProtection,evaluatePtolemaicContact,summarizePtolemaicContacts,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
