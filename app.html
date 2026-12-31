@@ -626,8 +626,10 @@ function lifePrimaryPeriodChecks(ch,hyleg,alcocoden,primaryDirections){
   const centerJD=dateToJD(date),solarJD=lifeSolarReturnJD(natalSun.lon,centerJD);
   const solarIndicators=[];
   if(solarJD!==null){
-   const solar=placidus(solarJD,ch.lat,ch.lon);
-   for(const key of ['MARS','SAT']){
+   let solar=null;
+   try{solar=placidus(solarJD,ch.lat,ch.lon);}
+   catch(e){solarIndicators.push('Соляр: дома Плацидуса недоступны для этой широты и даты.');}
+   if(solar)for(const key of ['MARS','SAT']){
     const body=solar.pos.find(p=>p.k===key);if(!body)continue;
     const house=houseOf(body.lon,solar.houses);
     if([1,4,7,10].includes(house))solarIndicators.push('Соляр: '+key+' в угловом '+house+' доме');
