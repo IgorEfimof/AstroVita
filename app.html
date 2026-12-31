@@ -2240,7 +2240,7 @@ function run(){
    '<li><b>'+candidate+'</b>: '+items[0].reason+'</li>':
    '<li><b>'+candidate+'</b><ul>'+items.map(item=>'<li>'+(item.planet?(LifeEngine.PLANET_NAMES[item.planet]||item.planet):item.selected||'Кандидат')+': '+item.reason+'</li>').join('')+'</ul></li>'
   ).join('');
-  const biruniTrace=(biruniProfile.trace||[]).map(x=>'<li>'+x.candidate+' · '+(x.accepted?'принят':'не принят')+' · '+(x.house||'—')+' дом</li>').join('');
+  const biruniTrace=(biruniProfile.trace||[]).map(x=>{if(x.candidate==='Планетарный час'){const lord=x.planet?.n||LifeEngine.PLANET_NAMES[x.planet?.k||x.planet]||x.planet||'не определён';return '<li>Планетарный час · рассчитан · управитель: '+lord+' · дом к самому часу не применяется</li>';}const house=Number.isInteger(x.house)?' · '+x.house+' дом':'';const planet=x.planet?' · '+(LifeEngine.PLANET_NAMES[x.planet?.k||x.planet]||x.planet?.n||x.planet):'';return '<li>'+x.candidate+' · '+(x.accepted?'принят':'не принят')+house+planet+(x.reason?' · '+x.reason:'')+'</li>';}).join('');
   const lillyAlcocodenAudit=(lillyProfile.alcocoden?.candidates||[]).map(item=>{
    const name=item.planet?.n||LifeEngine.PLANET_NAMES[item.planet?.k]||item.planet?.k||'Планета';
    const dignity=item.kind||item.dignity||'существенное достоинство';
