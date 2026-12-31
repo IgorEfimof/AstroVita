@@ -2207,6 +2207,11 @@ function run(){
    '<p><b>Табличные годы Лилли:</b> итог не получен — Алькокоден по правилу не найден либо результат ненадёжен.</p>';
   const biruniWitnesses=biruniProfile.alcocoden?.status==='calculated'?
    'Дружественные свидетельства: '+((biruniProfile.alcocoden.friendly||[]).length?(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'кандидат на рецепцию':''].filter(Boolean).join(', ')+')').join(', '):'не выявлены по текущим критериям')+'; неблагоприятные: '+((biruniProfile.alcocoden.inimical||[]).length?(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' ('+x.aspect+'°)').join(', '):'не выявлены по текущим критериям'):'не рассчитаны';
+  const biruniStrength=biruniProfile.alcocoden?.strengthAssessment;
+  const biruniAspectText=a=>a?'аспект '+a.degree+'° · орб '+Number(a.orb).toFixed(2)+'°':'аспект в принятом орбе не найден';
+  const biruniStrengthHtml=biruniStrength?
+   '<p><b>Состояние Кадхкуды по §512</b><br>Усиливающие факторы: '+(biruniStrength.positive.join('; ')||'не выявлены по доступным данным')+'<br>Ослабляющие факторы: '+(biruniStrength.negative.join('; ')||'не выявлены по доступным данным')+'<br>Связи Кадхкуды со светилами: Солнце — '+biruniAspectText(biruniStrength.sunAspect)+'; Луна — '+biruniAspectText(biruniStrength.moonAspect)+'. По §512 это отдельные свидетельства; их благоприятность не определяется без оценки состояния обоих светил.<br>Не оценены из-за отсутствия надёжных исходных данных: '+biruniStrength.notAssessed.join('; ')+'<br>'+(biruniStrength.thresholdNote||'')+'</p>':
+   '<p><b>Состояние Кадхкуды по §512:</b> оценка недоступна.</p>';
 
   const relationSystemLabels={ "abul-qasim":"Абу-ль-Касим",hindu:"Индуистская таблица",domicile:"Правило двенадцатого знака" };
   const biruniRelationAudit=biruniProfile.alcocoden?.status==='calculated'?
@@ -2258,6 +2263,7 @@ function run(){
     <b>Проверка кандидатов Кадхкуды:</b><ul>${biruniKadkhudaAudit}</ul>
     Итоговое табличное число: ${biruniYears}<br>
     ${biruniWitnesses}
+    ${biruniStrengthHtml}
     <p><b>Отношения планет по §447 · три системы отдельно</b></p>
     <ul>${biruniRelationAudit||'<li>Нет доступных данных для сопоставления.</li>'}</ul>
     <p class="life-potential-note">Таблицы показываются раздельно. Они не объединяются в общий вердикт и пока не меняют табличное число: правила §522 и §507 требуют дополнительных условий.</p>
