@@ -876,7 +876,7 @@ test("client record identity does not collide when fields contain separators", a
   const start=html.indexOf("const recordKey=");
   const end=html.indexOf(";",start)+1;
   assert.ok(start>=0&&end>start,"recordKey helper must exist");
-  const key=vm.runInNewContext(html.slice(start,end)+"\nrecordKey;",{resolvedZone:(city,zone)=>zone||"Europe/Moscow"});
+  const key=vm.runInNewContext("const resolvedZone=(city,zone)=>zone||'Europe/Moscow';"+html.slice(start,end)+"\nrecordKey;");
   assert.notEqual(key({name:"A|B",date:"C",time:"10:00",city:"X"}),
     key({name:"A",date:"B|C",time:"10:00",city:"X"}));
 });
@@ -898,12 +898,13 @@ test("client database import is atomic, merges records, and preserves unreadable
     const toast=value=>messages.push(value);
     const renderDB=()=>{};
     const validRecord=value=>!!value&&value.valid===true;
+    const resolvedZone=(city,zone)=>zone||"Europe/Moscow";
     ${html.slice(dbStart,keyStart)}
     ${html.slice(keyStart,keyEnd)}
     ${html.slice(importStart,importEnd)}
     ({applyImport,storage,get writes(){return writes;},messages});
   `;
-  const createHarness=initial=>vm.runInNewContext(source,{initial,resolvedZone:(city,zone)=>zone||"Europe/Moscow"});
+  const createHarness=initial=>vm.runInNewContext(source,{initial});
   const existing={name:"Иван",date:"2000-01-01",time:"12:00",city:"Иваново",valid:true,note:"старое"};
   const update={...existing,note:"обновлено"};
   const added={name:"Анна",date:"2001-02-03",time:"09:30",city:"Москва",valid:true};
@@ -927,7 +928,7 @@ test("client database backup validates imports and reports storage failures", as
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
   assert.match(html,/const setDB=d=>\{if\(dbReadFailed\)/);
-  assert.match(html,/const recordKey=r=>JSON\.stringify\(\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\,resolvedZone\(r\.city\|\|''\,r\.timeZone\)/);
+  assert.ok(html.includes("Number(r.lat),Number(r.lon)"),"record identity must include coordinates");
   assert.match(html,/arr\.some\(x=>!validRecord\(x\)\)/);
   assert.match(html,/new Map\(getDB\(\)\.map\(x=>\[recordKey\(x\),x\]\)\)/);
   assert.match(html,/x=>recordKey\(x\)===recordKey\(r\)/);
