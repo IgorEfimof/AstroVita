@@ -7,7 +7,7 @@ const R2D=180/Math.PI;
 const wrap=value=>((value%360)+360)%360;
 const signed=value=>((value+180)%360+360)%360-180;
 
-export function greenwichMeanSiderealTimeDeg(jdUT1) {
+function greenwichMeanSiderealTimeDeg(jdUT1) {
   if(!Number.isFinite(jdUT1)) throw new TypeError("jdUT1 must be finite");
   const T=(jdUT1-2451545.0)/36525;
   return wrap(280.46061837+360.98564736629*(jdUT1-2451545.0)
@@ -35,7 +35,7 @@ function pointState(longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg) {
   return {paf:hourAngle/diurnalSemiArc,altitude};
 }
 
-export function placidusPointFactor(longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg) {
+function placidusPointFactor(longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg) {
   if(![longitudeDeg,ramcDeg,latitudeDeg,obliquityDeg].every(Number.isFinite)) {
     throw new TypeError("Placidus point inputs must be finite numbers");
   }
@@ -86,7 +86,7 @@ function findAboveHorizonCusp(target,ramcDeg,latitudeDeg,obliquityDeg) {
   return roots[0];
 }
 
-export function calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg}) {
+function calculatePlacidusHouses({ramcDeg,latitudeDeg,obliquityDeg}) {
   if(![ramcDeg,latitudeDeg,obliquityDeg].every(Number.isFinite)) {
     throw new TypeError("RAMC, latitude and obliquity must be finite numbers");
   }
