@@ -1900,18 +1900,28 @@ function buildReportText(){
   L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила.');
   L.push('МЕЖАВТОРСКАЯ СВЕРКА (ОТДЕЛЬНО ОТ РЕЗУЛЬТАТА БИРУНИ): '+biruniBonattiComparison);
   const appendPrimaryDirections=(label,result)=>{
-   const summary=LifeEngine.summarizePrimaryDirections(result,12);
    L.push(label);
-   if(summary.status!=='calculated'){L.push('  Не рассчитаны: '+(summary.reason||'недостаточно данных.'));return;}
-   L.push('  Всего контактов: '+summary.total+' · прямых: '+summary.directCount+' · классических обратных: '+summary.converseCount+'.');
-   if(!summary.shown.length){L.push('  Контактов в заданном диапазоне нет.');return;}
-   if(summary.truncated)L.push('  Показаны первые '+summary.shown.length+' из '+summary.total+' контактов по возрастанию возраста.');
-   summary.shown.forEach(d=>{
-    const shownAge=Number(d.age.toFixed(2));
-    const date=LifeEngine.addAgeToBirthDate(ch.birth,shownAge);
+   if(result?.status!=='calculated'){L.push('  Не рассчитаны: '+(result?.reason||'недостаточно данных.'));return;}
+   const counts=result.summary?.counts||{};
+   const total=result.contacts?.length||0;
+   L.push('  Проверено контактов: '+total+' · прямые и обратные дирекции классифицированы раздельно.');
+   L.push('  Итог классификации: кандидаты '+(counts.candidate||0)+' · ослаблены защитой '+(counts.impeded||0)+' · условные '+(counts.conditional||0)+' · исключены режимом пророгации '+(counts.excluded||0)+' · не оценены '+(counts['not-assessed']||0)+' · не анаретические '+(counts['not-anaretic']||0)+'.');
+   const selected=(result.contacts||[]).filter(d=>['candidate','conditional','impeded'].includes(d.ptolemaicAssessment?.status))
+    .sort((a,b)=>a.age-b.age).slice(0,15);
+   if(!selected.length){L.push('  Подтверждённых кандидатов после проверки нет. Условные контакты и контакты, требующие дополнительных данных, отражены в итоговых счётчиках.');return;}
+   if((result.contacts||[]).filter(d=>['candidate','conditional','impeded'].includes(d.ptolemaicAssessment?.status)).length>selected.length)
+    L.push('  Показаны первые 15 подходящих по статусу контактов по возрастанию символического возраста.');
+   const statusName={candidate:'кандидат',conditional:'условный',impeded:'ослаблен защитой'};
+   selected.forEach(d=>{
+    const age=Number(d.age.toFixed(2)),date=LifeEngine.addAgeToBirthDate(ch.birth,age);
     const planetName=d.planet.n||LifeEngine.PLANET_NAMES[d.planet.k]||d.planet.k;
-    L.push('  '+shownAge.toFixed(2)+' символического года · '+(date||'дата рождения не задана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction);
+    const reasons=(d.ptolemaicAssessment.reasons||[]).join('; ');
+    const relation=d.anareticRule?.specialSignRelation;
+    const relationText=relation?.rule?' · '+relation.rule:'';
+    L.push('  '+age.toFixed(2)+' символического года · '+(date||'дата не рассчитана')+' · '+planetName+' · '+d.aspect+'° · '+d.direction+' · '+statusName[d.ptolemaicAssessment.status]+relationText+'.');
+    if(reasons)L.push('    Основание: '+reasons+'.');
    });
+   L.push('  Возраст здесь — символическая шкала дирекций (1° = 1 год), а не установленный срок жизни или дата смерти.');
   };
   appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ ЛИЛЛИ',lillyPrimaryDirections);
   appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ АЛЬ-БИРУНИ',biruniPrimaryDirections);
