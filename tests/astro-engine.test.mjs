@@ -849,7 +849,7 @@ test("new chart reset clears stale output and save distinguishes same-name birth
   assert.match(html,/\['name','date','qText','noteBox'\]\.forEach/);
   assert.match(html,/last=null;reportStr=''/);
   assert.match(html,/ctx\.clearRect\(0,0,920,920\)/);
-  assert.match(html,/x\.name===r\.name&&x\.date===r\.date&&x\.time===r\.time&&x\.city===r\.city/);
+  assert.match(html,/x=>recordKey\(x\)===recordKey\(r\)/);
 });
 
 test("saving a client record validates birth data before writing to local storage", async () => {
@@ -876,7 +876,7 @@ test("client record identity does not collide when fields contain separators", a
   const start=html.indexOf("const recordKey=");
   const end=html.indexOf(";",start)+1;
   assert.ok(start>=0&&end>start,"recordKey helper must exist");
-  const key=vm.runInNewContext(html.slice(start,end)+"\nrecordKey;");
+  const key=vm.runInNewContext(html.slice(start,end)+"\nrecordKey;",{resolvedZone:(city,zone)=>zone||"Europe/Moscow"});
   assert.notEqual(key({name:"A|B",date:"C",time:"10:00",city:"X"}),
     key({name:"A",date:"B|C",time:"10:00",city:"X"}));
 });
@@ -903,7 +903,7 @@ test("client database import is atomic, merges records, and preserves unreadable
     ${html.slice(importStart,importEnd)}
     ({applyImport,storage,get writes(){return writes;},messages});
   `;
-  const createHarness=initial=>vm.runInNewContext(source,{initial});
+  const createHarness=initial=>vm.runInNewContext(source,{initial,resolvedZone:(city,zone)=>zone||"Europe/Moscow"});
   const existing={name:"Иван",date:"2000-01-01",time:"12:00",city:"Иваново",valid:true,note:"старое"};
   const update={...existing,note:"обновлено"};
   const added={name:"Анна",date:"2001-02-03",time:"09:30",city:"Москва",valid:true};
@@ -927,7 +927,7 @@ test("client database backup validates imports and reports storage failures", as
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
   assert.match(html,/const setDB=d=>\{if\(dbReadFailed\)/);
-  assert.match(html,/const recordKey=r=>JSON\.stringify\(\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\]\)/);
+  assert.match(html,/const recordKey=r=>JSON\.stringify\(\[r\.name\|\|''\,r\.date\|\|''\,r\.time\|\|''\,r\.city\|\|''\,resolvedZone\(r\.city\|\|''\,r\.timeZone\)/);
   assert.match(html,/arr\.some\(x=>!validRecord\(x\)\)/);
   assert.match(html,/new Map\(getDB\(\)\.map\(x=>\[recordKey\(x\),x\]\)\)/);
   assert.match(html,/x=>recordKey\(x\)===recordKey\(r\)/);
