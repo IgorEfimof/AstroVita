@@ -396,6 +396,24 @@
    return{status:"eligible",reason:"Для данного положения Хилега Птолемей допускает оба зодиакальных направления."};
   return{status:"unsupported",reason:"Правило пророгации не назначено."};
  }
+ function classifyPtolemaicAnareticAspect(promissorKey,aspect,promissorLongitude,latitude){
+  if(!["MARS","SAT"].includes(promissorKey)||![0,60,90,120,180].includes(aspect)||!Number.isFinite(promissorLongitude)||!Number.isFinite(latitude)||Math.abs(latitude)>90)
+   return{status:"not-applicable",rule:"не анаретический кандидат по базовому правилу"};
+  if(aspect===0)return{status:"candidate",rule:"телесное соединение Сатурна/Марса"};
+  if(aspect===90)return{status:"candidate",rule:"квадрат Сатурна/Марса"};
+  if(aspect===180)return{status:"candidate",rule:"оппозиция Сатурна/Марса"};
+  const sign=Math.floor(wrap(promissorLongitude)/30);
+  const northern=latitude>=0;
+  const longAscension=northern?(sign>=3&&sign<=8):(sign>=9||sign<=2);
+  const shortAscension=northern?(sign>=9||sign<=2):(sign>=3&&sign<=8);
+  if(aspect===60)return{status:"conditional",rule:longAscension
+    ?"секстиль в знаке долгого восхождения: требуется отдельное подтверждение поражения или специального отношения знаков"
+    :"секстиль: условие долгого восхождения не выполнено",longAscension,shortAscension,requiresAffliction:true};
+  if(aspect===120)return{status:"conditional",rule:shortAscension
+    ?"трин в знаке короткого восхождения: кандидат по дополнительному правилу Птолемея"
+    :"трин: условие короткого восхождения не выполнено",longAscension,shortAscension};
+  return{status:"not-applicable",rule:"не предусмотрено"};
+ }
  function calculatePtolemaicPrimaryDirections(chart,hyleg,options={}){
   if(!chart||!Number.isFinite(chart.lat)||!Number.isFinite(chart.ramc)||!Number.isFinite(chart.obliquity)||!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon)){
    return{status:"incomplete",reason:"Нужны географическая широта, RAMC, наклон эклиптики и рассчитанный Хилег.",contacts:[]};
@@ -418,14 +436,14 @@
      const directRamc=wrap(prom.eq.ra+directHour);
      const directArc=wrap(directRamc-ramc);
      if(directArc>=1e-7&&directArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
+      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude),direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
      }
      // Classical converse: exchange roles, retaining the same primary motion.
      const converseHour=equatorialHourAngleForPhase(prom.phase,sig.dsa,sig.nsa);
      const converseRamc=wrap(sig.eq.ra+converseHour);
      const converseArc=wrap(converseRamc-ramc);
      if(converseArc>=1e-7&&converseArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Обратная дирекция по методу Птолемея: роли обменены; без эклиптической широты"});
+      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude),direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Обратная дирекция по методу Птолемея: роли обменены; без эклиптической широты"});
      }
     }
    }
@@ -1085,7 +1103,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,classifyPtolemaicProrogation,classifyPtolemaicZodiacalRelation,ptolemaicContactEligibility,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
+  calculateZodiacalAnaretaDirections,classifyPtolemaicProrogation,classifyPtolemaicZodiacalRelation,ptolemaicContactEligibility,classifyPtolemaicAnareticAspect,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
