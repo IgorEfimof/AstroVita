@@ -2223,6 +2223,20 @@ function run(){
    '<li><b>'+candidate+'</b><ul>'+items.map(item=>'<li>'+(item.planet?(LifeEngine.PLANET_NAMES[item.planet]||item.planet):item.selected||'Кандидат')+': '+item.reason+'</li>').join('')+'</ul></li>'
   ).join('');
   const biruniTrace=(biruniProfile.trace||[]).map(x=>'<li>'+x.candidate+' · '+(x.accepted?'принят':'не принят')+' · '+(x.house||'—')+' дом</li>').join('');
+  const lillyAlcocodenAudit=(lillyProfile.alcocoden?.candidates||[]).map(item=>{
+   const name=item.planet?.n||LifeEngine.PLANET_NAMES[item.planet?.k]||item.planet?.k||'Планета';
+   const dignity=item.kind||item.dignity||'существенное достоинство';
+   const aspect=item.aspect?'аспект '+item.aspect.deg+'° · орб '+Number(item.aspect.orb).toFixed(2)+'°':'аспект не найден';
+   const chosen=item.planet?.k===lillyProfile.alcocoden?.planet?.k?' · выбранный кандидат':'';
+   return '<li><b>'+name+'</b> — '+dignity+'; '+aspect+chosen+'</li>';
+  }).join('')||'<li>Кандидаты с достоинствами не обнаружены.</li>';
+  const biruniKadkhudaAudit=(biruniProfile.alcocoden?.candidates||[]).map(item=>{
+   const name=item.planet?.n||LifeEngine.PLANET_NAMES[item.planet?.k]||item.planet?.k||'Планета';
+   const dignity=(item.dignities||[]).join(', ')||'достоинство не указано';
+   const aspect=item.aspect?'аспект '+item.aspect.deg+'° · орб '+Number(item.aspect.orb).toFixed(2)+'°':'аспект не найден';
+   const chosen=item.planet?.k===biruniProfile.alcocoden?.planet?.k?' · выбранная Кадхкуда':'';
+   return '<li><b>'+name+'</b> — '+dignity+'; '+aspect+chosen+'</li>';
+  }).join('')||'<li>Нет планеты, одновременно имеющей достоинство в градусе Хилега и аспектирующей Хилег.</li>';
   h+=`<details class="life-method-details">
    <summary>Сверка отдельных методов · Лилли и аль-Бируни</summary>
    <div class="life-method-content">
@@ -2230,12 +2244,14 @@ function run(){
     Хилег: ${profileName(lillyProfile.hyleg)} · ${lillyProfile.hyleg?.house||'—'} дом<br>
     Алькокоден: ${lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'по правилу не найден (резервная планета: '+profileName(lillyProfile.alcocoden)+')':profileName(lillyProfile.alcocoden)}<br>
     Табличный ориентир: ${lillyYears}<br>
-    Основание выбора: ${lillySelection}
+    Основание выбора: ${lillySelection}<br>
+    <b>Проверка кандидатов Алькокодена:</b><ul>${lillyAlcocodenAudit}</ul>
     <ul>${lillyTrace}</ul>
     <hr>
     <b>Аль-Бируни · Kitāb al-Tafhīm, §522</b><br>
     Хилег: ${profileName(biruniProfile.hyleg)} · ${biruniProfile.hyleg?.house||'—'} дом<br>
     Кадхкуда: ${biruniKadkhuda}<br>
+    <b>Проверка кандидатов Кадхкуды:</b><ul>${biruniKadkhudaAudit}</ul>
     Итоговое табличное число: ${biruniYears}<br>
     ${biruniWitnesses}
     <p><b>Отношения планет по §447 · три системы отдельно</b></p>
