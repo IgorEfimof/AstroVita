@@ -1876,7 +1876,16 @@ function buildReportText(){
     if(strength.thresholdNote)L.push('  Примечание о порогах солнечного расстояния: '+strength.thresholdNote);
    }
   }
-  (biruniProfile.trace||[]).forEach(x=>L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+', '+(x.house||'—')+' дом'));
+  (biruniProfile.trace||[]).forEach(x=>{
+   if(x.candidate==='Планетарный час'){
+    const lord=LifeEngine.PLANET_NAMES[x.planet]||x.planet||'не определён';
+    L.push('  Планетарный час: рассчитан · '+(x.reason||'время определено')+' · управитель: '+lord+' · дом к самому часу не применяется.');
+    return;
+   }
+   const houseLabel=Number.isInteger(x.house)?' · '+x.house+' дом':'';
+   const planetLabel=x.planet?' · планета: '+(LifeEngine.PLANET_NAMES[x.planet]||x.planet):'';
+   L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+houseLabel+planetLabel+' · '+(x.reason||'основание не указано'));
+  });
   L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила.');
   const appendPrimaryDirections=(label,result)=>{
    const summary=LifeEngine.summarizePrimaryDirections(result,12);
