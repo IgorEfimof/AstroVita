@@ -854,7 +854,7 @@
   if(northLatitudeIncreasing===true)positive.push("северная широта увеличивается");
   if(southLatitudeDecreasing===true)negative.push("южная широта уменьшается по величине");
   if(inHayz)positive.push("планета находится в своём хайзе");
-  else negative.push("планета вне своего хайза");
+  else notAssessed.push("противный хайз: отсутствие собственного хайза само по себе не доказывает противный хайз");
   if(beneficContacts.length)positive.push("аспектные связи с благоприятными планетами");
   if(maleficContacts.length)negative.push("аспектные связи с неблагоприятными планетами");
   if(!Number.isFinite(body.spd)||speedIncreasing===null)notAssessed.push("скорость и её увеличение");
