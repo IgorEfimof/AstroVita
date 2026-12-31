@@ -308,6 +308,21 @@ test("Ptolemy protection assessment separates benefic rays, terms and latitude",
  assert.equal(missing.beneficRays[0].status,"not-assessed");
  assert.equal(missing.latitude.status,"not-assessed");
 });
+test("Ptolemy special sign relationships identify commanding/obeying and beholding sextiles",()=>{
+ const classify=life.classifyPtolemaicSpecialSignRelation;
+ // Taurus–Pisces: equal distance from Aries, commanding/obeying.
+ assert.deepEqual(classify(35,335).relations,["commanding-obeying"]);
+ // Gemini–Leo: equal distance from Cancer, beholding/equal power.
+ assert.deepEqual(classify(65,125).relations,["beholding-equal-power"]);
+ assert.equal(classify(35,65).status,"none");
+ const sextile=life.classifyPtolemaicAnareticAspect("MARS",60,125,50,65);
+ assert.equal(sextile.status,"candidate");
+ assert.equal(sextile.requiresAffliction,false);
+ assert.equal(sextile.specialSignRelation.relations[0],"beholding-equal-power");
+ const ordinary=life.classifyPtolemaicAnareticAspect("MARS",60,155,50,95);
+ assert.equal(ordinary.status,"conditional");
+ assert.equal(ordinary.requiresAffliction,true);
+});
 test("Ptolemy anaretic aspects distinguish primary and conditional Saturn-Mars contacts",()=>{
  const classify=life.classifyPtolemaicAnareticAspect;
  assert.equal(classify("SAT",0,10,40).status,"candidate");
