@@ -2211,9 +2211,11 @@ function run(){
    ?'Усиливающие свидетельства: '+(biruniStrength.positive||[]).join(', ')+'. Ослабляющие свидетельства: '+(biruniStrength.negative||[]).join(', ')+'.'
    :'Состояние Кадхкуды не оценено полностью.';
   const biruniBonattiComparison=biruniProfile.alcocoden?.status==='calculated'&&biruniStrength&&
-   biruniStrength.cadent&&biruniStrength.direct&&!biruniStrength.combust&&!biruniStrength.underBeams&&
+   biruniStrength.houseType==='падающий'&&biruniStrength.direct===true&&
+   biruniStrength.combust===false&&biruniStrength.underBeams===false&&
    biruniStrength.zodiacalCondition==='нет изгнания/падения'&&
-   biruniStrength.negative.length===1&&biruniStrength.negative[0]==='падающий дом'
+   Array.isArray(biruniStrength.negative)&&biruniStrength.negative.length===1&&
+   biruniStrength.negative[0]==='падающий дом'
    ?'Сравнительное правило Бонатти (не правило самого Бируни): при падающем доме без выявленных дополнительных тяжёлых поражений применяется малое число в годах. Для числа Бируни '+biruniProfile.alcocoden.tableNumber+' это даёт условный межавторский ориентир '+biruniProfile.alcocoden.tableNumber+' малых лет. Часть факторов §512 остаётся неоценённой.'
    :'Сравнительная единица по Бонатти не назначена: условия для осторожного межавторского сопоставления не выполнены полностью.';
   const lillyQualitativeResult=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'
