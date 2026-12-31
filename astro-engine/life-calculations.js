@@ -815,6 +815,10 @@
   const latitudeBefore=Number.isFinite(body.latBefore)?body.latBefore:null;
   const latitudeAfter=Number.isFinite(body.latAfter)?body.latAfter:null;
   const northLatitudeIncreasing=latitude!==null&&latitude>0&&latitudeBefore!==null&&latitudeAfter!==null?latitudeAfter>latitudeBefore:null;
+  // §512 distinguishes increasing north latitude (favourable) from decreasing
+  // south latitude (unfavourable). A northward change is not automatically
+  // adverse merely because north latitude did not increase.
+  const southLatitudeDecreasing=latitude!==null&&latitude<0&&latitudeBefore!==null&&latitudeAfter!==null?latitudeAfter>latitudeBefore:null;
   const aboveHorizon=house>=7;
   const diurnalNature=["SUN","MERC","JUP","SAT"].includes(body.k);
   const masculinePlanet=["SUN","MERC","MARS","JUP","SAT"].includes(body.k);
@@ -848,7 +852,7 @@
   if(speedIncreasing===true)positive.push("скорость движения возрастает");
   else if(speedIncreasing===false)negative.push("скорость движения уменьшается");
   if(northLatitudeIncreasing===true)positive.push("северная широта увеличивается");
-  else if(northLatitudeIncreasing===false)negative.push("северная широта не увеличивается");
+  if(southLatitudeDecreasing===true)negative.push("южная широта уменьшается по величине");
   if(inHayz)positive.push("планета находится в своём хайзе");
   else negative.push("планета вне своего хайза");
   if(beneficContacts.length)positive.push("аспектные связи с благоприятными планетами");
@@ -856,7 +860,7 @@
   if(!Number.isFinite(body.spd)||speedIncreasing===null)notAssessed.push("скорость и её увеличение");
   notAssessed.push("быстрота относительно средней скорости планеты");
   if(orientationFavorable===null)notAssessed.push("ориентальность/западность с учётом типа планеты");
-  if(latitude===null||northLatitudeIncreasing===null)notAssessed.push("широта и её изменение");
+  if(latitude===null||latitudeBefore===null||latitudeAfter===null)notAssessed.push("широта и её изменение");
   notAssessed.push("связи с неподвижными звёздами","положение относительно других планет по орбите","радости и полная система хайза по §§496, 498");
   return{
    source:"Al-Biruni · §512; supporting context §§486, 496, 498–499",
@@ -864,7 +868,7 @@
    direct:!body.rx,solarDistance,solarElongation,combust,underBeams,dignities:dignityProfile.dignities,dignityCount:dignityProfile.dignityCount,
    speed:Number.isFinite(body.spd)?body.spd:null,speedBefore,speedAfter,speedIncreasing,
    orientation:orientationFavorable===null?null:orientationFavorable?"благоприятная":"неблагоприятная",
-   oriental,superior,latitude,latitudeBefore,latitudeAfter,northLatitudeIncreasing,aboveHorizon,inHalb,inHayz,
+   oriental,superior,latitude,latitudeBefore,latitudeAfter,northLatitudeIncreasing,southLatitudeDecreasing,aboveHorizon,inHalb,inHayz,
    zodiacalCondition:condition.condition,
    sunAspect:sunAspect?{degree:sunAspect.deg,orb:sunAspect.orb}:null,
    moonAspect:moonAspect?{degree:moonAspect.deg,orb:moonAspect.orb}:null,
