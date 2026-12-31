@@ -2126,6 +2126,7 @@ $('forecastYear').value=forecastToday.getFullYear();
 synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]);run();};
 
 function run(){
+ last=null;reportStr='';$('reportCard').style.display='none';$('reportText').textContent='';
  $('transitBox').style.display=mode==='transit'?'block':'none';
  const r=current(),validatedA=validatedBirthJD(r,'А');
  if(validatedA.error){toast(validatedA.error);return;}
