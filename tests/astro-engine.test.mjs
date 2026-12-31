@@ -1222,7 +1222,7 @@ test("traditional life calculation engine is loaded and integrated separately fr
  assert.ok(html.includes("LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor)"));
  assert.ok(!html.includes("LifeEngine.calculateLifeAnalysis(ch,previousSyzygy(ch.jd),orbFor)"),"The legacy mixed profile must not be used by the client");
  assert.ok(html.includes("LifeEngine.calculateLifeContext(ch,previousSyzygy(ch.jd))"));
- assert.ok(html.includes("LifeEngine.calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg"));
+ assert.ok(html.includes("LifeEngine.calculatePtolemaicPrimaryDirections(ch,lillyProfile.hyleg"));
  assert.ok(html.includes("Жизненный потенциал · итог методов"));
  assert.ok(html.includes("life-potential-card") && html.includes("Жизненный потенциал"), "The compact life-potential card must be integrated");
  assert.ok(html.includes("✧ ЖРЕБИЙ СМЕРТИ · ОТДЕЛЬНЫЙ РАСЧЁТ"));
@@ -1313,7 +1313,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("Жизненный потенциал · итог методов"));
   assert.ok(html.includes("Сопоставимого общего числа нет."));
   assert.ok(html.includes("табличное число "));
-  assert.ok(html.includes("life-calc-20261231-11"));
+  assert.ok(html.includes("life-calc-20261231-12"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
@@ -1841,8 +1841,8 @@ test("AstroVita displays primary directions separately for Lilly and Biruni Hyle
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  assert.ok(html.includes("calculatePlacidusPrimaryDirections(ch,lillyProfile.hyleg"));
  assert.ok(html.includes("calculatePlacidusPrimaryDirections(ch,biruniProfile.hyleg"));
- assert.ok(html.includes("Первичные дирекции Плацидуса · Хилег Лилли"));
- assert.ok(html.includes("Первичные дирекции Плацидуса · Хилег аль-Бируни"));
+ assert.ok(html.includes("Первичные дирекции Птолемея · Хилег Лилли"));
+ assert.ok(html.includes("Первичные дирекции Птолемея · Хилег аль-Бируни"));
  assert.ok(html.includes("ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ"));
  assert.ok(html.includes("не показывается — нет надёжного Алькокодена"));
 });
