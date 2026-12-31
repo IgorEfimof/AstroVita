@@ -795,3 +795,29 @@ test("Biruni §512 records decreasing south latitude as an adverse testimony",()
  assert.equal(result.southLatitudeDecreasing,true);
  assert.ok(result.negative.includes("южная широта уменьшается по величине"));
 });
+
+test("Biruni §512 marks a hard luminary aspect adverse only when the luminary does not receive the Kadhkhuda",()=>{
+ const ch=chart([
+  body("SUN",160),body("MOON",210),body("MERC",70),
+  body("VEN",250),body("MARS",300),body("JUP",180),body("SAT",240)
+ ]);
+ const result=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),null,true);
+ assert.equal(result.luminaryContacts.length,1);
+ assert.equal(result.luminaryContacts[0].planet,"SUN");
+ assert.equal(result.luminaryContacts[0].aspect,90);
+ assert.equal(result.luminaryContacts[0].receptionByLuminary,false);
+ assert.ok(result.negative.includes("соединение/жёсткий аспект со светилом без рецепции"));
+});
+
+test("Biruni §512 records luminary reception without automatically calling the hard aspect favourable",()=>{
+ const ch=chart([
+  body("SUN",220),body("MOON",210),body("MERC",130),
+  body("VEN",250),body("MARS",300),body("JUP",180),body("SAT",240)
+ ]);
+ const result=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),null,true);
+ const contact=result.luminaryContacts.find(x=>x.planet==="SUN");
+ assert.equal(contact.aspect,90);
+ assert.equal(contact.receptionByLuminary,true);
+ assert.ok(!result.negative.includes("соединение/жёсткий аспект со светилом без рецепции"));
+ assert.ok(result.notAssessed.some(x=>x.includes("рецепция светила подтверждена")));
+});
