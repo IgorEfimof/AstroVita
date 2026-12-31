@@ -374,7 +374,7 @@
    for(const aspect of aspects){
     const rays=(aspect===0||aspect===180)?[aspect]:[aspect,-aspect];
     for(const ray of rays){
-     const promLon=wrap(body.lon+ray),prom=placidusPhase(promLon,ramc,latitude,obliquity);
+     const promLon=wrap(body.lon+ray),prom=temporalHourPhase(promLon,ramc,latitude,obliquity);
      if(!prom)continue;
      // Direct: move the promissor to the natal mundane phase of the significator.
      const directHour=equatorialHourAngleForPhase(sig.phase,prom.dsa,prom.nsa);
@@ -384,7 +384,7 @@
       contacts.push({planet:body,aspect,ray,longitude:promLon,direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
      }
      // Classical converse: exchange roles, retaining the same primary motion.
-     const converseHour=hourForPhase(prom.phase,sig.dsa,sig.nsa);
+     const converseHour=equatorialHourAngleForPhase(prom.phase,sig.dsa,sig.nsa);
      const converseRamc=wrap(sig.eq.ra+converseHour);
      const converseArc=wrap(converseRamc-ramc);
      if(converseArc>=1e-7&&converseArc<=maxAge){
