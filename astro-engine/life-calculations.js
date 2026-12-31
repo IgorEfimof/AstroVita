@@ -399,7 +399,7 @@
    const key=[item.planet.k,item.aspect,item.ray,item.direction,Math.round(item.age*1e6)].join(":");
    if(!seen.has(key)){seen.add(key);unique.push(item);}
   }
-  return{status:"calculated",method:"Птолемей · Tetrabiblos III.10: пропорциональные временные часы с учётом дневной/ночной полу дуги; экваториальная дуга 1° = 1 солнечный год; семь традиционных планет как зодиакальные промиссоры; эклиптическая широта не учитывается.",promissors:PLANET_KEYS.filter(key=>planet(chart,key)),latitude,ramc,obliquity,maxAge,contacts:unique};
+  return{status:"calculated",method:"Птолемей · Tetrabiblos III.11: пропорциональные временные часы с учётом дневной/ночной полу дуги; экваториальная дуга 1° = 1 солнечный год; семь традиционных планет как зодиакальные промиссоры; эклиптическая широта не учитывается.",promissors:PLANET_KEYS.filter(key=>planet(chart,key)),latitude,ramc,obliquity,maxAge,contacts:unique};
  }
  const calculatePlacidusPrimaryDirections=calculatePtolemaicPrimaryDirections; // legacy API alias
  function findNearestSolarReturnJD(natalSunLon,centerJD,sunLonAtJD,maxDays=185){
