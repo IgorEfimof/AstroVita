@@ -456,7 +456,7 @@ test("Placidus supports high-latitude charts when all four intermediate cusps ha
     }
   }
   assert.throws(
-    ()=>calculatePlacidusHouses({ramcDeg:30,latitudeDeg:61,obliquityDeg:23.439291}),
+    ()=>calculatePlacidusHouses({ramcDeg:20,latitudeDeg:67,obliquityDeg:23.4}),
     /unique Placidus cusp/
   );
 });
@@ -1124,7 +1124,7 @@ test("birth input validation rejects incomplete and unsupported chart data befor
   assert.match(validate({...valid,time:""}).error,/время/);
   assert.match(validate({...valid,time:"25:61"}).error,/календарную дату/);
   assert.match(validate({...valid,lat:NaN}).error,/широта/);
-  assert.match(validate({...valid,lat:60.01}).error,/широта/);
+  assert.match(validate({...valid,lat:90.01}).error,/широта/);
   assert.match(validate({...valid,lon:180.01}).error,/долгота/);
   assert.match(validate({...valid,timeZone:"Invalid/Zone"}).error,/часовой пояс/);
   assert.match(validate({...valid,date:''},'Б').error,/Б/);
@@ -1168,7 +1168,7 @@ test("client database rejects impossible dates, blank or out-of-range coordinate
   assert.equal(validRecordFn({...valid,time:"25:00"}),false);
   assert.equal(validRecordFn({...valid,lat:""}),false);
   assert.equal(validRecordFn({...valid,lon:"  "}),false);
-  assert.equal(validRecordFn({...valid,lat:60.01}),false);
+  assert.equal(validRecordFn({...valid,lat:90.01}),false);
   assert.equal(validRecordFn({...valid,lon:180.01}),false);
   assert.equal(validRecordFn({...valid,timeZone:"Invalid/Zone"}),false);
 });
