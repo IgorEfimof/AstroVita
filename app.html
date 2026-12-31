@@ -1197,7 +1197,7 @@ citySearch.oninput=updateCityA;citySearch.onchange=()=>{updateCityA();run();};sy
 function currentTransit(){return{date:$('transitDate').value,time:$('transitTime').value,city:$('transitCity').value,timeZone:$('transitTimeZone').value.trim(),lat:$('transitLat').value.trim()===''?NaN:Number($('transitLat').value),lon:$('transitLon').value.trim()===''?NaN:Number($('transitLon').value)};}
 function updateTransitCity(){const z=CITIES.find(x=>x[0].toLowerCase()===$('transitCity').value.trim().toLowerCase());if(z){$('transitLat').value=z[1];$('transitLon').value=z[2];$('transitTimeZone').value=resolvedZone(z[0],'');}else{$('transitLat').value='';$('transitLon').value='';$('transitTimeZone').value='';}}
 function setTransitNow(){const tr=currentTransit(),zone=tr.timeZone||AstroTimeZone.cityTimeZoneForName(tr.city);if(!zone){toast('Сначала укажите часовой пояс транзитного города (IANA).');return;}const local=localTimeAtJD(nowJD(),zone);$('transitDate').value=local.date;$('transitTime').value=local.time;$('transitTimeZone').value=zone;}
-function buildTransitChart(tr){if(!tr.city.trim())return{error:'Укажите город транзита.'};if(!tr.timeZone.trim())return{error:'Укажите часовой пояс транзита (IANA).'};if(!/^\d{4}-\d{2}-\d{2}$/.test(tr.date))return{error:'Укажите дату транзита.'};if(!/^\d{2}:\d{2}$/.test(tr.time))return{error:'Укажите время транзита.'};if(!Number.isFinite(tr.lat)||tr.lat < -60||tr.lat > 60)return{error:'Широта транзита должна быть от −60° до +60° (ограничение Плацидуса).'};if(!Number.isFinite(tr.lon)||tr.lon < -180||tr.lon > 180)return{error:'Долгота транзита должна быть от −180° до +180°.'};const[ty,tm,td]=tr.date.split('-').map(Number),[th,tmin]=tr.time.split(':').map(Number);let jd;try{jd=localJD(ty,tm,td,th,tmin,tr.timeZone);}catch(e){return{error:'Проверьте дату, время и часовой пояс транзита: '+e.message};}const chart=placidus(jd,tr.lat,tr.lon);chart.timing='transit';return{chart,jd};}
+function buildTransitChart(tr){if(!tr.city.trim())return{error:'Укажите город транзита.'};if(!tr.timeZone.trim())return{error:'Укажите часовой пояс транзита (IANA).'};if(!/^\d{4}-\d{2}-\d{2}$/.test(tr.date))return{error:'Укажите дату транзита.'};if(!/^\d{2}:\d{2}$/.test(tr.time))return{error:'Укажите время транзита.'};if(!Number.isFinite(tr.lat)||tr.lat <= -90||tr.lat >= 90)return{error:'Широта транзита должна быть числом между −90° и +90°.'};if(!Number.isFinite(tr.lon)||tr.lon < -180||tr.lon > 180)return{error:'Долгота транзита должна быть от −180° до +180°.'};const[ty,tm,td]=tr.date.split('-').map(Number),[th,tmin]=tr.time.split(':').map(Number);let jd;try{jd=localJD(ty,tm,td,th,tmin,tr.timeZone);}catch(e){return{error:'Проверьте дату, время и часовой пояс транзита: '+e.message};}let chart;try{chart=placidus(jd,tr.lat,tr.lon);}catch(e){return{error:'Не удалось рассчитать дома Плацидуса для транзита: '+e.message};}chart.timing='transit';return{chart,jd};}
 $('transitCity').oninput=updateTransitCity;$('transitCity').onchange=()=>{updateTransitCity();if(mode==='transit')run();};
 $('transitUseBirthCity').onclick=()=>{$('transitCity').value=citySearch.value;$('transitLat').value=lat.value;$('transitLon').value=lon.value;$('transitTimeZone').value=timeZone.value;if(mode==='transit')run();};
 $('transitNow').onclick=()=>{setTransitNow();if(mode==='transit')run();};
@@ -1557,7 +1557,7 @@ function currentB(){return{name:synName.value,date:synDate.value,time:synTime.va
 function validatedBirthJD(r,label='А'){
  if(typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))return{error:`${label}: укажите дату рождения.`};
  if(typeof r.time!=='string'||!/^\d{2}:\d{2}$/.test(r.time))return{error:`${label}: укажите время в формате ЧЧ:ММ.`};
- if(!Number.isFinite(r.lat)||r.lat < -60||r.lat > 60)return{error:`${label}: широта должна быть числом от −60° до +60° (ограничение расчёта Плацидуса).`};
+ if(!Number.isFinite(r.lat)||r.lat <= -90||r.lat >= 90)return{error:`${label}: широта должна быть числом между −90° и +90°.`};
  if(!Number.isFinite(r.lon)||r.lon < -180||r.lon > 180)return{error:`${label}: долгота должна быть числом от −180° до +180°.`};
  const[y,m,d]=r.date.split('-').map(Number),[hh,mm]=r.time.split(':').map(Number);
  try{return{jd:localJD(y,m,d,hh,mm,r.timeZone)};}
@@ -2150,7 +2150,7 @@ function run(){
   const[ty,tm,td]=tgt.split('-').map(Number);let tjd;
   try{tjd=localJD(ty,tm,td,12,0,r.timeZone);}catch(e){toast('Проверьте дату прогноза: '+e.message);return;}
   const years=(tjd-ch.jd)/365.2422;
-  if(mode==='prog'){ov=placidus(ch.jd+years,r.lat,r.lon);title=`Прогрессия · ${years.toFixed(2)} лет`;}
+  if(mode==='prog'){try{ov=placidus(ch.jd+years,r.lat,r.lon);}catch(e){toast('Не удалось рассчитать дома прогрессии: '+e.message);return;}title=`Прогрессия · ${years.toFixed(2)} лет`;}
   else{const arc=sunLon(tjd)-sunLon(ch.jd);ov=JSON.parse(JSON.stringify(ch));
    ov.pos.forEach(p=>p.lon=norm(p.lon+arc));ov.ASC=norm(ch.ASC+arc);ov.DSC=norm(ov.ASC+180);
    ov.MC=norm(ch.MC+arc);ov.IC=norm(ov.MC+180);ov.houses=ov.houses.map(x=>norm(x+arc));
@@ -2158,7 +2158,7 @@ function run(){
  else if(mode==='syn'){
   rB=currentB();const validatedB=validatedBirthJD(rB,'Б');
   if(validatedB.error){toast(validatedB.error);return;}
-  chB=placidus(validatedB.jd,rB.lat,rB.lon);
+  try{chB=placidus(validatedB.jd,rB.lat,rB.lon);}catch(e){toast('Не удалось рассчитать карту кверента Б: '+e.message);return;}
   synAl=aspectsOf(ch,chB);
   title=`🗂 Синастрия: ${r.name||'А'} × ${rB.name||'Б'}`;
  }
