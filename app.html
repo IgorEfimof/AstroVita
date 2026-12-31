@@ -1898,6 +1898,7 @@ function buildReportText(){
    L.push('  '+x.candidate+': '+(x.accepted?'принят':'не принят')+houseLabel+planetLabel+' · '+(x.reason||'основание не указано'));
   });
   L.push('У Бируни числовая шкала в этом расчёте не определена: значение не переводится в годы, месяцы, недели, дни или часы без подтверждённого правила.');
+  L.push('МЕЖАВТОРСКАЯ СВЕРКА (ОТДЕЛЬНО ОТ РЕЗУЛЬТАТА БИРУНИ): '+biruniBonattiComparison);
   const appendPrimaryDirections=(label,result)=>{
    const summary=LifeEngine.summarizePrimaryDirections(result,12);
    L.push(label);
@@ -2209,13 +2210,19 @@ function run(){
   const biruniStrengthText=biruniStrength
    ?'Усиливающие свидетельства: '+(biruniStrength.positive||[]).join(', ')+'. Ослабляющие свидетельства: '+(biruniStrength.negative||[]).join(', ')+'.'
    :'Состояние Кадхкуды не оценено полностью.';
+  const biruniBonattiComparison=biruniProfile.alcocoden?.status==='calculated'&&biruniStrength&&
+   biruniStrength.cadent&&biruniStrength.direct&&!biruniStrength.combust&&!biruniStrength.underBeams&&
+   biruniStrength.zodiacalCondition==='нет изгнания/падения'&&
+   biruniStrength.negative.length===1&&biruniStrength.negative[0]==='падающий дом'
+   ?'Сравнительное правило Бонатти (не правило самого Бируни): при падающем доме без выявленных дополнительных тяжёлых поражений применяется малое число в годах. Для числа Бируни '+biruniProfile.alcocoden.tableNumber+' это даёт условный межавторский ориентир '+biruniProfile.alcocoden.tableNumber+' малых лет. Часть факторов §512 остаётся неоценённой.'
+   :'Сравнительная единица по Бонатти не назначена: условия для осторожного межавторского сопоставления не выполнены полностью.';
   const lillyQualitativeResult=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'
    ?'По Лилли итоговый табличный показатель не определяется: Алькокоден не найден; резервный Марс не подменяет его.'
    :lillyProfile.alcocoden?.reliableForDisplay
     ?'По Лилли получен отдельный табличный ориентир: '+lillyProfile.alcocoden.baseYears+' условных лет ('+({minor:'малый',middle:'средний',greater:'большой'}[lillyProfile.alcocoden.yearClass]||'класс не определён')+').'
     :'По Лилли надёжный итоговый табличный показатель не получен.';
   const overallSummary=biruniProfile.alcocoden?.status==='calculated'
-   ?biruniQualitativeResult+'. Кадхкуда — '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+'), '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'. '+biruniStrengthText+' '+lillyQualitativeResult+' Численная продолжительность не выводится: единица времени по источнику не установлена.'
+   ?biruniQualitativeResult+'. Кадхкуда — '+profileName(biruniProfile.alcocoden)+': табличное число '+biruniProfile.alcocoden.tableNumber+' ('+biruniProfile.alcocoden.numberClassLabel+'), '+biruniProfile.alcocoden.kadhkhudaHouseType+' дом '+biruniProfile.alcocoden.kadhkhudaHouse+'. '+biruniStrengthText+' '+biruniBonattiComparison+' '+lillyQualitativeResult+' Численная продолжительность по одному только источнику Бируни не выводится: единица времени не установлена.'
    :lillyQualitativeResult+' '+biruniSummary+'. '+profileComparison.summary;
   const comparisonRowsHtml='<table class="life-comparison-table"><thead><tr><th>Параметр</th><th>Лилли</th><th>Аль-Бируни</th></tr></thead><tbody>'+
    '<tr><td>Хилег</td><td>'+profileName(lillyProfile.hyleg)+'</td><td>'+profileName(biruniProfile.hyleg)+'</td></tr>'+
