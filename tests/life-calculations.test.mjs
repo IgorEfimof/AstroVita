@@ -262,6 +262,19 @@ test("Ptolemy engine derives the eastern quadrant from negative hour angle",()=>
  assert.equal(result.prorogation.quadrant,"между MC и ASC");
  assert.equal(result.prorogation.mode,"только пророгация в последующие знаки");
 });
+test("Ptolemy distinguishes succeeding and preceding zodiacal signs independently of direct or converse motion",()=>{
+ const classify=life.classifyPtolemaicZodiacalRelation;
+ assert.deepEqual(classify(225,285),{status:"classified",distance:60,relation:"последующие знаки",eligible:true});
+ assert.deepEqual(classify(225,165),{status:"classified",distance:300,relation:"предшествующие знаки",eligible:false});
+ assert.equal(classify(225,45).status,"boundary");
+ assert.equal(classify(225,225).relation,"соединение");
+ assert.equal(classify(NaN,10).status,"unsupported");
+ const ch=chart([body("SUN",225),body("MARS",285),body("VEN",165)]);
+ ch.lat=0;ch.ramc=180;ch.obliquity=0;
+ const result=life.calculatePtolemaicPrimaryDirections(ch,{status:"candidate",planet:{k:"SUN",lon:225}});
+ assert.ok(result.contacts.length>0);
+ assert.ok(result.contacts.every(x=>x.zodiacalRelation&&["последующие знаки","предшествующие знаки","соединение","оппозиция: зодиакальная сторона неоднозначна"].includes(x.zodiacalRelation.relation)));
+});
 test("Ptolemy API exposes the explicit name while preserving the legacy alias",()=>{
  assert.equal(life.calculatePtolemaicPrimaryDirections,life.calculatePlacidusPrimaryDirections);
  const result=life.calculatePtolemaicPrimaryDirections({lat:0,ramc:123,obliquity:23.4393,pos:[body("SUN",200)]},{status:"candidate",planet:{k:"SUN",lon:200}});
