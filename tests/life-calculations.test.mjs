@@ -832,7 +832,7 @@ test("Lilly and Biruni primary directions expose their closest age convergence w
   {hyleg:{status:"candidate",planet:{k:"SAT"}},alcocoden:{status:"unavailable"}},
   lilly,biruni
  );
- assert.equal(compared.closestPrimaryDirectionConvergence.difference,0.51);
+ assert.equal(Number(compared.closestPrimaryDirectionConvergence.difference.toFixed(2)),0.51);
  assert.equal(compared.closestPrimaryDirectionConvergence.lillyAge,8.39);
  assert.equal(compared.closestPrimaryDirectionConvergence.biruniAge,7.88);
  assert.equal(compared.primaryDirectionConvergences.length,1);
