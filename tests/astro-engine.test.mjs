@@ -1511,6 +1511,11 @@ test("Lilly prefers stronger essential dignity over an aspect when testimonies a
   assert.equal(mars.aspect.deg, 90, "Mars witnesses the Hyleg by square");
   assert.equal(result.planet.k, "SUN",
     "the stronger essential dignity wins; an aspect is preferred only when testimonies are equal");
+  assert.equal(result.witnessed, false, "the selected planet itself does not witness the Hyleg");
+  assert.equal(result.selectionMode, "stronger-no-witness",
+    "a stronger non-witness must not be mislabeled as a witnessed Alcocoden when another planet aspects the Hyleg");
+  assert.equal(result.reliableForDisplay, false,
+    "this disputed selection must remain provisional until the source rule is resolved");
 });
 
 test("Lilly falls back to the strongest essential dignity when no ruler aspects the Hyleg", async () => {
