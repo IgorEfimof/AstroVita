@@ -229,6 +229,20 @@ test("Ptolemy API exposes the explicit name while preserving the legacy alias",(
  assert.match(result.method,/1° = 1 солнечный год/);
 });
 
+test("Ptolemy Book III worked example reproduces the Alexandria Aries-to-Gemini arc",()=>{
+ // Ashmand, Book III, Chapter XV: latitude 30°22′ N, obliquity 23°51′,
+ // Aries on the Ascendant, Gemini as the succeeding place.
+ // The tabular result is 45°05′ (45.0833°) of equatorial arc.
+ const ch=chart([body("MERC",60)]);
+ ch.lat=30+22/60;ch.ramc=270;ch.obliquity=23+51/60;
+ const h={status:"candidate",planet:{k:"SUN",lon:0}};
+ const result=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
+ const contact=result.contacts.find(x=>x.planet.k==="MERC"&&x.aspect===60&&x.ray===60&&x.direction==="прямая");
+ assert.ok(contact,"the Aries-to-Gemini direct sextile must be found");
+ assert.ok(Math.abs(contact.age-(45+5/60))<0.02,
+  `Ptolemy's tabular arc 45°05′: received ${contact.age}°`);
+});
+
 test("Ptolemaic primary directions include all seven traditional promissors and return finite direct and converse arcs",()=>{
  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),body("JUP",80),body("VEN",10),body("MERC",20)]);
  ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
