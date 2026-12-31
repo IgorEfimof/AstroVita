@@ -343,7 +343,7 @@
   const dec=deg(Math.asin(clampUnit(Math.sin(e)*Math.sin(l))));
   return{ra,dec};
  }
- function placidusPhase(point,ramc,latitude,obliquity){
+ function temporalHourPhase(point,ramc,latitude,obliquity){
   const eq=equatorialFromEcliptic(point,obliquity),phi=rad(latitude),delta=rad(eq.dec);
   const adArg=Math.tan(delta)*Math.tan(phi);
   if(!Number.isFinite(adArg)||Math.abs(adArg)>1)return null;
@@ -356,18 +356,18 @@
   if(magnitude>1+1e-8)return null;
   return{phase:Math.sign(hour)*(1+Math.min(1,magnitude)),eq,dsa,nsa,hour};
  }
- function hourForPhase(phase,dsa,nsa){
+ function equatorialHourAngleForPhase(phase,dsa,nsa){
   const a=Math.abs(phase),sign=Math.sign(phase)||1;
   return sign*(a<=1?a*dsa:dsa+(a-1)*nsa);
  }
- function calculatePlacidusPrimaryDirections(chart,hyleg,options={}){
+ function calculatePtolemaicPrimaryDirections(chart,hyleg,options={}){
   if(!chart||!Number.isFinite(chart.lat)||!Number.isFinite(chart.ramc)||!Number.isFinite(chart.obliquity)||!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon)){
    return{status:"incomplete",reason:"Нужны географическая широта, RAMC, наклон эклиптики и рассчитанный Хилег.",contacts:[]};
   }
   const maxAge=Number.isFinite(options.maxAge)?Math.max(0,Math.min(120,options.maxAge)):120;
   const latitude=chart.lat,ramc=wrap(chart.ramc),obliquity=chart.obliquity;
-  const sig=placidusPhase(hyleg.planet.lon,ramc,latitude,obliquity);
-  if(!sig)return{status:"unsupported",reason:"Хилег находится в циркумполярной области или не имеет определимой полу дуги Плацидуса.",contacts:[]};
+  const sig=temporalHourPhase(hyleg.planet.lon,ramc,latitude,obliquity);
+  if(!sig)return{status:"unsupported",reason:"Хилег находится в циркумполярной области или не имеет определимой временной полу дуги.",contacts:[]};
   const contacts=[],aspects=[0,60,90,120,180];
   for(const key of PLANET_KEYS){
    const body=planet(chart,key);if(!body)continue;
@@ -377,18 +377,18 @@
      const promLon=wrap(body.lon+ray),prom=placidusPhase(promLon,ramc,latitude,obliquity);
      if(!prom)continue;
      // Direct: move the promissor to the natal mundane phase of the significator.
-     const directHour=hourForPhase(sig.phase,prom.dsa,prom.nsa);
+     const directHour=equatorialHourAngleForPhase(sig.phase,prom.dsa,prom.nsa);
      const directRamc=wrap(prom.eq.ra+directHour);
      const directArc=wrap(directRamc-ramc);
      if(directArc>=1e-7&&directArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Зодиакальная первичная дирекция Плацидуса по полу дуге, без эклиптической широты"});
+      contacts.push({planet:body,aspect,ray,longitude:promLon,direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
      }
      // Classical converse: exchange roles, retaining the same primary motion.
      const converseHour=hourForPhase(prom.phase,sig.dsa,sig.nsa);
      const converseRamc=wrap(sig.eq.ra+converseHour);
      const converseArc=wrap(converseRamc-ramc);
      if(converseArc>=1e-7&&converseArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Классическая обратная первичная дирекция Плацидуса: роли обменены; без эклиптической широты"});
+      contacts.push({planet:body,aspect,ray,longitude:promLon,direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Обратная дирекция по методу Птолемея: роли обменены; без эклиптической широты"});
      }
     }
    }
@@ -399,8 +399,9 @@
    const key=[item.planet.k,item.aspect,item.ray,item.direction,Math.round(item.age*1e6)].join(":");
    if(!seen.has(key)){seen.add(key);unique.push(item);}
   }
-  return{status:"calculated",method:"Плацидус · зодиакальные первичные дирекции по полу дуге; семь традиционных планет как промиссоры; эклиптическая широта промиссоров опущена; ключ Птолемея 1° RAMC = 1 год.",promissors:PLANET_KEYS.filter(key=>planet(chart,key)),latitude,ramc,obliquity,maxAge,contacts:unique};
+  return{status:"calculated",method:"Птолемей · Tetrabiblos III.11: пропорциональные временные часы с учётом дневной/ночной полу дуги; экваториальная дуга 1° = 1 солнечный год; семь традиционных планет как зодиакальные промиссоры; эклиптическая широта не учитывается.",promissors:PLANET_KEYS.filter(key=>planet(chart,key)),latitude,ramc,obliquity,maxAge,contacts:unique};
  }
+ const calculatePlacidusPrimaryDirections=calculatePtolemaicPrimaryDirections; // legacy API alias
  function findNearestSolarReturnJD(natalSunLon,centerJD,sunLonAtJD,maxDays=185){
   if(!Number.isFinite(natalSunLon)||!Number.isFinite(centerJD)||typeof sunLonAtJD!=="function"||!Number.isFinite(maxDays)||maxDays<=0)return null;
   const errorAt=jd=>signed(wrap(sunLonAtJD(jd)-natalSunLon));
@@ -974,7 +975,7 @@
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
   houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
-  calculateZodiacalAnaretaDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
+  calculateZodiacalAnaretaDirections,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
