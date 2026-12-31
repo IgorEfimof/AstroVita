@@ -576,9 +576,19 @@ function localTimeAtJD(jd,zone){return AstroTimeZone.formatJDInZone(jd,zone);}
 function resolvedZone(city,zone){return zone||AstroTimeZone.cityTimeZoneForName(city)||"Europe/Moscow";}
 
 function sunLon(jd){return AstroVSOPChartAdapter.chartBodyAtUTC("SUN",jd).lon;}
+function eclipticLatitudeOf(p){
+ const v=p?.vector;
+ return v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.z)
+  ?Math.atan2(v.z,Math.hypot(v.x,v.y))*R2D:null;
+}
 function planetPos(k,jd){
  const p=AstroVSOPChartAdapter.chartBodyAtUTC(k,jd);
- return{lon:p.lon,spd:p.spd,rx:p.rx};
+ let before=null,after=null;
+ try{before=AstroVSOPChartAdapter.chartBodyAtUTC(k,jd-0.5);}catch(e){}
+ try{after=AstroVSOPChartAdapter.chartBodyAtUTC(k,jd+0.5);}catch(e){}
+ return{lon:p.lon,spd:p.spd,rx:p.rx,lat:eclipticLatitudeOf(p),
+  spdBefore:before?.spd??null,spdAfter:after?.spd??null,
+  latBefore:before?eclipticLatitudeOf(before):null,latAfter:after?eclipticLatitudeOf(after):null};
 }
 function placidus(jd,lat,lon){
  const sun=AstroVSOPChartAdapter.chartBodyAtUTC("SUN",jd),
@@ -1872,7 +1882,8 @@ function buildReportText(){
     L.push('  Ослабляющие факторы: '+(strength.negative.join('; ')||'не выявлены по доступным данным'));
     const luminaryAspectLabel=a=>a?`аспект ${a.degree}° (орб ${Number(a.orb).toFixed(2)}°)`:'аспект в принятом орбе не найден';
     L.push('  Связи Кадхкуды со светилами: Солнце — '+luminaryAspectLabel(strength.sunAspect)+'; Луна — '+luminaryAspectLabel(strength.moonAspect)+'. По §512 это отдельные свидетельства; их благоприятность не определяется без оценки состояния обоих светил.');
-    L.push('  Не оценены из-за отсутствия надёжных исходных данных: '+strength.notAssessed.join('; '));
+    L.push('  Дополнительная проверка §512: скорость '+(Number.isFinite(strength.speed)?strength.speed.toFixed(4)+'°/сутки':'не рассчитана')+'; увеличение скорости: '+(strength.speedIncreasing===null?'не определено':strength.speedIncreasing?'да':'нет')+'; ориентальность: '+(strength.orientation||'не определена')+'; широта '+(Number.isFinite(strength.latitude)?strength.latitude.toFixed(3)+'°':'не рассчитана')+'; увеличение северной широты: '+(strength.northLatitudeIncreasing===null?'не определено':strength.northLatitudeIncreasing?'да':'нет')+'; хайз: '+(strength.inHayz?'да':'нет')+'.');
+    if(strength.notAssessed.length)L.push('  Не оценены: '+strength.notAssessed.join('; '));
     if(strength.thresholdNote)L.push('  Примечание о порогах солнечного расстояния: '+strength.thresholdNote);
    }
   }
