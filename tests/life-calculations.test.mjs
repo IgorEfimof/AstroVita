@@ -253,6 +253,15 @@ test("Ptolemy prorogation mode follows the significator's quadrant and leaves bo
  assert.equal(classify(-1.5).status,"outside-upper-quadrants");
  assert.equal(classify(NaN).status,"unsupported");
 });
+test("Ptolemy engine derives the eastern quadrant from negative hour angle",()=>{
+ const ch=chart([body("SUN",225)]);
+ ch.lat=0;ch.ramc=180;ch.obliquity=0;
+ const result=life.calculatePtolemaicPrimaryDirections(ch,{status:"candidate",planet:{k:"SUN",lon:225}});
+ assert.equal(result.status,"calculated");
+ assert.ok(Math.abs(result.significatorPhase+0.5)<1e-8);
+ assert.equal(result.prorogation.quadrant,"между MC и ASC");
+ assert.equal(result.prorogation.mode,"только пророгация в последующие знаки");
+});
 test("Ptolemy API exposes the explicit name while preserving the legacy alias",()=>{
  assert.equal(life.calculatePtolemaicPrimaryDirections,life.calculatePlacidusPrimaryDirections);
  const result=life.calculatePtolemaicPrimaryDirections({lat:0,ramc:123,obliquity:23.4393,pos:[body("SUN",200)]},{status:"candidate",planet:{k:"SUN",lon:200}});
