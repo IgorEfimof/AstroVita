@@ -1313,7 +1313,7 @@ test("chart UI exposes the independent Lilly and Biruni profiles", async () => {
   assert.ok(html.includes("Жизненный потенциал · итог методов"));
   assert.ok(html.includes("Сопоставимого общего числа нет."));
   assert.ok(html.includes("табличное число "));
-  assert.ok(html.includes("life-calc-20261230-10"));
+  assert.ok(html.includes("life-calc-20261231-11"));
   assert.ok(engine.includes("calculateLillyLifeAnalysis"));
   assert.ok(engine.includes("calculateBiruniLifeAnalysis"));
 });
