@@ -478,10 +478,24 @@
    ?{status:"calculated",value:biruniAlc.tableNumber??biruniAlc.baseValue,numberClass:biruniAlc.numberClassLabel,house:biruniAlc.kadhkhudaHouse,houseType:biruniAlc.kadhkhudaHouseType,planet:biruniAlc.planet?.k||null,timeUnit:"не определена"}
    :{status:biruniAlc?.status||"unavailable",reason:biruniAlc?.reason||"Итог Кадхкуды не получен; временная единица не назначается."};
   const directionCount=result=>result?.status==="calculated"?(result.contacts||[]).length:0;
+  const directionPairs=[];
+  if(lillyDirections?.status==="calculated"&&biruniDirections?.status==="calculated"){
+   for(const lilly of lillyDirections.contacts||[]){
+    for(const biruni of biruniDirections.contacts||[]){
+     const difference=Math.abs(lilly.age-biruni.age);
+     if(difference<=1)directionPairs.push({lillyAge:lilly.age,biruniAge:biruni.age,difference,
+      lillyPlanet:lilly.planet?.n||lilly.planet?.k||null,biruniPlanet:biruni.planet?.n||biruni.planet?.k||null,
+      lillyAspect:lilly.aspect,lillyDirection:lilly.direction,biruniAspect:biruni.aspect,biruniDirection:biruni.direction});
+    }
+   }
+  }
+  directionPairs.sort((a,b)=>a.difference-b.difference);
   return{
    status:"compared",
    lilly:{hylegStatus:lillyHyleg?.status||"unavailable",hyleg:lillyHyleg?.planet?.k||null,alcocoden:lillyValue,primaryDirectionStatus:lillyDirections?.status||"unavailable",primaryDirectionCount:directionCount(lillyDirections)},
    biruni:{hylegStatus:biruniHyleg?.status||"unavailable",hyleg:biruniHyleg?.planet?.k||null,kadhkhuda:biruniValue,primaryDirectionStatus:biruniDirections?.status||"unavailable",primaryDirectionCount:directionCount(biruniDirections)},
+   primaryDirectionConvergences:directionPairs,
+   closestPrimaryDirectionConvergence:directionPairs[0]||null,
    commonValue:null,
    summary:"Общий числовой показатель не формируется; табличное число Бируни не получает единицу времени без подтверждённого правила."
   };
