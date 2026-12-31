@@ -920,7 +920,10 @@
    // longitude alone, so this is recorded only as a reception candidate.
    const receptionByDignity=benefic&&!!aspect&&dignityPointsAt(other.lon,kadhkhudaIndex,day)>0;
    const friendlyAspectCandidate=!!aspect&&[60,120].includes(aspect.deg);
-   const inimicalAspectCandidate=!!aspect&&[0,90,180].includes(aspect.deg);
+   const relationshipHostility=relationEvidence.some(item=>["вражда","взаимный вред","вред со стороны первой планеты"].includes(item.relation));
+   // Square/opposition are the hostile configurations described in §374.
+   // Conjunction is not automatically hostile; it needs separate §447 evidence.
+   const inimicalAspectCandidate=!!aspect&&([90,180].includes(aspect.deg)||(aspect.deg===0&&relationshipHostility));
    if(benefic&&(friendlyAspectCandidate||receptionByDignity))friendly.push({
     planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,
     reception:receptionByDignity,receptionApplicationVerified:false,
