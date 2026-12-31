@@ -550,6 +550,8 @@ test("Biruni checks the lord of the time first and accepts it only with an aphet
  assert.equal(result.hyleg.planet.k,"VEN");
  assert.equal(result.trace.find(x=>x.candidate==="Владыка планетарного часа").accepted,true);
  assert.ok(result.hyleg.witnesses.some(x=>x.planet.k==="SAT"));
+ assert.ok(result.alcocoden.friendly.every(x=>x.operation==="не применено: единица времени не определена"));
+ assert.ok(result.alcocoden.inimical.every(x=>x.operation==="не применено: единица времени не определена"));
 });
 
 test("Biruni profile does not invent a Kadhkhuda or tabular number when no Hyleg is found",()=>{
@@ -632,6 +634,7 @@ test("Biruni Kadhkhuda strength assessment reports source-based factors without 
  assert.equal(assessment.score,undefined);
  assert.ok(assessment.notAssessed.includes("скорость и её увеличение"));
  assert.match(assessment.interpretation,/не задаёт числовых весов/);
+ assert.match(assessment.thresholdNote,/рабочие астрологические критерии/);
 });
 
 
