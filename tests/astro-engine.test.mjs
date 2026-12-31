@@ -1489,7 +1489,7 @@ test("Lilly resolves equal total dignities by the stronger dignity rank before o
   assert.equal(result.planet.k,"MARS","the higher dignity rank wins even when the equal-score rival has a tighter aspect");
 });
 
-test("Lilly prefers stronger essential dignity over an aspect when testimonies are unequal", async () => {
+test("Lilly requires an aspect to the Hyleg when an eligible witness exists", async () => {
   const source = await readFile(new URL("../astro-engine/life-calculations.js", import.meta.url), "utf8");
   const engine = vm.runInNewContext(source + "; module.exports;", { module: { exports: {} } });
   const chart = {
@@ -1509,13 +1509,12 @@ test("Lilly prefers stronger essential dignity over an aspect when testimonies a
   assert.equal(sun.score, 8);
   assert.equal(sun.aspect, null, "the most dignified planet does not witness the Hyleg");
   assert.equal(mars.aspect.deg, 90, "Mars witnesses the Hyleg by square");
-  assert.equal(result.planet.k, "SUN",
-    "the stronger essential dignity wins; an aspect is preferred only when testimonies are equal");
-  assert.equal(result.witnessed, false, "the selected planet itself does not witness the Hyleg");
-  assert.equal(result.selectionMode, "stronger-no-witness",
-    "a stronger non-witness must not be mislabeled as a witnessed Alcocoden when another planet aspects the Hyleg");
-  assert.equal(result.reliableForDisplay, false,
-    "this disputed selection must remain provisional until the source rule is resolved");
+  assert.ok(result.chosen.aspect, "the selected Alcocoden must itself aspect the Hyleg");
+  assert.notEqual(result.planet.k, "SUN",
+    "a stronger non-witness cannot displace planets that actually aspect the Hyleg");
+  assert.equal(result.witnessed, true);
+  assert.equal(result.selectionMode, "witnessed");
+  assert.equal(result.reliableForDisplay, true);
 });
 
 test("Lilly falls back to the strongest essential dignity when no ruler aspects the Hyleg", async () => {
