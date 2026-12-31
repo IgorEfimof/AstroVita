@@ -772,6 +772,19 @@ test("Biruni §512 does not mark a non-increasing northern latitude as adverse",
  assert.ok(!result.negative.includes("северная широта не увеличивается"));
 });
 
+test("Biruni §512 includes a benefic receiving the Kadhkhuda by dignity",()=>{
+ const ch=chart([
+  {...body("SUN",120),spd:0.98},body("MOON",210),
+  {...body("MERC",70),spd:1.2,spdBefore:1.1,spdAfter:1.2,lat:1,latBefore:1,latAfter:1},
+  body("VEN",80),body("MARS",300),body("JUP",180),body("SAT",240)
+ ]);
+ const result=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),undefined,true);
+ assert.equal(result.beneficReceptions.length,1);
+ assert.equal(result.beneficReceptions[0].planet,"VEN");
+ assert.equal(result.beneficReceptions[0].receptionApplicationVerified,false);
+ assert.ok(result.positive.includes("рецепция Кадхкуды благоприятными планетами"));
+});
+
 test("Biruni §512 records decreasing south latitude as an adverse testimony",()=>{
  const ch=chart([
   {...body("SUN",120),spd:0.98},body("MOON",210),
