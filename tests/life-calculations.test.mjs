@@ -288,8 +288,8 @@ test("Ptolemy contact eligibility follows the significator's prorogation mode",(
  assert.equal(eligible(classify(225,225),east).status,"boundary");
 });
 test("Ptolemy protection assessment separates benefic rays, terms and latitude",()=>{
- const chart={pos:[{k:"JUP",lon:100,lat:1},{k:"VEN",lon:120,lat:0},{k:"MARS",lon:10,lat:3}]};
- const hyleg={planet:{k:"SUN",lon:10,lat:1}},contact={planet:chart.pos[2],aspect:0,longitude:10};
+ const chart={pos:[{k:"JUP",lon:104,lat:1},{k:"VEN",lon:104,lat:0},{k:"MARS",lon:14,lat:3}]};
+ const hyleg={planet:{k:"SUN",lon:14,lat:1}},contact={planet:chart.pos[2],aspect:0,longitude:14};
  const result=life.assessPtolemaicProtection(chart,hyleg,contact);
  assert.equal(result.term.status,"none");
  assert.equal(result.beneficRays[0].status,"protected");
