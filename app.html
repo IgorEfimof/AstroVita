@@ -1866,6 +1866,7 @@ function buildReportText(){
    L.push('  Выбор Кадхкуды: '+biruniProfile.alcocoden.selectionBasis);
    L.push('  Кандидаты благоприятного свидетельства (не подтверждённая дружба): '+(biruniProfile.alcocoden.friendly||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+[x.aspect!==null&&x.aspect!==undefined?x.aspect+'°':'',x.reception?'кандидат рецепции':''].filter(Boolean).join(', ')).join(', '));
    L.push('  Кандидаты неблагоприятного свидетельства (вражда по §447 не подтверждена одним аспектом): '+(biruniProfile.alcocoden.inimical||[]).map(x=>(x.planet.n||LifeEngine.PLANET_NAMES[x.planet.k])+' '+x.aspect+'°').join(', '));
+   L.push('  Поправки по §522: не прибавлены и не вычтены — единица времени не определена; кандидаты показаны как свидетельства, без числовой коррекции.');
    const strength=biruniProfile.alcocoden.strengthAssessment;
    if(strength){L.push('  Состояние Кадхкуды по §512 · усиливающие факторы: '+(strength.positive.join('; ')||'не выявлены по доступным данным'));
     L.push('  Ослабляющие факторы: '+(strength.negative.join('; ')||'не выявлены по доступным данным'));
