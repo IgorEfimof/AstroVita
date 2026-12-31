@@ -929,12 +929,12 @@
     planet:other,aspect:aspect?.deg??null,orb:aspect?.orb??null,
     reception:receptionByDignity,receptionApplicationVerified:false,
     relationshipStatus:"аспект/рецепция — только кандидат; итоговая дружба зависит от выбранной системы §447",
-    relationEvidence,operation:"potential addition"
+    relationEvidence,operation:"не применено: единица времени не определена"
    });
    if(malefic&&inimicalAspectCandidate)inimical.push({
     planet:other,aspect:aspect.deg,orb:aspect.orb,
     relationshipStatus:"тип аспекта сам по себе не доказывает вражду; проверены отдельные системы §447",
-    relationEvidence,operation:"potential deduction"
+    relationEvidence,operation:"не применено: единица времени не определена"
    });
   }
   const numberClassLabel={minor:"малое",middle:"среднее",greater:"большое"}[yearClass];
