@@ -308,14 +308,17 @@ test("Ptolemy protection assessment separates benefic rays, terms and latitude",
  assert.equal(missing.beneficRays[0].status,"not-assessed");
  assert.equal(missing.latitude.status,"not-assessed");
 });
-test("Ptolemy special sign relationships identify commanding/obeying and beholding sextiles",()=>{
+test("Ptolemy special sign relationships require exact equal distances from equinoctial or tropical points",()=>{
  const classify=life.classifyPtolemaicSpecialSignRelation;
- // Taurus–Pisces: equal distance from Aries, commanding/obeying.
- assert.deepEqual(classify(35,335).relations,["commanding-obeying"]);
- // Gemini–Leo: equal distance from Cancer, beholding/equal power.
- assert.deepEqual(classify(65,125).relations,["beholding-equal-power"]);
+ // 5° Taurus and 25° Pisces are both 35° from the Aries equinox.
+ assert.deepEqual(classify(35,325).relations,["commanding-obeying"]);
+ // 5° Gemini and 25° Leo are both 25° from the Cancer tropic.
+ assert.deepEqual(classify(65,115).relations,["beholding-equal-power"]);
+ // Same signs are not a special relation; matching sign names alone is insufficient.
  assert.equal(classify(35,65).status,"none");
- const sextile=life.classifyPtolemaicAnareticAspect("MARS",60,125,50,65);
+ assert.equal(classify(35,335).status,"none");
+ assert.equal(classify(65,125).status,"none");
+ const sextile=life.classifyPtolemaicAnareticAspect("MARS",60,115,50,65);
  assert.equal(sextile.status,"candidate");
  assert.equal(sextile.requiresAffliction,false);
  assert.equal(sextile.specialSignRelation.relations[0],"beholding-equal-power");
