@@ -310,8 +310,8 @@ test("Ptolemy protection assessment separates benefic rays, terms and latitude",
 });
 test("Ptolemy special sign relationships require exact equal distances from equinoctial or tropical points",()=>{
  const classify=life.classifyPtolemaicSpecialSignRelation;
- // 0° Aries and 0° Pisces are both 30° from the Aries equinox.
- assert.deepEqual(classify(0,330).relations,["commanding-obeying"]);
+ // 0° Taurus and 0° Pisces are both 30° from the Aries equinox.
+ assert.deepEqual(classify(30,330).relations,["commanding-obeying"]);
  // 0° Gemini and 0° Leo are both 30° from the Cancer tropic.
  assert.deepEqual(classify(60,120).relations,["beholding-equal-power"]);
  // Same signs are not a special relation; matching sign names alone is insufficient.
