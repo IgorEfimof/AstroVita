@@ -222,11 +222,11 @@ test("life timeline does not invent calendar dates when birth date is invalid",(
  assert.equal(life.addAgeToBirthDate("not-a-date",12),null);
 });
 
-test("Placidus primary directions include all seven traditional promissors and return finite direct and converse arcs",()=>{
+test("Ptolemy API exposes the explicit name while preserving the legacy alias",()=>{\n assert.equal(life.calculatePtolemaicPrimaryDirections,life.calculatePlacidusPrimaryDirections);\n const result=life.calculatePtolemaicPrimaryDirections({lat:0,ramc:123,obliquity:23.4393,pos:[body("SUN",200)]},{status:"candidate",planet:{k:"SUN",lon:200}});\n assert.match(result.method,/Tetrabiblos III\\.11/);\n assert.match(result.method,/1° = 1 солнечный год/);\n});\n\ntest("Ptolemaic primary directions include all seven traditional promissors and return finite direct and converse arcs",()=>{
  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),body("JUP",80),body("VEN",10),body("MERC",20)]);
  ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
  const h={status:"candidate",planet:{k:"SUN",lon:200}};
- const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const result=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
  assert.equal(result.status,"calculated");
  assert.ok(result.contacts.length>0);
  assert.ok(result.contacts.every(x=>Number.isFinite(x.age)&&x.age>0&&x.age<=120&&Number.isFinite(x.arc)));
@@ -235,11 +235,11 @@ test("Placidus primary directions include all seven traditional promissors and r
  assert.ok(result.contacts.every(x=>result.promissors.includes(x.planet.k)));
  const contactKeys=result.contacts.map(x=>[x.planet.k,x.aspect,x.ray,x.direction,Math.round(x.age*1e6)].join(":"));
  assert.equal(new Set(contactKeys).size,contactKeys.length,"duplicate primary direction contacts must be removed");
- assert.match(result.method,/Плацидус/);
+ assert.match(result.method,/Птолемей/);
 });
-test("Placidus primary directions reject missing geographic data",()=>{
+test("Ptolemaic primary directions reject missing geographic data",()=>{
  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",120)]);
- const result=life.calculatePlacidusPrimaryDirections(ch,{status:"candidate",planet:{k:"SUN",lon:200}});
+ const result=life.calculatePtolemaicPrimaryDirections(ch,{status:"candidate",planet:{k:"SUN",lon:200}});
  assert.equal(result.status,"incomplete");
 });
 
@@ -248,7 +248,7 @@ test("life timeline keeps primary directions distinct and converts their arcs to
  ch.birth="1980-06-15";ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
  const ctx=life.calculateLifeContext(ch,null),h={status:"candidate",planet:{k:"SUN",lon:200}};
  const alc=life.calculateAlcocoden(ch,h,ctx),z=life.calculateZodiacalAnaretaDirections(ch,h,120);
- const primary=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const primary=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
  const timeline=life.calculateLifeTimeline(ch,ctx,h,alc,z,primary);
  const directed=timeline.markers.filter(x=>x.source==="primary-direction");
  assert.ok(directed.length>0);
@@ -271,11 +271,11 @@ test("solar return search safely rejects invalid inputs and missing roots",()=>{
  assert.equal(life.findNearestSolarReturnJD(10,2450000,()=>NaN),null);
 });
 
-test("Placidus opposition directions are not duplicated by the equivalent +180 and -180 rays",()=>{
+test("Ptolemy opposition directions are not duplicated by the equivalent +180 and -180 rays",()=>{
  const ch=chart([body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),body("JUP",80),body("VEN",10),body("MERC",20)]);
  ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
  const h={status:"candidate",planet:{k:"SUN",lon:200}};
- const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const result=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
  const opposition=result.contacts.filter(x=>x.aspect===180);
  const keys=opposition.map(x=>[x.planet.k,x.direction,x.age.toFixed(7)].join(":"));
  assert.equal(new Set(keys).size,keys.length);
@@ -420,7 +420,7 @@ test("symbolic year display rejects zero and values above 120",()=>{
  assert.equal(life.reliableSymbolicYearValue(120.01),false);
 });
 
-test("Placidus directions agree with an independent signed semi-arc reference",()=>{
+test("Ptolemy semi-arc directions agree with an independent signed semi-arc reference",()=>{
  const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
  const wrap=x=>(x%360+360)%360;
  const signed=x=>((x+180)%360+360)%360-180;
@@ -458,7 +458,7 @@ test("Placidus directions agree with an independent signed semi-arc reference",(
   ]);
   Object.assign(ch,fixture);
   const h={status:"candidate",planet:{k:"SUN",lon:200}};
-  const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+  const result=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
   assert.equal(result.status,"calculated");
   assert.ok(result.contacts.length>0,`no contacts at latitude ${fixture.lat}`);
   for(const contact of result.contacts){
@@ -471,14 +471,14 @@ test("Placidus directions agree with an independent signed semi-arc reference",(
  }
 });
 
-test("Placidus direct and classical converse directions coincide at the equator",()=>{
+test("Ptolemy direct and classical converse directions coincide at the equator",()=>{
  const ch=chart([
   body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
   body("JUP",80),body("VEN",10),body("MERC",20)
  ]);
  ch.lat=0;ch.ramc=123;ch.obliquity=23.4393;
  const h={status:"candidate",planet:{k:"SUN",lon:200}};
- const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const result=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
  assert.ok(result.contacts.length>0);
  for(const direct of result.contacts.filter(x=>x.direction==="прямая")){
   const converse=result.contacts.find(x=>x.planet.k===direct.planet.k&&x.aspect===direct.aspect&&x.ray===direct.ray&&x.direction==="обратная");
@@ -487,14 +487,14 @@ test("Placidus direct and classical converse directions coincide at the equator"
  }
 });
 
-test("Placidus direct and classical converse preserve their own semi-arc phases away from the equator",()=>{
+test("Ptolemy direct and classical converse preserve their own semi-arc phases away from the equator",()=>{
  const ch=chart([
   body("SUN",200),body("MOON",30),body("MARS",120),body("SAT",250),
   body("JUP",80),body("VEN",10),body("MERC",20)
  ]);
  ch.lat=47.5;ch.ramc=123;ch.obliquity=23.4393;
  const h={status:"candidate",planet:{k:"SUN",lon:200}};
- const result=life.calculatePlacidusPrimaryDirections(ch,h,{maxAge:120});
+ const result=life.calculatePtolemaicPrimaryDirections(ch,h,{maxAge:120});
  const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
  const wrap=x=>(x%360+360)%360;
  const signed=x=>((x+180)%360+360)%360-180;
