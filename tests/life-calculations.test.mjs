@@ -756,3 +756,27 @@ test("Biruni §437 uses its own least, mean and great planetary numbers, not the
  assert.equal(life.BIRUNI_YEARS.MERC.minor,8);
  assert.equal(life.BIRUNI_YEARS.MOON.minor,20);
 });
+
+
+test("Biruni §512 does not mark a non-increasing northern latitude as adverse",()=>{
+ const ch=chart([
+  {...body("SUN",120),spd:0.98},body("MOON",210),
+  {...body("MERC",70),spd:1.2,spdBefore:1.1,spdAfter:1.0,lat:2,latBefore:2.1,latAfter:2.0},
+  body("VEN",250),body("MARS",300),body("JUP",180),body("SAT",240)
+ ]);
+ const result=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),undefined,true);
+ assert.equal(result.northLatitudeIncreasing,false);
+ assert.equal(result.southLatitudeDecreasing,null);
+ assert.ok(!result.negative.includes("северная широта не увеличивается"));
+});
+
+test("Biruni §512 records decreasing south latitude as an adverse testimony",()=>{
+ const ch=chart([
+  {...body("SUN",120),spd:0.98},body("MOON",210),
+  {...body("MERC",70),spd:1.2,spdBefore:1.1,spdAfter:1.0,lat:-2,latBefore:-1.9,latAfter:-1.8},
+  body("VEN",250),body("MARS",300),body("JUP",180),body("SAT",240)
+ ]);
+ const result=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),undefined,true);
+ assert.equal(result.southLatitudeDecreasing,true);
+ assert.ok(result.negative.includes("южная широта уменьшается по величине"));
+});
