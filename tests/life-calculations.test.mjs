@@ -6,6 +6,24 @@ const houses=Array.from({length:12},(_,i)=>i*30);
 const body=(k,lon,rx=false)=>({k,lon,rx});
 const chart=(pos,ASC=0,hs=houses)=>({pos,ASC,houses,jd:2451545});
 
+
+test("Biruni §512 strength audit uses natal speed, orientation, latitude trend and hayz when supplied",()=>{
+ const ch=chart([
+  {...body("SUN",120),spd:0.98},
+  {...body("MOON",210),spd:12.5},
+  {...body("MERC",70),spd:1.2,spdBefore:1.1,spdAfter:1.3,lat:2,latBefore:1.8,latAfter:2.1},
+  body("VEN",250),body("MARS",300),body("JUP",180),body("SAT",240)
+ ]);
+ const result=life.assessBiruniKadhkhudaStrength(ch,ch.pos.find(p=>p.k==="MERC"),undefined,true);
+ assert.equal(result.house,3);
+ assert.equal(result.orientation,"неблагоприятная");
+ assert.equal(result.speedIncreasing,true);
+ assert.equal(result.northLatitudeIncreasing,true);
+ assert.equal(result.inHayz,false);
+ assert.ok(result.positive.includes("скорость движения возрастает"));
+ assert.ok(result.negative.includes("падающий дом"));
+});
+
 test("Egyptian term tables match the published Egyptian sequence at every boundary",()=>{
  const expected=[
   [[0,5],[6,3],[12,1],[20,4],[25,6]],
