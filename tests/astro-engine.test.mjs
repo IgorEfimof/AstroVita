@@ -1068,6 +1068,32 @@ test("opening a saved querent exits synastry and loads a standalone natal chart"
   for(const id of ["horarBox","synBox","synResult","transitBox"])assert.equal(panels[id].style.display,"none");
 });
 
+test("precise-event cache stays isolated between querents and chart objects", async () => {
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+  const start=html.indexOf("function cachedPreciseEvents(");
+  const end=html.indexOf("\nfunction renderCalendar(",start);
+  assert.ok(start>=0&&end>start,"precise-event cache helper must be present");
+  let calls=0;
+  const context={last:null,eventHorizonDays:30,preciseEvents:(ch,lat,lon,zone,days)=>({call:++calls,chart:ch,lat,lon,zone,days})};
+  vm.runInNewContext(html.slice(start,end)+";this.cachedPreciseEvents=cachedPreciseEvents;",context);
+  const chartA={},chartB={},querentA={lat:10,lon:20,timeZone:"Europe/Moscow"},querentB={lat:30,lon:40,timeZone:"Europe/Berlin"};
+  context.last={ch:chartA,r:querentA,eventCache:{}};
+  const first=context.cachedPreciseEvents(chartA,querentA,30);
+  const repeated=context.cachedPreciseEvents(chartA,querentA,30);
+  assert.equal(first,repeated,"same querent, chart and horizon should reuse its cache");
+  assert.equal(calls,1);
+  context.last={ch:chartB,r:querentB,eventCache:{}};
+  const second=context.cachedPreciseEvents(chartB,querentB,30);
+  assert.notEqual(second,first,"a different querent must receive a separate event result");
+  assert.equal(calls,2);
+  const foreign=context.cachedPreciseEvents(chartA,querentA,30);
+  assert.notEqual(foreign,first,"a chart outside the active last context must not reuse another querent's cache");
+  assert.equal(calls,3);
+  const longer=context.cachedPreciseEvents(chartB,querentB,90);
+  assert.equal(longer.days,90,"different forecast horizons need separate cache entries");
+  assert.equal(calls,4);
+});
+
 test("aspect legend uses distinct line patterns matching the five supported aspects", async () => {
   const html = await readFile(new URL("../app.html", import.meta.url), "utf8");
   assert.match(html, /class="legend-conj"/);
