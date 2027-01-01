@@ -1024,7 +1024,7 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
    "archive comparison must reject different or unidentified querents before matching events");
   assert.match(html,/Сравнение остановлено: архивы принадлежат разным кверентам/);
   const fnStart=html.indexOf("function compareForecastSnapshots()");
-  const fnEnd=html.indexOf("\\nfunction cachedPreciseEvents",fnStart);
+  const fnEnd=html.indexOf("\nfunction cachedPreciseEvents",fnStart);
   assert.ok(fnStart>=0&&fnEnd>fnStart,"archive comparison function must be extractable for behavior testing");
   const compareSource=html.slice(fnStart,fnEnd);
   const runCompare=(first,second)=>{
