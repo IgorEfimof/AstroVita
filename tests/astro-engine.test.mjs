@@ -1058,7 +1058,7 @@ test("opening a saved querent exits synastry and loads a standalone natal chart"
   const panels={horarBox:{style:{}},synBox:{style:{}},synResult:{style:{}},transitBox:{style:{}}};
   let loaded=null;
   const context={mode:"syn",document:{createElement:()=>({})},getDB:()=>[{name:"Кверент А",date:"1980-01-01"}],
-    $:id=>classes[id]||panels[id],mNatal:classes.mNatal,fill:r=>{loaded=r;}};
+    $:id=>classes[id]||panels[id],mNatal:classes.mNatal,horarBox:panels.horarBox,synBox:panels.synBox,synResult:panels.synResult,transitBox:panels.transitBox,fill:r=>{loaded=r;}};
   const openButton=vm.runInNewContext("(()=>{const i=0;"+source+";return openButton;})()",context);
   openButton.onclick();
   assert.equal(context.mode,"natal","the test begins in synastry and opening a record must choose natal mode");
