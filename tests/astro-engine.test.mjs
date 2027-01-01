@@ -1048,6 +1048,26 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
   assert.match(html,/saveForecastSnapshot\(\)/);
 });
 
+test("opening a saved querent exits synastry and loads a standalone natal chart", async () => {
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+  const start=html.indexOf("const openButton=document.createElement('button');");
+  const end=html.indexOf("const synButton=document.createElement('button');",start);
+  assert.ok(start>=0&&end>start,"saved-record open handler must be present");
+  const source=html.slice(start,end);
+  const classes=Object.fromEntries(["mNatal","mTransit","mHorar","mProg","mSolar","mSyn"].map(id=>[id,{removed:0,added:0,classList:{remove(){classes[id].removed++;},add(){classes[id].added++;}}}]));
+  const panels={horarBox:{style:{}},synBox:{style:{}},synResult:{style:{}},transitBox:{style:{}}};
+  let loaded=null,mode="syn";
+  const context={document:{createElement:()=>({})},getDB:()=>[{name:"Кверент А",date:"1980-01-01"}],
+    $:id=>classes[id]||panels[id],mNatal:classes.mNatal,fill:r=>{loaded=r;}};
+  vm.runInNewContext(source,context);
+  context.openButton.onclick();
+  assert.equal(mode="natal","the test begins in synastry and opening a record must choose natal mode");
+  assert.equal(loaded.name,"Кверент А");
+  for(const id of ["mNatal","mTransit","mHorar","mProg","mSolar","mSyn"])assert.ok(classes[id].removed>0);
+  assert.equal(classes.mNatal.added,1);
+  for(const id of ["horarBox","synBox","synResult","transitBox"])assert.equal(panels[id].style.display,"none");
+});
+
 test("aspect legend uses distinct line patterns matching the five supported aspects", async () => {
   const html = await readFile(new URL("../app.html", import.meta.url), "utf8");
   assert.match(html, /class="legend-conj"/);
