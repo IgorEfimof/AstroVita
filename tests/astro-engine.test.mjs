@@ -863,11 +863,22 @@ test("offline VSOP87A browser bundle matches the source chart adapter", async ()
   assert.equal(bundledState.frame,"mean ecliptic and equinox of date");
 });
 
-test("new chart reset clears stale output and save distinguishes same-name birth records", async () => {
+test("new chart reset clears stale output before validating the next querent", async () => {
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
-  assert.match(html,/\['name','date','qText','noteBox'\]\.forEach/);
-  assert.match(html,/last=null;reportStr=''/);
-  assert.match(html,/ctx\.clearRect\(0,0,920,920\)/);
+  const start=html.indexOf("function run(){");
+  const end=html.indexOf("\nfunction ",start+20);
+  assert.ok(start>=0&&end>start,"run() must exist");
+  const runSource=html.slice(start,end);
+  const validation=runSource.indexOf("const r=current(),validatedA=validatedBirthJD(r,'А')");
+  assert.ok(validation>0,"new querent validation must follow the reset");
+  for(const marker of [
+    "last=null;reportStr=''",
+    "result.innerHTML='';housesBox.innerHTML='';calendar.innerHTML='';spark.innerHTML='';synOut.innerHTML='';synResult.style.display='none'",
+    "cv.width=920;cv.height=920;cv.classList.remove('dual');ctx.clearRect(0,0,920,920)"
+  ]){
+    const position=runSource.indexOf(marker);
+    assert.ok(position>=0&&position<validation,"stale output reset must happen before validating a new querent");
+  }
   assert.match(html,/x=>recordKey\(x\)===recordKey\(r\)/);
 });
 
