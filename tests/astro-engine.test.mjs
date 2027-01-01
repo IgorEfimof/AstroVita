@@ -2083,3 +2083,27 @@ test("Biruni report distinguishes planetary-hour calculation from house-based Hy
  assert.match(html,/const houseLabel=Number\.isInteger\(x\.house\)/);
  assert.doesNotMatch(html,/x\.accepted\?'принят':'не принят'\)\+', '\+\(x\.house\|\|'—'\)\+' дом'/);
 });
+
+test("opening a saved querent clears optional fields and the previous synastry partner", async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ const start=html.indexOf("function fill(r){");
+ const end=html.indexOf("\nfunction fillB(r)",start);
+ assert.ok(start>=0&&end>start,"saved querent loader must exist");
+ const source=html.slice(start,end);
+ const ids=["name","date","time","city","lat","lon","qHouse","sig","qText","noteBox","timeZone",
+  "synName","synDate","synTime","synCity","synLat","synLon","synTimeZone"];
+ const elements=Object.fromEntries(ids.map(id=>[id,{value:"stale-"+id}]));
+ let runs=0;
+ const context={$:id=>elements[id],resolvedZone:(city,zone)=>zone||"Europe/Moscow",run:()=>runs++};
+ vm.runInNewContext(source+";fill;",context)(
+  {name:"Кверент А",date:"1980-04-12",time:"08:30",city:"Иваново",lat:56.997,lon:40.973,timeZone:"Europe/Moscow"}
+ );
+ assert.equal(elements.name.value,"Кверент А");
+ assert.equal(elements.qHouse.value,"");
+ assert.equal(elements.sig.value,"auto");
+ assert.equal(elements.qText.value,"");
+ assert.equal(elements.noteBox.value,"");
+ for(const id of ["synName","synDate","synTime","synCity","synLat","synLon","synTimeZone"])
+  assert.equal(elements[id].value,"","opening a standalone chart must clear the previous partner's "+id);
+ assert.equal(runs,1,"the newly loaded chart must be recalculated exactly once");
+});
