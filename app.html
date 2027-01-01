@@ -1691,6 +1691,10 @@ function compareForecastSnapshots(){
  const history=readForecastHistory()||[],a=history.find(x=>x.id===$('historyA').value),b=history.find(x=>x.id===$('historyB').value);
  const out=$('historyCompare');
  if(!a||!b||a.id===b.id){out.textContent='Выберите два разных сохранённых прогноза.';return;}
+ if(typeof a.recordKey!=='string'||typeof b.recordKey!=='string'||a.recordKey!==b.recordKey){
+  out.textContent='Сравнение остановлено: архивы принадлежат разным кверентам или не содержат подтверждённой идентичности. Для сравнения выберите два прогноза одного кверента.';
+  return;
+ }
  const group=items=>{const map=new Map();(items||[]).forEach(e=>{
   const key=[e.p,e.asp,e.to||'',e.name].join('|');if(!map.has(key))map.set(key,[]);map.get(key).push(e);
  });return map;};
@@ -1707,7 +1711,6 @@ function compareForecastSnapshots(){
   }
  });
  out.textContent='Сравнение: '+a.name+' ('+a.horizon+' дн.) и '+b.name+' ('+b.horizon+' дн.).'+
-  (a.recordKey!==b.recordKey?' Внимание: сохранены разные исходные данные кверента.':'')+
   '\n'+(lines.length?lines.join('\n'):'В обоих архивах нет точных событий.');
 }
 
