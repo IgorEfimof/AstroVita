@@ -1023,6 +1023,22 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
   assert.ok(identityGuard>compareStart&&eventGrouping>identityGuard,
    "archive comparison must reject different or unidentified querents before matching events");
   assert.match(html,/Сравнение остановлено: архивы принадлежат разным кверентам/);
+  const fnStart=html.indexOf("function compareForecastSnapshots()");
+  const fnEnd=html.indexOf("\\nfunction cachedPreciseEvents",fnStart);
+  assert.ok(fnStart>=0&&fnEnd>fnStart,"archive comparison function must be extractable for behavior testing");
+  const compareSource=html.slice(fnStart,fnEnd);
+  const runCompare=(first,second)=>{
+   const selects={historyA:{value:"a"},historyB:{value:"b"}},out={textContent:""};
+   const context={readForecastHistory:()=>[first,second],$:id=>id==="historyCompare"?out:selects[id],PLANETS:[]};
+   vm.runInNewContext(compareSource,context);
+   context.compareForecastSnapshots();
+   return out.textContent;
+  };
+  const archiveA={id:"a",recordKey:"client-A",name:"Кверент А",horizon:30,events:[]};
+  const archiveB={id:"b",recordKey:"client-B",name:"Кверент Б",horizon:30,events:[]};
+  assert.match(runCompare(archiveA,archiveB),/Сравнение остановлено/,"different querents must never be compared");
+  assert.match(runCompare(archiveA,{...archiveB,recordKey:undefined}),/Сравнение остановлено/,"legacy archives without identity must not be compared");
+  assert.match(runCompare(archiveA,{...archiveB,recordKey:"client-A"}),/В обоих архивах нет точных событий/,"archives for the same querent remain comparable");
   assert.match(html,/function deleteForecastSnapshot\(id\)/);
   assert.match(html,/Не удалось прочитать архив прогнозов: .+return null/);
   assert.match(html,/const stored=readForecastHistory\(\);if\(!stored\)return/);
