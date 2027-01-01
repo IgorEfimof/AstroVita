@@ -1017,6 +1017,12 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
   assert.match(html,/function openForecastSnapshot\(id\)/);
   assert.match(html,/function compareForecastSnapshots\(\)/);
   assert.match(html,/Number\(two\.jd\)-Number\(one\.jd\)/);
+  const compareStart=html.indexOf("function compareForecastSnapshots()");
+  const identityGuard=html.indexOf("if(typeof a.recordKey!=='string'",compareStart);
+  const eventGrouping=html.indexOf("const group=items=>",compareStart);
+  assert.ok(identityGuard>compareStart&&eventGrouping>identityGuard,
+   "archive comparison must reject different or unidentified querents before matching events");
+  assert.match(html,/Сравнение остановлено: архивы принадлежат разным кверентам/);
   assert.match(html,/function deleteForecastSnapshot\(id\)/);
   assert.match(html,/Не удалось прочитать архив прогнозов: .+return null/);
   assert.match(html,/const stored=readForecastHistory\(\);if\(!stored\)return/);
