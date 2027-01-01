@@ -1546,8 +1546,19 @@ function renderDB(){const q=(search.value||"").toLowerCase(),all=getDB();
   deleteButton.onclick=()=>{const records=getDB();records.splice(i,1);if(setDB(records)){renderDB();refreshSynPick();}};
   actions.append(openButton,synButton,deleteButton);el.append(actions);dbList.append(el);});
  refreshSynPick();}
-function fill(r){Object.keys(r).forEach(k=>{if($(k))$(k).value=r[k]??''});
- timeZone.value=resolvedZone(r.city,r.timeZone);run();}
+function fill(r){
+ // Загрузка сохранённого кверента должна полностью заменить прежние поля,
+ // включая необязательные хорарные данные и данные второго участника.
+ const fields={name:r.name??'',date:r.date??'',time:r.time??'12:00',city:r.city??'',
+  lat:r.lat??'',lon:r.lon??'',qHouse:r.qHouse??'',sig:r.sig??'auto',
+  qText:r.qText??'',noteBox:r.note??''};
+ Object.entries(fields).forEach(([id,value])=>{if($(id))$(id).value=value;});
+ timeZone.value=resolvedZone(r.city||'',r.timeZone);
+ ['synName','synDate','synTime','synCity','synLat','synLon','synTimeZone'].forEach(id=>{
+  if($(id))$(id).value='';
+ });
+ run();
+}
 function fillB(r){synName.value=r.name||'';synDate.value=r.date;synTime.value=r.time;
  synCity.value=r.city||'Иваново';synLat.value=r.lat;synLon.value=r.lon;
  synTimeZone.value=resolvedZone(r.city,r.timeZone);}
