@@ -2128,7 +2128,11 @@ $('forecastYear').value=forecastToday.getFullYear();
 synPick.onchange=()=>{if(synPick.value==='')return;fillB(getDB()[+synPick.value]);run();};
 
 function run(){
+ // Сбрасываем весь отображённый результат до валидации новой карты:
+ // при ошибке или отмене расчёта предыдущий кверент не должен оставаться на экране.
  last=null;reportStr='';$('reportCard').style.display='none';$('reportText').textContent='';
+ result.innerHTML='';housesBox.innerHTML='';calendar.innerHTML='';spark.innerHTML='';synOut.innerHTML='';synResult.style.display='none';
+ cv.width=920;cv.height=920;cv.classList.remove('dual');ctx.clearRect(0,0,920,920);
  $('transitBox').style.display=mode==='transit'?'block':'none';
  const r=current(),validatedA=validatedBirthJD(r,'А');
  if(validatedA.error){toast(validatedA.error);return;}
