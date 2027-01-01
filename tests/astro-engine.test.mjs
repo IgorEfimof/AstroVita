@@ -889,7 +889,7 @@ test("new chart reset clears stale output before validating the next querent", a
   for(const [field,value] of [["name","Кверент Б"],["date","1981-04-12"],["time","08:31"],["city","Москва"],["timeZone","Europe/Berlin"],["lat",55.7558],["lon",37.6173]]){
    assert.notEqual(recordKey(base),recordKey({...base,[field]:value}),"changing "+field+" must keep distinct client records");
   }
-  assert.match(html,/recordKey:last/);
+  assert.ok(html.includes("recordKey:recordKey(last.r)"),"forecast snapshots must retain the exact client identity");
 });
 
 test("saving a client record validates birth data before writing to local storage", async () => {
