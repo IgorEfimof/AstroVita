@@ -1537,7 +1537,7 @@ function renderDB(){const q=(search.value||"").toLowerCase(),all=getDB();
   el.append(heading,document.createTextNode(' '),cityBadge,details);
   const actions=document.createElement('div');actions.style.marginTop='4px';
   const openButton=document.createElement('button');openButton.className='mini sec';openButton.textContent='Открыть';
-  openButton.onclick=()=>fill(getDB()[i]);
+  openButton.onclick=()=>{const record=getDB()[i];if(!record)return;mode='natal';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));mNatal.classList.add('active');horarBox.style.display='none';synBox.style.display='none';synResult.style.display='none';transitBox.style.display='none';fill(record);};
   const synButton=document.createElement('button');synButton.className='mini sec';synButton.textContent='Как Б';
   synButton.onclick=()=>{const record=getDB()[i];if(!record)return;fillB(record);
    mode='syn';['mNatal','mTransit','mHorar','mProg','mSolar','mSyn'].forEach(x=>$(x).classList.remove('active'));
