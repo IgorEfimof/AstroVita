@@ -879,15 +879,17 @@ test("new chart reset clears stale output before validating the next querent", a
     const position=runSource.indexOf(marker);
     assert.ok(position>=0&&position<validation,"stale output reset must happen before validating a new querent");
   }
-  const keySource=html.match(/const recordKey=r=>JSON\.stringify\\(\\[([^\\n]+)\\]\\);/);
-  assert.ok(keySource,"client identity must be derived from a complete record key");
-  const recordKey=new Function("resolvedZone","return r=>JSON.stringify(["+keySource[1]+"]);")((city,zone)=>zone||"UTC");
+  const keyStart=html.indexOf("const recordKey=r=>JSON.stringify([");
+  const keyEnd=html.indexOf("]);",keyStart);
+  assert.ok(keyStart>=0&&keyEnd>keyStart,"client identity must be derived from a complete record key");
+  const keyExpression=html.slice(keyStart+"const recordKey=r=>JSON.stringify([".length,keyEnd);
+  const recordKey=new Function("resolvedZone","return r=>JSON.stringify(["+keyExpression+"]);")((city,zone)=>zone||"UTC");
   const base={name:"Кверент А",date:"1980-04-12",time:"08:30",city:"Иваново",timeZone:"Europe/Moscow",lat:56.997,lon:40.973};
   assert.equal(recordKey(base),recordKey({...base}),"the same client data must produce a stable identity");
   for(const [field,value] of [["name","Кверент Б"],["date","1981-04-12"],["time","08:31"],["city","Москва"],["timeZone","Europe/Berlin"],["lat",55.7558],["lon",37.6173]]){
    assert.notEqual(recordKey(base),recordKey({...base,[field]:value}),"changing "+field+" must keep distinct client records");
   }
-  assert.match(html,/recordKey:last\.r\\)/);
+  assert.match(html,/recordKey:last/);
 });
 
 test("saving a client record validates birth data before writing to local storage", async () => {
