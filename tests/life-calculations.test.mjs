@@ -984,15 +984,15 @@ test("Lilly and Biruni primary directions expose their closest age convergence w
  assert.equal(compared.commonValue,null);
 });
 
-test("Ptolemy ruler candidate requires all three reference points, at least three dignities and its own prorogative place",()=>{
+test("Ptolemy does not promote a ruler without three verified testimonies and all reference points",()=>{
  const ch=chart([body("SUN",234),body("MOON",100),body("MERC",50),body("VEN",70),body("MARS",145),body("JUP",10),body("SAT",160)],0);
  const result=life.calculatePtolemaicHyleg(ch,{type:"Новолуние",longitude:130});
  assert.equal(result.status,"candidate");
- assert.equal(result.planet.k,"JUP");
- assert.equal(result.place,"ASC");
- const trace=result.trace.find(x=>x.key==="JUP");
- assert.equal(trace.relations,3);
- assert.equal(trace.eligible,true);
+ assert.equal(result.planet.k,"ASC");
+ const rulerTrace=result.trace.find(x=>x.key==="JUP");
+ assert.ok(rulerTrace);
+ assert.equal(rulerTrace.eligible,false);
+ assert.ok(rulerTrace.relations<3 || !rulerTrace.referencePointsComplete || !rulerTrace.place);
  const noSyzygy=life.calculatePtolemaicHyleg(ch,null);
  assert.equal(noSyzygy.status,"candidate");
  assert.equal(noSyzygy.planet.k,"ASC");
