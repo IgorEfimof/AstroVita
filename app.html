@@ -2375,9 +2375,9 @@ function run(){
    <ul>${(ptolemyHyleg.trace||[]).map(x=>'<li>'+(x.label||x.key||'Кандидат')+' · '+(x.eligible?'принят':'не принят')+' · '+(x.reason||x.placeName||x.place||'проверка места')+'</li>').join('')}</ul>
    ${primaryDirectionHtml('Первичные дирекции Птолемея · собственный пророгатор',ptolemyPrimaryDirections)}
    <hr>
-   ${primaryDirectionHtml('Дополнительная сверка · Хилег Лилли',lillyPrimaryDirections)}
+   ${primaryDirectionHtml('Первичные дирекции Птолемея · Хилег Лилли (дополнительная сверка)',lillyPrimaryDirections)}
    <hr>
-   ${primaryDirectionHtml('Дополнительная сверка · Хилег аль-Бируни',biruniPrimaryDirections)}
+   ${primaryDirectionHtml('Первичные дирекции Птолемея · Хилег аль-Бируни (дополнительная сверка)',biruniPrimaryDirections)}
   </section>`;
  }
  const deathLot=lotOfDeath(ch);
