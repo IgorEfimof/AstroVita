@@ -213,8 +213,12 @@
   const sun=planet(chart,"SUN"),moon=planet(chart,"MOON");
   if(!sun||!moon||!Number.isFinite(sun.lon)||!Number.isFinite(moon.lon))
    return{status:"incomplete",method:"Ptolemy · Tetrabiblos III.10",reason:"Для выбора пророгатора необходимы Солнце и Луна.",trace:[]};
-  const life=calculateLifeContext(chart,syzygy);
-  if(!life)return{status:"incomplete",method:"Ptolemy · Tetrabiblos III.10",reason:"Не удалось определить секту и Жребий Фортуны.",trace:[]};
+  const baseLife=calculateLifeContext(chart,syzygy);
+  if(!baseLife)return{status:"incomplete",method:"Ptolemy · Tetrabiblos III.10",reason:"Не удалось определить секту и Жребий Фортуны.",trace:[]};
+  // Ptolemy III.10 specifies Sun-to-Moon distance in the following-sign order
+  // both by day and by night; do not reuse the sect-reversed modern formula.
+  const ptolemyFortune=wrap(chart.ASC+wrap(moon.lon-sun.lon));
+  const life={...baseLife,fortune:ptolemyFortune,fortuneHouse:houseOf(ptolemyFortune,chart.houses)};
   const places=ptolemaicProrogativePlaces(chart.ASC),trace=[];
   const pointRecord=(key,label,longitude)=>{
    const place=ptolemaicPlaceForLongitude(longitude,places);
