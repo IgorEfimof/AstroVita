@@ -2194,3 +2194,47 @@ test("opening a saved querent clears optional fields and the previous synastry p
   assert.equal(elements[id].value,"","opening a standalone chart must clear the previous partner's "+id);
  assert.equal(runs,1,"the newly loaded chart must be recalculated exactly once");
 });
+
+
+test("querent switching A → B → A restores the selected chart without carrying fields across clients", async()=>{
+ const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+ const start=html.indexOf("function fill(r){");
+ const end=html.indexOf("\nfunction fillB(r)",start);
+ assert.ok(start>=0&&end>start,"the production querent loader must be extractable");
+ const source=html.slice(start,end);
+ const ids=["name","date","time","city","lat","lon","qHouse","sig","qText","noteBox","timeZone",
+  "synName","synDate","synTime","synCity","synLat","synLon","synTimeZone"];
+ const elements=Object.fromEntries(ids.map(id=>[id,{value:"stale-"+id}]));
+ let runs=0;
+ const context={$:id=>elements[id],timeZone:elements.timeZone,
+  resolvedZone:(city,zone)=>zone||"Europe/Moscow",run:()=>runs++};
+ const fill=vm.runInNewContext(source+";fill;",context);
+ const querentA={name:"Кверент А",date:"1980-04-12",time:"08:30",city:"Иваново",
+  lat:56.997,lon:40.973,timeZone:"Europe/Moscow",qHouse:"8",sig:"MARS",
+  qText:"Вопрос А",note:"Заметка А"};
+ const querentB={name:"Кверент Б",date:"1992-09-03",time:"14:15",city:"Берлин",
+  lat:52.52,lon:13.405,timeZone:"Europe/Berlin"};
+ fill(querentA);
+ assert.equal(elements.name.value,"Кверент А");
+ assert.equal(elements.qHouse.value,"8");
+ assert.equal(elements.qText.value,"Вопрос А");
+ elements.synName.value="Партнёр для Б";
+ elements.synDate.value="1979-02-01";
+ fill(querentB);
+ assert.equal(elements.name.value,"Кверент Б");
+ assert.equal(elements.date.value,"1992-09-03");
+ assert.equal(elements.timeZone.value,"Europe/Berlin");
+ for(const id of ["qHouse","qText","noteBox"])
+  assert.equal(elements[id].value,"","switching to B must not retain A's optional "+id);
+ for(const id of ["synName","synDate","synTime","synCity","synLat","synLon","synTimeZone"])
+  assert.equal(elements[id].value,"","switching to a standalone chart must clear the previous synastry partner's "+id);
+ fill(querentA);
+ assert.equal(elements.name.value,"Кверент А");
+ assert.equal(elements.date.value,"1980-04-12");
+ assert.equal(elements.time.value,"08:30");
+ assert.equal(elements.city.value,"Иваново");
+ assert.equal(elements.qHouse.value,"8");
+ assert.equal(elements.qText.value,"Вопрос А");
+ assert.equal(elements.noteBox.value,"Заметка А");
+ assert.equal(runs,3,"each explicit querent selection must recalculate once");
+});
