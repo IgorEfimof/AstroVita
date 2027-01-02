@@ -462,7 +462,9 @@
   if(!Number.isFinite(phase)||Math.abs(phase)>2+1e-8)return{status:"unsupported",phase:null,quadrant:null,mode:"не определён"};
   const p=Math.max(-2,Math.min(2,phase)),eps=1e-8;
   if(Math.abs(p)<=eps)return{status:"boundary",phase:p,quadrant:"MC",mode:"граница: режим не выбирается автоматически"};
-  if(Math.abs(Math.abs(p)-1)<=eps)return{status:"boundary",phase:p,quadrant:p<0?"ASC":"DESC",mode:"граница горизонта: режим не выбирается автоматически"};
+  if(Math.abs(p+1)<=eps)return{status:"classified",phase:-1,quadrant:"ASC",mode:"только пророгация в последующие знаки"};
+  if(Math.abs(p-1)<=eps)return{status:"classified",phase:1,quadrant:"DSC",mode:"пророгация в предшествующие и последующие знаки"};
+  if(Math.abs(p)<=eps)return{status:"boundary",phase:p,quadrant:"MC",mode:"граница МС: направление не выбирается автоматически"};
   if(p<0&&p>-1)return{status:"classified",phase:p,quadrant:"между MC и ASC",mode:"только пророгация в последующие знаки"};
   if(p>0&&p<1)return{status:"classified",phase:p,quadrant:"между MC и DSC",mode:"пророгация в предшествующие и последующие знаки"};
   return{status:"outside-upper-quadrants",phase:p,quadrant:p<0?"ниже горизонта, восточная сторона":"ниже горизонта, западная сторона",mode:"правило главы III.14 не назначено для этого положения"};
@@ -479,21 +481,22 @@
    return{status:"classified",distance,side:"succeeding",relation:"последующие знаки"};
   return{status:"classified",distance,side:"preceding",relation:"предшествующие знаки"};
  }
- function ptolemaicContactEligibility(relation,prorogation){
+ function ptolemaicContactEligibility(relation,prorogation,direction){
   if(!relation||relation.status==="unsupported"||!prorogation||prorogation.status==="unsupported"||prorogation.status==="outside-upper-quadrants")
    return{status:"unsupported",reason:"Режим пророгации для этого положения не установлен."};
-  if(relation.side==="opposition")
-   return{status:"boundary",reason:"Оппозиция находится ровно на границе двух зодиакальных направлений; сторона не выбирается автоматически."};
-  if(relation.side==="same")
-   return{status:"boundary",reason:"Соединение совпадает с градусом Хилега и не относится к последующим или предшествующим знакам."};
+  if(relation.side==="opposition")return{status:"boundary",reason:"Оппозиция находится ровно на границе двух зодиакальных направлений."};
+  if(relation.side==="same")return{status:"boundary",reason:"Соединение совпадает с градусом Хилега и не образует отдельной дуги."};
+  const expected=relation.side==="succeeding"?"прямая":"обратная";
+  if(direction!==expected)return{status:"excluded",reason:"Для "+(relation.side==="succeeding"?"последующих":"предшествующих")+" знаков требуется "+expected+" пророгация."};
   if(prorogation.mode==="только пророгация в последующие знаки")
    return relation.side==="succeeding"
-    ?{status:"eligible",reason:"Контакт расположен в последующих знаках; это единственный разрешённый режим для данного положения Хилега."}
-    :{status:"excluded",reason:"Контакт расположен в предшествующих знаках, а для данного положения Хилега этот режим не применяется."};
+    ?{status:"eligible",mode:"последующие знаки",reason:"Последующий промиссор достигает положения пророгатора; восточное положение допускает только этот режим."}
+    :{status:"excluded",reason:"Пророгация в предшествующие знаки для восточного положения не применяется."};
   if(prorogation.mode==="пророгация в предшествующие и последующие знаки")
-   return{status:"eligible",reason:"Для данного положения Хилега Птолемей допускает оба зодиакальных направления."};
+   return{status:"eligible",mode:relation.side==="succeeding"?"последующие знаки":"предшествующие знаки",reason:"Западное положение допускает соответствующий режим пророгации."};
   return{status:"unsupported",reason:"Правило пророгации не назначено."};
  }
+ function classifyPtolemaicSpecialSignRelation
  function classifyPtolemaicSpecialSignRelation(significatorLongitude,promissorLongitude){
   if(!Number.isFinite(significatorLongitude)||!Number.isFinite(promissorLongitude))
    return{status:"unsupported",relations:[],rule:"долготы знаков не заданы"};
@@ -583,15 +586,13 @@
   return{counts,confirmedCandidateCount:counts.candidate,warning:"Это классификация традиционных астрологических правил, не научная оценка продолжительности жизни."};
  }
  function calculatePtolemaicPrimaryDirections(chart,hyleg,options={}){
-  if(!chart||!Number.isFinite(chart.lat)||!Number.isFinite(chart.ramc)||!Number.isFinite(chart.obliquity)||!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon)){
+  if(!chart||!Number.isFinite(chart.lat)||!Number.isFinite(chart.ramc)||!Number.isFinite(chart.obliquity)||!hyleg||hyleg.status!=="candidate"||!Number.isFinite(hyleg.planet.lon))
    return{status:"incomplete",reason:"Нужны географическая широта, RAMC, наклон эклиптики и рассчитанный Хилег.",contacts:[]};
-  }
   const maxAge=Number.isFinite(options.maxAge)?Math.max(0,Math.min(120,options.maxAge)):120;
   const latitude=chart.lat,ramc=wrap(chart.ramc),obliquity=chart.obliquity;
   const sig=temporalHourPhase(hyleg.planet.lon,ramc,latitude,obliquity);
   if(!sig)return{status:"unsupported",reason:"Хилег находится в циркумполярной области или не имеет определимой временной полу дуги.",contacts:[]};
-  const prorogation=classifyPtolemaicProrogation(sig.phase);
-  const contacts=[],aspects=[0,60,90,120,180];
+  const prorogation=classifyPtolemaicProrogation(sig.phase),contacts=[],aspects=[0,60,90,120,180],unresolved=[];
   for(const key of PLANET_KEYS){
    const body=planet(chart,key);if(!body)continue;
    for(const aspect of aspects){
@@ -599,32 +600,34 @@
     for(const ray of rays){
      const promLon=wrap(body.lon+ray),prom=temporalHourPhase(promLon,ramc,latitude,obliquity);
      if(!prom)continue;
-     // Direct: move the promissor to the natal mundane phase of the significator.
-     const directHour=equatorialHourAngleForPhase(sig.phase,prom.dsa,prom.nsa);
-     const directRamc=wrap(prom.eq.ra+directHour);
-     const directArc=wrap(directRamc-ramc);
-     if(directArc>=1e-7&&directArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude,hyleg.planet.lon),protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),direction:"прямая",arc:directArc,age:directArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Метод Птолемея по пропорциональным временным часам; зодиакальный луч, без эклиптической широты"});
+     const relation=classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon);
+     const direction=relation.side==="succeeding"?"прямая":relation.side==="preceding"?"обратная":null;
+     if(!direction){unresolved.push({planet:key,aspect,ray,longitude:promLon,relation,reason:relation.side==="same"?"Совпадение с пророгатором не образует отдельной дуги.":"Оппозиция находится на границе двух порядков знаков."});continue;}
+     const eligibility=ptolemaicContactEligibility(relation,prorogation,direction);
+     if(eligibility.status!=="eligible")continue;
+     let arc;
+     if(direction==="прямая"){
+      const targetHour=equatorialHourAngleForPhase(sig.phase,prom.dsa,prom.nsa);
+      arc=wrap(wrap(prom.eq.ra+targetHour)-ramc);
+     }else{
+      const targetHour=equatorialHourAngleForPhase(prom.phase,sig.dsa,sig.nsa);
+      arc=wrap(wrap(sig.eq.ra+targetHour)-ramc);
      }
-     // Classical converse: exchange roles, retaining the same primary motion.
-     const converseHour=equatorialHourAngleForPhase(prom.phase,sig.dsa,sig.nsa);
-     const converseRamc=wrap(sig.eq.ra+converseHour);
-     const converseArc=wrap(converseRamc-ramc);
-     if(converseArc>=1e-7&&converseArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude,hyleg.planet.lon),protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Обратная дирекция по методу Птолемея: роли обменены; без эклиптической широты"});
-     }
+     if(arc>=1e-7&&arc<=maxAge)contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:relation,
+      prorogationEligibility:eligibility,anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude,hyleg.planet.lon),
+      protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),
+      direction,arc,age:arc,key:"Птолемей · 1° экваториальной дуги = 1 год",significator:hyleg.planet.k,
+      method:direction==="прямая"?"Птолемей · промиссор в последующих знаках достигает положения пророгатора":"Птолемей · пророгатор движется к промиссору в предшествующих знаках (horimaea)"});
     }
    }
   }
   for(const contact of contacts)contact.ptolemaicAssessment=evaluatePtolemaicContact(contact);
   contacts.sort((a,b)=>a.age-b.age||a.planet.k.localeCompare(b.planet.k)||a.aspect-b.aspect);
   const unique=[],seen=new Set();
-  for(const item of contacts){
-   const key=[item.planet.k,item.aspect,item.ray,item.direction,Math.round(item.age*1e6)].join(":");
-   if(!seen.has(key)){seen.add(key);unique.push(item);}
-  }
-  return{status:"calculated",method:"Птолемей · Tetrabiblos III.11: пропорциональные временные часы с учётом дневной/ночной полу дуги; экваториальная дуга 1° = 1 солнечный год; семь традиционных планет как зодиакальные промиссоры; эклиптическая широта не учитывается.",promissors:PLANET_KEYS.filter(key=>planet(chart,key)),latitude,ramc,obliquity,maxAge,significatorPhase:sig.phase,prorogation,summary:summarizePtolemaicContacts(unique),contacts:unique};
+  for(const item of contacts){const key=[item.planet.k,item.aspect,item.ray,item.direction,Math.round(item.age*1e6)].join(":");if(!seen.has(key)){seen.add(key);unique.push(item);}}
+  return{status:"calculated",method:"Птолемей · Tetrabiblos III.11–15: следующие знаки — проекция лучей; предшествующие знаки — horimaea; дуга вычисляется через одинаковое положение в темпоральных часах и выражается в экваториальных градусах (1° = 1 год).",promissors:PLANET_KEYS.filter(key=>planet(chart,key)),latitude,ramc,obliquity,maxAge,significatorPhase:sig.phase,prorogation,summary:summarizePtolemaicContacts(unique),contacts:unique,unresolved};
  }
+ const calculatePlacidusPrimaryDirections=calculatePtolemaicPrimaryDirections;
  const calculatePlacidusPrimaryDirections=calculatePtolemaicPrimaryDirections; // legacy API alias
  function findNearestSolarReturnJD(natalSunLon,centerJD,sunLonAtJD,maxDays=185){
   if(!Number.isFinite(natalSunLon)||!Number.isFinite(centerJD)||typeof sunLonAtJD!=="function"||!Number.isFinite(maxDays)||maxDays<=0)return null;
