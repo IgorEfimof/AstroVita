@@ -1048,6 +1048,36 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
   assert.match(html,/saveForecastSnapshot\(\)/);
 });
 
+test("forecast snapshot persists the active querent identity and immutable report data", async () => {
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+  const start=html.indexOf("function saveForecastSnapshot()");
+  const end=html.indexOf("\\nfunction renderForecastHistory()",start);
+  assert.ok(start>=0&&end>start,"forecast snapshot saver must be extractable");
+  const source=html.slice(start,end);
+  const events=[{jd:2461000.5,p:"MARS",to:"MOON",asp:"□",name:"Квадрат"}];
+  const active={ch:{},r:{name:"Кверент А",date:"1980-04-12",city:"Иваново",lat:56.997,lon:40.973,timeZone:"Europe/Moscow"},title:"Натальная карта"};
+  let storedRaw="[]",savedKey="",rendered=0,notices=[];
+  const context={last:active,eventHorizonDays:90,mode:"natal",HISTORY_KEY:"astrovita_forecast_history",HISTORY_LIMIT:30,
+    cachedPreciseEvents:()=>events,recordKey:r=>JSON.stringify([r.name,r.date,r.city,r.lat,r.lon]),
+    buildReportText:()=>"Отчёт кверента А",readForecastHistory:()=>JSON.parse(storedRaw),
+    writeForecastHistory:items=>{storedRaw=JSON.stringify(items);savedKey=items[0].recordKey;return true;},
+    renderForecastHistory:()=>rendered++,toast:value=>notices.push(value)};
+  vm.runInNewContext(source+";saveForecastSnapshot();",context);
+  const saved=JSON.parse(storedRaw)[0];
+  assert.equal(saved.name,"Кверент А");
+  assert.equal(saved.recordKey,savedKey,"archive identity must be captured from the active querent");
+  assert.equal(saved.mode,"natal");
+  assert.equal(saved.horizon,90);
+  assert.equal(saved.report,"Отчёт кверента А");
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.events)),events);
+  events[0].name="Изменённое событие";
+  active.r.name="Другой кверент";
+  assert.equal(JSON.parse(storedRaw)[0].events[0].name,"Квадрат","stored JSON snapshot must not change when live data is later mutated");
+  assert.equal(JSON.parse(storedRaw)[0].name,"Кверент А");
+  assert.equal(rendered,1);
+  assert.ok(notices.some(value=>value.includes("Прогноз сохранён")));
+});
+
 test("opening a saved querent exits synastry and loads a standalone natal chart", async () => {
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("const openButton=document.createElement('button');");
