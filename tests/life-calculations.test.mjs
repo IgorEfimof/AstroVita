@@ -64,6 +64,46 @@ test("Hyleg house assignment includes the five-degree pre-cusp allowance",()=>{
  assert.equal(life.hylegHouseOf(340,hs),12);
 });
 
+test("Ptolemy III.10 defines five 30-degree prorogative places from the Ascendant arc",()=>{
+ const places=life.ptolemaicProrogativePlaces(0);
+ assert.deepEqual(places.map(x=>x.key),["MC","ASC","XI","DSC","IX"]);
+ assert.equal(places.find(x=>x.key==="ASC").start,355);
+ assert.equal(places.find(x=>x.key==="ASC").end,25);
+ assert.equal(life.ptolemaicPlaceForLongitude(0,places).key,"ASC");
+ assert.equal(life.ptolemaicPlaceForLongitude(190,places).key,"DSC");
+ assert.equal(life.ptolemaicPlaceForLongitude(220,places),null);
+});
+test("Ptolemy selects the luminary in the strongest prorogative place when both qualify",()=>{
+ const ch=chart([body("SUN",190),body("MOON",10),body("MERC",60),body("VEN",80),body("MARS",100),body("JUP",130),body("SAT",160)],0);
+ const result=life.calculatePtolemaicHyleg(ch,{type:"Новолуние",longitude:120});
+ assert.equal(result.status,"candidate");
+ assert.equal(result.planet.k,"MOON");
+ assert.equal(result.place,"ASC");
+ assert.match(result.selectionRule,/наивысшего авторитета/);
+});
+test("Ptolemy ruler candidate requires all three reference points, at least three dignities and its own prorogative place",()=>{
+ const ch=chart([body("SUN",220),body("MOON",100),body("MERC",50),body("VEN",70),body("MARS",145),body("JUP",10),body("SAT",160)],0);
+ const result=life.calculatePtolemaicHyleg(ch,{type:"Новолуние",longitude:130});
+ assert.equal(result.status,"candidate");
+ assert.equal(result.planet.k,"JUP");
+ assert.equal(result.place,"ASC");
+ const trace=result.trace.find(x=>x.key==="JUP");
+ assert.equal(trace.relations,3);
+ assert.equal(trace.eligible,true);
+ const noSyzygy=life.calculatePtolemaicHyleg(ch,null);
+ assert.equal(noSyzygy.status,"candidate");
+ assert.equal(noSyzygy.planet.k,"ASC");
+ assert.ok(noSyzygy.trace.some(x=>x.reason&&x.reason.includes("Нет всех трёх исходных точек")));
+});
+test("Ptolemy night fallback distinguishes preceding new moon from full moon",()=>{
+ const ch=chart([body("SUN",100),body("MOON",105),body("MERC",50),body("VEN",70),body("MARS",145),body("JUP",130),body("SAT",160)],0);
+ const newMoon=life.calculatePtolemaicHyleg(ch,{type:"Новолуние",longitude:140});
+ const fullMoon=life.calculatePtolemaicHyleg(ch,{type:"Полнолуние",longitude:140});
+ assert.equal(newMoon.life.day,false);
+ assert.equal(newMoon.planet.k,"ASC");
+ assert.equal(fullMoon.planet.k,"FORTUNE");
+ assert.equal(fullMoon.place,"ASC");
+});
 test("Lot of Death exposes the two independently attributed historical formulas",()=>{
  const ch=chart([body("MOON",30),body("SAT",210)],10,[0,30,60,90,120,150,180,210,240,270,300,330]);
  const result=life.calculateLotOfDeath(ch);
