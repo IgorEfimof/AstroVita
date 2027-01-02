@@ -87,6 +87,31 @@ test("Ptolemy does not invent a tie-break when both luminaries occupy equal-rank
  assert.equal(result.status,"ambiguous");
  assert.equal(result.tiedLuminaries.length,2);
 });
+test("Ptolemy assigns the horizon boundaries to their documented prorogation modes",()=>{
+ const asc=life.classifyPtolemaicProrogation(-1);
+ assert.equal(asc.status,"classified");
+ assert.equal(asc.quadrant,"ASC");
+ assert.equal(asc.mode,"только пророгация в последующие знаки");
+ const dsc=life.classifyPtolemaicProrogation(1);
+ assert.equal(dsc.status,"classified");
+ assert.equal(dsc.quadrant,"DSC");
+ assert.equal(dsc.mode,"пророгация в предшествующие и последующие знаки");
+ assert.equal(life.classifyPtolemaicProrogation(0).status,"boundary");
+});
+
+test("Ptolemy keeps succeeding-sign projection distinct from leading-sign horimaea",()=>{
+ const east=life.classifyPtolemaicProrogation(-0.5);
+ const west=life.classifyPtolemaicProrogation(0.5);
+ const succeeding=life.classifyPtolemaicZodiacalRelation(10,70);
+ const preceding=life.classifyPtolemaicZodiacalRelation(10,310);
+ assert.equal(life.ptolemaicContactEligibility(succeeding,east,"прямая").status,"eligible");
+ assert.equal(life.ptolemaicContactEligibility(succeeding,east,"обратная").status,"excluded");
+ assert.equal(life.ptolemaicContactEligibility(preceding,east,"обратная").status,"excluded");
+ assert.equal(life.ptolemaicContactEligibility(succeeding,west,"прямая").status,"eligible");
+ assert.equal(life.ptolemaicContactEligibility(preceding,west,"обратная").status,"eligible");
+ assert.equal(life.ptolemaicContactEligibility(preceding,west,"прямая").status,"excluded");
+});
+
 test("Ptolemy night fallback distinguishes preceding new moon from full moon",()=>{
  const ch=chart([body("SUN",100),body("MOON",105),body("MERC",50),body("VEN",70),body("MARS",145),body("JUP",130),body("SAT",160)],0);
  const newMoon=life.calculatePtolemaicHyleg(ch,{type:"Новолуние",longitude:140});
