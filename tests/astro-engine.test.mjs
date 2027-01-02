@@ -1191,6 +1191,24 @@ test("opening a forecast snapshot safely handles a damaged archive", async () =>
   assert.ok(fn.includes("const entry=history.find(x=>x.id===id);if(!entry)return;"));
 });
 
+test("opening a damaged forecast snapshot ignores malformed event rows", async () => {
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+  const start=html.indexOf("function openForecastSnapshot(id)");
+  const end=html.indexOf("function deleteForecastSnapshot(id)",start);
+  assert.ok(start>=0&&end>start,"snapshot opener must be extractable");
+  const source=html.slice(start,end);
+  const children=[];
+  const box={innerHTML:"",append(...nodes){children.push(...nodes);}};
+  const makeNode=()=>({className:"",textContent:"",appendChild(node){this.children??=[];this.children.push(node);}});
+  const context={readForecastHistory:()=>[{id:"damaged",savedAt:"2027-01-02T00:00:00Z",horizon:30,name:"Кверент",events:[null,"bad",{}, {p:"SUN",asp:"△",to:"MOON",when:"2027-01-03",name:"Транзит"}]}],
+    $:()=>box,document:{createElement:makeNode},PLANETS:[{k:"SUN",n:"Солнце"},{k:"MOON",n:"Луна"}]};
+  vm.runInNewContext(source+";openForecastSnapshot('damaged');",context);
+  assert.equal(children.length,5,"archive title, metadata, report, event heading and event list must render");
+  assert.match(children[3].textContent,/Все сохранённые события \(2\)/,"invalid event rows must be excluded from the count");
+  assert.equal(children[4].children.length,2,"only valid event objects should be rendered");
+  assert.match(children[4].children[1].textContent,/Солнце · △ · Луна/,"valid saved event data must remain visible");
+});
+
 
 test("orb graph offers all five supported aspects exactly once", async () => {
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
