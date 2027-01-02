@@ -964,6 +964,40 @@ test("client database import is atomic, merges records, and preserves unreadable
   assert.equal(damaged.storage.value,damagedOriginal);
 });
 
+test("saving querents updates only the exact birth-chart identity", async () => {
+  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
+  const start=html.indexOf("$('save').onclick=");
+  const end=html.indexOf("\n['mNatal'",start);
+  assert.ok(start>=0&&end>start,"database save handler must be present");
+  const source=html.slice(start,end);
+  const fields={};
+  let saved=null,rendered=0,message="";
+  const records=[{name:"Алексей",date:"1980-01-01",time:"12:00",city:"Иваново",
+    timeZone:"Europe/Moscow",lat:56.997,lon:40.973,note:"старый"}];
+  const context={
+    $:id=>fields[id]||(fields[id]={value:""}),
+    current:()=>({...active}),
+    validatedBirthJD:()=>({}),
+    getDB:()=>records.slice(),
+    recordKey:r=>JSON.stringify([r.name||"",r.date||"",r.time||"",r.city||"",
+      r.timeZone||"Europe/Moscow",Number(r.lat),Number(r.lon)]),
+    setDB:d=>{saved=d;records.splice(0,records.length,...d);return true;},
+    renderDB:()=>rendered++,
+    toast:value=>{message=value;}
+  };
+  let active={...records[0],note:"обновлённый"};
+  vm.runInNewContext(source,context);
+  fields.save.onclick();
+  assert.equal(records.length,1,"saving the same birth-chart identity must update, not duplicate");
+  assert.equal(records[0].note,"обновлённый");
+  active={...records[0],date:"1980-01-02",note:"другая дата рождения"};
+  fields.save.onclick();
+  assert.equal(records.length,2,"people with the same name but different birth data must remain separate");
+  assert.equal(records[1].date,"1980-01-02");
+  assert.equal(rendered,2);
+  assert.equal(message,"Сохранено в базу");
+});
+
 test("client database backup validates imports and reports storage failures", async () => {
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   assert.match(html,/const getDB=\(\)=>\{try\{/);
