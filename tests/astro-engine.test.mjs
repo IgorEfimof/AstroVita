@@ -1051,7 +1051,7 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
 test("forecast snapshot persists the active querent identity and immutable report data", async () => {
   const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
   const start=html.indexOf("function saveForecastSnapshot()");
-  const end=html.indexOf("\\nfunction renderForecastHistory()",start);
+  const end=html.indexOf("\nfunction renderForecastHistory()",start);
   assert.ok(start>=0&&end>start,"forecast snapshot saver must be extractable");
   const source=html.slice(start,end);
   const events=[{jd:2461000.5,p:"MARS",to:"MOON",asp:"□",name:"Квадрат"}];
