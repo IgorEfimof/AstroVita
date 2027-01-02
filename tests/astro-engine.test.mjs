@@ -1039,6 +1039,11 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
   assert.match(runCompare(archiveA,archiveB),/Сравнение остановлено/,"different querents must never be compared");
   assert.match(runCompare(archiveA,{...archiveB,recordKey:undefined}),/Сравнение остановлено/,"legacy archives without identity must not be compared");
   assert.match(runCompare(archiveA,{...archiveB,recordKey:"client-A"}),/В обоих архивах нет точных событий/,"archives for the same querent remain comparable");
+  const eventA={p:"MARS",asp:"□",to:"MOON",name:"Квадрат",when:"2027-01-01",jd:2461406.5};
+  const eventB={...eventA,when:"2027-01-02",jd:2461407.5};
+  const damagedA={...archiveA,events:[null,"повреждённая строка",[],eventA]};
+  const damagedB={...archiveB,recordKey:"client-A",events:[undefined,{bad:true},eventB]};
+  assert.match(runCompare(damagedA,damagedB),/Совпадает: Марс □ Луна/,"comparison must ignore malformed event rows and retain valid matching events");
   assert.match(html,/function deleteForecastSnapshot\(id\)/);
   assert.match(html,/Не удалось прочитать архив прогнозов: .+return null/);
   assert.match(html,/const stored=readForecastHistory\(\);if\(!stored\)return/);
