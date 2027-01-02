@@ -1684,12 +1684,13 @@ function openForecastSnapshot(id){
  const title=document.createElement('h3');title.textContent=(entry.title||'Прогноз')+' · архив';
  const meta=document.createElement('small');meta.textContent='Сохранён '+new Date(entry.savedAt).toLocaleString('ru-RU')+' · '+entry.horizon+' дней · '+(entry.name||'Без имени')+' · '+entry.city;
  const report=document.createElement('pre');report.className='report';report.textContent=entry.report||'Протокол отсутствует в этой записи.';
- const eventTitle=document.createElement('b');eventTitle.textContent='Все сохранённые события ('+(entry.events||[]).length+'):';
+ const savedEvents=Array.isArray(entry.events)?entry.events.filter(e=>e&&typeof e==='object'&&!Array.isArray(e)):[];
+ const eventTitle=document.createElement('b');eventTitle.textContent='Все сохранённые события ('+savedEvents.length+'):';
  const events=document.createElement('div');
- (entry.events||[]).forEach(e=>{const line=document.createElement('div');line.className='shp';
-  const planet=PLANETS.find(p=>p.k===e.p)?.n.split(' ')[0]||e.p;
+ savedEvents.forEach(e=>{const line=document.createElement('div');line.className='shp';
+  const planet=PLANETS.find(p=>p.k===e.p)?.n.split(' ')[0]||e.p||'Объект';
   const target=e.to?(PLANETS.find(p=>p.k===e.to)?.n.split(' ')[0]||e.to):'';
-  line.textContent=e.when+' · '+planet+' '+e.asp+' '+target+' · '+e.name;events.appendChild(line);});
+  line.textContent=[e.when||'Дата не указана',planet,e.asp||'аспект',target,e.name||'Событие'].filter(Boolean).join(' · ');events.appendChild(line);});
  box.append(title,meta,report,eventTitle,events);
 }
 function deleteForecastSnapshot(id){
