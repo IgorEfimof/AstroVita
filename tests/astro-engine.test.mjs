@@ -1029,7 +1029,7 @@ test("forecast archive saves immutable protocols and compares event dates", asyn
   const compareSource=html.slice(fnStart,fnEnd);
   const runCompare=(first,second)=>{
    const selects={historyA:{value:"a"},historyB:{value:"b"}},out={textContent:""};
-   const context={readForecastHistory:()=>[first,second],$:id=>id==="historyCompare"?out:selects[id],PLANETS:[]};
+   const context={readForecastHistory:()=>[first,second],$:id=>id==="historyCompare"?out:selects[id],PLANETS:[{k:"MARS",n:"Марс"},{k:"MOON",n:"Луна"}]};
    vm.runInNewContext(compareSource,context);
    context.compareForecastSnapshots();
    return out.textContent;
