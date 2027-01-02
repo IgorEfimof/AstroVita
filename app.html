@@ -1707,8 +1707,10 @@ function compareForecastSnapshots(){
   out.textContent='Сравнение остановлено: архивы принадлежат разным кверентам или не содержат подтверждённой идентичности. Для сравнения выберите два прогноза одного кверента.';
   return;
  }
- const group=items=>{const map=new Map();(items||[]).forEach(e=>{
-  const key=[e.p,e.asp,e.to||'',e.name].join('|');if(!map.has(key))map.set(key,[]);map.get(key).push(e);
+ const group=items=>{const map=new Map();(Array.isArray(items)?items:[]).forEach(e=>{
+  if(!e||typeof e!=='object'||Array.isArray(e))return;
+  const key=[e.p,e.asp,e.to||'',e.name].map(value=>typeof value==='string'?value:'').join('|');
+  if(!map.has(key))map.set(key,[]);map.get(key).push(e);
  });return map;};
  const left=group(a.events),right=group(b.events),keys=new Set([...left.keys(),...right.keys()]),lines=[];
  keys.forEach(key=>{
