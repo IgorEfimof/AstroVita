@@ -251,11 +251,11 @@
    const rulers=[...rulerMap.values()].map(item=>{
     const body=planet(chart,item.key),place=body?ptolemaicPlaceForLongitude(body.lon,places):null;
     return{...item,body,place:place?.key||null,placeName:place?.name||null,placeRank:place?.rank??null,
-     eligible:!!body&&!!place&&item.relations>=3};
+     eligible:referencePoints.length===3&&!!body&&!!place&&item.relations>=3,referencePointsComplete:referencePoints.length===3};
    }).sort((a,b)=>b.relations-a.relations||(a.placeRank??99)-(b.placeRank??99));
    for(const ruler of rulers)trace.push({key:ruler.key,label:PLANET_NAMES[ruler.key],eligible:ruler.eligible,
     place:ruler.place,placeName:ruler.placeName,relations:ruler.relations,evidence:ruler.evidence,
-    reason:!ruler.body?"Планета отсутствует в карте.":!ruler.place?"Планета не находится в пророгативном месте.":ruler.relations<3?"Менее трёх свидетельств управления по пяти достоинствам.":"Не менее трёх свидетельств управления; планета в пророгативном месте."});
+    reason:!ruler.referencePointsComplete?"Нет всех трёх исходных точек управления; кандидат не подтверждён.":!ruler.body?"Планета отсутствует в карте.":!ruler.place?"Планета не находится в пророгативном месте.":ruler.relations<3?"Менее трёх свидетельств управления по пяти достоинствам.":"Не менее трёх свидетельств управления; планета в пророгативном месте."});
    const eligibleRulers=rulers.filter(x=>x.eligible);
    if(eligibleRulers.length){
     const top=eligibleRulers[0],ties=eligibleRulers.filter(x=>x.relations===top.relations&&x.placeRank===top.placeRank);
@@ -1263,10 +1263,12 @@
   if(life?.syzygy?.selectionNote)hyleg.syzygySelection=life.syzygy.selectionNote;
   const alcocoden=calculateAlcocoden(chart,hyleg,life,getOrb);
   const anareta=calculateZodiacalAnaretaDirections(chart,hyleg);
-  return{life,hyleg,alcocoden,anareta};
+  const ptolemaicHyleg=calculatePtolemaicHyleg(chart,profileSyzygy);
+  const ptolemaicDirections=ptolemaicHyleg.status==="candidate"?calculatePtolemaicPrimaryDirections(chart,ptolemaicHyleg):{status:"incomplete",reason:"Пророгатор по правилам Птолемея не определён.",contacts:[]};
+  return{life,hyleg,alcocoden,anareta,ptolemy:{hyleg:ptolemaicHyleg,primaryDirections:ptolemaicDirections}};
  }
  const api={PLANET_NAMES,SIGN_RULER,EXALTATION_RULER,TRIPLICITY,EGYPTIAN_BOUNDS,CHALDEAN_FACES,YEARS,BIRUNI_YEARS,reliableSymbolicYearValue,
-  houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculateAlcocoden,
+  houseOf,hylegHouseOf,biruniAphetic,calculatePlanetaryHour,termRuler,faceRuler,dignityRulers,essentialDignityScore,dignityCountAt,calculateLifeContext,calculateLotOfDeath,calculateHyleg,calculatePtolemaicHyleg,ptolemaicProrogativePlaces,ptolemaicPlaceForLongitude,calculateAlcocoden,
   calculateZodiacalAnaretaDirections,classifyPtolemaicProrogation,classifyPtolemaicZodiacalRelation,ptolemaicContactEligibility,classifyPtolemaicSpecialSignRelation,classifyPtolemaicAnareticAspect,assessPtolemaicProtection,evaluatePtolemaicContact,summarizePtolemaicContacts,calculatePtolemaicPrimaryDirections,calculatePlacidusPrimaryDirections,calculateLifeTimeline,calculateLifePotentialSynthesis,compareTraditionalProfiles,summarizePrimaryDirections,addAgeToBirthDate,findNearestSolarReturnJD,calculateLifeAnalysis,calculateLillyHyleg,calculateLillyAlcocoden,calculateLillyLifeAnalysis,calculateBiruniLifeAnalysis,assessBiruniKadhkhudaStrength,biruni447Relation,biruniRelationshipAudit};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  root.AstroLifeCalculations=api;
