@@ -185,6 +185,99 @@
   }
   return{status:"none",method:"Al-Qabisi IV.4",reason:"Ни одна допустимая точка не получила аспект от управителя своего достоинства."};
  }
+ function ptolemaicProrogativePlaces(asc){
+  if(!Number.isFinite(asc))return[];
+  // Tetrabiblos III.10: the 30° horoscope place runs from 5° before
+  // the Ascendant degree through 25° after it; the four other places
+  // are the dexter sextile, quartile, trine and opposition to that arc.
+  const definitions=[
+   {key:"MC",name:"Место МС",shift:-90,rank:1},
+   {key:"ASC",name:"Место Асцендента",shift:0,rank:2},
+   {key:"XI",name:"Место XI дома (Добрый демон)",shift:-60,rank:3},
+   {key:"DSC",name:"Место Запада",shift:-180,rank:4},
+   {key:"IX",name:"Место IX дома (Бог)",shift:-120,rank:5}
+  ];
+  return definitions.map(item=>{
+   const start=wrap(asc-5+item.shift),end=wrap(asc+25+item.shift);
+   return{...item,start,end,width:30};
+  });
+ }
+ function ptolemaicPlaceForLongitude(longitude,places){
+  if(!Number.isFinite(longitude)||!Array.isArray(places))return null;
+  for(const place of places)if(wrap(longitude-place.start)<30-1e-9)return place;
+  return null;
+ }
+ function calculatePtolemaicHyleg(chart,syzygy){
+  if(!chart||!Array.isArray(chart.pos)||!Number.isFinite(chart.ASC))
+   return{status:"incomplete",method:"Ptolemy · Tetrabiblos III.10",reason:"Нужны положения планет и долгота Асцендента.",trace:[]};
+  const sun=planet(chart,"SUN"),moon=planet(chart,"MOON");
+  if(!sun||!moon||!Number.isFinite(sun.lon)||!Number.isFinite(moon.lon))
+   return{status:"incomplete",method:"Ptolemy · Tetrabiblos III.10",reason:"Для выбора пророгатора необходимы Солнце и Луна.",trace:[]};
+  const life=calculateLifeContext(chart,syzygy);
+  if(!life)return{status:"incomplete",method:"Ptolemy · Tetrabiblos III.10",reason:"Не удалось определить секту и Жребий Фортуны.",trace:[]};
+  const places=ptolemaicProrogativePlaces(chart.ASC),trace=[];
+  const pointRecord=(key,label,longitude)=>{
+   const place=ptolemaicPlaceForLongitude(longitude,places);
+   const item={key,label,longitude,eligible:!!place,place:place?.key||null,placeName:place?.name||null,placeRank:place?.rank??null};
+   trace.push(item);return item;
+  };
+  const sunPoint=pointRecord("SUN","Солнце",sun.lon),moonPoint=pointRecord("MOON","Луна",moon.lon);
+  const ascPoint=pointRecord("ASC","Асцендент",chart.ASC),fortunePoint=pointRecord("FORTUNE","Жребий Фортуны",life.fortune);
+  const syzygyPoint=syzygy&&Number.isFinite(syzygy.longitude)
+   ?{key:"SYZYGY",label:syzygy.type==="Полнолуние"?"Предшествующее полнолуние":"Предшествующее новолуние",longitude:syzygy.longitude}
+   :null;
+  if(syzygyPoint)trace.push({...syzygyPoint,usedAs:"место управления"});
+  const luminaries=[sunPoint,moonPoint].filter(x=>x.eligible).sort((a,b)=>a.placeRank-b.placeRank);
+  let selected=null,selectionRule="";
+  if(luminaries.length){
+   selected=luminaries[0];
+   selectionRule=luminaries.length>1
+    ?"Оба светила находятся в пророгативных местах; выбрано светило в месте наивысшего авторитета."
+    :(selected.key==="SUN"?"Солнце находится в пророгативном месте.":"Луна находится в пророгативном месте.");
+  }else{
+   const referencePoints=life.day
+    ?[{key:"SUN",label:"Солнце",longitude:sun.lon},...(syzygyPoint&&syzygy?.type!=="Полнолуние"?[syzygyPoint]:[]),{key:"ASC",label:"Асцендент",longitude:chart.ASC}]
+    :[{key:"MOON",label:"Луна",longitude:moon.lon},...(syzygyPoint&&syzygy?.type==="Полнолуние"?[syzygyPoint]:[]),{key:"FORTUNE",label:"Жребий Фортуны",longitude:life.fortune}];
+   const rulerMap=new Map();
+   for(const reference of referencePoints){
+    const rulers=dignityRulers(reference.longitude,life.day);
+    for(const ruler of rulers){
+     const key=PLANET_KEYS[ruler.index],current=rulerMap.get(key)||{key,relations:0,evidence:[]};
+     current.relations+=ruler.kinds.length;
+     current.evidence.push({point:reference.key,kinds:ruler.kinds,count:ruler.kinds.length});
+     rulerMap.set(key,current);
+    }
+   }
+   const rulers=[...rulerMap.values()].map(item=>{
+    const body=planet(chart,item.key),place=body?ptolemaicPlaceForLongitude(body.lon,places):null;
+    return{...item,body,place:place?.key||null,placeName:place?.name||null,placeRank:place?.rank??null,
+     eligible:!!body&&!!place&&item.relations>=3};
+   }).sort((a,b)=>b.relations-a.relations||(a.placeRank??99)-(b.placeRank??99));
+   for(const ruler of rulers)trace.push({key:ruler.key,label:PLANET_NAMES[ruler.key],eligible:ruler.eligible,
+    place:ruler.place,placeName:ruler.placeName,relations:ruler.relations,evidence:ruler.evidence,
+    reason:!ruler.body?"Планета отсутствует в карте.":!ruler.place?"Планета не находится в пророгативном месте.":ruler.relations<3?"Менее трёх свидетельств управления по пяти достоинствам.":"Не менее трёх свидетельств управления; планета в пророгативном месте."});
+   const eligibleRulers=rulers.filter(x=>x.eligible);
+   if(eligibleRulers.length){
+    const top=eligibleRulers[0],ties=eligibleRulers.filter(x=>x.relations===top.relations&&x.placeRank===top.placeRank);
+    if(ties.length>1)return{status:"ambiguous",method:"Ptolemy · Tetrabiblos III.10",life,places,trace,
+     reason:"Несколько планет имеют одинаковое число свидетельств управления и одинаковый авторитет места; источник не даёт правила для автоматического разрешения этой ничьей.",
+     tiedRulers:ties.map(x=>({planet:x.key,relations:x.relations,place:x.place}))};
+    selected={key:top.key,label:PLANET_NAMES[top.key],longitude:top.body.lon,eligible:true,place:top.place,placeName:top.placeName,placeRank:top.placeRank};
+    selectionRule="Светила не находятся в пророгативных местах; выбрана планета с наибольшим числом свидетельств управления Солнцем/Луной, предшествующей сизигией и Асцендентом/Фортуной, при наличии не менее трёх свидетельств и нахождении в пророгативном месте.";
+   }
+  }
+  if(!selected){
+   if(life.day&&ascPoint.eligible){selected=ascPoint;selectionRule="Дневной резерв: Асцендент.";}
+   else if(!life.day&&syzygy?.type==="Новолуние"&&ascPoint.eligible){selected=ascPoint;selectionRule="Ночной резерв после предшествующего новолуния: Асцендент.";}
+   else if(!life.day&&syzygy?.type==="Полнолуние"&&fortunePoint.eligible){selected=fortunePoint;selectionRule="Ночной резерв после предшествующего полнолуния: Жребий Фортуны.";}
+  }
+  if(!selected)return{status:"none",method:"Ptolemy · Tetrabiblos III.10",life,places,trace,
+   reason:"Не найдено допустимое светило или управитель; резервная точка по типу предшествующей сизигии также не проходит условия пророгативного места."};
+  return{status:"candidate",method:"Ptolemy · Tetrabiblos III.10",life,places,trace,
+   planet:{k:selected.key,n:selected.label||PLANET_NAMES[selected.key]||selected.label,lon:selected.longitude},
+   place:selected.place,placeName:selected.placeName,placeRank:selected.placeRank,
+   selectionRule,warning:"Историческая астрологическая процедура; не является научным прогнозом продолжительности жизни."};
+ }
  function essentialDignityScore(body,day){
   if(!body||!Number.isFinite(body.lon))return 0;
   const lon=wrap(body.lon),sign=Math.floor(lon/30),idx=PLANET_KEYS.indexOf(body.k);
