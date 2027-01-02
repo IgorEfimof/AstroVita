@@ -2037,8 +2037,8 @@ test("AstroVita displays primary directions separately for Lilly and Biruni Hyle
  const html=await readFile(new URL("../app.html",import.meta.url),"utf8");
  assert.ok(html.includes("calculatePtolemaicPrimaryDirections(ch,lillyProfile.hyleg"));
  assert.ok(html.includes("calculatePtolemaicPrimaryDirections(ch,biruniProfile.hyleg"));
- assert.ok(html.includes("Дополнительная сверка · Хилег Лилли"));
- assert.ok(html.includes("Дополнительная сверка · Хилег аль-Бируни"));
+ assert.ok(html.includes("Первичные дирекции Птолемея · Хилег Лилли (дополнительная сверка)"));
+ assert.ok(html.includes("Первичные дирекции Птолемея · Хилег аль-Бируни (дополнительная сверка)"));
  assert.ok(html.includes("ТАБЛИЦА СИМВОЛИЧЕСКИХ ЛЕТ ЛИЛЛИ"));
  assert.ok(html.includes("не показывается — нет надёжного Алькокодена"));
 });
