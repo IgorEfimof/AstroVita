@@ -87,7 +87,6 @@ test("Ptolemy does not invent a tie-break when both luminaries occupy equal-rank
  assert.equal(result.status,"ambiguous");
  assert.equal(result.tiedLuminaries.length,2);
 });
-test("Ptolemy ruler candidate requires all three reference points, at least three dignities and its own prorogative place",()=>{
 test("Ptolemy night fallback distinguishes preceding new moon from full moon",()=>{
  const ch=chart([body("SUN",100),body("MOON",105),body("MERC",50),body("VEN",70),body("MARS",145),body("JUP",130),body("SAT",160)],0);
  const newMoon=life.calculatePtolemaicHyleg(ch,{type:"Новолуние",longitude:140});
