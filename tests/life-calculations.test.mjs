@@ -93,6 +93,7 @@ test("Ptolemy night fallback distinguishes preceding new moon from full moon",()
  const newMoon=life.calculatePtolemaicHyleg(ch,{type:"Новолуние",longitude:140});
  const fullMoon=life.calculatePtolemaicHyleg(ch,{type:"Полнолуние",longitude:140});
  assert.equal(newMoon.life.day,false);
+ assert.equal(newMoon.life.fortune,5); // Ptolemy uses Sun-to-Moon distance in the following-sign order at night too.
  assert.equal(newMoon.planet.k,"ASC");
  assert.equal(fullMoon.planet.k,"FORTUNE");
  assert.equal(fullMoon.place,"ASC");
