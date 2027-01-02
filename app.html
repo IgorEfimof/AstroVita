@@ -1868,6 +1868,8 @@ function buildReportText(){
   const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
   const lillyPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
   const biruniPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
+  const ptolemyHyleg=LifeEngine.calculatePtolemaicHyleg(ch,currentSyzygy);
+  const ptolemyPrimaryDirections=ptolemyHyleg.status==="candidate"?LifeEngine.calculatePtolemaicPrimaryDirections(ch,ptolemyHyleg,{maxAge:120}):{status:ptolemyHyleg.status,reason:ptolemyHyleg.reason||"Пророгатор не определён.",contacts:[]};
   const methodPoint=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const appendLillyTrace=items=>{
    const groups=new Map();
@@ -1942,8 +1944,13 @@ function buildReportText(){
    });
    L.push('  Возраст здесь — символическая шкала дирекций (1° = 1 год), а не установленный срок жизни или дата смерти.');
   };
-  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ ЛИЛЛИ',lillyPrimaryDirections);
-  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · ХИЛЕГ АЛЬ-БИРУНИ',biruniPrimaryDirections);
+  L.push('ПТОЛЕМЕЙ · СОБСТВЕННЫЙ ВЫБОР ПРОРОГАТОРА: '+methodPoint(ptolemyHyleg)+' · '+(ptolemyHyleg.placeName||'место не определено'));
+  if(ptolemyHyleg.selectionRule)L.push('  Основание: '+ptolemyHyleg.selectionRule);
+  else if(ptolemyHyleg.reason)L.push('  Результат: '+ptolemyHyleg.reason);
+  (ptolemyHyleg.trace||[]).forEach(x=>L.push('  '+(x.label||x.key||'Кандидат')+': '+(x.eligible?'принят':'не принят')+' · '+(x.reason||x.placeName||x.place||'проверка места')));
+  appendPrimaryDirections('ПЕРВИЧНЫЕ ДИРЕКЦИИ ПТОЛЕМЕЯ · СОБСТВЕННЫЙ ПРОРОГАТОР',ptolemyPrimaryDirections);
+  appendPrimaryDirections('СВЕРКА ДИРЕКЦИЙ ПТОЛЕМЕЯ · ХИЛЕГ ЛИЛЛИ',lillyPrimaryDirections);
+  appendPrimaryDirections('СВЕРКА ДИРЕКЦИЙ ПТОЛЕМЕЯ · ХИЛЕГ АЛЬ-БИРУНИ',biruniPrimaryDirections);
   if(profileComparison.closestPrimaryDirectionConvergence){
    const c=profileComparison.closestPrimaryDirectionConvergence;
    L.push('СБЛИЖЕНИЕ ПЕРВИЧНЫХ ДИРЕКЦИЙ ДВУХ ХИЛЕГОВ: '+c.biruniAge.toFixed(2)+' года (Бируни) и '+c.lillyAge.toFixed(2)+' года (Лилли); разница '+c.difference.toFixed(2)+' года. Это близкие контакты одной техники Птолемея от разных Хилегов, а не независимые подтверждения и не оценка продолжительности жизни.');
@@ -2220,6 +2227,8 @@ function run(){
   const biruniProfile=LifeEngine.calculateBiruniLifeAnalysis(ch,currentSyzygy,orbFor);
   const lillyPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,lillyProfile.hyleg,{maxAge:120});
   const biruniPrimaryDirections=LifeEngine.calculatePtolemaicPrimaryDirections(ch,biruniProfile.hyleg,{maxAge:120});
+  const ptolemyHyleg=LifeEngine.calculatePtolemaicHyleg(ch,currentSyzygy);
+  const ptolemyPrimaryDirections=ptolemyHyleg.status==="candidate"?LifeEngine.calculatePtolemaicPrimaryDirections(ch,ptolemyHyleg,{maxAge:120}):{status:ptolemyHyleg.status,reason:ptolemyHyleg.reason||"Пророгатор не определён.",contacts:[]};
   const profileName=p=>p&&p.planet?(p.planet.n||LifeEngine.PLANET_NAMES[p.planet.k]||p.planet.k):'не определён';
   const lillyYears=lillyProfile.alcocoden?.selectionMode==='fallback-no-witness'?'не показываются — Алькокоден по правилу не найден':lillyProfile.alcocoden?.reliableForDisplay?lillyProfile.alcocoden.baseYears+' условных лет · '+({minor:'малые',middle:'средние',greater:'большие'}[lillyProfile.alcocoden.yearClass]||''):'ненадёжный результат / не рассчитаны';
   const lillySelection=lillyProfile.alcocoden?.selectionNote||'Статус свидетельства не определён.';
@@ -2362,9 +2371,13 @@ function run(){
    <b>Символические годы и первичные дирекции</b>
    <p class="life-potential-note">Дирекции рассчитаны отдельно от Хилега каждого метода. В текущем модуле рассматриваются семь традиционных планет как промиссоры и их зодиакальные аспекты к Хилегу; эклиптическая широта не учитывается. Это ограниченный набор дирекций, а не полный каталог первичных дирекций. Возраст контакта — символический астрологический показатель, не срок жизни и не дата смерти.</p>
    ${lillyYearTableHtml}
-   ${primaryDirectionHtml('Первичные дирекции Птолемея · Хилег Лилли',lillyPrimaryDirections)}
+   <p><b>Птолемей · Tetrabiblos III.10</b><br>Собственный пророгатор: ${profileName(ptolemyHyleg)} · ${ptolemyHyleg.placeName||'пророгативное место не определено'}<br>${ptolemyHyleg.selectionRule||ptolemyHyleg.reason||''}</p>
+   <ul>${(ptolemyHyleg.trace||[]).map(x=>'<li>'+(x.label||x.key||'Кандидат')+' · '+(x.eligible?'принят':'не принят')+' · '+(x.reason||x.placeName||x.place||'проверка места')+'</li>').join('')}</ul>
+   ${primaryDirectionHtml('Первичные дирекции Птолемея · собственный пророгатор',ptolemyPrimaryDirections)}
    <hr>
-   ${primaryDirectionHtml('Первичные дирекции Птолемея · Хилег аль-Бируни',biruniPrimaryDirections)}
+   ${primaryDirectionHtml('Дополнительная сверка · Хилег Лилли',lillyPrimaryDirections)}
+   <hr>
+   ${primaryDirectionHtml('Дополнительная сверка · Хилег аль-Бируни',biruniPrimaryDirections)}
   </section>`;
  }
  const deathLot=lotOfDeath(ch);
