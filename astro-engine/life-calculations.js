@@ -513,7 +513,7 @@
      const converseRamc=wrap(sig.eq.ra+converseHour);
      const converseArc=wrap(converseRamc-ramc);
      if(converseArc>=1e-7&&converseArc<=maxAge){
-      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude),protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Обратная дирекция по методу Птолемея: роли обменены; без эклиптической широты"});
+      contacts.push({planet:body,aspect,ray,longitude:promLon,zodiacalRelation:classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogationEligibility:ptolemaicContactEligibility(classifyPtolemaicZodiacalRelation(hyleg.planet.lon,promLon),prorogation),anareticRule:classifyPtolemaicAnareticAspect(key,aspect,promLon,latitude,hyleg.planet.lon),protection:assessPtolemaicProtection(chart,hyleg,{planet:body,aspect,longitude:promLon}),direction:"обратная",arc:converseArc,age:converseArc,key:"Птолемей · 1° прямого восхождения = 1 год",significator:hyleg.planet.k,method:"Обратная дирекция по методу Птолемея: роли обменены; без эклиптической широты"});
      }
     }
    }
