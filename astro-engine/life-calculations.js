@@ -230,6 +230,7 @@
   const luminaries=[sunPoint,moonPoint].filter(x=>x.eligible).sort((a,b)=>a.placeRank-b.placeRank);
   let selected=null,selectionRule="";
   if(luminaries.length){
+   if(luminaries.length>1&&luminaries[0].placeRank===luminaries[1].placeRank)return{status:"ambiguous",method:"Ptolemy · Tetrabiblos III.10",life,places,trace,reason:"Оба светила находятся в пророгативном месте одинакового авторитета; трактат не задаёт автоматического разрешения этой ничьей.",tiedLuminaries:luminaries.map(x=>({planet:x.key,place:x.place,placeRank:x.placeRank}))};
    selected=luminaries[0];
    selectionRule=luminaries.length>1
     ?"Оба светила находятся в пророгативных местах; выбрано светило в месте наивысшего авторитета."
