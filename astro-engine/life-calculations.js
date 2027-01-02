@@ -236,7 +236,7 @@
     :(selected.key==="SUN"?"Солнце находится в пророгативном месте.":"Луна находится в пророгативном месте.");
   }else{
    const referencePoints=life.day
-    ?[{key:"SUN",label:"Солнце",longitude:sun.lon},...(syzygyPoint&&syzygy?.type!=="Полнолуние"?[syzygyPoint]:[]),{key:"ASC",label:"Асцендент",longitude:chart.ASC}]
+    ?[{key:"SUN",label:"Солнце",longitude:sun.lon},...(syzygyPoint&&syzygy?.type==="Новолуние"?[syzygyPoint]:[]),{key:"ASC",label:"Асцендент",longitude:chart.ASC}]
     :[{key:"MOON",label:"Луна",longitude:moon.lon},...(syzygyPoint&&syzygy?.type==="Полнолуние"?[syzygyPoint]:[]),{key:"FORTUNE",label:"Жребий Фортуны",longitude:life.fortune}];
    const rulerMap=new Map();
    for(const reference of referencePoints){
@@ -1263,7 +1263,7 @@
   if(life?.syzygy?.selectionNote)hyleg.syzygySelection=life.syzygy.selectionNote;
   const alcocoden=calculateAlcocoden(chart,hyleg,life,getOrb);
   const anareta=calculateZodiacalAnaretaDirections(chart,hyleg);
-  const ptolemaicHyleg=calculatePtolemaicHyleg(chart,profileSyzygy);
+  const ptolemaicHyleg=calculatePtolemaicHyleg(chart,syzygy||null);
   const ptolemaicDirections=ptolemaicHyleg.status==="candidate"?calculatePtolemaicPrimaryDirections(chart,ptolemaicHyleg):{status:"incomplete",reason:"Пророгатор по правилам Птолемея не определён.",contacts:[]};
   return{life,hyleg,alcocoden,anareta,ptolemy:{hyleg:ptolemaicHyleg,primaryDirections:ptolemaicDirections}};
  }
